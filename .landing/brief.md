@@ -90,7 +90,8 @@ Winter Fest tiene su propia identidad, la del cartel.
 
 ## Dirección
 Tono: expresiva, con un momento estrella (la isla helada del cartel cobrando vida)
-Scroll: coreografiado
+Scroll: coreografiado, con scroll suave en toda la página (Lenis); el usuario pide expresamente que el
+scroll sea fluido y que se genere lo que haga falta para ello (2026-12-11)
 Vídeo: un vídeo de fondo (bucle en la portada)
 3D / WebGL: si sirve al tema (una capa ligera de nieve)
 Modelo 3D: ninguno
@@ -111,7 +112,7 @@ créditos y queda fuera de la prueba).
 
 ## Stack y entrega
 Stack: Astro + Tailwind CSS 4 + pnpm, igual que la web de la Tapa · Despliegue: Vercel (donde están
-las webs de la Tapa) · Dominio: propuesto winterfest.fiestadelatapanavares.es, por confirmar
+las webs de la Tapa) · Dominio: winterfest.fiestadelatapanavares.es (confirmado)
 Partes interactivas: ninguna más allá de la cuenta atrás y el enlace a Fourvenues.
 
 ## Legal
@@ -133,6 +134,5 @@ sola página: se hace una página más el 404.
 ## Puntos abiertos
 - Con qué otros planes compara el público el Winter Fest y por qué elegirlo (Vicente).
 - Cifra objetivo de entradas, si la hay (Vicente).
-- Dominio definitivo (Vicente; propuesta: winterfest.fiestadelatapanavares.es).
 - Generar los medios con el conector de Higgsfield antes del 13 de diciembre de 2026: hace falta una
   sesión nueva para que cargue el conector.

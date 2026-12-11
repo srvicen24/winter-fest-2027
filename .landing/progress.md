@@ -10,7 +10,7 @@ Actualizado: 2026-12-11 · Paso actual: 1 Dirección · Siguiente acción: lanza
 | 4 Motion | no empezado | | |
 | 5 QA | no empezado | | |
 | 6 Iterar | no empezado | | |
-| 7 Entrega | no empezado | | dominio sin confirmar |
+| 7 Entrega | no empezado | | |
 
 ## Skills por paso
 | Paso | Skill | Estado |
@@ -31,7 +31,6 @@ Actualizado: 2026-12-11 · Paso actual: 1 Dirección · Siguiente acción: lanza
 ## Esperando al usuario
 - Abrir una sesión nueva para que carguen las skills, los agentes y el conector de Higgsfield (bloquea el paso 2).
 - Competencia y cifra objetivo de entradas (no bloquean; María puede proponer preguntas).
-- Dominio definitivo (bloquea el paso 7).
 
 ## Fuera de orden
 - Nada.
