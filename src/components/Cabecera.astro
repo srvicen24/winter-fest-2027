@@ -1,0 +1,18 @@
+---
+import { site } from '../data/site';
+import Pill from './Pill.astro';
+interface Props { home?: boolean }
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
+---
+<header>
+  <div class="cabecera__izq">
+    <a class="marca" href={home ? '#inicio' : '/'} aria-label={`${site.name}, inicio`}>{site.hero.brand.join(' ')}<span>{site.hero.place}</span></a>
+    <nav class="cabecera__nav" aria-label="Principal">
+      {site.nav.map((item) => <a class="enlace" href={`${base}${item.href}`}>{item.label}</a>)}
+    </nav>
+  </div>
+  <div class="cabecera__der">
+    <Pill href={site.buy.href} label={site.buy.label} />
+  </div>
+</header>

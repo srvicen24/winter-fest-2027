@@ -1,0 +1,12 @@
+---
+// Botón principal en píldora. La etiqueta se repite en data-label para el crujido del hover
+// (las mitades son pseudo-elementos: no duplican texto para lectores de pantalla).
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { href, label, class: cls, ...rest } = Astro.props;
+---
+<a class:list={['pill', cls]} href={href} {...rest}><span class="pill__label" data-label={label}><span class="pill__txt">{label}</span></span></a>

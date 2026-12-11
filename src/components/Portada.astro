@@ -1,0 +1,62 @@
+---
+// 1 Portada (Escena). Capas de fondo según lo que exista:
+//   bucle de vídeo (public/video) > imagen fija generada > la isla del cartel, quieta.
+import { Image, getImage } from 'astro:assets';
+import { site, countdown } from '../data/site';
+import { poster, video } from '../data/media';
+import IslaImg from './IslaImg.astro';
+import Pill from './Pill.astro';
+
+const { hero } = site;
+const hasVideo = Boolean(video.wide || video.tall);
+const still = poster.wide ?? poster.tall;
+const fullBleed = hasVideo || Boolean(still);
+// En el móvil la imagen fija vertical sustituye a la horizontal, ya optimizada.
+const tall = poster.tall && poster.wide ? await getImage({ src: poster.tall, width: 1080, format: 'webp' }) : null;
+---
+<section class="hero" id="inicio" data-hero>
+  <div class="hero__media">
+    {still ? (
+      <picture class="hero__poster">
+        {tall && <source media="(max-width: 767px)" srcset={tall.src} type="image/webp" />}
+        <Image src={still} alt={hero.islandAlt} widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
+      </picture>
+    ) : (
+      <div class="hero__isla" data-hero-isla>
+        <div data-flota>
+          <IslaImg alt={hero.islandAlt} eager data-critical />
+        </div>
+      </div>
+    )}
+    {hasVideo && (
+      <video class="hero__video" data-hero-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+        {video.tall && <source src={video.tall} type="video/mp4" media="(max-width: 767px)" />}
+        <source src={video.wide ?? video.tall} type="video/mp4" />
+      </video>
+    )}
+    {fullBleed && <div class="hero__velo" />}
+  </div>
+
+  <div class="hero__texto">
+    <h1 class="hero__titulo">
+      <span class="display hero__mega" data-split="lines" data-intro>{hero.brand[0]}<br />{hero.brand[1]}</span>
+      <span class="hero__navares">{hero.place}</span>
+    </h1>
+  </div>
+
+  <div class="hero__datos">
+    <p class="meta hero__edicion">{hero.edition}</p>
+    <p class="fecha nums hero__cuando">{hero.when}</p>
+    <p class="hero__donde">{hero.where}</p>
+    <p class="hero__tras">{hero.after}</p>
+    <div class="hero__pie">
+      <p class="hero__cuenta" data-cuenta>{countdown()}</p>
+      <Pill href={site.buy.href} label={site.buy.label} />
+      <a class="enlace" href={hero.secondary.href}>{hero.secondary.label}<span class="enlace__flecha enlace__flecha--abajo" aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+
+  {hasVideo && (
+    <button class="enlace enlace--fijo hero__pausa" type="button" data-hero-pausa data-on={hero.pause.on} data-off={hero.pause.off} hidden>{hero.pause.on}</button>
+  )}
+</section>

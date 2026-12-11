@@ -1,5 +1,6 @@
 # Material en bruto (presskits de los DJs, unos 6 GB): la página usa copias optimizadas
 public/dj/
+material/
 **/__MACOSX/
 
 # Dependencias y builds

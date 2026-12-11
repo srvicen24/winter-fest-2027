@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecera from '../components/Cabecera.astro';
+import Portada from '../components/Portada.astro';
+import Deshielo from '../components/Deshielo.astro';
+import Lineup from '../components/Lineup.astro';
+import Dia from '../components/Dia.astro';
+import Barra from '../components/Barra.astro';
+import Entradas from '../components/Entradas.astro';
+import Pie from '../components/Pie.astro';
+import BarraMovil from '../components/BarraMovil.astro';
+import { site } from '../data/site';
+
+const { event, lineup } = site;
+// Evento para buscadores. Sin endDate, price ni organizer: no están entre los datos publicables.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicEvent',
+  name: site.name,
+  description: site.description,
+  startDate: event.start,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: {
+    '@type': 'Place',
+    name: event.venue,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: event.locality,
+      addressRegion: event.region,
+      addressCountry: event.country,
+    },
+  },
+  maximumAttendeeCapacity: event.capacity,
+  performer: [...lineup.headliners.map((dj) => dj.name), ...lineup.more].map((name) => ({ '@type': 'Person', name })),
+  offers: {
+    '@type': 'Offer',
+    url: site.buy.href,
+    availability: 'https://schema.org/InStock',
+  },
+  url: `${site.url}/`,
+};
+---
+<Base jsonLd={jsonLd}>
+  <Cabecera slot="header" />
+  <Portada />
+  <Deshielo />
+  <Lineup />
+  <Dia />
+  <Barra />
+  <Entradas />
+  <Fragment slot="footer">
+    <Pie />
+    <BarraMovil />
+  </Fragment>
+</Base>

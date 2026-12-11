@@ -1,0 +1,91 @@
+// La nieve: una capa ligera de puntos en OGL (un solo draw call, la caída se calcula en el
+// vertex shader), pintada en el reloj de GSAP. No arranca con movimiento reducido, con
+// ahorro de datos ni sin WebGL: la página está completa sin ella.
+import { gsap } from 'gsap';
+import { isMobile, prefersReducedMotion, scrollState } from '../engine';
+import { deshielo } from './deshielo';
+import { idle } from './idle';
+
+const vertex = /* glsl */ `
+attribute vec3 position; // x, y en 0..1; z = profundidad
+attribute vec3 random;
+uniform float uTime;
+uniform float uScroll;
+uniform float uWind;
+uniform float uDpr;
+uniform float uAmount;
+varying float vAlpha;
+void main() {
+  float depth = position.z;
+  float fall = mix(0.018, 0.075, depth) * (0.6 + random.y * 0.8);
+  float y = fract(position.y - uTime * fall + uScroll * mix(0.08, 0.4, depth));
+  float sway = sin(uTime * 0.35 * (0.5 + random.x) + random.z * 6.2831) * 0.012 * (0.4 + depth);
+  float x = fract(position.x + sway + uWind * depth * 0.06);
+  gl_Position = vec4(x * 2.0 - 1.0, y * 2.0 - 1.0, 0.0, 1.0);
+  gl_PointSize = mix(1.4, 6.0, depth * depth) * (0.7 + random.x * 0.6) * uDpr;
+  vAlpha = mix(0.22, 0.85, depth) * uAmount;
+}`;
+
+const fragment = /* glsl */ `
+precision mediump float;
+varying float vAlpha;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.12, d) * vAlpha;
+  gl_FragColor = vec4(vec3(0.933, 0.965, 1.0) * a, a); // ink, premultiplicado
+}`;
+
+let started = false;
+
+export async function startNieve() {
+  if (started || prefersReducedMotion()) return;
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const host = document.getElementById('gl');
+  if (!host) return;
+  started = true;
+
+  const { Renderer, Geometry, Program, Mesh } = await import('ogl');
+  let renderer: InstanceType<typeof Renderer>;
+  try {
+    renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 2), alpha: true, antialias: false, premultipliedAlpha: true, depth: false });
+  } catch {
+    return; // sin WebGL
+  }
+  const gl = renderer.gl;
+  gl.canvas.classList.add('gl-canvas');
+  gl.canvas.setAttribute('aria-hidden', 'true');
+  host.appendChild(gl.canvas);
+  document.documentElement.classList.add('gl-on');
+
+  const count = isMobile() ? 110 : 240;
+  const position = new Float32Array(count * 3);
+  const random = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i++) { position[i] = Math.random(); random[i] = Math.random(); }
+
+  const uniforms = {
+    uTime: { value: 0 },
+    uScroll: { value: 0 },
+    uWind: { value: 0 },
+    uDpr: { value: renderer.dpr },
+    uAmount: { value: 1 },
+  };
+  const program = new Program(gl, { vertex, fragment, uniforms, transparent: true, depthTest: false, depthWrite: false });
+  const mesh = new Mesh(gl, { mode: gl.POINTS, geometry: new Geometry(gl, { position: { size: 3, data: position }, random: { size: 3, data: random } }), program });
+
+  let vh = innerHeight;
+  const resize = () => { vh = innerHeight; renderer.setSize(innerWidth, innerHeight); };
+  resize();
+  addEventListener('resize', resize);
+
+  gsap.ticker.add((t) => {
+    if (document.hidden) return;
+    const s = scrollState();
+    uniforms.uTime.value = t;
+    uniforms.uScroll.value = s.y / vh;
+    uniforms.uWind.value = idle.x;
+    // Nevada cerrada en la portada; al soltarse el hielo afloja y deja leer el resto.
+    const below = gsap.utils.clamp(0, 1, (s.y / vh - 2.6) / 1.2);
+    uniforms.uAmount.value = 1 - 0.25 * deshielo.open - 0.3 * below;
+    renderer.render({ scene: mesh });
+  });
+}

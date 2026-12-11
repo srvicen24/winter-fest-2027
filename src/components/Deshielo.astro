@@ -1,0 +1,72 @@
+---
+// 2 Deshielo: el momento estrella. Una sola imagen (la isla) cortada en 7 esquirlas por
+// clip-path. La geometría va en porcentajes del marco y el aspect-ratio sale de la imagen,
+// así el cambio a isla-recortada.png no descoloca nada.
+import { getImage } from 'astro:assets';
+import { site } from '../data/site';
+import { isla } from '../data/media';
+import IslaImg from './IslaImg.astro';
+
+const C = [50, 52]; // el punto de donde salen las grietas, en % del marco
+// Cada grieta va del centro (C) a un punto del borde (b), con un quiebro (k).
+const grietas = [
+  { b: [18, 0], k: [36, 24] },
+  { b: [58, 0], k: [55, 26] },
+  { b: [100, 18], k: [76, 34] },
+  { b: [100, 66], k: [74, 62] },
+  { b: [66, 100], k: [60, 78] },
+  { b: [28, 100], k: [40, 76] },
+  { b: [0, 60], k: [24, 56] },
+];
+// Esquinas del marco que caen entre una grieta y la siguiente.
+const esquinas: Record<number, number[]> = { 1: [100, 0], 3: [100, 100], 5: [0, 100], 6: [0, 0] };
+const fondo = [0.5, 0.9, 0.3, 1, 0.6, 0.8, 0.4]; // profundidad de cada esquirla (0 lejos, 1 cerca)
+const giro = [-4, 7, 3, -8, 2, 6, -5]; // grados al soltarse
+
+const esquirlas = grietas.map((g, i) => {
+  const sig = grietas[(i + 1) % grietas.length];
+  const pts = [C, g.k, g.b, ...(esquinas[i] ? [esquinas[i]] : []), sig.b, sig.k];
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const len = Math.hypot(cx - C[0], cy - C[1]) || 1;
+  return {
+    clip: `polygon(${pts.map((p) => `${p[0]}% ${p[1]}%`).join(', ')})`,
+    origin: `${cx.toFixed(1)}% ${cy.toFixed(1)}%`,
+    dx: ((cx - C[0]) / len).toFixed(3),
+    dy: ((cy - C[1]) / len).toFixed(3),
+    z: fondo[i],
+    rot: giro[i],
+  };
+});
+const { thaw } = site;
+// La luz de la fiesta: la silueta de la isla en cian, detrás de las esquirlas. Asoma por las grietas.
+const silueta = await getImage({ src: isla, width: Math.min(960, isla.width), format: 'webp', quality: 80 });
+const mascara = `-webkit-mask: url(${silueta.src}) center / 100% 100% no-repeat; mask: url(${silueta.src}) center / 100% 100% no-repeat`;
+---
+<section class="deshielo" id="deshielo" data-deshielo aria-labelledby="deshielo-frase">
+  <div class="niebla" aria-hidden="true" data-niebla></div>
+  <div class="deshielo__escenario" data-escenario>
+    <div class="deshielo__isla" data-isla style={`--ar: ${isla.width} / ${isla.height}; --arh: ${(isla.height / isla.width).toFixed(5)}`}>
+      <div class="deshielo__luz" data-luz aria-hidden="true" style={mascara}></div>
+      <IslaImg class="deshielo__entera" data-isla-entera />
+      {esquirlas.map((e) => (
+        <div
+          class="esquirla"
+          aria-hidden="true"
+          data-esquirla
+          data-dx={e.dx}
+          data-dy={e.dy}
+          data-z={e.z}
+          data-rot={e.rot}
+          style={`clip-path: ${e.clip}; transform-origin: ${e.origin}`}
+        >
+          <IslaImg />
+        </div>
+      ))}
+    </div>
+    <div class="deshielo__texto" data-grieta>
+      <h2 class="display deshielo__frase" id="deshielo-frase">{thaw.statement}</h2>
+      <p class="fecha deshielo__fecha">{thaw.date} · <span class="nums">{thaw.time}</span></p>
+    </div>
+  </div>
+</section>

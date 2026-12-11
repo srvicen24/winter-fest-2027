@@ -1,0 +1,31 @@
+---
+// La isla del cartel. Portada, deshielo y 404 comparten el mismo srcset y los mismos sizes,
+// así el navegador descarga un solo archivo para todos.
+import { getImage } from 'astro:assets';
+import { isla } from '../data/media';
+
+interface Props {
+  alt?: string;
+  class?: string;
+  eager?: boolean;
+  [attr: string]: unknown;
+}
+const { alt = '', class: cls, eager = false, ...rest } = Astro.props;
+const widths = [640, 960, 1280, isla.width].filter((w, i, all) => w <= isla.width && all.indexOf(w) === i);
+const imgs = await Promise.all(widths.map((width) => getImage({ src: isla, width, format: 'webp', quality: 80 })));
+const srcset = imgs.map((img, i) => `${img.src} ${widths[i]}w`).join(', ');
+---
+<img
+  class={cls}
+  src={imgs[Math.min(1, imgs.length - 1)].src}
+  srcset={srcset}
+  sizes="(max-width: 767px) 100vw, 80vw"
+  width={isla.width}
+  height={isla.height}
+  alt={alt}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  decoding="async"
+  draggable="false"
+  {...rest}
+/>

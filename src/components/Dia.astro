@@ -1,0 +1,26 @@
+---
+// 4 El día entero (datos): las dos horas reales del 9 de enero, una sobre otra.
+import { site } from '../data/site';
+const { day } = site;
+---
+<section class="seccion dia" id="dia" aria-labelledby="dia-titulo">
+  <div class="rejilla">
+    <h2 class="display dia__titulo" id="dia-titulo" data-split="lines">{day.heading}</h2>
+    <ol class="dia__filas">
+      {day.rows.map((row) => (
+        <li class:list={['dia__fila', { 'is-noche': 'current' in row }]}>
+          <p class="display nums dia__hora">{row.time}</p>
+          <div class="dia__que">
+            <h3 class="dia__nombre">{row.name}</h3>
+            <p class="dia__detalle">{row.detail}</p>
+          </div>
+          {'link' in row && (
+            <a class="enlace enlace--fijo dia__enlace" href={row.link.href}>
+              {row.link.label}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span>
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

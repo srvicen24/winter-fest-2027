@@ -1,0 +1,52 @@
+---
+// 3 Line-up (lista índice). Los cuatro primeros con foto en duotono; el resto, con su nombre.
+// Móvil y sin JS: miniatura en línea junto a cada nombre. Escritorio con JS: un marco fijo a
+// la derecha que cambia de foto con el scroll (y con el puntero), sin depender del hover.
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+import { djPhoto } from '../data/media';
+
+const { lineup } = site;
+const cabezas = lineup.headliners.map((dj) => ({ ...dj, photo: djPhoto(dj.slug) }));
+---
+<section class="seccion lineup" id="lineup" aria-labelledby="lineup-titulo">
+  <div class="rejilla">
+    <div class="lineup__cab">
+      <h2 class="display lineup__titulo" id="lineup-titulo">{lineup.heading}</h2>
+      <p class="meta">{lineup.lead}</p>
+    </div>
+
+    <div class="lineup__cuerpo">
+    <ol class="lineup__lista" data-lineup>
+      {cabezas.map((dj, i) => (
+        <li class:list={['dj', { 'is-activo': i === 0 }]} data-dj>
+          <h3 class="display dj__nombre" data-wdth>{dj.name}</h3>
+          {dj.photo && (
+            <figure class="duotono dj__mini">
+              <Image src={dj.photo} alt={dj.alt} widths={[120, 240]} sizes="96px" width={240} height={300} loading="lazy" />
+            </figure>
+          )}
+        </li>
+      ))}
+    </ol>
+
+    <div class="lineup__marco" data-lineup-marco>
+      {cabezas.map((dj, i) => dj.photo && (
+        <div class:list={['lineup__cara', { 'is-activa': i === 0 }]} data-cara>
+          <figure class="duotono">
+            <Image src={dj.photo} alt={dj.alt} widths={[480, 720, 960]} sizes="(min-width: 900px) 30vw, 1px" loading="lazy" />
+          </figure>
+        </div>
+      ))}
+    </div>
+
+    </div>
+
+    <div class="lineup__resto">
+      <p class="meta">{lineup.withLabel}</p>
+      <ul class="lineup__mas">
+        {lineup.more.map((name) => <li>{name}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>

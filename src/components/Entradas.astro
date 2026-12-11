@@ -1,0 +1,22 @@
+---
+// 6 Entradas (final): la píldora gigante.
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+import { fondos } from '../data/media';
+import Pill from './Pill.astro';
+const { tickets } = site;
+const fondo = fondos[1];
+---
+<section class:list={['seccion entradas', { 'con-fondo': fondo }]} id="entradas" data-entradas aria-labelledby="entradas-titulo">
+  {fondo && <Image class="fondo" src={fondo} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="lazy" />}
+  <div class="rejilla">
+    <h2 class="display entradas__titulo" id="entradas-titulo">{tickets.heading}</h2>
+    <div class="entradas__boton">
+      <Pill class="pill--giga" href={site.buy.href} label={site.buy.label} />
+    </div>
+    <ul class="entradas__datos">
+      {tickets.facts.map((fact) => <li>{fact}</li>)}
+    </ul>
+    <p class="entradas__soporte">{tickets.support}</p>
+  </div>
+</section>
