@@ -18,6 +18,9 @@ Una línea por fila del brief, todas con `higgsfield-generate` y a partir de `pu
    Archivos: `src/assets/generated/fondo-hielo-*.jpg`.
 4. **Imagen para redes:** 1200×630, el mundo del cartel en horizontal con hueco para fecha y lugar
    (el texto lo pone la página). Archivo: `src/assets/generated/og-base.jpg`.
+5. **Isla recortada para el deshielo:** la isla helada del cartel sola, sobre fondo transparente,
+   PNG a 2K, sin texto ni nieve alrededor (el concepto de `DESIGN.md` la parte en esquirlas).
+   Archivo: `src/assets/generated/isla-recortada.png`. Es la más importante: va primero.
 
 Nada de caras ni de personas inventadas. Antes de cualquier trabajo que gaste créditos fuera de la
 prueba ilimitada, vuelve con lo que se va a generar, el modelo y el coste. Cada archivo nuevo se

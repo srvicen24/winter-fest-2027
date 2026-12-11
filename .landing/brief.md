@@ -82,9 +82,20 @@ Voz: cercana · tú · llana, con energía de fiesta y sin abusar de emojis · s
 Instagram de @fiestasnavares que anuncia el Winter Fest.
 
 ## Referencias
-Ninguna elegida aún: `landing-referencias` las propone antes del paso 1 (el usuario pidió que se
-busquen). Candidatas ya mencionadas al usuario, sin elegir: winter.tomorrowland.com (un mundo helado
-como hilo de toda la web) y snowbombing.com (nieve y fiesta, tono gamberro).
+Propuestas por `landing-referencias` el 2026-12-11 (capturas en `.landing/referencias/2026-12-11-webs-completas/`)
+y elegidas por Claude, porque el usuario delegó la elección ("ve con todo lo que has dicho"); el
+usuario puede cambiarlas:
+- https://www.paaspop.nl/ (principal): un objeto único que se abre en capas con el scroll y deja el
+  titular en el hueco; botón de entradas en píldora siempre visible; fecha en el primer pantallazo
+  del móvil. No tomar: su paleta, su serif, la pantalla de carga, el menú multipágina.
+- https://winter.tomorrowland.com/: el vídeo de portada que se funde en niebla blanca y la página que
+  sale de esa niebla; escarcha azul difuminada en el fondo. No tomar: la estructura de portal.
+- https://kelvin.8b.com/: un único tratamiento de color para todas las fotos de artistas, con nombre
+  y una línea. No tomar: su idea térmica, su móvil.
+- https://www.namelessfestival.it/winter-2027: la barra fija en píldora con lugar, cuenta atrás y
+  botón de compra. No tomar: precios, paleta magenta, su móvil sin compra.
+- Lo que no hacer: https://snowbombing.com/ (line-up como imagen ilegible en móvil, demasiados
+  botones compitiendo con la compra).
 La web de la Tapa (https://invierno.2027.fiestadelatapanavares.es/) es la hermana: se enlaza, pero el
 Winter Fest tiene su propia identidad, la del cartel.
 
@@ -104,6 +115,7 @@ Pantalla de carga y transiciones entre páginas: no
 | Portada, fondo | Bucle de 6 a 10 s, sin sonido: la isla helada del cartel flotando, nieve cayendo, luces de fiesta latiendo en el hielo | `public/cartel/cartel.jpeg` | clip |
 | Portada, imagen fija | El primer fotograma del bucle, para móviles lentos y movimiento reducido | el propio bucle | imagen |
 | Fondos de sección | Texturas de hielo y nieve en la paleta del cartel, sin texto | `public/cartel/cartel.jpeg` | imagen |
+| Escenario del deshielo | La isla del cartel recortada sobre fondo transparente, en alta resolución (PNG 2K), para partirla en esquirlas con el scroll | `public/cartel/cartel.jpeg` | imagen |
 | Imagen para redes (Open Graph, 1200×630) | Composición del cartel en horizontal con fecha y lugar | `public/cartel/cartel.jpeg` | imagen |
 Caras: ninguna. Las fotos de los DJs se usan tal cual, de su presskit, con un tratamiento de color
 en CSS; no se generan caras. Cuenta: Higgsfield del usuario; la prueba ilimitada funciona solo a

@@ -1,0 +1,142 @@
+# DESIGN: Navares Winter Fest 2027
+
+Escrito por `awwwards` (Fases 0 a 2) el 2026-12-12. Fuente de verdad del proyecto: `.landing/brief.md`.
+Material de María (Marketing): `.landing/marketing-paso1.md`.
+
+## Fase 0: Brief
+- **Sujeto:** Navares Winter Fest, primera edición. Fiesta de DJs el sábado 9 de enero de 2027,
+  desde las 19:30, en la Carpa Festera de Navares (Caravaca de la Cruz), justo después de la XXIX
+  Fiesta de la Tapa. Aforo de 1000.
+- **Público:** gente joven y adulta de Navares y la comarca, en el móvil, que llega desde Instagram
+  o WhatsApp, muchos desde la web de la Tapa.
+- **Trabajo de la web:** que compren la entrada en Fourvenues. Todo lo demás sirve a eso.
+- **Material:** el cartel (IA) como única imagen propia del evento; presskits de Javi Boss y Rosee M
+  (fotos); Dany BPM y Di Carlo en zip; el resto del line-up solo con nombre. Medios generados con
+  Higgsfield (bloque "Generado" del brief).
+- **Idioma:** español. **Restricciones:** una sola página más el 404 (conflicto anotado en el brief);
+  sin pantalla de carga; nada que no esté en "Datos que se pueden publicar".
+- **Supuestos explícitos:** el enlace de compra es el del brief; `landing-tester` comprueba que
+  coincide con el que usa la web de la Tapa.
+
+## Fase 1: Conceptos
+| | A. El deshielo (material del cartel) | B. La tarde que se hiela (tiempo del día) | C. La lona de la carpa (lugar) |
+|---|---|---|---|
+| Idea | La isla helada del cartel está entera arriba; al bajar se agrieta y suelta sus trozos, y en cada hueco aparece un dato de la noche | De las 14:00 de la Tapa a las 19:30 de la carpa: el color de la página baja de día a noche helada | La página es la carpa: la lona se abre por secciones como cortinas y dentro está la fiesta |
+| Ancla | El cartel es la única imagen propia del evento: la isla helada flotante con flores de hielo | Los dos horarios reales del 9 de enero | Se celebra en la Carpa Festera |
+| Momento estrella | Escenario fijo donde la isla, cortada en esquirlas (clip-path sobre una sola imagen), se abre con el scroll y deja el titular y la fecha en la grieta | El fondo y la tinta enfrían con el scroll a través de una variable global | La lona se abre en cada sección |
+| Emoción | Frío que se rompe en fiesta | Paso del tiempo | Expectación |
+| Verbo | crujir y soltarse | enfriarse | descorrer |
+| Captura | La isla partida en el aire con "9 de enero" brillando en la grieta | El mismo titular en dos colores | La lona a medio abrir |
+| O / F / Fe / P | 4 / 5 / 4 / 2 | 3 / 4 / 5 / 3 | 3 / 3 / 4 / 4 |
+
+**Elegido: A.** Sale del único objeto propio del evento, da reglas para todo (esquirlas en las fotos,
+en los cortes de sección y en el 404) y se puede construir con una sola imagen. B se parece al
+ejemplo "Brasa" de concepts.md y se descarta como estructura; C es portable a cualquier fiesta en
+carpa. De B se roba un detalle: la sección "El día entero" pone las dos horas reales una sobre otra.
+
+### Concept Card
+```
+Idea:        La isla helada del cartel se agrieta al bajar y, en cada grieta, aparece un dato de la noche.
+Metaphor:    El deshielo: un bloque de hielo que cruje, se parte en esquirlas y deja salir la fiesta.
+Signature:   Escenario fijo (patterns.md "sticky stage" + motion.md "Pinned chapters") con la isla
+             cortada en 7 esquirlas por clip-path sobre una sola imagen; un único driver (progreso
+             del scroll) las separa en capas y abre la grieta donde entran titular, fecha y hora.
+Emotion:     Primeros 3 s: frío, silencio y nieve; luego el primer crujido y la luz de la fiesta.
+Motion verb: crujir y soltarse: un golpe seco y corto, y después el trozo se desliza despacio.
+Screenshot:  La isla partida en el aire, las esquirlas separadas, y "Sábado 9 de enero · 19:30"
+             brillando en cian dentro de la grieta.
+```
+**En reposo:** la nieve cae (una capa ligera de partículas en el mismo reloj de GSAP) y la isla flota
+arriba y abajo unos píxeles. Con movimiento reducido: isla quieta y entera, sin nieve, todo visible.
+
+**Scroll:** Lenis en toda la página, suave y nunca secuestrado: el escenario fijo dura como mucho
+dos pantallas y el resto de la página corre libre.
+
+## Fase 2: Sistema de dirección de arte
+
+### Paleta (sale del cartel: noche polar, nieve, el "9" cian)
+| Rol | Hex | Uso |
+|---|---|---|
+| ground | `#061226` | fondo, la noche helada detrás de la isla |
+| ink | `#EEF6FF` | texto, nieve |
+| muted | `#93AECD` | texto secundario (AA sobre ground: 8,1:1) |
+| line | `rgba(238,246,255,0.14)` | filetes y bordes de las esquirlas |
+| accent | `#4FD8FF` | el cian del "9" del cartel: solo fecha, hora y foco |
+| frost | `#CFE8FF` | botón principal (píldora), velo de niebla al salir de la portada |
+Justificación de un azul que podría parecer "gradiente de IA": viene del cartel, que es la
+identidad; no hay degradados morados ni manchas de luz. La niebla de la portada es un velo plano de
+`frost` que sube con el scroll (dirección tomada de Tomorrowland Winter, no copiada).
+
+### Tipografía
+Una familia, dos personalidades: **Archivo** (Google, OFL, ejes de anchura 62 a 125 y peso).
+- Display: Archivo ancho 62 a 75, peso 800 a 900, mayúsculas, cursiva para las líneas de fecha
+  como en el cartel ("SÁBADO 9 ENERO"). Tracking -0,02 a -0,04 em, interlineado 0,85.
+- Texto e interfaz: Archivo ancho 100, peso 400 y 600.
+- Cinético: el eje de anchura de los nombres del line-up se estira al entrar en pantalla (de 62 a
+  80), una sola vez.
+- Números en `tabular-nums` (cuenta atrás, horas, precios).
+Escala: la de typography.md (`--t-mega` a `--t-xs`), con `--t-mega` en mínimo 3,6 rem en el móvil.
+
+### Retícula y ritmo
+12 columnas en escritorio y 4 en el móvil; gutter `clamp(16px, 4vw, 48px)`; todo cuelga de las
+columnas 1, 5 y 9. Espaciados por sección: pantalla completa (portada, deshielo), aireado (line-up),
+normal (el día, la barra), ajustado (entradas y pie).
+
+### Forma
+Una regla: **solo las píldoras son redondas** (botones y barra fija, 999px). Todo lo demás tiene
+arista viva de hielo: imágenes y bloques sin radio, con una esquina cortada en diagonal por clip-path.
+
+### Lenguaje de movimiento
+- Ease única: `expo.out` para lo que entra y `power2.inOut` para lo arrastrado por el scroll.
+- Crujido: 0,14 s; deslizamiento: 0,9 a 1,4 s; escalonado de 40 ms.
+- Hover de primarios: la píldora "cruje" (el texto se parte en dos mitades por clip-path, sube la de
+  arriba y entra la línea nueva) y se llena de `ink`. Utilidades (Instagram, web de la Tapa): subrayado
+  que se dibuja.
+- Entrada de la portada (`data-intro`): la nieve empieza, la isla sube flotando 24 px, y "WINTER FEST"
+  entra por líneas con máscara.
+
+### Plan de composición
+```
+1 PORTADA (Escena)                         2 DESHIELO (escenario fijo, 2 pantallas)
+┌───────────────────────────────────────┐  ┌───────────────────────────────────────┐
+│Winter Fest Navares   [Comprar entradas]│  │        ◆   ◆                          │
+│      ~~ bucle: isla flotando ~~        │  │   ◆    LA TAPA ACABA Y LA NOCHE  ◆    │
+│                                        │  │      SIGUE EN LA CARPA FESTERA        │
+│WINTER                                  │  │  ◆   SÁBADO 9 DE ENERO · 19:30   ◆    │
+│FEST  (mega, col 1)                     │  │        ◆      ◆      ◆                │
+│Sáb 9 ene · 19:30 · Carpa   faltan 28 d │  └───────────────────────────────────────┘
+└───────────────────────────────────────┘  esquirlas de la isla abriéndose en capas
+3 LINE-UP (Lista índice)                   4 EL DÍA ENTERO (Datos)
+┌───────────────────────────────────────┐  ┌───────────────────────────────────────┐
+│JAVI BOSS ─────────────── [foto azul]   │  │14:00  XXIX Fiesta de la Tapa          │
+│DANY BPM                                │  │       tapa + quinto, 2 €  → web Tapa  │
+│DI CARLO                                │  │19:30  Navares Winter Fest             │
+│ROSEE M                                 │  │       Carpa Festera                   │
+│Sergio Sánchez ✻ Gaby Reales ✻ ...      │  └───────────────────────────────────────┘
+└───────────────────────────────────────┘
+5 LA BARRA (Par asimétrico)                6 ENTRADAS + PIE (Final)
+┌───────────────────────────────────────┐  ┌───────────────────────────────────────┐
+│4 €          Copas a 4 €.               │  │COMPRAR                                │
+│(mega, 7 col) Bocadillos, montaditos    │  │ENTRADAS   (píldora gigante)           │
+│             y hamburguesas en la carpa │  │Aforo 1000 · compra en Fourvenues      │
+└───────────────────────────────────────┘  │@fiestasnavares · Fiesta de la Tapa    │
+                                           └───────────────────────────────────────┘
+Móvil: barra fija en píldora abajo con "faltan N días" y "Comprar entradas" (de Nameless Winter,
+resuelta en móvil, que allí falla). Desaparece cuando la sección Entradas está en pantalla.
+404: una esquirla sola flotando; "Esta página se ha derretido" y vuelta al inicio.
+```
+Fotos de los DJs: un único tratamiento (duotono `ground`→`frost` en CSS, esquina cortada); en
+móvil, miniatura en línea junto al nombre, sin depender del hover.
+
+### Prueba de genericidad
+Un modelo genérico haría: degradado azul con copos, portada centrada, tarjetas iguales por DJ y una
+cuenta atrás en cajas. Cambiado: portada con tipografía colgada a la izquierda y la isla real del
+cartel; el line-up es una lista tipográfica, no tarjetas; la cuenta atrás vive en una línea de la
+portada y en la barra móvil, sin cajas; el único efecto es la isla que se parte, sacada del cartel.
+
+## Medios que pide este concepto
+- Para las esquirlas hace falta la **isla del cartel recortada sobre fondo transparente** en alta
+  resolución (añadida al bloque "Generado" del brief). Mientras no exista, se usa el recorte del
+  cartel sobre `ground`.
+- El bucle de la portada y su imagen fija, los fondos de hielo y la imagen para redes, como ya
+  pedía el brief.
