@@ -1,0 +1,138 @@
+# Brief: Navares Winter Fest 2027
+
+## Empresa
+Navares Winter Fest: fiesta de DJs en Navares, pedanía de Caravaca de la Cruz (Murcia). Es la
+primera edición. La organizan las peñas de Navares (Fiestas Navares, @fiestasnavares en Instagram).
+Se celebra el mismo día y justo después de la XXIX Fiesta de la Tapa de Navares, que tiene su propia
+web. Aforo de 1000 personas en la Carpa Festera.
+
+## Oferta
+Entradas para la fiesta, ahora mismo "entradas promocionales", a la venta en Fourvenues. La venta,
+el pago, los precios y la atención de la compra los gestiona Fourvenues por completo.
+
+## Comprador
+Gente joven y adulta de Navares, Caravaca y la comarca. Llega desde Instagram o WhatsApp, casi
+siempre en el móvil; muchos vienen ya de la Fiesta de la Tapa o de su web.
+
+## Acción principal
+Comprar la entrada → https://www.fourvenues.com/fiestas-de-navares/HVQO
+
+## Objetivo
+Es la primera edición y hay que llenar la carpa el 9 de enero. Éxito es: vender entradas antes del
+sábado 9 de enero de 2027 (aforo 1000; sin cifra objetivo dada).
+
+## Competencia
+Punto abierto: no se ha dicho con qué otros planes se compara.
+
+## Web actual
+Ninguna propia. Hoy es una sección dentro de https://fiestadelatapanavares.es/ que enlaza a
+Fourvenues. La web nueva de la Tapa está en desarrollo en https://invierno.2027.fiestadelatapanavares.es/
+(repo privado srvicen24/fiesta-de-la-tapa-navares-invierno-2027) y tomará el dominio principal cuando
+esté lista. Las dos webs se enlazan entre sí.
+
+## Tipo
+launch
+Es la campaña de un evento puntual con fecha, de una sola noche.
+
+## Idioma y páginas
+Español · una sola página.
+
+## Marca
+Logo: no hay logo aparte; la identidad es el cartel generado con IA, `public/cartel/cartel.jpeg`
+(rótulo "Winter Fest Navares", isla helada flotante con flores de hielo, nieve, azules y blancos) ·
+Guía: ninguna
+Colores: no hay colores fijos; la paleta sale del cartel (azul hielo, cian, blanco, azul noche) y la
+reparte el lead.
+Tipografía: sin fuentes propias; preferencia: gruesa y condensada, como la del cartel.
+Evitar: nada indicado.
+
+## Material
+| Qué | Dónde | Estado |
+|---|---|---|
+| Cartel oficial (IA), 1122×1402 | `public/cartel/cartel.jpeg` | aportado |
+| Presskit Javi Boss: fotos de sesión, retratos, logo "Bossland", logotipo con letras, visuales de pantalla en vídeo | `public/dj/javi-boss/preskit/` y `public/dj/preskit.zip` | aportado (fotos de hasta 24 MB, sin optimizar) |
+| Fotos de Rosee M | `public/dj/rosee/` | aportado |
+| Presskit Dany BPM | `public/dj/Dany BPM Press Kit.zip` (3 GB) | aportado, sin descomprimir |
+| Presskit Di Carlo | `public/dj/PRESSKIT Di Carlo.zip` | aportado, sin descomprimir |
+| Fotos del resto del line-up (Sergio Sánchez, Gaby Reales, Francis Alarte, DJ Requena, Jota, Saydun, DJ Llamas) | — | no hay; van solo con su nombre |
+| Fotos de la carpa o de fiestas anteriores | — | no hay (es la primera edición) |
+| Bucle de vídeo de portada, imagen fija, fondos e imagen para redes | — | se generan (ver "Generado") |
+
+El material de `public/dj/` pesa unos 6 GB y no se versiona: la página usa copias optimizadas.
+
+## Datos que se pueden publicar
+- Navares Winter Fest, primera edición.
+- Sábado 9 de enero de 2027, desde las 19:30, en la Carpa Festera de Navares (Caravaca de la Cruz).
+- Line-up: Javi Boss, Dany BPM, Di Carlo y Rosee M; con Sergio Sánchez, Gaby Reales, Francis Alarte,
+  DJ Requena, Jota, Saydun y DJ Llamas.
+- Entradas promocionales ya a la venta en Fourvenues; dudas de la compra, con el soporte de Fourvenues.
+- Copas a 4 €. Servicio de bocadillos, montaditos y hamburguesas.
+- Aforo: 1000 personas.
+- Ese mismo día, antes: XXIX Fiesta de la Tapa de Navares, desde las 14:00, tapa + quinto por 2 €.
+- Instagram: @fiestasnavares.
+Nada fuera de esta lista se afirma en la página (ni precios de entrada, ni horarios por DJ, ni
+patrocinadores).
+
+## Textos
+Los escribe el agente, a partir de la información que ya existe (el post de Instagram del 1 de
+diciembre de 2026, el cartel, la web de la Tapa), y se pasan por `stop-slop`: no pueden sonar a IA.
+Debe decir: la fecha, la hora, el lugar, que va después de la Tapa y dónde comprar · No debe decir:
+nada que no esté en "Datos que se pueden publicar".
+Voz: cercana · tú · llana, con energía de fiesta y sin abusar de emojis · suena como: el post de
+Instagram de @fiestasnavares que anuncia el Winter Fest.
+
+## Referencias
+Ninguna elegida aún: `landing-referencias` las propone antes del paso 1 (el usuario pidió que se
+busquen). Candidatas ya mencionadas al usuario, sin elegir: winter.tomorrowland.com (un mundo helado
+como hilo de toda la web) y snowbombing.com (nieve y fiesta, tono gamberro).
+La web de la Tapa (https://invierno.2027.fiestadelatapanavares.es/) es la hermana: se enlaza, pero el
+Winter Fest tiene su propia identidad, la del cartel.
+
+## Dirección
+Tono: expresiva, con un momento estrella (la isla helada del cartel cobrando vida)
+Scroll: coreografiado
+Vídeo: un vídeo de fondo (bucle en la portada)
+3D / WebGL: si sirve al tema (una capa ligera de nieve)
+Modelo 3D: ninguno
+Pantalla de carga y transiciones entre páginas: no
+
+## Media a producir
+### Generado
+| Hueco | Qué muestra | Hecho a partir de | Tipo |
+|---|---|---|---|
+| Portada, fondo | Bucle de 6 a 10 s, sin sonido: la isla helada del cartel flotando, nieve cayendo, luces de fiesta latiendo en el hielo | `public/cartel/cartel.jpeg` | clip |
+| Portada, imagen fija | El primer fotograma del bucle, para móviles lentos y movimiento reducido | el propio bucle | imagen |
+| Fondos de sección | Texturas de hielo y nieve en la paleta del cartel, sin texto | `public/cartel/cartel.jpeg` | imagen |
+| Imagen para redes (Open Graph, 1200×630) | Composición del cartel en horizontal con fecha y lugar | `public/cartel/cartel.jpeg` | imagen |
+Caras: ninguna. Las fotos de los DJs se usan tal cual, de su presskit, con un tratamiento de color
+en CSS; no se generan caras. Cuenta: Higgsfield del usuario; la prueba ilimitada funciona solo a
+través del conector MCP de Higgsfield y caduca el 13 de diciembre de 2026 (el CLI local tiene 10
+créditos y queda fuera de la prueba).
+
+## Stack y entrega
+Stack: Astro + Tailwind CSS 4 + pnpm, igual que la web de la Tapa · Despliegue: Vercel (donde están
+las webs de la Tapa) · Dominio: propuesto winterfest.fiestadelatapanavares.es, por confirmar
+Partes interactivas: ninguna más allá de la cuenta atrás y el enlace a Fourvenues.
+
+## Legal
+Decisión del usuario: sin textos legales, es una landing rápida para el evento. La web no tiene
+formulario y no recoge datos: la compra ocurre en Fourvenues. Proveedores con datos de visitantes:
+ninguno previsto (sin analítica).
+
+## Lead
+awwwards — fila 1.4 de la tabla: el tipo es un lanzamiento o campaña.
+
+## Modelos
+Nivel: Máximo (pregunta 5.6), con Fable en esfuerzo alto para el trabajo creativo · Sesión
+principal: la elige el usuario en la app.
+
+## Conflictos conocidos
+`awwwards` pide al menos una página interior además de la portada y el 404. El usuario quiere una
+sola página: se hace una página más el 404.
+
+## Puntos abiertos
+- Con qué otros planes compara el público el Winter Fest y por qué elegirlo (Vicente).
+- Cifra objetivo de entradas, si la hay (Vicente).
+- Dominio definitivo (Vicente; propuesta: winterfest.fiestadelatapanavares.es).
+- Generar los medios con el conector de Higgsfield antes del 13 de diciembre de 2026: hace falta una
+  sesión nueva para que cargue el conector.

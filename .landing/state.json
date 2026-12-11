@@ -1,0 +1,72 @@
+{
+  "kit": "1.5.0",
+  "mode": "locked",
+  "groups": [
+    "core",
+    "qa",
+    "lead-awwwards",
+    "iterate",
+    "motion",
+    "motion-upkeep",
+    "craft",
+    "higgsfield",
+    "marketing",
+    "git"
+  ],
+  "skills": [
+    "stop-slop",
+    "playwright-cli",
+    "grilling",
+    "grill-me",
+    "find-skills",
+    "jury",
+    "awwwards",
+    "impeccable",
+    "animate",
+    "choreograph",
+    "animation-performance",
+    "review-animations",
+    "emil-design-eng",
+    "mobile-native",
+    "improve-animations",
+    "find-animation-opportunities",
+    "remove-animations",
+    "prototype",
+    "learn-taste",
+    "ask-emil",
+    "animation-vocabulary",
+    "apple-design",
+    "higgsfield-generate",
+    "higgsfield-product-photoshoot",
+    "higgsfield-soul-id",
+    "higgsfield-brandkit",
+    "higgsfield-marketplace-cards",
+    "higgsfield-youtube-thumbnail",
+    "higgsfield-faceless-video"
+  ],
+  "libraries": {
+    "marketing": {
+      "path": ".claude/library/marketing",
+      "skills": 203
+    }
+  },
+  "sources": {
+    "hardikpandya/stop-slop": "8da1f030185bdfe8471220585162991eaeb970e9",
+    "microsoft/playwright-cli": "bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2",
+    "mattpocock/skills": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "vercel-labs/skills": "e097e34892e30a76539f93a228a84a321321c2f7",
+    "juliobsz/skills": "65131d38dc5206b7cac77464fe98b40137d1a5fc",
+    "emilkowalski/skills": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "higgsfield-ai/skills": "27000402070db19d958789d05b3b52b6f4718d7c",
+    "coreyhaines31/marketingskills": "68882ca594fc09dccb6385118df4b06ded66a26e",
+    "social-media-skills/skills": "f28cef2b7067ec64e79c9d85421c022c06659e03",
+    "anthropics/knowledge-work-plugins": "7c79abd1e3d642ae1c56c128d65c9e818d121c33"
+  },
+  "impeccable": "4.13.8",
+  "missing": [],
+  "installedAt": "2026-12-11T21:20:42.294Z",
+  "lead": "awwwards",
+  "detectorHook": false,
+  "language": "es",
+  "agentTier": "maximum"
+}

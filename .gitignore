@@ -1,0 +1,28 @@
+# Material en bruto (presskits de los DJs, unos 6 GB): la página usa copias optimizadas
+public/dj/
+**/__MACOSX/
+
+# Dependencias y builds
+node_modules/
+dist/
+.astro/
+
+# Skills de terceros y biblioteca: se reinstalan con /landing-init update
+.claude/skills/*
+!.claude/skills/landing-init/
+.claude/library/
+
+# Herramientas del kit
+.impeccable/config.local.json
+.taste-skill/chrome-*
+shots/
+.shots/
+.jury/
+.playwright-cli/
+.landing/referencias/
+*.blend1
+
+# Local
+.env*
+.claude/settings.local.json
+.DS_Store

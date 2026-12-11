@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "note": "Every skill the landing agent can install, in groups. `mode` says how a group is chosen: always (every project), lead (exactly one of the lead-* groups), default-on (installed unless the user opts out), ask (installed only when an interview answer calls for it), off (never installed unless the user names it). The commit each source is installed at is in skills.lock.json, rewritten by `landing.mjs lock` or `release`. A group's `library` is not installed as skills: `paths` of each part are fetched with git at the locked commit into .claude/library/<folder>/<into>/, minus `exclude` (`*` is one path segment), with any CLAUDE.md or AGENTS.md saved as plugin-guide.md, and an INDEX.md is written from the SKILL.md files that landed. Only that group's agent reads it.",
+  "groups": {
+    "core": {
+      "mode": "always",
+      "why": "Copy clean-up, browser QA and the interview format; needed on every landing.",
+      "skills": [
+        { "name": "stop-slop", "source": "hardikpandya/stop-slop" },
+        { "name": "playwright-cli", "source": "microsoft/playwright-cli" },
+        { "name": "grilling", "source": "mattpocock/skills" },
+        { "name": "grill-me", "source": "mattpocock/skills" },
+        { "name": "find-skills", "source": "vercel-labs/skills" }
+      ]
+    },
+    "lead-taste": {
+      "mode": "lead",
+      "why": "Lead builder for a sober company site: place, service, product, software, hardware, game.",
+      "skills": [{ "name": "design-taste-frontend", "source": "Leonxlnx/taste-skill" }]
+    },
+    "lead-awwwards": {
+      "mode": "lead",
+      "why": "Lead builder for a site that must impress: portfolio, studio, launch, immersive or scroll-driven pages.",
+      "skills": [{ "name": "awwwards", "source": "juliobsz/skills" }]
+    },
+    "qa": {
+      "mode": "always",
+      "why": "Blind scoring of the built site from screenshots and measurements.",
+      "skills": [{ "name": "jury", "source": "juliobsz/skills" }]
+    },
+    "iterate": {
+      "mode": "default-on",
+      "why": "Impeccable, for iterating on a first version when the user asks for it by name.",
+      "skills": [{ "name": "impeccable", "installer": "impeccable" }]
+    },
+    "motion": {
+      "mode": "default-on",
+      "why": "Building and reviewing web motion, and the phone fixes every landing needs.",
+      "skills": [
+        { "name": "animate", "source": "emilkowalski/skills" },
+        { "name": "choreograph", "source": "emilkowalski/skills" },
+        { "name": "animation-performance", "source": "emilkowalski/skills" },
+        { "name": "review-animations", "source": "emilkowalski/skills" },
+        { "name": "emil-design-eng", "source": "emilkowalski/skills" },
+        { "name": "mobile-native", "source": "emilkowalski/skills" }
+      ]
+    },
+    "motion-upkeep": {
+      "mode": "default-on",
+      "why": "Audits of motion on a page that already exists: bad, missing or too much.",
+      "skills": [
+        { "name": "improve-animations", "source": "emilkowalski/skills" },
+        { "name": "find-animation-opportunities", "source": "emilkowalski/skills" },
+        { "name": "remove-animations", "source": "emilkowalski/skills" }
+      ]
+    },
+    "craft": {
+      "mode": "default-on",
+      "why": "Variant picking, turning corrections into rules, and reference knowledge.",
+      "skills": [
+        { "name": "prototype", "source": "emilkowalski/skills" },
+        { "name": "learn-taste", "source": "emilkowalski/skills" },
+        { "name": "ask-emil", "source": "emilkowalski/skills" },
+        { "name": "animation-vocabulary", "source": "emilkowalski/skills" },
+        { "name": "apple-design", "source": "emilkowalski/skills" }
+      ]
+    },
+    "components": {
+      "mode": "ask",
+      "why": "Interactive widgets beyond a static page: toasts, drawers, sheets, drag, data-driven UI.",
+      "skills": [
+        { "name": "pick-ui-library", "source": "emilkowalski/skills" },
+        { "name": "ask-sonner", "source": "emilkowalski/skills" },
+        { "name": "gestures", "source": "emilkowalski/skills" },
+        { "name": "break-ui", "source": "emilkowalski/skills" }
+      ]
+    },
+    "figure": {
+      "mode": "ask",
+      "why": "One interactive isometric figure that explains how the product works.",
+      "skills": [{ "name": "anatomy", "source": "wheresryan22/anatomy" }]
+    },
+    "scroll-video": {
+      "mode": "ask",
+      "why": "Frame-by-frame animation driven by scroll, pointer or drag, from generated or existing footage.",
+      "requires": ["python>=3.10", "ffmpeg", "ffprobe"],
+      "skills": [{ "name": "oil-motion", "source": "oil-oil/oil-motion" }]
+    },
+    "scroll-world": {
+      "mode": "ask",
+      "why": "A scroll-scrubbed flight through a world generated with AI: scene stills and a seamless camera chain, on the user's paid Higgsfield and Monid accounts. No Blender.",
+      "requires": ["python>=3", "ffmpeg", "ffprobe", "higgsfield"],
+      "skills": [{ "name": "scroll-world", "source": "oso95/scroll-world" }]
+    },
+    "video": {
+      "mode": "ask",
+      "why": "Producing a rendered video for the page: hero loop, launch film, explainer.",
+      "skills": [
+        { "name": "hyperframes", "source": "heygen-com/hyperframes" },
+        { "name": "hyperframes-cli", "source": "heygen-com/hyperframes" },
+        { "name": "hyperframes-registry", "source": "heygen-com/hyperframes" },
+        { "name": "media-use", "source": "heygen-com/hyperframes" }
+      ]
+    },
+    "higgsfield": {
+      "mode": "ask",
+      "why": "Generation with the user's Higgsfield account: images and clips for the page, advice and assets for the brand, and, case by case, marketplace cards, video covers and a narrated film. Spends the user's credits.",
+      "requires": ["higgsfield", "python>=3"],
+      "skills": [
+        { "name": "higgsfield-generate", "source": "higgsfield-ai/skills" },
+        { "name": "higgsfield-product-photoshoot", "source": "higgsfield-ai/skills" },
+        { "name": "higgsfield-soul-id", "source": "higgsfield-ai/skills" },
+        { "name": "higgsfield-brandkit", "source": "higgsfield-ai/skills" },
+        { "name": "higgsfield-marketplace-cards", "source": "higgsfield-ai/skills" },
+        { "name": "higgsfield-youtube-thumbnail", "source": "higgsfield-ai/skills" },
+        { "name": "higgsfield-faceless-video", "source": "higgsfield-ai/skills" }
+      ]
+    },
+    "video-sources": {
+      "mode": "ask",
+      "why": "Starting a video from something that exists: a Figma file, a reference video, a house style, Remotion code, or a live deck.",
+      "skills": [
+        { "name": "figma", "source": "heygen-com/hyperframes" },
+        { "name": "reverse-any-video", "source": "heygen-com/hyperframes" },
+        { "name": "style-sampling", "source": "heygen-com/hyperframes" },
+        { "name": "remotion-to-hyperframes", "source": "heygen-com/hyperframes" },
+        { "name": "slideshow", "source": "heygen-com/hyperframes" }
+      ]
+    },
+    "3d": {
+      "mode": "ask",
+      "why": "A 3D model made in Blender: rendered pictures of it, or a live object in the page. One Blender pipeline that runs headless, and the handoff to Three.js.",
+      "requires": ["blender>=5.2"],
+      "skills": [
+        { "name": "blender-core", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-scene-setup", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-hardsurface-modeling", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-sculpting", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-retopology-uv", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-pbr-materials", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-texturing", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-texture-baking", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-geometry-nodes", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-character-rigging", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-facial-shapekeys", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-animation", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-clothing", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-hair-grooming", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-game-optimization", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-export-pipelines", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-rendering", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-lighting-lookdev", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-stylized-npr", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-environment-kits", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-video-editing", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-simulation", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-time-of-day", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-weather-fx", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-addon-development", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-pipeline-automation", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-asset-qa", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-workflow-recipes", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-to-web", "source": "cth9191/blender-to-web" }
+      ]
+    },
+    "3d-direction": {
+      "mode": "ask",
+      "why": "Look and camera guides for Blender work: they say what to aim for and never run Blender. Only with the 3d group.",
+      "skills": [
+        { "name": "camera-cinematography", "source": "arjun988/blender-skills" },
+        { "name": "compositing", "source": "arjun988/blender-skills" },
+        { "name": "vfx-fx", "source": "arjun988/blender-skills" },
+        { "name": "archviz", "source": "arjun988/blender-skills" },
+        { "name": "minimalist-style", "source": "arjun988/blender-skills" },
+        { "name": "realistic-style", "source": "arjun988/blender-skills" },
+        { "name": "stylized-style", "source": "arjun988/blender-skills" },
+        { "name": "isometric-style", "source": "arjun988/blender-skills" },
+        { "name": "brutalist-mood", "source": "arjun988/blender-skills" },
+        { "name": "neon-retrofuturism", "source": "arjun988/blender-skills" },
+        { "name": "frutiger-aero-style", "source": "arjun988/blender-skills" }
+      ]
+    },
+    "3d-styles": {
+      "mode": "ask",
+      "why": "The rest of the art-style, mood and world guides for Blender work: anime, pixel art, noir, horror, fantasy and the like. Guides only; they never run Blender. Only with the 3d group.",
+      "skills": [
+        { "name": "analog-found-footage-horror", "source": "arjun988/blender-skills" },
+        { "name": "anime-style", "source": "arjun988/blender-skills" },
+        { "name": "apocalypse-worlds", "source": "arjun988/blender-skills" },
+        { "name": "biome-worlds", "source": "arjun988/blender-skills" },
+        { "name": "body-horror-style", "source": "arjun988/blender-skills" },
+        { "name": "cartoon-style", "source": "arjun988/blender-skills" },
+        { "name": "chibi-style", "source": "arjun988/blender-skills" },
+        { "name": "comic-book-style", "source": "arjun988/blender-skills" },
+        { "name": "cosmic-eldritch-horror", "source": "arjun988/blender-skills" },
+        { "name": "cozy-wholesome-mood", "source": "arjun988/blender-skills" },
+        { "name": "dark-gritty-mood", "source": "arjun988/blender-skills" },
+        { "name": "dream-surreal-mood", "source": "arjun988/blender-skills" },
+        { "name": "dream-weirdcore-style", "source": "arjun988/blender-skills" },
+        { "name": "fantasy-worlds", "source": "arjun988/blender-skills" },
+        { "name": "folk-horror-style", "source": "arjun988/blender-skills" },
+        { "name": "hand-painted-style", "source": "arjun988/blender-skills" },
+        { "name": "hd-2d-style", "source": "arjun988/blender-skills" },
+        { "name": "historical-worlds", "source": "arjun988/blender-skills" },
+        { "name": "horror-style", "source": "arjun988/blender-skills" },
+        { "name": "indie-horror-aesthetics", "source": "arjun988/blender-skills" },
+        { "name": "liminal-space-style", "source": "arjun988/blender-skills" },
+        { "name": "lowpoly-style", "source": "arjun988/blender-skills" },
+        { "name": "manga-style", "source": "arjun988/blender-skills" },
+        { "name": "mascot-puppet-horror", "source": "arjun988/blender-skills" },
+        { "name": "noir-style", "source": "arjun988/blender-skills" },
+        { "name": "painterly-style", "source": "arjun988/blender-skills" },
+        { "name": "pixel-art-style", "source": "arjun988/blender-skills" },
+        { "name": "psx-horror-style", "source": "arjun988/blender-skills" },
+        { "name": "retro-16bit-style", "source": "arjun988/blender-skills" },
+        { "name": "retro-8bit-style", "source": "arjun988/blender-skills" },
+        { "name": "sci-fi-punk-worlds", "source": "arjun988/blender-skills" },
+        { "name": "stop-motion-craft-style", "source": "arjun988/blender-skills" },
+        { "name": "vector-style", "source": "arjun988/blender-skills" },
+        { "name": "visual-console-eras", "source": "arjun988/blender-skills" },
+        { "name": "voxel-style", "source": "arjun988/blender-skills" }
+      ]
+    },
+    "marketing": {
+      "mode": "default-on",
+      "why": "María, the landing-marketing agent: positioning, conversion, SEO, analytics and launch. Its skills are a private library only that agent reads, so none of them competes with the lead.",
+      "skills": [],
+      "library": {
+        "folder": "marketing",
+        "parts": [
+          {
+            "source": "coreyhaines31/marketingskills",
+            "into": "marketingskills",
+            "paths": ["LICENSE", "skills", "tools/REGISTRY.md", "tools/integrations"],
+            "exclude": ["skills/*/evals"]
+          },
+          {
+            "source": "social-media-skills/skills",
+            "into": "social-media-skills",
+            "paths": ["LICENSE", "skills", "tools/REGISTRY.md", "tools/integrations"],
+            "exclude": ["skills/*/evals"]
+          },
+          {
+            "source": "anthropics/knowledge-work-plugins",
+            "into": "knowledge-work-plugins",
+            "paths": ["LICENSE", "marketing/LICENSE", "marketing/CONNECTORS.md", "marketing/skills", "sales/LICENSE", "sales/CONNECTORS.md", "sales/skills"]
+          }
+        ]
+      }
+    },
+    "legal": {
+      "mode": "default-on",
+      "why": "Laura, the landing-legal agent: legal notice, privacy and cookies, consent on the form, claims on the page, licences of fonts, photographs and code, provider terms. Its skills are a private library only that agent reads.",
+      "skills": [],
+      "library": {
+        "folder": "legal",
+        "parts": [
+          {
+            "source": "anthropics/claude-for-legal",
+            "into": "claude-for-legal",
+            "paths": [
+              "LICENSE",
+              "privacy-legal/CLAUDE.md",
+              "privacy-legal/references",
+              "privacy-legal/skills/use-case-triage",
+              "privacy-legal/skills/pia-generation",
+              "privacy-legal/skills/dpa-review",
+              "privacy-legal/skills/dsar-response",
+              "privacy-legal/skills/reg-gap-analysis",
+              "privacy-legal/skills/policy-monitor",
+              "product-legal/CLAUDE.md",
+              "product-legal/references",
+              "product-legal/skills/is-this-a-problem",
+              "product-legal/skills/feature-risk-assessment",
+              "product-legal/skills/launch-review",
+              "product-legal/skills/marketing-claims-review",
+              "ip-legal/CLAUDE.md",
+              "ip-legal/skills/clearance",
+              "ip-legal/skills/oss-review",
+              "ip-legal/skills/infringement-triage",
+              "ip-legal/skills/cease-desist",
+              "ip-legal/skills/takedown",
+              "ip-legal/skills/ip-clause-review",
+              "commercial-legal/CLAUDE.md",
+              "commercial-legal/skills/vendor-agreement-review",
+              "commercial-legal/skills/saas-msa-review",
+              "ai-governance-legal/CLAUDE.md",
+              "ai-governance-legal/references",
+              "ai-governance-legal/skills/use-case-triage",
+              "ai-governance-legal/skills/vendor-ai-review"
+            ]
+          },
+          {
+            "source": "anthropics/knowledge-work-plugins",
+            "into": "knowledge-work-plugins",
+            "paths": [
+              "LICENSE",
+              "legal/LICENSE",
+              "legal/skills/compliance-check",
+              "legal/skills/legal-risk-assessment",
+              "legal/skills/review-contract",
+              "legal/skills/vendor-check"
+            ]
+          },
+          {
+            "source": "dietrichgebert/ponytail",
+            "into": "ponytail",
+            "paths": ["LICENSE", "skills/ponytail"]
+          }
+        ]
+      }
+    },
+    "git": {
+      "mode": "default-on",
+      "why": "Gema, the landing-git agent, runs every git and pull request operation that changes state; Gloria, landing-conflictos, resolves merge conflicts and hands back to Gema. Agents only: no skills.",
+      "skills": []
+    },
+    "native": {
+      "mode": "off",
+      "why": "Swift and React Native. Not landing work; installed only if the user names them.",
+      "skills": [
+        { "name": "write-swift", "source": "emilkowalski/skills" },
+        { "name": "animate-expo", "source": "emilkowalski/skills" }
+      ]
+    }
+  }
+}
