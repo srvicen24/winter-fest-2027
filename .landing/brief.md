@@ -50,15 +50,15 @@ Evitar: nada indicado.
 | Qué | Dónde | Estado |
 |---|---|---|
 | Cartel oficial (IA), 1122×1402 | `public/cartel/cartel.jpeg` | aportado |
-| Presskit Javi Boss: fotos de sesión, retratos, logo "Bossland", logotipo con letras, visuales de pantalla en vídeo | `public/dj/javi-boss/preskit/` y `public/dj/preskit.zip` | aportado (fotos de hasta 24 MB, sin optimizar) |
-| Fotos de Rosee M | `public/dj/rosee/` | aportado |
-| Presskit Dany BPM | `public/dj/Dany BPM Press Kit.zip` (3 GB) | aportado, sin descomprimir |
-| Presskit Di Carlo | `public/dj/PRESSKIT Di Carlo.zip` | aportado, sin descomprimir |
+| Presskit Javi Boss: fotos de sesión, retratos, logo "Bossland", logotipo con letras, visuales de pantalla en vídeo | `material/dj/javi-boss/preskit/` | aportado; foto optimizada en `src/assets/dj/javi-boss.jpg` |
+| Fotos de Rosee M | `material/dj/rosee/` | aportado; foto optimizada en `src/assets/dj/rosee-m.jpg` |
+| Presskit Dany BPM | `material/dj/Dany BPM Press Kit/` | aportado; foto optimizada en `src/assets/dj/dany-bpm.jpg` |
+| Presskit Di Carlo | `material/dj/PRESSKIT Di Carlo/` | aportado; foto optimizada en `src/assets/dj/di-carlo.jpg` |
 | Fotos del resto del line-up (Sergio Sánchez, Gaby Reales, Francis Alarte, DJ Requena, Jota, Saydun, DJ Llamas) | — | no hay; van solo con su nombre |
 | Fotos de la carpa o de fiestas anteriores | — | no hay (es la primera edición) |
 | Bucle de vídeo de portada, imagen fija, fondos e imagen para redes | — | se generan (ver "Generado") |
 
-El material de `public/dj/` pesa unos 6 GB y no se versiona: la página usa copias optimizadas.
+El material de `material/dj/` pesa unos 6 GB y no se versiona: la página usa copias optimizadas.
 
 ## Datos que se pueden publicar
 - Navares Winter Fest, primera edición.

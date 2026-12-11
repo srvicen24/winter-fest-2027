@@ -52,7 +52,7 @@ la que existe la página: **comprar la entrada en Fourvenues**.
   del lead ni sus checks.
 - **En la página no se afirma nada que no esté en "Datos que se pueden publicar" del brief.**
 - **Nunca edites archivos dentro de `.claude/skills/`.**
-- **`public/dj/` no se versiona** (unos 6 GB de presskits): la página usa copias optimizadas.
+- **`material/dj/` no se versiona** (unos 6 GB de presskits): la página usa copias optimizadas.
 
 Comandos, todos atajos opcionales al mismo flujo: `/landing-next`, `/landing-build`,
 `/landing-qa`, `/landing-iterate`, `/landing-referencias`, `/landing-media`.

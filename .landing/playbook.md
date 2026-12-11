@@ -40,7 +40,7 @@ hielo y la imagen para redes, a partir de `public/cartel/cartel.jpeg`. No hay pr
 `higgsfield-product-photoshoot` y `higgsfield-soul-id` no tienen trabajo aquí. `higgsfield-brandkit`
 no se usa: la identidad es el cartel. Los archivos van a `src/assets/generated/` (o `public/video/`
 para el vídeo) y se apuntan en el brief como "generado"; los coloca `awwwards`. Las fotos de los DJs
-se copian optimizadas desde `public/dj/` a `src/assets/dj/`; los originales no se versionan.
+se copian optimizadas desde `material/dj/` a `src/assets/dj/` (`pnpm fotos`); los originales no se versionan.
 
 **QA.** 1) `shoot.mjs --crawl --nav` y `audit.mjs` de `awwwards` sobre el build de producción
 (`pnpm build` y `node .claude/skills/awwwards/scripts/serve.mjs dist --port 4400`), dos pasadas

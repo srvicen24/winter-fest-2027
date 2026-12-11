@@ -16,8 +16,8 @@ https://www.fourvenues.com/fiestas-de-navares/HVQO. Escribe Brief, Concept y Sys
 Stack: Astro + Tailwind CSS 4 + pnpm, con GSAP y Lenis; OGL solo para la capa de nieve.
 
 Material: cartel en `public/cartel/cartel.jpeg`; fotos de Javi Boss en
-`public/dj/javi-boss/preskit/`; fotos de Rosee M en `public/dj/rosee/`; presskits de Dany BPM y Di
-Carlo en zip en `public/dj/` (descomprimir fuera del repo y copiar optimizado lo que se use a
+`material/dj/javi-boss/preskit/`; fotos de Rosee M en `material/dj/rosee/`; presskits de Dany BPM y Di
+Carlo en zip en `material/dj/` (descomprimir fuera del repo y copiar optimizado lo que se use a
 `src/assets/dj/`). El resto del line-up va solo con su nombre.
 El bucle de vídeo de la portada, su imagen fija, los fondos de hielo y la imagen para redes se
 producen con `/landing-media` y se colocan en la portada, en los fondos de sección y en las
