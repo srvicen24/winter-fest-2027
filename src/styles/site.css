@@ -166,9 +166,17 @@
 .enlace:active .enlace__flecha--abajo { translate: 0 5px; }
 .enlace:active .enlace__flecha--fuera { translate: 4px -4px; }
 
-/* ---------- Cabecera ---------- */
+/* ---------- Cabecera ----------
+   Una regla: la cabecera nunca queda encima del contenido sin un fondo suyo. Las clases las pone
+   src/motion/ui.ts en <html>.
+   - Arriba del todo es transparente: la portada le deja la franja de arriba libre.
+   - Al bajar, la marca y el menú se apartan (cabecera-fuera).
+   - Al subir vuelven sobre una banda de ground con filete (cabecera-fondo), así que se leen igual
+     sobre la noche, sobre la niebla clara del deshielo y sobre el cian de las horas.
+   - Con el teclado vuelven siempre: el foco nunca cae en algo que no se ve.
+   Sin JS no hay ninguna de las dos clases y la cabecera sube con la página (position: absolute). */
 .cabecera__izq {
-  position: fixed;
+  position: absolute;
   z-index: var(--z-header);
   top: 0;
   left: 0;
@@ -176,17 +184,47 @@
   align-items: center;
   gap: clamp(1rem, 2.4vw, 2.5rem);
   padding: clamp(8px, 1.2vw, 16px) var(--gutter);
-  color: #fff;
-  mix-blend-mode: difference; /* legible sobre la noche y sobre la niebla */
+  transition: translate 0.6s var(--ease-out);
 }
+html.js .cabecera__izq { position: fixed; }
+/* La banda: de lado a lado y del alto de la cabecera, detrás de la marca y el menú. */
+.cabecera__izq::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 100vw;
+  background: var(--c-bg);
+  box-shadow: inset 0 -1px 0 var(--c-line);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-soft);
+}
+html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
+/* Se va más deprisa de lo que vuelve, como la barra del móvil. La banda espera a que la cabecera
+   haya salido: al dejar la portada no llega a verse. */
+html.cabecera-fuera .cabecera__izq:not(:has(:focus-visible)) { translate: 0 -110%; transition-duration: 0.45s; }
+html.cabecera-fuera .cabecera__izq:not(:has(:focus-visible))::before { transition-delay: 0.45s; }
+
+/* La píldora de compra del escritorio (en el móvil ese papel es de la barra de abajo). Es opaca y
+   fuera de la franja de arriba lleva un cerco de ground, para que no se funda con lo que pasa por
+   debajo. En la portada se aparta mientras ya hay un botón de compra de la página en pantalla (el
+   de la portada o la píldora gigante de Entradas): nunca se ven dos, ni uno encima de otro. */
 .cabecera__der {
-  position: fixed;
+  position: absolute;
   z-index: var(--z-header);
   top: clamp(8px, 1.2vw, 16px);
   right: var(--gutter);
   display: none;
+  transition: translate 0.6s var(--ease-out);
 }
+html.js .cabecera__der { position: fixed; }
+.cabecera__der .pill { transition: scale 0.25s var(--ease-soft), box-shadow 0.3s var(--ease-soft); }
+html.cabecera-fondo .cabecera__der .pill { box-shadow: 0 0 0 6px var(--c-bg); }
 @media (min-width: 768px) { .cabecera__der { display: block; } }
+/* Empieza apartada antes del primer pintado, sin esperar al script, que la trae con `compra-fija`
+   y mientras está fuera la deja inerte (no recibe el foco: lo recibe el botón de la página). */
+html.js .cabecera--inicio .cabecera__der { translate: 0 -220%; transition-duration: 0.45s; }
+html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transition-duration: 0.6s; }
 .marca {
   display: inline-flex;
   align-items: center;

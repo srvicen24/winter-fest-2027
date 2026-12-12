@@ -125,6 +125,13 @@ Móvil: barra fija en píldora abajo con "faltan N días" y "Comprar entradas" (
 resuelta en móvil, que allí falla). Desaparece cuando la sección Entradas está en pantalla.
 404: una esquirla sola flotando; "Esta página se ha derretido" y vuelta al inicio.
 ```
+**Cabecera (2026-12-12).** Nunca queda encima del contenido sin un fondo suyo. Arriba del todo es
+transparente; al bajar, la marca y el menú se apartan; al subir vuelven sobre una banda de `ground`
+con filete `line` (no se usa `mix-blend-mode: difference`: sobre el velo `frost` y sobre el cian da
+un contraste pobre). Con movimiento reducido hace lo mismo sin deslizarse. La píldora de compra del
+escritorio se queda al bajar y al subir, con un cerco de `ground`, y solo se aparta mientras hay un
+botón de compra de la página en pantalla (el de la portada o la píldora gigante): en el móvil ese
+papel es de la barra de abajo.
 Fotos de los DJs: un único tratamiento (duotono `ground`→`frost` en CSS, esquina cortada); en
 móvil, miniatura en línea junto al nombre, sin depender del hover.
 

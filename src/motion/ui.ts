@@ -1,9 +1,9 @@
-// Comportamiento de la página que no es el concepto: cuenta atrás, barra del móvil,
+// Comportamiento de la página que no es el concepto: cuenta atrás, cabecera, barra del móvil,
 // la foto activa del line-up, el estirado de los nombres y el bucle de la portada.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { countdown } from '../data/site';
-import { ease, isTouch, onPage, prefersReducedMotion } from '../engine';
+import { ease, isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,6 +31,48 @@ function barraMovil() {
     onLeaveBack: () => set(false),
   });
   return () => { st.kill(); document.documentElement.classList.remove('en-entradas'); };
+}
+
+// La cabecera nunca queda encima del contenido sin un fondo suyo (patterns.md de awwwards, "Frame
+// that steps aside"; estilos en site.css). Arriba del todo es transparente; al bajar, la marca y
+// el menú se apartan; al subir vuelven sobre su banda. Va con el scroll del motor (Lenis, o el
+// nativo con movimiento reducido), sin listener propio.
+const CABECERA_ARRIBA = 16; // px: la franja que la portada deja libre bajo la cabecera
+function cabecera() {
+  if (!document.querySelector('[data-cabecera]')) return;
+  const root = document.documentElement.classList;
+  let last = Math.max(0, window.scrollY);
+  let fondo = last > CABECERA_ARRIBA;
+  let fuera = false;
+  root.toggle('cabecera-fondo', fondo); // al cargar a media página (recarga, ancla): a la vista y con banda
+  const off = onScroll(({ y, progress }) => {
+    const lejos = y > CABECERA_ARRIBA;
+    if (lejos !== fondo) { fondo = lejos; root.toggle('cabecera-fondo', fondo); }
+    if (!lejos) { // arriba del todo siempre está, y sin banda
+      if (fuera) { fuera = false; root.remove('cabecera-fuera'); }
+      last = y;
+      return;
+    }
+    if (Math.abs(y - last) < 4) return; // un temblor del dedo no cuenta
+    const baja = y > last;
+    last = y;
+    if (!baja && progress >= 1) return; // ni el rebote del final de la página en el móvil
+    if (baja !== fuera) { fuera = baja; root.toggle('cabecera-fuera', fuera); }
+  });
+  // La píldora fija de compra (escritorio) solo está cuando no hay en pantalla ningún botón de
+  // compra de la página: el de la portada o la píldora gigante de Entradas. Fuera, queda inerte.
+  const fija = document.querySelector<HTMLElement>('.cabecera--inicio .cabecera__der');
+  const enPagina = gsap.utils.toArray<HTMLElement>('[data-compra-en-pagina]');
+  if (!fija || !enPagina.length) return () => { off(); root.remove('cabecera-fondo', 'cabecera-fuera'); };
+  let sts: ScrollTrigger[] = [];
+  const sync = () => {
+    const libre = !sts.some((st) => st.isActive);
+    root.toggle('compra-fija', libre);
+    fija.inert = !libre;
+  };
+  fija.inert = true;
+  sts = enPagina.map((el) => ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: sync, onRefresh: sync }));
+  return () => { off(); sts.forEach((st) => st.kill()); fija.inert = false; root.remove('cabecera-fondo', 'cabecera-fuera', 'compra-fija'); };
 }
 
 const WAVE = [0, 0.06, 0.1, 0.13]; // segundos: huecos de 60, 40 y 30 ms
@@ -117,7 +159,7 @@ function bucle() {
 
 export function startUI() {
   onPage(({ intro }) => {
-    const cleanups = [cuentaAtras(), barraMovil(), lineup(), bucle()];
+    const cleanups = [cuentaAtras(), cabecera(), barraMovil(), lineup(), bucle()];
     // Entrada de la portada: la isla sube flotando 24 px mientras el rótulo entra por líneas.
     const isla = document.querySelector('[data-hero-isla]');
     if (isla && !prefersReducedMotion()) intro.add(gsap.from(isla, { y: 24, duration: 1.6, ease: ease.out }), 0);

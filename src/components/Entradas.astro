@@ -12,7 +12,7 @@ const fondo = fondos[1];
   <div class="rejilla">
     <h2 class="display entradas__titulo" id="entradas-titulo">{tickets.heading}</h2>
     <div class="entradas__boton">
-      <Pill class="pill--giga" href={site.buy.href} label={site.buy.label} />
+      <Pill class="pill--giga" href={site.buy.href} label={site.buy.label} data-compra-en-pagina />
     </div>
     <ul class="entradas__datos">
       {tickets.facts.map((fact) => <li>{fact}</li>)}
