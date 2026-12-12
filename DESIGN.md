@@ -61,11 +61,17 @@ dos pantallas y el resto de la página corre libre.
 | ink | `#EEF6FF` | texto, nieve |
 | muted | `#93AECD` | texto secundario (AA sobre ground: 8,1:1) |
 | line | `rgba(238,246,255,0.14)` | filetes y bordes de las esquirlas |
-| accent | `#4FD8FF` | el cian del "9" del cartel: solo fecha, hora y foco |
-| frost | `#CFE8FF` | botón principal (píldora), velo de niebla al salir de la portada |
+| accent | `#4FD8FF` | el cian del "9" del cartel: la luz de la fiesta. Fecha, hora, foco y lo que se enciende cuando algo cruje (la luz entre las esquirlas, el relleno de la píldora y los enlaces al señalarlos, el destello de las grietas) |
+| frost | `#CFE8FF` | botón principal (píldora) en reposo, jirones de niebla al salir de la portada |
 Justificación de un azul que podría parecer "gradiente de IA": viene del cartel, que es la
-identidad; no hay degradados morados ni manchas de luz. La niebla de la portada es un velo plano de
-`frost` que sube con el scroll (dirección tomada de Tomorrowland Winter, no copiada).
+identidad; no hay degradados morados ni manchas de luz.
+
+**Niebla (2026-12-12, pasada 2 de QA).** Ya no es una franja fija en lo alto del deshielo (en las
+capturas parecía un fallo de render). Son jirones sueltos de `frost`, con huecos entre ellos, que
+cruzan la pantalla de abajo arriba mientras se deja la portada y han salido antes de que el
+escenario quede fijo: la isla se presenta limpia. Los mueve el driver del deshielo (transform), con
+una deriva lateral lenta en reposo; con movimiento reducido no existen. Dirección tomada de
+Tomorrowland Winter, no copiada.
 
 ### Tipografía
 Una familia, dos personalidades: **Archivo** (Google, OFL, ejes de anchura 62 a 125 y peso).
@@ -84,14 +90,39 @@ normal (el día, la barra), ajustado (entradas y pie).
 
 ### Forma
 Una regla: **solo las píldoras son redondas** (botones y barra fija, 999px). Todo lo demás tiene
-arista viva de hielo: imágenes y bloques sin radio, con una esquina cortada en diagonal por clip-path.
+arista viva de hielo: imágenes y bloques sin radio, cortados por clip-path.
+
+**El deshielo fuera del escenario (2026-12-12, pasada 2 de QA).** El crítico entendía el deshielo
+solo en el 404; en la portada el hielo era decorado. El motivo de la esquirla baja a las secciones
+planas con cuatro gestos, todos con el mismo verbo, y el escenario sigue siendo el único momento
+firma:
+- Las fotos de los DJs son esquirlas: cuatro polígonos irregulares, uno por DJ, en vez de la
+  esquina cortada. El suelo del duotono sube un punto (`ground` con un 26 % de `muted`) para que el
+  canto se lea sobre la noche.
+- Entre sección y sección hay una grieta (trazo quebrado con ramas), no un filete: al entrar cruje
+  de izquierda a derecha encendida en `accent` y se enfría hasta quedar en una línea de hielo.
+- Las dos cifras que son de la fiesta están rotas: `19:30` (la hora a la que se rompe el hielo) y
+  el euro de `4 €`. La mitad desplazada es una copia sin texto para lectores de pantalla; `14:00`,
+  la hora de la Tapa, va entera.
+- La frase del escenario lo dice: "Sales de la Tapa y rompes el hielo en la Carpa Festera."
 
 ### Lenguaje de movimiento
 - Ease única: `expo.out` para lo que entra y `power2.inOut` para lo arrastrado por el scroll.
 - Crujido: 0,14 s; deslizamiento: 0,9 a 1,4 s; escalonado de 40 ms.
-- Hover de primarios: la píldora "cruje" (el texto se parte en dos mitades por clip-path, sube la de
-  arriba y entra la línea nueva) y se llena de `ink`. Utilidades (Instagram, web de la Tapa): subrayado
-  que se dibuja.
+- Hover de primarios (2026-12-12, pasada 2 de QA): la píldora es hielo (`frost`) y al señalarla se
+  inunda de `accent`, la luz de la fiesta, con un halo cian; el texto se parte en dos mitades por
+  clip-path, sube la de arriba y entra la línea nueva. Antes se llenaba de `ink` y el cambio de
+  `frost` a casi blanco no se veía. Texto `ground` sobre `accent`: 11,2:1.
+- El golpe seco es instantáneo: color, relleno y línea cambian en el mismo fotograma en que llega
+  el puntero, el foco o el dedo (el color nunca se anima); lo que se mueve es lo que viene después
+  y la vuelta, que se suelta despacio. Así el estado final del hover se ve aunque la pestaña no
+  esté pintando fotogramas.
+- Enlaces de texto: los que van dentro de la página llevan subrayado en reposo; al señalarlos,
+  texto y línea pasan a `accent`, la línea engorda al triple y la flecha da el golpe. Los del menú
+  no llevan línea en reposo: al señalarlos se encienden y la línea aparece de golpe.
+- Grietas y cifras rotas: crujen una vez al entrar en pantalla (clase puesta por ScrollTrigger;
+  el golpe es `translate` en 0,14 s y la suelta, `rotate` en 1,3 s). Con movimiento reducido o sin
+  JS ya están rotas y frías.
 - Entrada de la portada (`data-intro`): la nieve empieza, la isla sube flotando 24 px, y "WINTER FEST"
   entra por líneas con máscara.
 
@@ -125,15 +156,18 @@ Móvil: barra fija en píldora abajo con "faltan N días" y "Comprar entradas" (
 resuelta en móvil, que allí falla). Desaparece cuando la sección Entradas está en pantalla.
 404: una esquirla sola flotando; "Esta página se ha derretido" y vuelta al inicio.
 ```
-**Cabecera (2026-12-12).** Nunca queda encima del contenido sin un fondo suyo. Arriba del todo es
-transparente; al bajar, la marca y el menú se apartan; al subir vuelven sobre una banda de `ground`
-con filete `line` (no se usa `mix-blend-mode: difference`: sobre el velo `frost` y sobre el cian da
-un contraste pobre). Con movimiento reducido hace lo mismo sin deslizarse. La píldora de compra del
-escritorio se queda al bajar y al subir, con un cerco de `ground`, y solo se aparta mientras hay un
-botón de compra de la página en pantalla (el de la portada o la píldora gigante): en el móvil ese
-papel es de la barra de abajo.
-Fotos de los DJs: un único tratamiento (duotono `ground`→`frost` en CSS, esquina cortada); en
-móvil, miniatura en línea junto al nombre, sin depender del hover.
+**Cabecera (2026-12-12, pasada 2 de QA).** Dos estados y ninguno más. Arriba del todo es
+transparente. En cuanto la página se mueve es una barra: banda de `ground` con filete `line`, de
+lado a lado, con la marca, el menú y, en escritorio, la píldora de compra; se queda al bajar y al
+subir, también en el móvil y con movimiento reducido. (Antes la marca y el menú se apartaban al
+bajar y volvían al subir, y la píldora llevaba un cerco grueso de `ground`: el crítico contó
+demasiados estados.) La regla del lead de que la interfaz fija no choque con el contenido se cumple
+con el fondo propio: nada se lee a través de la barra. La píldora solo se aparta mientras hay un
+botón de compra de la página en pantalla (el de la portada o la píldora gigante): nunca dos. En el
+móvil la compra es de la barra de abajo: una caja opaca en píldora sobre un velo de `ground`, y
+cada sección termina con un hueco igual a la barra más 16 px.
+Fotos de los DJs: un único tratamiento (duotono en CSS, recorte en esquirla); en móvil, miniatura
+en línea junto al nombre, sin depender del hover.
 
 ### Prueba de genericidad
 Un modelo genérico haría: degradado azul con copos, portada centrada, tarjetas iguales por DJ y una

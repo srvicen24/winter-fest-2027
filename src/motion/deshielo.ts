@@ -1,7 +1,8 @@
 // EL DRIVER DEL CONCEPTO (awwwards patterns.md 1 y 2): una sola variable, el progreso del
 // scroll dentro del escenario fijo, mueve todo lo que cuenta el deshielo:
-//   las 7 esquirlas (se separan en capas), la luz cian que asoma por las grietas,
-//   el titular y la fecha que aparecen en el hueco, y la nieve (que lee `deshielo.open`).
+//   la niebla que cruza la pantalla al dejar la portada, las 7 esquirlas (se separan en capas),
+//   la luz cian que asoma por las grietas, el titular y la fecha que aparecen en el hueco, y la
+//   nieve (que lee `deshielo.open`).
 // El progreso se publica en `deshielo`, no en una variable CSS de <html>: nadie la leía y
 // escribirla en cada fotograma obligaba a recalcular los estilos de todo el documento.
 // El verbo es "crujir y soltarse": al cruzar el umbral hay un golpe seco de 0,14 s (por tiempo)
@@ -17,6 +18,7 @@ gsap.registerPlugin(ScrollTrigger);
 /** Estado público del deshielo: 0 isla entera, 1 abierta del todo. */
 export const deshielo = { open: 0, crack: 0 };
 
+const P_NIEBLA = 0.9; // tramo de la llegada de la sección en el que la niebla cruza la pantalla
 const P_CRACK = 0.2; // progreso del escenario donde cruje
 // Progreso donde las esquirlas llegan a su sitio. El resto es la pausa para leer: 0,4 pantallas.
 // (Con 0,7 eran 0,6 pantallas en las que el scroll solo movía la nieve.)
@@ -61,6 +63,8 @@ export function startDeshielo() {
     const luz = root.querySelector<HTMLElement>('[data-luz]')!;
     const texto = root.querySelector<HTMLElement>('[data-grieta]')!;
     const els = gsap.utils.toArray<HTMLElement>('[data-esquirla]', root);
+    const niebla = root.querySelector<HTMLElement>('[data-niebla]');
+    const capas = gsap.utils.toArray<HTMLElement>('[data-niebla-capa]', root);
 
     const shards: Shard[] = els.map((el, i) => ({
       dx: +el.dataset.dx!, dy: +el.dataset.dy!, z: +el.dataset.z!, rot: +el.dataset.rot!, ph: i * 1.7,
@@ -72,9 +76,12 @@ export function startDeshielo() {
     const islaY = gsap.quickSetter(isla, 'y', 'px') as (v: number) => void;
     const islaX = gsap.quickSetter(isla, 'x', 'px') as (v: number) => void;
     const textoY = gsap.quickSetter(texto, 'y', 'px') as (v: number) => void;
+    const nieblaY = niebla ? (gsap.quickSetter(niebla, 'yPercent') as (v: number) => void) : null;
+    const capaX = capas.map((el) => gsap.quickSetter(el, 'xPercent') as (v: number) => void);
 
-    const state = { p: 0, crack: 0 };
+    const state = { p: 0, crack: 0, llegada: 0 };
     let cracked = false;
+    let nieblaOn: boolean | null = null;
     let rotas: boolean | null = null;
     let A = 0, B = 0; // cuánto se abren en horizontal y en vertical, en px
     let lateral = 1; // en el móvil, las esquirlas de los lados salen de la pantalla para dejar sitio al texto
@@ -92,6 +99,21 @@ export function startDeshielo() {
       const c = state.crack;
       deshielo.open = open;
       deshielo.crack = c;
+
+      // La niebla sube desde abajo mientras la sección llega (llegada 0→1) y ha salido por
+      // arriba justo antes de que el escenario quede fijo: recorre dos pantallas en menos de una
+      // de scroll, así que adelanta a la página, y la isla queda limpia mucho antes del crujido.
+      // Sus dos capas derivan de lado en sentidos opuestos, también en reposo.
+      if (nieblaY) {
+        const f = clamp01(state.llegada / P_NIEBLA);
+        const on = f > 0 && f < 1 && state.p === 0;
+        if (on !== nieblaOn) { nieblaOn = on; gsap.set(niebla, { visibility: on ? 'visible' : 'hidden' }); }
+        if (on) {
+          nieblaY(100 - f * 200);
+          capaX[0]?.(Math.sin(idle.t * 0.16) * 5 - idle.x * 3);
+          capaX[1]?.(Math.cos(idle.t * 0.11) * -7 + idle.x * 5);
+        }
+      }
 
       // Entera hasta que cruje: una sola imagen, sin costuras entre trozos.
       const now = c > 0;
@@ -143,14 +165,27 @@ export function startDeshielo() {
       onRefresh: measure,
       onUpdate: (self) => { state.p = self.progress; checkCrack(); },
     });
+    // La llegada: de que la sección asoma por abajo a que el escenario queda fijo.
+    const llega = ScrollTrigger.create({
+      trigger: root,
+      start: 'top bottom',
+      end: 'top top',
+      onUpdate: (self) => { state.llegada = self.progress; },
+    });
     // El escenario se repinta en el reloj común solo mientras está en pantalla (reposo incluido).
     const live = ScrollTrigger.create({
       trigger: root,
       start: 'top bottom',
       end: 'bottom top',
-      onToggle: (self) => (self.isActive ? gsap.ticker.add(apply) : gsap.ticker.remove(apply)),
+      // Al salir se pinta una vez más con el estado final: si la página salta de golpe (un ancla,
+      // la tecla Fin), la niebla no se queda a medio cruzar encima de otra sección.
+      onToggle: (self) => {
+        if (self.isActive) gsap.ticker.add(apply);
+        else { gsap.ticker.remove(apply); apply(); }
+      },
     });
     state.p = st.progress;
+    state.llegada = llega.progress;
     if (state.p >= P_CRACK) { cracked = true; state.crack = 1; }
     apply();
     if (live.isActive) gsap.ticker.add(apply);
@@ -159,6 +194,7 @@ export function startDeshielo() {
       gsap.ticker.remove(apply);
       gsap.killTweensOf(state);
       st.kill();
+      llega.kill();
       live.kill();
     };
   });

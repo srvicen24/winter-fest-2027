@@ -7,7 +7,10 @@ export function setupMotion() {
   startIdle();
   startDeshielo();
   startUI();
-  // La nieve llega después del primer pintado: OGL se carga aparte y no frena la portada.
-  const later = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
-  later(() => { import('./nieve').then((m) => m.startNieve()); });
+  // La nieve llega cuando la portada ya ha cargado (evento load) y el hilo está libre: OGL se
+  // baja aparte y no le quita ancho de banda a la imagen de la portada, que es el LCP.
+  const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
+  const nieve = () => idle(() => { import('./nieve').then((m) => m.startNieve()); });
+  if (document.readyState === 'complete') nieve();
+  else addEventListener('load', nieve, { once: true });
 }

@@ -1,28 +1,27 @@
 ---
 // 1 Portada (Escena). Capas de fondo según lo que exista:
 //   bucle de vídeo (public/video) > imagen fija generada > la isla del cartel, quieta.
-import { Image, getImage } from 'astro:assets';
 import { site, countdown } from '../data/site';
-import { poster, video } from '../data/media';
+import { isla, video } from '../data/media';
+import { posterSources } from '../data/hero-img';
 import IslaImg from './IslaImg.astro';
 import Pill from './Pill.astro';
 
 const { hero } = site;
 const hasVideo = Boolean(video.wide || video.tall);
-const still = poster.wide ?? poster.tall;
+// La imagen fija sale de hero-img.ts, igual que su precarga (HeroPreload): mismos archivos.
+const still = await posterSources();
 const fullBleed = hasVideo || Boolean(still);
-// En el móvil la imagen fija vertical sustituye a la horizontal, ya optimizada.
-const tall = poster.tall && poster.wide ? await getImage({ src: poster.tall, width: 1080, format: 'webp' }) : null;
 ---
 <section class="hero" id="inicio" data-hero>
   <div class="hero__media">
     {still ? (
       <picture class="hero__poster">
-        {tall && <source media="(max-width: 767px)" srcset={tall.src} type="image/webp" />}
-        <Image src={still} alt={hero.islandAlt} widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
+        {still.tall && <source media="(max-width: 767px)" srcset={still.tall.srcset} sizes="100vw" type="image/webp" />}
+        <img src={still.wide.src} srcset={still.wide.srcset} sizes="100vw" width={still.wide.width} height={still.wide.height} alt={hero.islandAlt} loading="eager" fetchpriority="high" />
       </picture>
     ) : (
-      <div class="hero__isla" data-hero-isla>
+      <div class="hero__isla" data-hero-isla style={`--arh: ${(isla.height / isla.width).toFixed(5)}`}>
         <div data-flota>
           <IslaImg alt={hero.islandAlt} eager data-critical />
         </div>

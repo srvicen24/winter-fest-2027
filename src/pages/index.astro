@@ -9,6 +9,8 @@ import Barra from '../components/Barra.astro';
 import Entradas from '../components/Entradas.astro';
 import Pie from '../components/Pie.astro';
 import BarraMovil from '../components/BarraMovil.astro';
+import Grieta from '../components/Grieta.astro';
+import HeroPreload from '../components/HeroPreload.astro';
 import { site } from '../data/site';
 
 const { event, lineup } = site;
@@ -42,12 +44,16 @@ const jsonLd = {
 };
 ---
 <Base jsonLd={jsonLd}>
+  <HeroPreload slot="head" />
   <Cabecera slot="header" />
   <Portada />
   <Deshielo />
   <Lineup />
+  <Grieta />
   <Dia />
+  <Grieta variante="b" />
   <Barra />
+  <Grieta variante="c" />
   <Entradas />
   <Fragment slot="footer">
     <Pie />

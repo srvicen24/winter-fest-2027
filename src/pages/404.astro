@@ -4,11 +4,13 @@ import Base from '../layouts/Base.astro';
 import Cabecera from '../components/Cabecera.astro';
 import IslaImg from '../components/IslaImg.astro';
 import Pill from '../components/Pill.astro';
+import HeroPreload from '../components/HeroPreload.astro';
 import { site } from '../data/site';
 import { isla } from '../data/media';
 const { notFound } = site;
 ---
 <Base title={notFound.metaTitle} description={notFound.description} noindex>
+  <HeroPreload slot="head" soloIsla />
   <Cabecera slot="header" home={false} />
   <section class="derretida">
     <div class="derretida__esquirla">

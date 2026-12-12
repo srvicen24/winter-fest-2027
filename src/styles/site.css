@@ -43,8 +43,9 @@
 .seccion { position: relative; }
 
 /* ---------- Píldora (botón principal) ----------
-   Hover: la etiqueta cruje (se parte en dos mitades que se separan de golpe), sube,
-   entra la línea nueva y la píldora se llena de ink. */
+   Hover: la etiqueta cruje (se parte en dos mitades que se separan de golpe), sube, entra la
+   línea nueva y la píldora, que es hielo (frost), se llena de la luz de la fiesta (accent): el
+   mismo cian que asoma por las grietas de la isla. Texto ground sobre accent: 11,2:1. */
 .pill {
   position: relative;
   isolation: isolate;
@@ -73,7 +74,7 @@
   position: absolute;
   inset: -1px -18%;
   z-index: -1;
-  background: var(--c-fg);
+  background: var(--c-accent);
   clip-path: polygon(0 0, 0 0, -18% 100%, -18% 100%);
   transition: clip-path 0.55s var(--ease-out);
 }
@@ -101,16 +102,23 @@
 .pill:active { scale: 0.97; transition-duration: var(--crack); transition-timing-function: var(--ease-crack); }
 .pill--giga:active { scale: 0.985; }
 
+/* El golpe seco es instantáneo: en el mismo fotograma en que llega el puntero (o el foco, o el
+   dedo) la píldora ya es accent y tiene su halo, sin transición; lo que se anima es lo que viene
+   después (la etiqueta que cruje y sube) y la vuelta: al salir, el fondo vuelve a frost de golpe
+   y el relleno accent (::before) se retira en diagonal, despacio. */
 @media (hover: hover) and (pointer: fine) {
-  .pill:hover::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); }
+  .pill:hover { background-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent), 0 0 1.8em rgb(79 216 255 / 0.5); }
+  .pill:hover::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); transition-duration: 0s; }
   .pill:hover .pill__label::before { --jx: -0.22em; --jy: -150%; transition-delay: var(--crack), 0s; }
   .pill:hover .pill__label::after { --jx: 0.22em; --jy: -150%; transition-delay: calc(var(--crack) + 0.04s), 0s; }
   .pill:hover .pill__txt { translate: 0 0; transition-delay: calc(var(--crack) + 0.04s); }
 }
 /* El mismo crujido con el teclado y al pulsar: en el móvil no hay hover, así que el dedo es
    quien parte la etiqueta y llena la píldora. */
+.pill:focus-visible,
+.pill:active { background-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent), 0 0 1.8em rgb(79 216 255 / 0.5); }
 .pill:focus-visible::before,
-.pill:active::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); }
+.pill:active::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); transition-duration: 0s; }
 .pill:focus-visible .pill__label::before,
 .pill:active .pill__label::before { --jx: -0.22em; --jy: -150%; transition-delay: var(--crack), 0s; }
 .pill:focus-visible .pill__label::after,
@@ -139,42 +147,61 @@
 }
 .pill--giga .pill__label { padding-block: 0.06em; }
 
-/* ---------- Enlaces de utilidad: subrayado que se dibuja ---------- */
+/* ---------- Enlaces: subrayado que se dibuja; al señalarlos se encienden ----------
+   Una sola voz con la píldora: lo que se señala deja pasar la luz de la fiesta (accent). La línea
+   es un pseudo-elemento que se mueve con scale (antes era un degradado de fondo y axe no podía
+   medir el contraste del texto). `enlace--fijo` lleva la línea ya en reposo (regla del lead para
+   los enlaces dentro de texto): al señalarlo, texto y línea pasan a cian, la línea engorda y la
+   flecha da el golpe seco. */
 .enlace {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
   min-height: 44px;
   font-weight: 600;
-  background: linear-gradient(currentColor 0 0) left calc(50% + 0.75em) / 0% 1px no-repeat;
-  transition: background-size 0.45s var(--ease-out);
 }
-@media (hover: hover) and (pointer: fine) { .enlace:hover { background-size: 100% 1px; } }
-.enlace:focus-visible { background-size: 100% 1px; }
-.enlace--fijo { background-size: 100% 1px; }
-@media (hover: hover) and (pointer: fine) { .enlace--fijo:hover { background-size: 100% 2px; } }
+.enlace::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 0.75em);
+  height: 1px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: 0 100%;
+  transition: scale 0.45s var(--ease-out); /* la vuelta: la línea se suelta despacio */
+}
+.enlace--fijo::after { scale: 1 1; }
 .enlace__flecha { display: inline-block; transition: translate 0.35s var(--ease-soft); }
+/* El golpe seco: color y línea cambian en el mismo fotograma en que llega el puntero, sin
+   transición (el color nunca se anima); la flecha salta con el crujido (0,14 s). */
 @media (hover: hover) and (pointer: fine) {
+  .enlace:hover { color: var(--c-accent); }
+  .enlace:hover::after { scale: 1 1; transition-duration: 0s; }
+  .enlace--fijo:hover::after { scale: 1 3; }
+  .enlace:hover .enlace__flecha { transition-duration: var(--crack); transition-timing-function: var(--ease-crack); }
   .enlace:hover .enlace__flecha--abajo { translate: 0 5px; }
   .enlace:hover .enlace__flecha--fuera { translate: 4px -4px; }
 }
-/* Pulsar (dedo, ratón o teclado): la línea y la flecha responden con el golpe seco, sin esperar
-   a soltar. En el móvil es la única respuesta que da un enlace. */
-.enlace:active { background-size: 100% 1px; transition-duration: var(--crack); }
-.enlace--fijo:active { background-size: 100% 2px; }
+.enlace:focus-visible::after { scale: 1 1; transition-duration: 0s; }
+/* Pulsar (dedo, ratón o teclado): lo mismo, sin esperar a soltar. En el móvil es la única
+   respuesta que da un enlace. */
+.enlace:active { color: var(--c-accent); }
+.enlace:active::after { scale: 1 1; transition-duration: 0s; }
+.enlace--fijo:active::after { scale: 1 3; }
 .enlace:active .enlace__flecha { transition-duration: var(--crack); }
 .enlace:active .enlace__flecha--abajo { translate: 0 5px; }
 .enlace:active .enlace__flecha--fuera { translate: 4px -4px; }
 
 /* ---------- Cabecera ----------
-   Una regla: la cabecera nunca queda encima del contenido sin un fondo suyo. Las clases las pone
-   src/motion/ui.ts en <html>.
+   Dos estados y ninguno más. Las clases las pone src/motion/ui.ts en <html>.
    - Arriba del todo es transparente: la portada le deja la franja de arriba libre.
-   - Al bajar, la marca y el menú se apartan (cabecera-fuera).
-   - Al subir vuelven sobre una banda de ground con filete (cabecera-fondo), así que se leen igual
-     sobre la noche, sobre la niebla clara del deshielo y sobre el cian de las horas.
-   - Con el teclado vuelven siempre: el foco nunca cae en algo que no se ve.
-   Sin JS no hay ninguna de las dos clases y la cabecera sube con la página (position: absolute). */
+   - En cuanto la página se mueve (cabecera-fondo) es una barra: banda de ground con filete, de
+     lado a lado, con la marca, el menú y, en escritorio, la píldora de compra. Se queda ahí al
+     bajar y al subir, en el móvil también, y con movimiento reducido es la misma barra.
+   Sin JS no hay clase y la cabecera sube con la página (position: absolute). */
 .cabecera__izq {
   position: absolute;
   z-index: var(--z-header);
@@ -183,11 +210,11 @@
   display: flex;
   align-items: center;
   gap: clamp(1rem, 2.4vw, 2.5rem);
-  padding: clamp(8px, 1.2vw, 16px) var(--gutter);
-  transition: translate 0.6s var(--ease-out);
+  /* Con viewport-fit=cover, en horizontal la muesca del teléfono no tapa la marca ni el menú. */
+  padding: clamp(8px, 1.2vw, 16px) max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(8px, 1.2vw, 16px) max(var(--gutter), env(safe-area-inset-left, 0px));
 }
 html.js .cabecera__izq { position: fixed; }
-/* La banda: de lado a lado y del alto de la cabecera, detrás de la marca y el menú. */
+/* La banda: de lado a lado y del alto de la cabecera, detrás de la marca, el menú y la píldora. */
 .cabecera__izq::before {
   content: '';
   position: absolute;
@@ -200,14 +227,9 @@ html.js .cabecera__izq { position: fixed; }
   transition: opacity 0.3s var(--ease-soft);
 }
 html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
-/* Se va más deprisa de lo que vuelve, como la barra del móvil. La banda espera a que la cabecera
-   haya salido: al dejar la portada no llega a verse. */
-html.cabecera-fuera .cabecera__izq:not(:has(:focus-visible)) { translate: 0 -110%; transition-duration: 0.45s; }
-html.cabecera-fuera .cabecera__izq:not(:has(:focus-visible))::before { transition-delay: 0.45s; }
 
-/* La píldora de compra del escritorio (en el móvil ese papel es de la barra de abajo). Es opaca y
-   fuera de la franja de arriba lleva un cerco de ground, para que no se funda con lo que pasa por
-   debajo. En la portada se aparta mientras ya hay un botón de compra de la página en pantalla (el
+/* La píldora de compra del escritorio (en el móvil ese papel es de la barra de abajo). Va sobre
+   la banda, sin cerco. Se aparta mientras ya hay un botón de compra de la página en pantalla (el
    de la portada o la píldora gigante de Entradas): nunca se ven dos, ni uno encima de otro. */
 .cabecera__der {
   position: absolute;
@@ -218,8 +240,6 @@ html.cabecera-fuera .cabecera__izq:not(:has(:focus-visible))::before { transitio
   transition: translate 0.6s var(--ease-out);
 }
 html.js .cabecera__der { position: fixed; }
-.cabecera__der .pill { transition: scale 0.25s var(--ease-soft), box-shadow 0.3s var(--ease-soft); }
-html.cabecera-fondo .cabecera__der .pill { box-shadow: 0 0 0 6px var(--c-bg); }
 @media (min-width: 768px) { .cabecera__der { display: block; } }
 /* Empieza apartada antes del primer pintado, sin esperar al script, que la trae con `compra-fija`
    y mientras está fuera la deja inerte (no recibe el foco: lo recibe el botón de la página). */
@@ -237,11 +257,12 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
   text-transform: uppercase;
   white-space: nowrap;
 }
-.marca span { font-weight: 500; margin-left: 0.4em; letter-spacing: 0.18em; transition: translate var(--crack) var(--ease-crack); }
-/* La marca cruje: "NAVARES" se separa de un golpe seco, como una esquirla que se suelta. */
-@media (hover: hover) and (pointer: fine) { .marca:hover span { translate: 0.3em 0; } }
+.marca span { font-weight: 500; margin-left: 0.4em; letter-spacing: 0.18em; transition: translate 0.35s var(--ease-soft); }
+/* La marca cruje: "NAVARES" se separa de un golpe seco (instantáneo) y se enciende, como una
+   esquirla que se suelta; al salir vuelve despacio. */
+@media (hover: hover) and (pointer: fine) { .marca:hover span { translate: 0.3em 0; color: var(--c-accent); transition-duration: 0s; } }
 .marca:focus-visible span,
-.marca:active span { translate: 0.3em 0; }
+.marca:active span { translate: 0.3em 0; color: var(--c-accent); transition-duration: 0s; }
 .cabecera__nav { display: flex; gap: clamp(0.9rem, 1.8vw, 1.8rem); }
 .cabecera__nav a { font-size: var(--t-s); font-weight: 600; }
 @media (max-width: 767px) {
@@ -266,8 +287,10 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
   position: absolute;
   top: 8svh;
   /* Centrada con left, sin translate: GSAP mueve este elemento y fundiría el translate en su transform. */
-  left: calc(50% - min(146vw, 66svh) / 2);
-  width: min(146vw, 66svh);
+  left: calc(50% - var(--w) / 2);
+  /* El segundo tope cuenta con la proporción de la imagen: la isla no pasa de media pantalla. */
+  --w: min(146vw, 46svh / var(--arh, 0.44));
+  width: var(--w);
   max-width: none;
   /* En el móvil el rótulo monta sobre la base de la isla: se funde con la noche. */
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
@@ -328,7 +351,9 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
     align-items: end;
     padding-bottom: var(--gutter);
   }
-  .hero__isla { top: 7svh; left: auto; right: -5vw; width: min(76vw, 138svh); -webkit-mask-image: none; mask-image: none; }
+  /* El tercer tope deja libre la columna de datos (unos 21rem desde abajo) en pantallas anchas y
+     bajas: el texto atenuado nunca queda sobre la nieve clara de la isla. */
+  .hero__isla { top: 7svh; left: auto; right: -1vw; width: min(76vw, 138svh, (93svh - 21rem) / var(--arh, 0.44)); -webkit-mask-image: none; mask-image: none; }
   .hero__texto { grid-column: 1 / 9; grid-row: 2; }
   .hero__mega { font-size: clamp(7rem, 16.2vw, 17rem); }
   .hero__datos { grid-column: 9 / 13; grid-row: 2; padding-bottom: 0.4rem; }
@@ -342,17 +367,37 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
    Con movimiento: escenario pegado durante dos pantallas; las esquirlas las mueve
    src/motion/deshielo.ts. */
 .deshielo { position: relative; }
-/* La niebla solo existe con movimiento: sin él, entre la portada y la isla no hay nada que cruzar. */
+/* La niebla: un banco de frost que sube más deprisa que la página mientras se deja la portada y
+   ya ha pasado cuando la isla queda sola, antes del crujido. La mueve el driver del deshielo
+   (src/motion/deshielo.ts) con transform; aquí solo está su forma: un núcleo denso con el borde
+   irregular, no una franja lisa. Solo existe con movimiento: sin él no hay nada que cruzar. */
 .niebla {
   display: none;
-  position: absolute;
+  position: fixed;
   z-index: 3;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 70svh;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  overflow: clip;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(207 232 255 / 0) 0%, rgb(207 232 255 / 0.88) 46%, rgb(207 232 255 / 0.88) 54%, rgb(207 232 255 / 0) 100%);
+  visibility: hidden;
+}
+/* En el móvil las capas son mucho más anchas que la pantalla: los jirones salen tendidos, no redondos. */
+.niebla__capa { position: absolute; inset: 0 -130%; }
+@media (min-width: 768px) { .niebla__capa { inset: 0 -20%; } }
+/* Sin franja de lado a lado: jirones sueltos, más densos en el centro, con huecos entre ellos. */
+.niebla__capa--fondo {
+  background:
+    radial-gradient(ellipse 30% 17% at 20% 40%, rgb(207 232 255 / 0.8), rgb(207 232 255 / 0) 72%),
+    radial-gradient(ellipse 38% 21% at 52% 55%, rgb(207 232 255 / 0.86), rgb(207 232 255 / 0) 72%),
+    radial-gradient(ellipse 28% 15% at 83% 42%, rgb(207 232 255 / 0.74), rgb(207 232 255 / 0) 72%);
+}
+.niebla__capa--frente {
+  background:
+    radial-gradient(ellipse 22% 10% at 9% 60%, rgb(238 246 255 / 0.6), rgb(238 246 255 / 0) 72%),
+    radial-gradient(ellipse 26% 12% at 37% 34%, rgb(238 246 255 / 0.66), rgb(238 246 255 / 0) 72%),
+    radial-gradient(ellipse 24% 11% at 66% 68%, rgb(238 246 255 / 0.62), rgb(238 246 255 / 0) 72%),
+    radial-gradient(ellipse 20% 9% at 93% 57%, rgb(238 246 255 / 0.5), rgb(238 246 255 / 0) 72%);
 }
 .deshielo__escenario {
   position: relative;
@@ -377,7 +422,8 @@ html.motion .deshielo__escenario { position: sticky; top: 0; height: 100svh; dis
 /* Centrada con left y top calculados, sin translate: GSAP mueve este elemento (x, y) y fundiría
    el translate en su transform, con lo que el centrado dependería de un redondeo. */
 html.motion .deshielo__isla {
-  --w: 176vw;
+  /* El segundo tope cuenta con la proporción de la imagen (--arh): una isla alta no se sale. */
+  --w: min(176vw, 46svh / var(--arh));
   position: absolute;
   z-index: 2;
   left: calc(50% - var(--w) / 2);
@@ -394,7 +440,7 @@ html.motion .deshielo__texto {
   padding-inline: var(--gutter);
 }
 @media (min-width: 768px) {
-  html.motion .deshielo__isla { --w: min(86vw, 150svh); }
+  html.motion .deshielo__isla { --w: min(86vw, (100svh - 9rem) / var(--arh)); }
   html.motion .deshielo__frase { max-width: 11.5em; }
 }
 
@@ -404,18 +450,26 @@ html.motion .deshielo__texto {
   isolation: isolate;
   overflow: clip;
   background: var(--c-bg);
-  clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, 0 100%);
+  clip-path: var(--esquirla, polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, 0 100%));
 }
+/* Las fotos del line-up son trozos del mismo hielo: cuatro esquirlas, una por DJ, con los cortes
+   en las esquinas para no tocar la cara. */
+.duotono--e1 { --esquirla: polygon(0 5%, 60% 0, 100% 9%, 95% 72%, 76% 100%, 7% 95%); }
+.duotono--e2 { --esquirla: polygon(8% 0, 100% 6%, 94% 88%, 44% 100%, 0 89%, 3% 27%); }
+.duotono--e3 { --esquirla: polygon(0 0, 86% 4%, 100% 33%, 92% 100%, 19% 96%, 4% 68%); }
+.duotono--e4 { --esquirla: polygon(13% 3%, 95% 0, 100% 61%, 83% 95%, 0 100%, 5% 23%); }
 .duotono img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.12) brightness(1.08); }
 .duotono::before,
 .duotono::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
-.duotono::before { z-index: 1; background: var(--c-bg); mix-blend-mode: lighten; }
+/* El suelo del duotono es hielo hondo, un punto más claro que la noche: así el canto de la
+   esquirla se lee también donde la foto es oscura. */
+.duotono::before { z-index: 1; background: color-mix(in oklab, var(--c-bg) 74%, var(--c-muted)); mix-blend-mode: lighten; }
 .duotono::after { z-index: 2; background: var(--c-frost); mix-blend-mode: multiply; }
 
 /* ---------- 3 Line-up (lista índice) ---------- */
 /* El ancla aterriza con la sección arriba del todo (anula el scroll-padding de <html>): su propio
    aire deja libre la cabecera y no asoma por arriba el final del escenario del deshielo. */
-.lineup { padding-block: calc(var(--u) * 12) calc(var(--u) * 10); scroll-margin-top: -4.5rem; }
+.lineup { padding-block: calc(var(--u) * 11) var(--fin); scroll-margin-top: -4.5rem; }
 .lineup__cab { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: calc(var(--u) * 4); }
 .lineup__titulo { font-size: var(--t-l); line-height: 1; font-stretch: 75%; }
 .lineup__cuerpo { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
@@ -438,7 +492,7 @@ html.motion .deshielo__texto {
   white-space: nowrap;
   transition: color 0.3s var(--ease-soft);
 }
-.dj__mini { flex: none; width: clamp(52px, 15vw, 96px); aspect-ratio: 4 / 5; --corte: 12px; }
+.dj__mini { flex: none; width: clamp(60px, 17vw, 96px); aspect-ratio: 4 / 5; --corte: 12px; }
 .lineup__marco { display: none; }
 .lineup__resto { grid-column: 1 / -1; margin-top: calc(var(--u) * 6); display: grid; gap: calc(var(--u) * 1.5); }
 .lineup__mas {
@@ -464,7 +518,7 @@ html.motion .deshielo__texto {
 }
 
 @media (min-width: 900px) {
-  .lineup { padding-block: calc(var(--u) * 16) calc(var(--u) * 12); }
+  .lineup { padding-block: calc(var(--u) * 11) calc(var(--u) * 3); }
   .lineup__lista { grid-column: 1 / 9; grid-row: 1; }
   .dj { padding-block: 1rem 0.7rem; }
   .dj__nombre { --wdth: 80; font-size: clamp(5rem, 10.6vw, 12rem); }
@@ -500,7 +554,7 @@ html.motion .deshielo__texto {
 }
 
 /* ---------- 4 El día entero (datos) ---------- */
-.dia { padding-block: calc(var(--u) * 8) calc(var(--u) * 8); }
+.dia { padding-block: calc(var(--u) * 5) var(--fin); }
 .dia__titulo { grid-column: 1 / -1; font-size: var(--t-xl); line-height: 0.92; margin-bottom: calc(var(--u) * 6); max-width: 11em; }
 .dia__filas { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
 .dia__fila {
@@ -520,20 +574,20 @@ html.motion .deshielo__texto {
 .dia__detalle { color: var(--c-muted); }
 .dia__enlace { grid-column: 1 / -1; justify-self: start; }
 @media (min-width: 768px) {
-  .dia { padding-block: calc(var(--u) * 9) calc(var(--u) * 9); }
+  .dia { padding-block: calc(var(--u) * 2.5) calc(var(--u) * 2.5); }
   .dia__hora { grid-column: 1 / 6; font-size: clamp(6rem, 12.5vw, 13rem); }
   .dia__que { grid-column: 6 / 10; padding-bottom: 0.6rem; }
   .dia__enlace { grid-column: 10 / 13; justify-self: end; padding-bottom: 0.2rem; }
 }
 
 /* ---------- 5 La barra (par asimétrico) ---------- */
-.barra { padding-block: calc(var(--u) * 8) calc(var(--u) * 8); overflow: clip; }
+.barra { padding-block: calc(var(--u) * 6) var(--fin); overflow: clip; }
 .barra__titulo { grid-column: 1 / -1; display: grid; }
 .barra__rotulo { font-size: var(--t-l); font-stretch: 75%; line-height: 1; }
 .barra__precio { font-size: clamp(9rem, 50vw, 17rem); line-height: 0.8; letter-spacing: -0.05em; margin-left: -0.05em; white-space: nowrap; }
 .barra__texto { grid-column: 1 / -1; margin-top: calc(var(--u) * 3); font-size: var(--t-m); line-height: 1.3; max-width: 22em; }
 @media (min-width: 768px) {
-  .barra { padding-block: calc(var(--u) * 9) calc(var(--u) * 9); }
+  .barra { padding-block: calc(var(--u) * 3.5) calc(var(--u) * 5.5); }
   .barra .rejilla { align-items: end; }
   .barra__titulo { grid-column: 1 / 8; }
   .barra__precio { font-size: clamp(12rem, 30vw, 30rem); }
@@ -543,7 +597,7 @@ html.motion .deshielo__texto {
 .con-fondo { isolation: isolate; }
 
 /* ---------- 6 Entradas y pie (final) ---------- */
-.entradas { padding-block: calc(var(--u) * 7) calc(var(--u) * 4); }
+.entradas { padding-block: calc(var(--u) * 6) calc(var(--u) * 4); }
 .entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; font-stretch: 75%; margin-bottom: calc(var(--u) * 3); max-width: 14em; }
 .entradas__boton { grid-column: 1 / -1; container-type: inline-size; }
 .entradas__datos { grid-column: 1 / -1; margin-top: calc(var(--u) * 3.5); display: grid; gap: 0.35rem; }
@@ -554,37 +608,99 @@ html.motion .deshielo__texto {
   .entradas__soporte { grid-column: 7 / 13; margin-top: calc(var(--u) * 3.5); }
 }
 
-.pie { position: relative; z-index: var(--z-content); padding-block: calc(var(--u) * 5) calc(var(--gutter) + 5.5rem); border-top: 1px solid var(--c-line); margin-top: calc(var(--u) * 6); }
+/* En el móvil la barra de compra ya se ha ido cuando se llega aquí (Entradas la aparta); sin JS
+   no se va nunca y el pie le deja su hueco. */
+.pie { position: relative; z-index: var(--z-content); padding-block: calc(var(--u) * 5) calc(var(--gutter) + 1rem); border-top: 1px solid var(--c-line); margin-top: calc(var(--u) * 6); }
+html:not(.js) .pie { padding-bottom: calc(var(--fin) + 1rem); }
 .pie__bloque { grid-column: 1 / -1; display: grid; justify-items: start; margin-bottom: calc(var(--u) * 2.5); }
 .pie__enlace { font-size: var(--t-m); }
 .pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: calc(var(--u) * 2); color: var(--c-muted); font-size: var(--t-s); }
 @media (min-width: 768px) {
-  .pie { padding-bottom: var(--gutter); }
+  .pie, html:not(.js) .pie { padding-bottom: var(--gutter); }
   .pie__bloque { grid-column: span 4; }
   .pie__bloque + .pie__bloque { grid-column: 7 / 13; }
 }
 
-/* ---------- Barra fija del móvil ---------- */
+/* ---------- Barra fija del móvil ----------
+   Una caja en píldora, opaca, sobre un velo de ground que sube desde el borde de la pantalla: lo
+   que pasa por debajo se apaga antes de llegar a la caja y no asoma por sus lados. Cada sección
+   termina con un hueco igual a la barra más 16 px (--fin, en global.css). */
 .barra-movil {
   position: fixed;
   z-index: var(--z-header);
-  left: max(12px, env(safe-area-inset-left, 0px));
-  right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--barra-velo) max(12px, env(safe-area-inset-right, 0px)) max(var(--barra-bajo), env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(to top, var(--c-bg) calc(100% - var(--barra-velo)), rgb(6 18 38 / 0));
+  pointer-events: none;
+  transition: translate 0.6s var(--ease-out), visibility 0s;
+}
+.barra-movil__caja {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  min-height: var(--barra-caja);
   padding: 6px 6px 6px 20px;
   border-radius: 999px;
-  background: rgb(6 18 38 / 0.9);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  transition: translate 0.6s var(--ease-out), visibility 0s;
+  background: var(--c-bg);
+  box-shadow: inset 0 0 0 1px rgb(238 246 255 / 0.22);
+  pointer-events: auto;
 }
 .barra-movil__cuenta { font-size: var(--t-s); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Se va por donde vino y más deprisa de lo que entra; ya fuera, deja de recibir el foco. */
-html.en-entradas .barra-movil { translate: 0 180%; visibility: hidden; transition: translate 0.45s var(--ease-out), visibility 0s linear 0.45s; }
+html.en-entradas .barra-movil { translate: 0 110%; visibility: hidden; transition: translate 0.45s var(--ease-out), visibility 0s linear 0.45s; }
 @media (min-width: 768px) { .barra-movil { display: none; } }
+
+/* ---------- Grietas: los cortes entre secciones ----------
+   La página es una placa de hielo: entre sección y sección hay una fisura, no un filete recto.
+   Al entrar en pantalla cruje (se abre de izquierda a derecha en un golpe corto), encendida en
+   accent, y se enfría despacio hasta quedarse en una línea de hielo. Sin JS o con movimiento
+   reducido está ya abierta y fría. La clase is-rota la pone src/motion/ui.ts. */
+.grieta { position: relative; z-index: var(--z-content); height: clamp(36px, 3.9vw, 76px); overflow: clip; }
+.grieta svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.grieta path { fill: none; stroke-width: 1px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.grieta__linea { stroke: rgb(238 246 255 / 0.36); }
+.grieta__luz { stroke: var(--c-accent); stroke-width: 1.5px; opacity: 0; }
+.grieta--b svg { scale: -1 1; }
+.grieta--c svg { scale: 1 -1; }
+html.motion .grieta { clip-path: inset(0 100% 0 0); }
+html.motion .grieta .grieta__luz { opacity: 1; }
+html.motion .grieta.is-rota { clip-path: inset(0 0 0 0); transition: clip-path 0.5s var(--ease-crack); }
+html.motion .grieta.is-rota .grieta__luz { opacity: 0; transition: opacity 1.4s var(--ease-soft) 0.3s; }
+
+/* ---------- Cifras rotas ----------
+   La hora de la fiesta y el precio de la copa están partidos por una grieta: la mitad izquierda
+   es el texto real, recortado; la derecha es su copia (pseudo-elemento, sin texto para lectores
+   de pantalla), desplazada. Al entrar en pantalla la copia da el golpe seco (translate, 0,14 s)
+   y después se suelta despacio (rotate). Sin JS o con movimiento reducido ya está rota. */
+.rota { position: relative; display: inline-block; white-space: nowrap; }
+.rota__a { display: block; clip-path: var(--mitad-a); }
+.rota::after {
+  content: attr(data-t);
+  content: attr(data-t) / '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--mitad-b);
+  translate: var(--salto, 0.026em 0.01em);
+  rotate: var(--giro, 0.9deg);
+  transform-origin: 50% 240%;
+  transition: translate var(--crack) var(--ease-crack), rotate 1.3s var(--ease-out) var(--crack);
+}
+html.motion .rota:not(.is-rota)::after { translate: 0 0; rotate: 0deg; }
+.rota--hora {
+  --mitad-a: polygon(-10% -30%, 71% -30%, 65% 22%, 68% 50%, 60% 130%, -10% 130%);
+  --mitad-b: polygon(71% -30%, 120% -30%, 120% 130%, 60% 130%, 68% 50%, 65% 22%);
+}
+/* En el precio la grieta suelta solo la punta del euro: la cifra y el cuerpo del símbolo quedan
+   enteros y el precio se lee igual. */
+.rota--precio {
+  --salto: 0.016em 0.01em;
+  --giro: 0.6deg;
+  --mitad-a: polygon(-10% -30%, 93% -30%, 88% 30%, 91% 58%, 84% 130%, -10% 130%);
+  --mitad-b: polygon(93% -30%, 120% -30%, 120% 130%, 84% 130%, 91% 58%, 88% 30%);
+}
 
 /* ---------- 404 ---------- */
 .derretida {
@@ -597,13 +713,14 @@ html.en-entradas .barra-movil { translate: 0 180%; visibility: hidden; transitio
   overflow: clip;
   isolation: isolate;
 }
+/* En el móvil la esquirla es grande y ocupa el aire entre la cabecera y el titular. */
 .derretida__esquirla {
   position: absolute;
   z-index: -1;
-  top: 12svh;
-  right: -18vw;
-  width: min(120vw, 900px);
-  rotate: -14deg;
+  top: 10svh;
+  right: -22vw;
+  width: min(250vw, 120svh);
+  rotate: -12deg;
 }
 .derretida__trozo { aspect-ratio: var(--ar); clip-path: polygon(50% 52%, 55% 26%, 58% 0, 100% 0, 100% 18%, 76% 34%); }
 .derretida__trozo img { width: 100%; height: 100%; }
@@ -611,5 +728,5 @@ html.en-entradas .barra-movil { translate: 0 180%; visibility: hidden; transitio
 .derretida__texto { font-size: var(--t-m); line-height: 1.35; max-width: 26em; }
 .derretida__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: calc(var(--u) * 1); }
 @media (min-width: 768px) {
-  .derretida__esquirla { top: 4svh; right: 0; width: min(92vw, 150svh); }
+  .derretida__esquirla { top: 4svh; right: -8vw; width: min(60vw, 92svh); }
 }

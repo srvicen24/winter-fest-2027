@@ -47,7 +47,8 @@ export const site = {
   },
 
   thaw: {
-    statement: 'Sales de la Tapa y sigues en la Carpa Festera.',
+    // La frase que aparece en la grieta nombra lo que se ve: la isla se parte y la fiesta empieza.
+    statement: 'Sales de la Tapa y rompes el hielo en la Carpa Festera.',
     date: 'Sábado 9 de enero',
     time: '19:30',
   },

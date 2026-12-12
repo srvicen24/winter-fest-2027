@@ -25,6 +25,10 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
     type: type === 'lines' ? 'lines' : `lines,${type}`,
     mask: 'lines',
     autoSplit: true,
+    // aria "auto" pone aria-label en el elemento y esconde las líneas: solo vale en un título.
+    // En un <span> (el rótulo de la portada va dentro del <h1>) axe lo marca como atributo
+    // prohibido y el <h1> se queda sin "Winter Fest": ahí el texto se deja tal cual, en sus líneas.
+    aria: /^H[1-6]$/.test(el.tagName) ? 'auto' : 'none',
     linesClass: 'split-line',
     onSplit(self) {
       gsap.set(el, { visibility: 'visible' });

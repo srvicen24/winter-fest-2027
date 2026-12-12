@@ -23,7 +23,7 @@ Actualizado: 2026-12-12 · Paso actual: 5 QA · Siguiente acción: `landing-dise
 | 4 | `choreograph` | ejecutada: tabla por grupo, escalonado no uniforme en los nombres |
 | 4 | `mobile-native` | ejecutada: hover pegado, tap, áreas seguras, canvas con la barra del navegador |
 | 4 | `animation-performance` | no aplicable: `shoot.mjs` da 213 a 278 FPS en escritorio y 101 a 199 en móvil estrangulado |
-| 5 | `awwwards` (Fase 4) | pendiente |
+| 5 | `awwwards` (Fase 4) | pasada 1 hecha: shoot, audit y crítico nuevo (7,0); pasada 2 pendiente |
 | 5 | `jury` | pendiente |
 | 5 | `playwright-cli` | pendiente |
 | 7 | `awwwards` (Fase 5) | pendiente |
@@ -37,5 +37,6 @@ Actualizado: 2026-12-12 · Paso actual: 5 QA · Siguiente acción: `landing-dise
 - Nada.
 
 ## Últimos resultados
-Checks del lead: `audit.mjs dist` estático 0 FAIL 0 WARN (2026-12-12); Fase 4 sin ejecutar
+Checks del lead, pasada 1 (2026-12-12, `.shots/cabecera`): audit 0 FAIL 0 WARN; shoot 0 errores, sin overflow, axe serias 0, foco visible, noHoverChange 0, FPS 280/206, LCP móvil 2836 ms (falla), CLS 0,009.
+Crítico a ciegas (`landing-critico`, pasada 1): 7,0 (Design 7, Usability 7, Creativity 7, Content 7). Lee la idea como "isla que se rompe en esquirlas", pero el deshielo no se entiende sin la 404. Once arreglos enviados a `landing-disenador`.
 Jury: no ejecutado

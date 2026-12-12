@@ -5,6 +5,8 @@ import { site, countdown } from '../data/site';
 import Pill from './Pill.astro';
 ---
 <aside class="barra-movil" aria-label="Entradas" data-barra-movil>
-  <p class="barra-movil__cuenta" data-cuenta>{countdown()}</p>
-  <Pill href={site.buy.href} label={site.mobileBar.label} />
+  <div class="barra-movil__caja">
+    <p class="barra-movil__cuenta" data-cuenta>{countdown()}</p>
+    <Pill href={site.buy.href} label={site.mobileBar.label} />
+  </div>
 </aside>

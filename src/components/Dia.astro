@@ -1,5 +1,6 @@
 ---
-// 4 El día entero (datos): las dos horas reales del 9 de enero, una sobre otra.
+// 4 El día entero (datos): las dos horas reales del 9 de enero, una sobre otra. La de la Tapa
+// va entera; la de la fiesta, en accent y partida por una grieta (a esa hora se rompe el hielo).
 import { site } from '../data/site';
 const { day } = site;
 ---
@@ -9,7 +10,11 @@ const { day } = site;
     <ol class="dia__filas">
       {day.rows.map((row) => (
         <li class:list={['dia__fila', { 'is-noche': 'current' in row }]}>
-          <p class="display nums dia__hora">{row.time}</p>
+          <p class="display nums dia__hora">
+            {'current' in row
+              ? <span class="rota rota--hora" data-t={row.time} data-cruje><span class="rota__a">{row.time}</span></span>
+              : row.time}
+          </p>
           <div class="dia__que">
             <h3 class="dia__nombre">{row.name}</h3>
             <p class="dia__detalle">{row.detail}</p>

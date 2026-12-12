@@ -9,7 +9,8 @@ const SITE_URL = 'https://winterfest.fiestadelatapanavares.es';
 export default defineConfig({
   site: SITE_URL,
   integrations: [sitemap()],
-  build: { inlineStylesheets: 'auto' },
+  // El CSS va dentro del HTML (unos 8 KB comprimido): la portada no espera a otra petición.
+  build: { inlineStylesheets: 'always' },
   vite: {
     plugins: [tailwindcss()],
   },

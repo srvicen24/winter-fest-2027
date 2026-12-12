@@ -39,8 +39,9 @@ ul, ol { list-style: none; padding: 0; }
 /* Accessibility */
 :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; border-radius: 2px; }
 #main:focus { outline: none; }
+/* Aparece debajo de la cabecera (4,75 rem): no tapa la marca ni el menú. */
 .skip-link {
-  position: fixed; left: var(--gutter); top: var(--gutter); z-index: var(--z-skip);
+  position: fixed; left: var(--gutter); top: 4.75rem; z-index: var(--z-skip);
   padding: 0.6em 1em; background: var(--c-frost); color: var(--c-bg); font-weight: 700;
   border-radius: 999px;
   transform: translateY(-300%);

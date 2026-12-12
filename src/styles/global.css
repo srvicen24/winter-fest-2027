@@ -59,6 +59,12 @@
   /* En horizontal, con muesca, el margen no baja de la zona segura (viewport-fit=cover). */
   --gutter: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --corte: clamp(14px, 2.2vw, 34px); /* la esquina cortada del hielo */
+  /* Barra fija del móvil: caja + margen de abajo; el velo es lo que sube por encima. */
+  --barra-caja: 56px;
+  --barra-bajo: 12px;
+  --barra-velo: 28px;
+  /* Hueco al final de cada sección en el móvil: la altura de la barra más 16 px. */
+  --fin: calc(var(--barra-caja) + var(--barra-bajo) + 16px);
 
   /* Movimiento: una familia de curvas */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo.out */

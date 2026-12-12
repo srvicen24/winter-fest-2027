@@ -44,7 +44,10 @@ const silueta = await getImage({ src: isla, width: Math.min(960, isla.width), fo
 const mascara = `-webkit-mask: url(${silueta.src}) center / 100% 100% no-repeat; mask: url(${silueta.src}) center / 100% 100% no-repeat`;
 ---
 <section class="deshielo" id="deshielo" data-deshielo aria-labelledby="deshielo-frase">
-  <div class="niebla" aria-hidden="true" data-niebla></div>
+  <div class="niebla" aria-hidden="true" data-niebla>
+    <div class="niebla__capa niebla__capa--fondo" data-niebla-capa></div>
+    <div class="niebla__capa niebla__capa--frente" data-niebla-capa></div>
+  </div>
   <div class="deshielo__escenario" data-escenario>
     <div class="deshielo__isla" data-isla style={`--ar: ${isla.width} / ${isla.height}; --arh: ${(isla.height / isla.width).toFixed(5)}`}>
       <div class="deshielo__luz" data-luz aria-hidden="true" style={mascara}></div>
