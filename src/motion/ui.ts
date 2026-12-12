@@ -33,15 +33,25 @@ function barraMovil() {
   return () => { st.kill(); document.documentElement.classList.remove('en-entradas'); };
 }
 
+const WAVE = [0, 0.06, 0.1, 0.13]; // segundos: huecos de 60, 40 y 30 ms
+
 // Line-up: en escritorio la foto del marco es la del nombre que cruza el centro de la
 // pantalla (o el que señala el puntero). Los nombres se estiran al entrar, una sola vez.
 function lineup() {
   const rows = gsap.utils.toArray<HTMLElement>('[data-dj]');
   const caras = gsap.utils.toArray<HTMLElement>('[data-cara]');
   if (!rows.length) return;
+  // La foto nueva entra con su cortinilla por encima de la anterior, que se queda quieta debajo
+  // hasta quedar tapada (site.css). El orden de apilado es el de llegada: si se pasa deprisa por
+  // varios nombres, cada foto tapa a la que había, nunca reaparece una más vieja.
+  let z = 1;
   const activate = (i: number) => {
     rows.forEach((row, n) => row.classList.toggle('is-activo', n === i));
-    caras.forEach((cara, n) => cara.classList.toggle('is-activa', n === i));
+    caras.forEach((cara, n) => {
+      const on = n === i;
+      if (on && !cara.classList.contains('is-activa')) cara.style.zIndex = String(++z);
+      cara.classList.toggle('is-activa', on);
+    });
   };
   const triggers = rows.map((row, i) => ScrollTrigger.create({
     trigger: row,
@@ -55,16 +65,26 @@ function lineup() {
     row.addEventListener('pointerenter', enter);
     off.push(() => row.removeEventListener('pointerenter', enter));
   });
+  // El estirado de anchura (DESIGN.md, tipografía cinética): cada nombre se abre una vez al
+  // entrar. Si entran varios en el mismo fotograma (se llega por un ancla o con un gesto largo)
+  // salen en ola, con huecos que se acortan, en vez de abrirse todos a la vez.
   if (!prefersReducedMotion()) {
-    gsap.utils.toArray<HTMLElement>('[data-wdth]').forEach((el) => {
-      const to = parseFloat(getComputedStyle(el).getPropertyValue('--wdth')) || 80;
-      gsap.fromTo(el, { '--wdth': 62 }, {
-        '--wdth': to, duration: 1.3, ease: ease.out,
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-      });
+    const names = gsap.utils.toArray<HTMLElement>('[data-wdth]');
+    const to = new Map(names.map((el) => [el, parseFloat(getComputedStyle(el).getPropertyValue('--wdth')) || 80]));
+    gsap.set(names, { '--wdth': 62 });
+    ScrollTrigger.batch(names, {
+      start: 'top 88%',
+      once: true,
+      onEnter: (batch) => gsap.to(batch, {
+        '--wdth': (_i: number, el: HTMLElement) => to.get(el) ?? 80,
+        duration: 1.3,
+        ease: ease.out,
+        stagger: (i: number) => WAVE[Math.min(i, WAVE.length - 1)],
+        overwrite: true,
+      }),
     });
   }
-  return () => { triggers.forEach((t) => t.kill()); off.forEach((fn) => fn()); };
+  return () => { triggers.forEach((t) => t.kill()); off.forEach((fn) => fn()); caras.forEach((cara) => cara.style.removeProperty('z-index')); };
 }
 
 // Bucle de la portada: solo con movimiento permitido y sin ahorro de datos; se para fuera

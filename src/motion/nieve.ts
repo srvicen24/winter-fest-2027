@@ -72,8 +72,18 @@ export async function startNieve() {
   const program = new Program(gl, { vertex, fragment, uniforms, transparent: true, depthTest: false, depthWrite: false });
   const mesh = new Mesh(gl, { mode: gl.POINTS, geometry: new Geometry(gl, { position: { size: 3, data: position }, random: { size: 3, data: random } }), program });
 
-  let vh = innerHeight;
-  const resize = () => { vh = innerHeight; renderer.setSize(innerWidth, innerHeight); };
+  // El lienzo mide lo que mide #gl, que en el móvil es el alto mayor de la pantalla (100lvh):
+  // cuando la barra del navegador se esconde al hacer scroll no se rehace el lienzo ni cambia
+  // la escala de la nevada (antes se rehacía en cada cambio de alto, a mitad de gesto).
+  let vw = 0;
+  let vh = 0;
+  const resize = () => {
+    const w = host.clientWidth || innerWidth;
+    const h = host.clientHeight || innerHeight;
+    if (w === vw && h === vh) return;
+    vw = w; vh = h;
+    renderer.setSize(w, h);
+  };
   resize();
   addEventListener('resize', resize);
 

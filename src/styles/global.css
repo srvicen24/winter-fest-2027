@@ -56,7 +56,8 @@
   --t-xs: 0.75rem;
 
   --u: clamp(0.5rem, 0.35rem + 0.6vw, 1rem);
-  --gutter: clamp(16px, 4vw, 48px);
+  /* En horizontal, con muesca, el margen no baja de la zona segura (viewport-fit=cover). */
+  --gutter: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --corte: clamp(14px, 2.2vw, 34px); /* la esquina cortada del hielo */
 
   /* Movimiento: una familia de curvas */
@@ -64,6 +65,7 @@
   --ease-soft: cubic-bezier(0.215, 0.61, 0.355, 1); /* power3.out */
   --ease-crack: cubic-bezier(0.165, 0.84, 0.44, 1);
   --crack: 0.14s;
+  --cortina: 0.9s; /* la cortinilla de las fotos del line-up */
 
   --z-gl: 5;
   --z-content: 1;

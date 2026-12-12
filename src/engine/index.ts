@@ -5,7 +5,7 @@
 //   onPage(fn)    fn corre dentro de un gsap.context; devuelve su limpieza
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initScroll, startScroll, stopScroll } from './scroll';
+import { initScroll } from './scroll';
 import { initReveals } from './reveal';
 import { prefersReducedMotion } from './env';
 
@@ -59,11 +59,12 @@ export async function boot(setup?: () => void) {
   syncFlags();
   initScroll();
   setup?.();
-  stopScroll();
   initPage();
-  // Sin pantalla de carga: la intro espera a la tipografía, como mucho 1,2 s.
+  // Sin pantalla de carga: la intro espera a la tipografía, como mucho 1,2 s. El scroll no
+  // espera a nada: no hay loader que tapar, así que la página se puede mover desde el primer
+  // momento (antes Lenis quedaba parado, con overflow: clip, hasta que llegaban las fuentes).
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
-  startScroll();
+  ScrollTrigger.refresh(); // con la tipografía puesta, las alturas ya son las definitivas
   document.documentElement.classList.add('is-loaded');
   intro?.play();
 }

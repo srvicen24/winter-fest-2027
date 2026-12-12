@@ -64,7 +64,9 @@
   white-space: nowrap;
   overflow: clip;
   box-shadow: 0 0 0 1px rgb(6 18 38 / 0.22);
-  transition: scale 0.25s var(--ease-soft);
+  transition: scale 0.25s var(--ease-soft); /* al soltar: vuelta suave */
+  -webkit-user-select: none;
+  user-select: none; /* es un control: mantenerlo pulsado no selecciona la etiqueta */
 }
 .pill::before {
   content: '';
@@ -94,23 +96,32 @@
 }
 .pill__label::before { clip-path: inset(0 0 49% 0); }
 .pill__label::after { clip-path: inset(49% 0 0 0); }
-.pill:active { scale: 0.97; }
+/* Pulsar: la píldora cede con el golpe seco del crujido (0,14 s) en cuanto baja el dedo o el
+   botón, y vuelve suave al soltar. La gigante cede menos: lo grande se mueve menos. */
+.pill:active { scale: 0.97; transition-duration: var(--crack); transition-timing-function: var(--ease-crack); }
+.pill--giga:active { scale: 0.985; }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pill:hover::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); }
   .pill:hover .pill__label::before { --jx: -0.22em; --jy: -150%; transition-delay: var(--crack), 0s; }
   .pill:hover .pill__label::after { --jx: 0.22em; --jy: -150%; transition-delay: calc(var(--crack) + 0.04s), 0s; }
   .pill:hover .pill__txt { translate: 0 0; transition-delay: calc(var(--crack) + 0.04s); }
 }
-.pill:focus-visible::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); }
-.pill:focus-visible .pill__label::before { --jx: -0.22em; --jy: -150%; transition-delay: var(--crack), 0s; }
-.pill:focus-visible .pill__label::after { --jx: 0.22em; --jy: -150%; transition-delay: calc(var(--crack) + 0.04s), 0s; }
-.pill:focus-visible .pill__txt { translate: 0 0; transition-delay: calc(var(--crack) + 0.04s); }
+/* El mismo crujido con el teclado y al pulsar: en el móvil no hay hover, así que el dedo es
+   quien parte la etiqueta y llena la píldora. */
+.pill:focus-visible::before,
+.pill:active::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); }
+.pill:focus-visible .pill__label::before,
+.pill:active .pill__label::before { --jx: -0.22em; --jy: -150%; transition-delay: var(--crack), 0s; }
+.pill:focus-visible .pill__label::after,
+.pill:active .pill__label::after { --jx: 0.22em; --jy: -150%; transition-delay: calc(var(--crack) + 0.04s), 0s; }
+.pill:focus-visible .pill__txt,
+.pill:active .pill__txt { translate: 0 0; transition-delay: calc(var(--crack) + 0.04s); }
 /* Movimiento reducido: el cambio queda a la vista con el relleno y un subrayado. */
 @media (prefers-reduced-motion: reduce) {
   .pill:focus-visible .pill__txt { text-decoration: underline; text-underline-offset: 0.2em; }
 }
-@media (prefers-reduced-motion: reduce) and (hover: hover) {
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
   .pill:hover .pill__txt { text-decoration: underline; text-underline-offset: 0.2em; }
 }
 
@@ -138,15 +149,22 @@
   background: linear-gradient(currentColor 0 0) left calc(50% + 0.75em) / 0% 1px no-repeat;
   transition: background-size 0.45s var(--ease-out);
 }
-@media (hover: hover) { .enlace:hover { background-size: 100% 1px; } }
+@media (hover: hover) and (pointer: fine) { .enlace:hover { background-size: 100% 1px; } }
 .enlace:focus-visible { background-size: 100% 1px; }
 .enlace--fijo { background-size: 100% 1px; }
-@media (hover: hover) { .enlace--fijo:hover { background-size: 100% 2px; } }
+@media (hover: hover) and (pointer: fine) { .enlace--fijo:hover { background-size: 100% 2px; } }
 .enlace__flecha { display: inline-block; transition: translate 0.35s var(--ease-soft); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .enlace:hover .enlace__flecha--abajo { translate: 0 5px; }
   .enlace:hover .enlace__flecha--fuera { translate: 4px -4px; }
 }
+/* Pulsar (dedo, ratón o teclado): la línea y la flecha responden con el golpe seco, sin esperar
+   a soltar. En el móvil es la única respuesta que da un enlace. */
+.enlace:active { background-size: 100% 1px; transition-duration: var(--crack); }
+.enlace--fijo:active { background-size: 100% 2px; }
+.enlace:active .enlace__flecha { transition-duration: var(--crack); }
+.enlace:active .enlace__flecha--abajo { translate: 0 5px; }
+.enlace:active .enlace__flecha--fuera { translate: 4px -4px; }
 
 /* ---------- Cabecera ---------- */
 .cabecera__izq {
@@ -181,7 +199,11 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.marca span { font-weight: 500; margin-left: 0.4em; letter-spacing: 0.18em; }
+.marca span { font-weight: 500; margin-left: 0.4em; letter-spacing: 0.18em; transition: translate var(--crack) var(--ease-crack); }
+/* La marca cruje: "NAVARES" se separa de un golpe seco, como una esquirla que se suelta. */
+@media (hover: hover) and (pointer: fine) { .marca:hover span { translate: 0.3em 0; } }
+.marca:focus-visible span,
+.marca:active span { translate: 0.3em 0; }
 .cabecera__nav { display: flex; gap: clamp(0.9rem, 1.8vw, 1.8rem); }
 .cabecera__nav a { font-size: var(--t-s); font-weight: 600; }
 @media (max-width: 767px) {
@@ -353,7 +375,9 @@ html.motion .deshielo__texto {
 .duotono::after { z-index: 2; background: var(--c-frost); mix-blend-mode: multiply; }
 
 /* ---------- 3 Line-up (lista índice) ---------- */
-.lineup { padding-block: calc(var(--u) * 12) calc(var(--u) * 10); }
+/* El ancla aterriza con la sección arriba del todo (anula el scroll-padding de <html>): su propio
+   aire deja libre la cabecera y no asoma por arriba el final del escenario del deshielo. */
+.lineup { padding-block: calc(var(--u) * 12) calc(var(--u) * 10); scroll-margin-top: -4.5rem; }
 .lineup__cab { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: calc(var(--u) * 4); }
 .lineup__titulo { font-size: var(--t-l); line-height: 1; font-stretch: 75%; }
 .lineup__cuerpo { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
@@ -423,14 +447,16 @@ html.motion .deshielo__texto {
     inset: 0;
     opacity: 0;
     clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%);
-    transition: clip-path 0.9s var(--ease-out), opacity 0s 0.9s;
+    /* La foto que sale no se mueve: se queda debajo, entera, hasta que la nueva la ha tapado, y
+       entonces se recoge de golpe. (Si se cerraba a la vez, entre las dos asomaba el fondo.) */
+    transition: clip-path 0s linear var(--cortina), opacity 0s linear var(--cortina);
   }
   .lineup__cara .duotono { width: 100%; height: 100%; }
   .lineup__cara.is-activa {
     z-index: 1;
     opacity: 1;
     clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%);
-    transition: clip-path 0.9s var(--ease-out);
+    transition: clip-path var(--cortina) var(--ease-out);
   }
   .lineup__resto { grid-column: 1 / 11; }
 }
@@ -504,9 +530,9 @@ html.motion .deshielo__texto {
 .barra-movil {
   position: fixed;
   z-index: var(--z-header);
-  left: 12px;
-  right: 12px;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -515,10 +541,11 @@ html.motion .deshielo__texto {
   border-radius: 999px;
   background: rgb(6 18 38 / 0.9);
   box-shadow: inset 0 0 0 1px var(--c-line);
-  transition: translate 0.6s var(--ease-out);
+  transition: translate 0.6s var(--ease-out), visibility 0s;
 }
 .barra-movil__cuenta { font-size: var(--t-s); font-weight: 700; font-variant-numeric: tabular-nums; }
-html.en-entradas .barra-movil { translate: 0 180%; }
+/* Se va por donde vino y más deprisa de lo que entra; ya fuera, deja de recibir el foco. */
+html.en-entradas .barra-movil { translate: 0 180%; visibility: hidden; transition: translate 0.45s var(--ease-out), visibility 0s linear 0.45s; }
 @media (min-width: 768px) { .barra-movil { display: none; } }
 
 /* ---------- 404 ---------- */

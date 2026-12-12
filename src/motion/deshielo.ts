@@ -1,8 +1,9 @@
 // EL DRIVER DEL CONCEPTO (awwwards patterns.md 1 y 2): una sola variable, el progreso del
 // scroll dentro del escenario fijo, mueve todo lo que cuenta el deshielo:
 //   las 7 esquirlas (se separan en capas), la luz cian que asoma por las grietas,
-//   el titular y la fecha que aparecen en el hueco, la variable --deshielo en <html>
-//   y la nieve (que lee `deshielo.open`).
+//   el titular y la fecha que aparecen en el hueco, y la nieve (que lee `deshielo.open`).
+// El progreso se publica en `deshielo`, no en una variable CSS de <html>: nadie la leía y
+// escribirla en cada fotograma obligaba a recalcular los estilos de todo el documento.
 // El verbo es "crujir y soltarse": al cruzar el umbral hay un golpe seco de 0,14 s (por tiempo)
 // y después cada trozo se desliza despacio (por scroll).
 // En reposo: la isla entera flota y, ya rota, cada esquirla deriva unos píxeles.
@@ -17,7 +18,9 @@ gsap.registerPlugin(ScrollTrigger);
 export const deshielo = { open: 0, crack: 0 };
 
 const P_CRACK = 0.2; // progreso del escenario donde cruje
-const P_OPEN = 0.7; // progreso donde las esquirlas llegan a su sitio
+// Progreso donde las esquirlas llegan a su sitio. El resto es la pausa para leer: 0,4 pantallas.
+// (Con 0,7 eran 0,6 pantallas en las que el scroll solo movía la nieve.)
+const P_OPEN = 0.8;
 
 type Shard = {
   dx: number; dy: number; z: number; rot: number; ph: number;
@@ -119,7 +122,6 @@ export function startDeshielo() {
       const tin = clamp01((open - 0.28) / 0.45);
       texto.style.opacity = String(tin);
       textoY((1 - tin) * 28);
-      document.documentElement.style.setProperty('--deshielo', open.toFixed(3));
     };
 
     const checkCrack = () => {
@@ -158,7 +160,6 @@ export function startDeshielo() {
       gsap.killTweensOf(state);
       st.kill();
       live.kill();
-      document.documentElement.style.removeProperty('--deshielo');
     };
   });
 }

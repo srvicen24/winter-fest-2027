@@ -27,6 +27,10 @@ img { height: auto; }
 input, button, textarea, select { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
+/* Sin espera de doble toque: el clic sale al levantar el dedo. Y el texto de un control no se
+   selecciona al mantenerlo pulsado (el de un enlace sí: es contenido, y su menú de copiar también). */
+a, button { touch-action: manipulation; }
+button { -webkit-user-select: none; user-select: none; }
 h1, h2, h3, h4 { font-weight: inherit; font-size: inherit; text-wrap: balance; }
 p { text-wrap: pretty; }
 ul, ol { list-style: none; padding: 0; }
@@ -50,7 +54,9 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
 /* Stacking: la nieve cae por delante del contenido y no recibe el puntero */
-#gl { position: fixed; inset: 0; z-index: var(--z-gl); pointer-events: none; }
+/* Alto fijo en el alto mayor de la pantalla: en el móvil no cambia cuando la barra del navegador
+   se esconde, así que el lienzo no se rehace a mitad de scroll. */
+#gl { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: var(--z-gl); pointer-events: none; }
 .gl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #main, [data-layer='content'] { position: relative; z-index: var(--z-content); }
 
