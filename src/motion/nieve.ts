@@ -35,6 +35,10 @@ void main() {
   gl_FragColor = vec4(vec3(0.933, 0.965, 1.0) * a, a); // ink, premultiplicado
 }`;
 
+// Los copos son puntos difuminados: el lienzo se pinta a tres cuartos de la resolución de la
+// pantalla (un 44 % menos de píxeles que componer en cada fotograma) y no se nota en el copo.
+const ESCALA = 0.75;
+
 let started = false;
 
 export async function startNieve() {
@@ -47,7 +51,7 @@ export async function startNieve() {
   const { Renderer, Geometry, Program, Mesh } = await import('ogl');
   let renderer: InstanceType<typeof Renderer>;
   try {
-    renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 2), alpha: true, antialias: false, premultipliedAlpha: true, depth: false });
+    renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 2) * ESCALA, alpha: true, antialias: false, premultipliedAlpha: true, depth: false });
   } catch {
     return; // sin WebGL
   }

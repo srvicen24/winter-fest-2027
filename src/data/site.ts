@@ -92,7 +92,7 @@ export const site = {
 
   tickets: {
     heading: 'Entradas promocionales, ya a la venta',
-    facts: ['Las compras en Fourvenues.', 'En la carpa caben 1000 personas.'],
+    facts: ['Compras tu entrada en Fourvenues.', 'En la carpa caben 1000 personas.'],
     support: 'Si te surge una duda con la compra, te la resuelve el soporte de Fourvenues.',
   },
 

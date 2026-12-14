@@ -1,14 +1,16 @@
 ---
-// 5 La barra (par asimétrico). Si existe un fondo de hielo generado, va detrás.
+// 5 La barra (par asimétrico). Si existe un fondo de hielo generado, va detrás y llega hasta las
+// grietas de arriba (variante b) y de abajo (c): las variantes son las de index.astro.
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import { fondos } from '../data/media';
+import { hastaLaGrieta } from '../data/grieta';
 const { bar } = site;
 const fondo = fondos[0];
 const precio = bar.price.replace(' ', '\u00a0'); // espacio duro entre la cifra y el símbolo
 ---
 <section class:list={['seccion barra', { 'con-fondo': fondo }]} id="barra" aria-labelledby="barra-titulo">
-  {fondo && <Image class="fondo" src={fondo} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="lazy" />}
+  {fondo && <Image class="fondo" style={hastaLaGrieta({ arriba: 'b', abajo: 'c' })} src={fondo} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="lazy" />}
   <div class="rejilla">
     <h2 class="barra__titulo" id="barra-titulo">
       <span class="display barra__rotulo">{bar.label}</span>

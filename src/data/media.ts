@@ -18,6 +18,23 @@ const inPublic = (file: string) => (fs.existsSync(path.join(process.cwd(), 'publ
 
 export const isla: ImageMetadata = pick('isla-recortada.png') ?? islaProvisional;
 
+// La esquirla del 404: el recorte de la isla que hace `node scripts/prepara-medios.mjs esquirla`.
+// Solo vale si salió de la isla que se está usando (mismo archivo, mismo peso); si la isla ha
+// cambiado y el recorte no se ha rehecho, el 404 usa la isla entera, como antes.
+const recortes = import.meta.glob<{ default: ImageMetadata }>('../assets/cartel/esquirla-404.webp', { eager: true });
+function esquirlaValida() {
+  const img = Object.values(recortes)[0]?.default;
+  const ficha = path.join(process.cwd(), 'src/assets/cartel/esquirla-404.json');
+  if (!img || !fs.existsSync(ficha)) return null;
+  const { origen, bytes, caja } = JSON.parse(fs.readFileSync(ficha, 'utf8')) as { origen: string; bytes: number; caja: number[] };
+  const usada = pick('isla-recortada.png') ? 'src/assets/generated/isla-recortada.png' : 'src/assets/cartel/isla-provisional.webp';
+  const archivo = path.join(process.cwd(), usada);
+  if (path.basename(usada) !== origen || !fs.existsSync(archivo) || fs.statSync(archivo).size !== bytes) return null;
+  return { img, caja };
+}
+/** El recorte y su caja en % de la isla (x0, y0, x1, y1), o null si no hay recorte al día. */
+export const esquirla404 = esquirlaValida();
+
 export const poster = {
   wide: pick('hero-poster-16x9.jpg'),
   tall: pick('hero-poster-9x16.jpg'),

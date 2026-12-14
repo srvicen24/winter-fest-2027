@@ -10,7 +10,9 @@
   --color-accent: #4fd8ff;
   --color-frost: #cfe8ff;
   --color-line: rgb(238 246 255 / 0.14);
-  --font-display: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  /* Los respaldos son condensados y negros, uno por sistema (Windows y macOS, iOS, Android): el
+     rótulo se pinta con ellos si Archivo aún no ha llegado y no se sale de la pantalla. */
+  --font-display: 'Archivo', 'Impact', 'HelveticaNeue-CondensedBlack', 'Avenir Next Condensed', 'sans-serif-condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-sans: 'Archivo', system-ui, sans-serif;
 }
 
@@ -59,6 +61,10 @@
   /* En horizontal, con muesca, el margen no baja de la zona segura (viewport-fit=cover). */
   --gutter: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --corte: clamp(14px, 2.2vw, 34px); /* la esquina cortada del hielo */
+  /* Alto del corte entre secciones. El trazo se dibuja en una caja de 1440 × 56 que se escala con
+     este alto (--gs: px por unidad del dibujo); los fondos de hielo se recortan con el mismo trazo. */
+  --grieta: max(36px, 3.9vw);
+  --gs: calc(var(--grieta) / 56);
   /* Barra fija del móvil: caja + margen de abajo; el velo es lo que sube por encima. */
   --barra-caja: 56px;
   --barra-bajo: 12px;
@@ -71,6 +77,7 @@
   --ease-soft: cubic-bezier(0.215, 0.61, 0.355, 1); /* power3.out */
   --ease-crack: cubic-bezier(0.165, 0.84, 0.44, 1);
   --crack: 0.14s;
+  --toque: 0.09s; /* lo que espera el pulsado con el dedo antes de verse (site.css, píldora) */
   --cortina: 0.9s; /* la cortinilla de las fotos del line-up */
 
   --z-gl: 5;

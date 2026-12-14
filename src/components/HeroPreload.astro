@@ -1,12 +1,15 @@
 ---
 // Precarga de la imagen que va a ser el LCP, con los mismos archivos que usa su <img>.
-// Portada: la imagen fija generada si existe; si no, la isla. 404: siempre la isla.
-import { islaSources, posterSources, ISLA_SIZES } from '../data/hero-img';
+// Portada: la imagen fija generada si existe; si no, la isla. 404: su esquirla recortada si
+// existe; si no, la isla.
+import { esquirlaSources, islaSources, posterSources, ESQUIRLA_SIZES, ISLA_SIZES } from '../data/hero-img';
 interface Props { soloIsla?: boolean }
 const { soloIsla = false } = Astro.props;
 const p = soloIsla ? null : await posterSources();
-const i = p ? null : await islaSources();
+const e = soloIsla ? await esquirlaSources() : null;
+const i = p || e ? null : await islaSources();
 ---
 {p && p.tall && <link rel="preload" as="image" type="image/webp" media="(max-width: 767px)" imagesrcset={p.tall.srcset} imagesizes="100vw" fetchpriority="high" />}
 {p && <link rel="preload" as="image" type="image/webp" media={p.tall ? '(min-width: 768px)' : undefined} imagesrcset={p.wide.srcset} imagesizes="100vw" fetchpriority="high" />}
+{e && <link rel="preload" as="image" type="image/avif" imagesrcset={e.avif} imagesizes={ESQUIRLA_SIZES} fetchpriority="high" />}
 {i && <link rel="preload" as="image" type="image/avif" imagesrcset={i.avif} imagesizes={ISLA_SIZES} fetchpriority="high" />}

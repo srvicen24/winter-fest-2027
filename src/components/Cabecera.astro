@@ -7,7 +7,7 @@ const base = home ? '' : '/';
 ---
 <header class:list={['cabecera', home && 'cabecera--inicio']} data-cabecera>
   <div class="cabecera__izq">
-    <a class="marca" href={home ? '#inicio' : '/'} aria-label={`${site.hero.brand.join(' ')} ${site.hero.place}, inicio`}>{site.hero.brand.join(' ')}{' '}<span>{site.hero.place}</span></a>
+    <a class="marca" href={home ? '#inicio' : '/'} aria-label={`${site.hero.brand.join(' ')} ${site.hero.place}, inicio`}><b>{site.hero.brand.join(' ')}</b>{' '}<span>{site.hero.place}</span></a>
     <nav class="cabecera__nav" aria-label="Principal">
       {site.nav.map((item) => <a class="enlace" href={`${base}${item.href}`}>{item.label}</a>)}
     </nav>

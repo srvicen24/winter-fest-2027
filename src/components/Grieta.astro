@@ -2,14 +2,14 @@
 // Corte entre secciones: una fisura en el hielo en vez de un filete recto. Decorativa.
 // El trazo no se deforma: el SVG se recorta (slice) en vez de estirarse, así en el móvil se ve
 // el tramo central con los mismos ángulos que en escritorio.
-interface Props { variante?: 'a' | 'b' | 'c' }
+// El trazo sale de src/data/grieta.ts: los fondos de hielo se recortan con el mismo.
+import { caja, linea, ramas, type Variante } from '../data/grieta';
+interface Props { variante?: Variante }
 const { variante = 'a' } = Astro.props;
-const linea = 'M-20 30 L150 27 L262 35 L395 21 L540 31 L655 17 L770 33 L905 24 L1020 37 L1168 25 L1300 33 L1460 22';
-const ramas = 'M395 21 L428 4 M655 17 L640 2 M770 33 L806 52 L838 47 M1020 37 L1046 55';
 const d = `${linea} ${ramas}`;
 ---
 <div class:list={['grieta', variante !== 'a' && `grieta--${variante}`]} aria-hidden="true" data-cruje>
-  <svg viewBox="0 0 1440 56" preserveAspectRatio="xMidYMid slice" focusable="false">
+  <svg viewBox={caja} preserveAspectRatio="xMidYMid slice" focusable="false">
     <path class="grieta__linea" d={d} />
     <path class="grieta__luz" d={d} />
   </svg>

@@ -34,23 +34,30 @@ const esquirlas = grietas.map((g, i) => {
     origin: `${cx.toFixed(1)}% ${cy.toFixed(1)}%`,
     dx: ((cx - C[0]) / len).toFixed(3),
     dy: ((cy - C[1]) / len).toFixed(3),
+    // La caja del trozo en % del marco: el driver calcula con ella cuánto le falta para salir del encuadre.
+    caja: [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))].join(','),
     z: fondo[i],
     rot: giro[i],
   };
 });
 const { thaw } = site;
-// La luz de la fiesta: la silueta de la isla en cian, detrás de las esquirlas. Asoma por las grietas.
-const silueta = await getImage({ src: isla, width: Math.min(960, isla.width), format: 'webp', quality: 80 });
+// La luz de la fiesta: solo el trazo de las grietas (del centro al borde, con su quiebro), nunca un
+// relleno. La silueta de la isla hace de máscara: la luz no sale del hielo.
+const trazo = grietas.map((g) => `M${C[0]} ${C[1]} L${g.k[0]} ${g.k[1]} L${g.b[0]} ${g.b[1]}`).join(' ');
+// Solo recorta un trazo fino: basta una silueta pequeña (pesaba 181 KB a 960 px y competía con la
+// tipografía y el script en la carga).
+const silueta = await getImage({ src: isla, width: Math.min(360, isla.width), format: 'webp', quality: 30 });
 const mascara = `-webkit-mask: url(${silueta.src}) center / 100% 100% no-repeat; mask: url(${silueta.src}) center / 100% 100% no-repeat`;
 ---
 <section class="deshielo" id="deshielo" data-deshielo aria-labelledby="deshielo-frase">
   <div class="niebla" aria-hidden="true" data-niebla>
-    <div class="niebla__capa niebla__capa--fondo" data-niebla-capa></div>
-    <div class="niebla__capa niebla__capa--frente" data-niebla-capa></div>
+    <div class="niebla__banco" data-niebla-banco>
+      <div class="niebla__capa niebla__capa--fondo" data-niebla-capa></div>
+      <div class="niebla__capa niebla__capa--frente" data-niebla-capa></div>
+    </div>
   </div>
   <div class="deshielo__escenario" data-escenario>
     <div class="deshielo__isla" data-isla style={`--ar: ${isla.width} / ${isla.height}; --arh: ${(isla.height / isla.width).toFixed(5)}`}>
-      <div class="deshielo__luz" data-luz aria-hidden="true" style={mascara}></div>
       <IslaImg class="deshielo__entera" data-isla-entera />
       {esquirlas.map((e) => (
         <div
@@ -61,11 +68,17 @@ const mascara = `-webkit-mask: url(${silueta.src}) center / 100% 100% no-repeat;
           data-dy={e.dy}
           data-z={e.z}
           data-rot={e.rot}
+          data-caja={e.caja}
           style={`clip-path: ${e.clip}; transform-origin: ${e.origin}`}
         >
           <IslaImg />
         </div>
       ))}
+      <svg class="deshielo__luz" data-luz aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none" style={mascara}>
+        <path class="deshielo__halo" d={trazo} />
+        <path class="deshielo__brillo" d={trazo} />
+        <path class="deshielo__filo" d={trazo} />
+      </svg>
     </div>
     <div class="deshielo__texto" data-grieta>
       <h2 class="display deshielo__frase" id="deshielo-frase">{thaw.statement}</h2>

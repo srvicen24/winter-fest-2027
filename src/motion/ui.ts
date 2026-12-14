@@ -1,6 +1,6 @@
 // Comportamiento de la página fuera del escenario del deshielo: cuenta atrás, cabecera, barra
 // del móvil, la foto activa del line-up, el estirado de los nombres, el crujido de grietas y
-// cifras, y el bucle de la portada.
+// cifras, el bucle de la portada y la respuesta al toque corto.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { countdown } from '../data/site';
@@ -103,26 +103,89 @@ function lineup() {
   // hasta quedar tapada (site.css). El orden de apilado es el de llegada: si se pasa deprisa por
   // varios nombres, cada foto tapa a la que había, nunca reaparece una más vieja.
   let z = 1;
+  const botones: (HTMLButtonElement | null)[] = rows.map(() => null);
   const activate = (i: number) => {
     rows.forEach((row, n) => row.classList.toggle('is-activo', n === i));
+    botones.forEach((boton, n) => boton?.setAttribute('aria-pressed', String(n === i)));
     caras.forEach((cara, n) => {
       const on = n === i;
       if (on && !cara.classList.contains('is-activa')) cara.style.zIndex = String(++z);
       cara.classList.toggle('is-activa', on);
     });
   };
-  const triggers = rows.map((row, i) => ScrollTrigger.create({
-    trigger: row,
-    start: 'top 55%',
-    end: 'bottom 55%',
-    onToggle: (self) => self.isActive && activate(i),
-  }));
+  // El nombre activo sale de la posición, no de eventos de entrada y salida: es el último cuya
+  // fila ha cruzado la línea del 55 % de la pantalla. Así también acierta cuando la página salta
+  // (un ancla, la tecla Fin, el scroll sin suavizado del movimiento reducido), que es cuando un
+  // trigger se cruza entero sin llegar a estar activo y la foto se quedaba en la primera.
+  const lineas = rows.map((row) => ScrollTrigger.create({ trigger: row, start: 'top 55%' }));
+  let porPosicion = -1;
+  let conFoco = false; // mientras el foco está en una fila, manda el foco: el scroll no cambia la foto
+  const sync = (self: ScrollTrigger) => {
+    if (conFoco) return;
+    const y = self.scroll();
+    let i = 0;
+    lineas.forEach((linea, n) => { if (y >= linea.start) i = n; });
+    if (i !== porPosicion) { porPosicion = i; activate(i); } // entre cambio y cambio manda el puntero
+  };
+  const lista = ScrollTrigger.create({
+    trigger: rows[0].parentElement,
+    start: 'top bottom',
+    end: 'bottom top',
+    onUpdate: sync,
+    onRefresh: sync,
+    onToggle: sync,
+  });
+  const triggers = [...lineas, lista];
   const off: (() => void)[] = [];
   if (!isTouch()) rows.forEach((row, i) => {
     const enter = () => activate(i);
     row.addEventListener('pointerenter', enter);
     off.push(() => row.removeEventListener('pointerenter', enter));
   });
+  // Donde hay marco (desde 900 px), cada nombre es un botón de verdad, dentro de su h3: pone su
+  // retrato y aria-pressed dice cuál está puesto. Se monta aquí y no en el HTML porque sin JS o en
+  // el móvil no hay marco (la foto va junto al nombre) y sería un control que no hace nada. Con el
+  // teclado, el foco ya pone el retrato, igual que señalar la fila con el puntero; pulsarlo
+  // (Intro, espacio o clic) lo deja puesto.
+  const conMarco = matchMedia('(min-width: 900px)');
+  const monta = () => rows.forEach((row, i) => {
+    const nombre = row.querySelector<HTMLElement>('.dj__nombre');
+    const boton = botones[i];
+    if (!nombre) return;
+    if (conMarco.matches && !boton) {
+      const nuevo = document.createElement('button');
+      nuevo.type = 'button';
+      nuevo.className = 'dj__boton';
+      nuevo.setAttribute('aria-pressed', String(row.classList.contains('is-activo')));
+      nuevo.append(...nombre.childNodes);
+      nombre.append(nuevo);
+      botones[i] = nuevo;
+      nuevo.addEventListener('click', () => activate(i));
+      // Solo el foco del teclado: un clic del ratón también enfoca, pero ahí ya manda el puntero.
+      nuevo.addEventListener('focus', () => { if (!nuevo.matches(':focus-visible')) return; conFoco = true; activate(i); });
+      // Al salir de la lista vuelve a mandar la posición; de un nombre a otro no hay nada que deshacer.
+      nuevo.addEventListener('blur', (e) => {
+        if (botones.includes(e.relatedTarget as HTMLButtonElement)) return;
+        conFoco = false;
+        porPosicion = -1;
+        sync(lista);
+      });
+    } else if (!conMarco.matches && boton) {
+      nombre.append(...boton.childNodes);
+      boton.remove();
+      botones[i] = null;
+    }
+  });
+  const desmonta = () => rows.forEach((row, i) => {
+    const boton = botones[i];
+    if (!boton) return;
+    row.querySelector('.dj__nombre')?.append(...boton.childNodes);
+    boton.remove();
+    botones[i] = null;
+  });
+  monta();
+  conMarco.addEventListener('change', monta);
+  off.push(() => { conMarco.removeEventListener('change', monta); desmonta(); });
   // El estirado de anchura (DESIGN.md, tipografía cinética): cada nombre se abre una vez al
   // entrar. Si entran varios en el mismo fotograma (se llega por un ancla o con un gesto largo)
   // salen en ola, con huecos que se acortan, en vez de abrirse todos a la vez.
@@ -173,9 +236,38 @@ function bucle() {
   return () => { st.kill(); video.removeEventListener('playing', onPlaying); button?.removeEventListener('click', toggle); };
 }
 
+// El toque corto. Con el dedo, el pulsado (:active) espera 90 ms antes de verse (site.css, --toque)
+// para que empezar un scroll sobre un botón no lo encienda; un toque rápido se levanta antes y no
+// se veía nada. Al levantar el dedo se pone .is-pulsada 150 ms: el mismo relleno y el mismo
+// crujido, sin espera. pointerup solo llega si el gesto fue un toque: si acabó en scroll, el
+// navegador manda pointercancel. No retrasa nada: el clic y la navegación siguen su curso.
+function toqueCorto() {
+  const QUE = '.pill, .enlace, .marca';
+  let x = 0, y = 0;
+  const pendientes = new Map<Element, gsap.core.Tween>();
+  const baja = (e: PointerEvent) => { x = e.clientX; y = e.clientY; };
+  const sube = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') return;
+    if (Math.hypot(e.clientX - x, e.clientY - y) > 10) return;
+    const el = (e.target as Element | null)?.closest?.(QUE);
+    if (!el) return;
+    pendientes.get(el)?.kill();
+    el.classList.add('is-pulsada');
+    pendientes.set(el, gsap.delayedCall(0.15, () => { el.classList.remove('is-pulsada'); pendientes.delete(el); }));
+  };
+  document.addEventListener('pointerdown', baja, { passive: true });
+  document.addEventListener('pointerup', sube, { passive: true });
+  return () => {
+    document.removeEventListener('pointerdown', baja);
+    document.removeEventListener('pointerup', sube);
+    pendientes.forEach((tween, el) => { tween.kill(); el.classList.remove('is-pulsada'); });
+    pendientes.clear();
+  };
+}
+
 export function startUI() {
   onPage(({ intro }) => {
-    const cleanups = [cuentaAtras(), cabecera(), barraMovil(), lineup(), crujidos(), bucle()];
+    const cleanups = [cuentaAtras(), cabecera(), barraMovil(), lineup(), crujidos(), bucle(), toqueCorto()];
     // Entrada de la portada: la isla sube flotando 24 px mientras el rótulo entra por líneas.
     const isla = document.querySelector('[data-hero-isla]');
     if (isla && !prefersReducedMotion()) intro.add(gsap.from(isla, { y: 24, duration: 1.6, ease: ease.out }), 0);

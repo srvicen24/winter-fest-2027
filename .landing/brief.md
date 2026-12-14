@@ -117,6 +117,19 @@ Pantalla de carga y transiciones entre páginas: no
 | Fondos de sección | Texturas de hielo y nieve en la paleta del cartel, sin texto | `public/cartel/cartel.jpeg` | imagen |
 | Escenario del deshielo | La isla del cartel recortada sobre fondo transparente, en alta resolución (PNG 2K), para partirla en esquirlas con el scroll | `public/cartel/cartel.jpeg` | imagen |
 | Imagen para redes (Open Graph, 1200×630) | Composición del cartel en horizontal con fecha y lugar | `public/cartel/cartel.jpeg` | imagen |
+
+Estado (2026-12-13): **generado**, todo con el conector MCP de Higgsfield dentro de la prueba ilimitada (0 créditos).
+| Archivo | Hueco | Modelo | Notas |
+|---|---|---|---|
+| `src/assets/generated/isla-recortada.png` | Escenario del deshielo | GPT Image 2.6 | generado · 2100×1628, PNG con alfa, parte baja completada donde el cartel lleva el rótulo "LINE UP" |
+| `public/video/hero-loop-16x9.mp4` | Portada, fondo (escritorio) | Seedance 2.5, 720p | generado · 7,1 s, 0,9 MB, H.264 sin audio, cierre con fundido de 1 s |
+| `public/video/hero-loop-9x16.mp4` | Portada, fondo (móvil) | Seedance 2.5, 720p | generado · 7,1 s, 0,85 MB, H.264 sin audio, cierre con fundido de 1 s |
+| `src/assets/generated/hero-poster-16x9.jpg` | Portada, imagen fija | primer fotograma del bucle | generado · 1280×720 |
+| `src/assets/generated/hero-poster-9x16.jpg` | Portada, imagen fija | primer fotograma del bucle | generado · 720×1280 |
+| `src/assets/generated/fondo-hielo-1.jpg` | Fondos de sección (Barra) | GPT Image 2.6 | generado · 2400×1357, hielo glaciar con brillo rosa, oscurecido para texto claro |
+| `src/assets/generated/fondo-hielo-2.jpg` | Fondos de sección (Entradas) | GPT Image 2.6 | generado · 2400×1357, helechos de escarcha |
+| `src/assets/generated/fondo-hielo-3.jpg` | Fondos de sección (libre) | GPT Image 2.6 | generado · 2400×1357, ventisca desenfocada |
+| `src/assets/generated/og-base.jpg` | Imagen para redes | GPT Image 2.6 (fotograma clave 16:9) | generado · 1200×630, isla a la derecha y hueco limpio a la izquierda; sin texto, lo pone la página |
 Caras: ninguna. Las fotos de los DJs se usan tal cual, de su presskit, con un tratamiento de color
 en CSS; no se generan caras. Cuenta: Higgsfield del usuario; la prueba ilimitada funciona solo a
 través del conector MCP de Higgsfield y caduca el 13 de diciembre de 2026 (el CLI local tiene 10
@@ -146,5 +159,4 @@ sola página: se hace una página más el 404.
 ## Puntos abiertos
 - Con qué otros planes compara el público el Winter Fest y por qué elegirlo (Vicente).
 - Cifra objetivo de entradas, si la hay (Vicente).
-- Generar los medios con el conector de Higgsfield antes del 13 de diciembre de 2026: hace falta una
-  sesión nueva para que cargue el conector.
+- Medios generados con el conector de Higgsfield el 13 de diciembre de 2026 (ver "Media a producir").

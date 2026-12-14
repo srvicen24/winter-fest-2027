@@ -1,14 +1,16 @@
 ---
-// 6 Entradas (final): la píldora gigante.
+// 6 Entradas (final): la píldora gigante. Su fondo sube hasta la grieta que la separa de la barra
+// (variante c, la de index.astro).
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import { fondos } from '../data/media';
+import { hastaLaGrieta } from '../data/grieta';
 import Pill from './Pill.astro';
 const { tickets } = site;
 const fondo = fondos[1];
 ---
 <section class:list={['seccion entradas', { 'con-fondo': fondo }]} id="entradas" data-entradas aria-labelledby="entradas-titulo">
-  {fondo && <Image class="fondo" src={fondo} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="lazy" />}
+  {fondo && <Image class="fondo" style={hastaLaGrieta({ arriba: 'c' })} src={fondo} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="lazy" />}
   <div class="rejilla">
     <h2 class="display entradas__titulo" id="entradas-titulo">{tickets.heading}</h2>
     <div class="entradas__boton">

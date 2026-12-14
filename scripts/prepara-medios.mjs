@@ -6,7 +6,10 @@
 //   src/assets/generated/isla-recortada.png (la página la cambia sola cuando aparezca).
 // - Imagen para redes provisional: public/og.jpg, mientras no exista
 //   src/assets/generated/og-base.jpg.
+// - Esquirla del 404: el trozo de la isla que enseña esa página, recortado (un cuarto de la imagen).
+//   Hay que rehacerlo si cambia la isla:  node scripts/prepara-medios.mjs esquirla
 // Si falta material/dj/ (por ejemplo en Vercel), las fotos ya versionadas se quedan como están.
+// Con un argumento (dj, isla, og, esquirla) hace solo ese paso.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -80,6 +83,26 @@ async function og() {
   console.log('og.jpg', `${Math.round(fs.statSync(out).size / 1024)} KB`);
 }
 
-await dj();
-await isla();
-await og();
+// La esquirla del 404: esa página solo enseña un trozo de la isla (arriba a la derecha), así que
+// no hace falta que el teléfono baje la isla entera. La caja, en % de la isla, es la que encierra
+// el polígono de src/pages/404.astro; si no coinciden, la página vuelve a usar la isla entera.
+// Al lado se guarda de qué archivo salió (y su peso): si la isla cambia y esto no se rehace, la
+// página lo nota y tampoco lo usa.
+const ESQUIRLA = [50, 0, 100, 52]; // x0, y0, x1, y1
+async function esquirla() {
+  const origen = ['src/assets/generated/isla-recortada.png', 'src/assets/cartel/isla-provisional.webp'].find((f) => fs.existsSync(at(f)));
+  if (!origen) return console.log('falta la isla: no se hace la esquirla del 404');
+  const { width: W, height: H } = await sharp(at(origen)).metadata();
+  const [x0, y0, x1, y1] = ESQUIRLA;
+  const left = Math.round(W * x0 / 100), top = Math.round(H * y0 / 100);
+  const box = { left, top, width: Math.round(W * x1 / 100) - left, height: Math.round(H * y1 / 100) - top };
+  const out = at('src/assets/cartel/esquirla-404.webp');
+  await sharp(at(origen)).extract(box).webp({ quality: 92, alphaQuality: 100, effort: 5 }).toFile(out);
+  fs.writeFileSync(at('src/assets/cartel/esquirla-404.json'), `${JSON.stringify({ origen: path.basename(origen), bytes: fs.statSync(at(origen)).size, caja: ESQUIRLA }, null, 2)}\n`);
+  console.log('esquirla-404.webp', `${box.width}x${box.height}`, `${Math.round(fs.statSync(out).size / 1024)} KB`);
+}
+
+const pasos = { dj, isla, og, esquirla };
+const solo = process.argv[2];
+if (solo && !pasos[solo]) { console.error(`paso desconocido: ${solo} (dj, isla, og, esquirla)`); process.exit(1); }
+for (const [nombre, paso] of Object.entries(pasos)) if (!solo || solo === nombre) await paso();

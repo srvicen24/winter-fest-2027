@@ -3,7 +3,7 @@
 // apuntar exactamente a los mismos archivos, o el navegador descarga dos.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { isla, poster } from './media';
+import { esquirla404, isla, poster } from './media';
 
 /** Portada, deshielo y 404 comparten srcset y sizes: el navegador baja un solo archivo. */
 export const ISLA_SIZES = '(max-width: 767px) 100vw, 80vw';
@@ -25,6 +25,19 @@ async function islaBuild() {
   return { avif: avif.srcset, webp: webp.srcset, src: medio.src };
 }
 export const islaSources = () => (islaCache ??= islaBuild());
+
+// La esquirla del 404 se pinta a 125vw en el teléfono (la mitad de una isla de 250vw) y a 30vw en
+// escritorio. En el teléfono se pide algo menos (80vw): es una ilustración girada y de fondo, y
+// así el archivo que baja con datos lentos pesa la mitad.
+export const ESQUIRLA_SIZES = '(max-width: 767px) 80vw, 30vw';
+let esquirlaCache: ReturnType<typeof esquirlaBuild> | null = null;
+async function esquirlaBuild() {
+  if (!esquirla404) return null;
+  const anchos = [320, 480, 640, 960];
+  const [avif, webp] = await Promise.all([conjunto(esquirla404.img, anchos, 'avif', 50, false), conjunto(esquirla404.img, anchos, 'webp', 76, false)]);
+  return { avif: avif.srcset, webp: webp.srcset, src: webp.imgs[Math.min(1, webp.imgs.length - 1)].src, width: esquirla404.img.width, height: esquirla404.img.height, caja: esquirla404.caja };
+}
+export const esquirlaSources = () => (esquirlaCache ??= esquirlaBuild());
 
 let posterCache: ReturnType<typeof posterBuild> | null = null;
 async function posterBuild() {
