@@ -47,9 +47,13 @@ function cabecera() {
     const lejos = y > CABECERA_ARRIBA;
     if (lejos !== fondo) { fondo = lejos; root.toggle('cabecera-fondo', fondo); }
   });
-  // La píldora fija de compra (escritorio) solo está cuando no hay en pantalla ningún botón de
-  // compra de la página: el de la portada o la píldora gigante de Entradas. Fuera, queda inerte.
+  // La píldora fija de compra (escritorio) solo está cuando no se ve ningún botón de compra de la
+  // página: el de la portada o la píldora gigante de Entradas. Fuera, queda inerte. Siempre hay
+  // uno a la vista y nunca dos: entra en cuanto el de la portada queda tapado del todo por la
+  // banda de la cabecera (no cuando sale por arriba de la pantalla: para entonces lleva un rato
+  // sin verse y la página se queda sin compra). La misma línea vale al volver.
   const fija = document.querySelector<HTMLElement>('.cabecera--inicio .cabecera__der');
+  const banda = document.querySelector<HTMLElement>('.cabecera__izq');
   const enPagina = gsap.utils.toArray<HTMLElement>('[data-compra-en-pagina]');
   if (!fija || !enPagina.length) return () => { off(); root.remove('cabecera-fondo'); };
   let sts: ScrollTrigger[] = [];
@@ -59,7 +63,12 @@ function cabecera() {
     fija.inert = !libre;
   };
   fija.inert = true;
-  sts = enPagina.map((el) => ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: sync }));
+  sts = enPagina.map((el) => ScrollTrigger.create({
+    trigger: el,
+    start: 'top bottom',
+    end: () => `bottom top+=${banda?.offsetHeight ?? 0}`,
+    onToggle: sync,
+  }));
   // Tras un refresh (cambio de tamaño, fuentes cargadas) se vuelve a mirar cuando todos los
   // triggers ya se han medido: a mitad de refresh su estado es el de la página en scroll 0.
   const trasRefresh = () => gsap.delayedCall(0.05, sync);
@@ -135,7 +144,20 @@ function lineup() {
     onRefresh: sync,
     onToggle: sync,
   });
-  const triggers = [...lineas, lista];
+  // Los retratos del marco que no están puestos tienen área cero (su cortinilla es un clip-path
+  // cerrado) y la carga diferida del navegador no los ve: no se pedían hasta ponerse, y la primera
+  // vez la cortinilla barría una esquirla vacía. Se piden todos cuando la lista está a una
+  // pantalla de entrar, solo donde hay marco.
+  const antes = ScrollTrigger.create({
+    trigger: rows[0].parentElement,
+    start: 'top 200%',
+    once: true,
+    onEnter: () => {
+      if (!matchMedia('(min-width: 900px)').matches) return;
+      caras.forEach((cara) => cara.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; }));
+    },
+  });
+  const triggers = [...lineas, lista, antes];
   const off: (() => void)[] = [];
   if (!isTouch()) rows.forEach((row, i) => {
     const enter = () => activate(i);
@@ -162,9 +184,11 @@ function lineup() {
       botones[i] = nuevo;
       nuevo.addEventListener('click', () => activate(i));
       // Solo el foco del teclado: un clic del ratón también enfoca, pero ahí ya manda el puntero.
-      nuevo.addEventListener('focus', () => { if (!nuevo.matches(':focus-visible')) return; conFoco = true; activate(i); });
+      // La fila lleva is-foco mientras tanto: es lo que la enciende (site.css), igual que el puntero.
+      nuevo.addEventListener('focus', () => { if (!nuevo.matches(':focus-visible')) return; conFoco = true; row.classList.add('is-foco'); activate(i); });
       // Al salir de la lista vuelve a mandar la posición; de un nombre a otro no hay nada que deshacer.
       nuevo.addEventListener('blur', (e) => {
+        row.classList.remove('is-foco');
         if (botones.includes(e.relatedTarget as HTMLButtonElement)) return;
         conFoco = false;
         porPosicion = -1;
@@ -178,6 +202,7 @@ function lineup() {
   });
   const desmonta = () => rows.forEach((row, i) => {
     const boton = botones[i];
+    row.classList.remove('is-foco');
     if (!boton) return;
     row.querySelector('.dj__nombre')?.append(...boton.childNodes);
     boton.remove();

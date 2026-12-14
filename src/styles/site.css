@@ -294,8 +294,10 @@ html.js .cabecera__izq { position: fixed; }
 html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
 
 /* La píldora de compra del escritorio (en el móvil ese papel es de la barra de abajo). Va sobre
-   la banda, sin cerco. Se aparta mientras ya hay un botón de compra de la página en pantalla (el
-   de la portada o la píldora gigante de Entradas): nunca se ven dos, ni uno encima de otro. */
+   la banda, sin cerco. Se aparta mientras se ve un botón de compra de la página (el de la portada
+   o la píldora gigante de Entradas) y entra en cuanto la banda lo tapa: siempre hay uno a la
+   vista y nunca dos, ni uno encima de otro. Se va deprisa (0,25 s), porque el de la página ya
+   está asomando; entra con calma. */
 .cabecera__der {
   position: absolute;
   z-index: var(--z-header);
@@ -308,7 +310,7 @@ html.js .cabecera__der { position: fixed; }
 @media (min-width: 768px) { .cabecera__der { display: block; } }
 /* Empieza apartada antes del primer pintado, sin esperar al script, que la trae con `compra-fija`
    y mientras está fuera la deja inerte (no recibe el foco: lo recibe el botón de la página). */
-html.js .cabecera--inicio .cabecera__der { translate: 0 -220%; transition-duration: 0.45s; }
+html.js .cabecera--inicio .cabecera__der { translate: 0 -220%; transition-duration: 0.25s; }
 html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transition-duration: 0.6s; }
 .marca {
   position: relative;
@@ -409,7 +411,7 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
   position: absolute;
   inset: 0;
   /* La última capa lleva el borde de abajo hasta ground del todo: la portada se funde con la
-     sección siguiente en vez de acabar en una línea (se veía con movimiento reducido, sin niebla). */
+     sección siguiente en vez de acabar en una línea. */
   background:
     linear-gradient(to bottom, rgb(6 18 38 / 0.62) 0, rgb(6 18 38 / 0) 8.5rem),
     linear-gradient(to top, rgb(6 18 38 / 0.92) 0%, rgb(6 18 38 / 0.55) 42%, rgb(6 18 38 / 0.2) 100%),
@@ -507,45 +509,10 @@ html.motion .hero__navares { animation: hero-sube 1s var(--ease-out) 0.2s backwa
 
 /* ---------- 2 Deshielo (escenario fijo) ----------
    Por defecto (sin JS o con movimiento reducido): la isla entera y el texto debajo.
-   Con movimiento: escenario pegado durante dos pantallas; las esquirlas las mueve
-   src/motion/deshielo.ts. */
+   Con movimiento: escenario pegado durante algo menos de pantalla y media (una en el teléfono);
+   las esquirlas las mueve src/motion/deshielo.ts. Entre la portada y el escenario no hay nada:
+   la isla sube sola sobre ground. */
 .deshielo { position: relative; }
-/* La niebla: un banco de frost bajo la portada. Su caja es la primera pantalla de esta sección
-   y sube con la página; dentro, el banco sube algo más deprisa (lo mueve el driver del deshielo,
-   src/motion/deshielo.ts, con transform) y se deshace contra el borde de la portada: la máscara
-   lo apaga en los últimos 16svh. Así nunca pasa por encima del rótulo, de la fecha ni de la
-   compra, y la isla sale de ella. Solo existe con movimiento: sin él no hay nada que cruzar. */
-.niebla {
-  display: none;
-  position: absolute;
-  z-index: 3;
-  inset: 0 0 auto;
-  height: 100vh;
-  height: 100lvh;
-  overflow: clip;
-  pointer-events: none;
-  visibility: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16svh);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 16svh);
-}
-.niebla__banco { position: absolute; inset: 0; will-change: transform; }
-/* En el móvil las capas son mucho más anchas que la pantalla: los jirones salen tendidos, no redondos. */
-.niebla__capa { position: absolute; inset: 0 -130%; }
-@media (min-width: 768px) { .niebla__capa { inset: 0 -20%; } }
-/* Sin franja de lado a lado: jirones sueltos, más densos en el centro, con huecos entre ellos. */
-.niebla__capa--fondo {
-  background:
-    radial-gradient(ellipse 30% 17% at 20% 40%, rgb(207 232 255 / 0.8), rgb(207 232 255 / 0) 72%),
-    radial-gradient(ellipse 38% 21% at 52% 55%, rgb(207 232 255 / 0.86), rgb(207 232 255 / 0) 72%),
-    radial-gradient(ellipse 28% 15% at 83% 42%, rgb(207 232 255 / 0.74), rgb(207 232 255 / 0) 72%);
-}
-.niebla__capa--frente {
-  background:
-    radial-gradient(ellipse 22% 10% at 9% 60%, rgb(238 246 255 / 0.6), rgb(238 246 255 / 0) 72%),
-    radial-gradient(ellipse 26% 12% at 37% 34%, rgb(238 246 255 / 0.66), rgb(238 246 255 / 0) 72%),
-    radial-gradient(ellipse 24% 11% at 66% 68%, rgb(238 246 255 / 0.62), rgb(238 246 255 / 0) 72%),
-    radial-gradient(ellipse 20% 9% at 93% 57%, rgb(238 246 255 / 0.5), rgb(238 246 255 / 0) 72%);
-}
 .deshielo__escenario {
   position: relative;
   display: grid;
@@ -571,11 +538,11 @@ html.motion .hero__navares { animation: hero-sube 1s var(--ease-out) 0.2s backwa
 .deshielo__frase { font-size: clamp(2.3rem, 5.2vw, 5.4rem); line-height: 0.92; max-width: 14.5em; }
 .deshielo__fecha { font-size: clamp(1.5rem, 3.3vw, 3.2rem); line-height: 1; text-shadow: 0 0 1.2em rgb(79 216 255 / 0.55); }
 
-html.motion .deshielo { height: 300svh; }
-/* En el teléfono el pin dura una pantalla, no dos: la frase llega antes (los tiempos, en
-   src/motion/deshielo.ts) y en cuanto está entera ya asoma el line-up por abajo. */
+/* El pin: 1,45 pantallas en escritorio (unos 1300 px a 900 de alto) y una en el teléfono. La isla
+   cruje nada más quedar fija y, en cuanto la frase está entera, ya asoma el line-up por abajo
+   (los tiempos, en src/motion/deshielo.ts). El corte de 768 px es el de isMobile() del driver. */
+html.motion .deshielo { height: 245svh; }
 @media (max-width: 767px) { html.motion .deshielo { height: 200svh; } }
-html.motion .niebla { display: block; }
 /* El escenario no recibe el puntero: el line-up sube por encima de su parte baja cuando aún está
    fijo y sus filas tienen que responder. La frase y la fecha sí: son texto que se puede copiar. */
 html.motion .deshielo__escenario { position: sticky; top: 0; height: 100svh; display: block; padding: 0; pointer-events: none; }
@@ -617,6 +584,10 @@ html.motion .deshielo__texto {
   position: relative;
   isolation: isolate;
   overflow: clip;
+  /* Mientras la foto no ha llegado (o no se ha decodificado) cuenta como una foto negra: la
+     esquirla se funde con la noche, igual que los fondos negros. Sin esto, la capa de frost de
+     abajo se pintaba sola y la esquirla daba un destello claro hasta que entraba la foto. */
+  background: #000;
   clip-path: var(--esquirla, polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, 0 100%));
 }
 /* Las fotos del line-up son trozos del mismo hielo: cuatro esquirlas, una por DJ, con los cortes
@@ -668,6 +639,48 @@ html.motion .deshielo__texto {
   transition: color 0.3s var(--ease-soft);
 }
 .dj__mini { flex: none; width: clamp(60px, 17vw, 96px); aspect-ratio: 4 / 5; --corte: 12px; }
+/* La línea de cada fila es hielo sin romper, y se rompe bajo el nombre que está puesto (is-activo:
+   el que cruza el centro de la pantalla o el que se señala; lo pone src/motion/ui.ts). Con JS la
+   línea ya no es un borde: es un filete recto (::after) y, encima, la grieta (el trazo de los
+   cortes entre secciones, a la escala de la fila). Al activarse la fila el filete se recoge hacia
+   la derecha y la grieta se dibuja desde la izquierda, a la vez y con el golpe seco, y la luz de
+   la fiesta la recorre y se apaga, como en los cortes. Al dejar de estarlo vuelve el filete, sin
+   animación. Sin JS quedan los bordes rectos de arriba. */
+.dj { position: relative; }
+.dj__grieta { display: none; }
+html.js .dj,
+html.js .dj:last-child { border: 0; }
+html.js .lineup__lista { border-top: 1px solid var(--c-line); }
+html.js .dj::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--c-line);
+  clip-path: inset(0 0 0 0);
+}
+html.js .dj__grieta {
+  --gh: clamp(16px, 1.9vw, 28px);
+  display: block;
+  position: absolute;
+  inset: auto 0 calc(var(--gh) / -2);
+  height: var(--gh);
+  pointer-events: none;
+  clip-path: inset(-8px 100% -8px 0);
+}
+.dj__grieta svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dj__grieta--b svg { scale: -1 1; }
+.dj__grieta--c svg { scale: 1 -1; }
+.dj__grieta path { fill: none; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.dj__linea { stroke: rgb(207 232 255 / 0.6); stroke-width: 1px; }
+.dj__halo { stroke: var(--c-accent); stroke-width: 7px; opacity: 0; transition: opacity 0.6s var(--ease-soft); }
+.dj__luz { stroke: var(--c-accent); stroke-width: 1.5px; opacity: 0; }
+html.js .dj.is-activo::after { clip-path: inset(0 0 0 100%); }
+html.js .dj.is-activo .dj__grieta { clip-path: inset(-8px 0 -8px 0); }
+html.motion .dj.is-activo::after,
+html.motion .dj.is-activo .dj__grieta { transition: clip-path 0.5s var(--ease-crack); }
+html.motion .dj:not(.is-activo) .dj__luz { opacity: 1; }
+html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0.3s; }
 .lineup__marco { display: none; }
 .lineup__resto { grid-column: 1 / -1; margin-top: calc(var(--u) * 6); display: grid; gap: calc(var(--u) * 1.5); }
 /* La esquirla que separa los nombres va pegada al nombre que la sigue (::before, sin corte de
@@ -724,6 +737,18 @@ html.motion .deshielo__texto {
     aspect-ratio: 4 / 5;
   }
   html.js .dj:not(.is-activo) .dj__nombre { color: var(--c-muted); }
+  /* Señalar la fila (o llegar a su nombre con el teclado: is-foco, de ui.ts) la enciende dentro
+     de su caja, no solo en el retrato del otro lado: la luz vuelve a la grieta en el mismo
+     fotograma y se queda mientras dure, y el nombre la recoge. Al irse, se apaga despacio. */
+  .dj__nombre { transition: color 0.3s var(--ease-soft), text-shadow 0.6s var(--ease-soft); }
+  html.js .dj.is-activo.is-foco .dj__luz { opacity: 1; transition: none; }
+  html.js .dj.is-activo.is-foco .dj__halo { opacity: 0.24; transition: none; }
+  html.js .dj.is-activo.is-foco .dj__nombre { text-shadow: 0 0 0.05em rgb(79 216 255 / 0.85), 0 0 0.26em rgb(79 216 255 / 0.42); transition: color 0.3s var(--ease-soft), text-shadow 0s; }
+  @media (hover: hover) and (pointer: fine) {
+    html.js .dj.is-activo:hover .dj__luz { opacity: 1; transition: none; }
+    html.js .dj.is-activo:hover .dj__halo { opacity: 0.24; transition: none; }
+    html.js .dj.is-activo:hover .dj__nombre { text-shadow: 0 0 0.05em rgb(79 216 255 / 0.85), 0 0 0.26em rgb(79 216 255 / 0.42); transition: color 0.3s var(--ease-soft), text-shadow 0s; }
+  }
   /* Con marco, cada nombre es un botón (lo monta src/motion/ui.ts dentro del h3, solo desde 900 px
      y con JS: en el móvil la foto va junto al nombre y un botón ahí no haría nada). Pone su
      retrato en el marco, y aria-pressed dice cuál está puesto. No es un enlace y no lo parece:
@@ -741,6 +766,7 @@ html.motion .deshielo__texto {
     word-spacing: inherit;
     line-height: inherit;
     text-transform: inherit;
+    text-shadow: inherit; /* el navegador se lo quita a los botones: sin esto el nombre no recoge la luz */
     transition: translate 0.35s var(--ease-soft);
   }
   .dj__boton::before {
@@ -824,12 +850,22 @@ html.motion .deshielo__texto {
    margen de la rejilla. Con -0,05 em invadía el medianil. */
 .barra__precio { font-size: clamp(9rem, 50vw, 17rem); line-height: 0.8; letter-spacing: -0.05em; margin-left: -0.016em; white-space: nowrap; }
 .barra__texto { grid-column: 1 / -1; margin-top: calc(var(--u) * 3); font-size: var(--t-m); line-height: 1.3; max-width: 22em; }
+/* Escritorio: el precio es el cartel de la sección y la frase de la comida cuelga de su línea
+   base, pegada a la cifra, a un medianil. Antes iba en la columna 9 y entre los dos quedaba un
+   tercio de pantalla vacío. Una fila flexible, no la rejilla: el ancho del precio lo pone el
+   glifo, y la frase empieza donde acaba. */
 @media (min-width: 768px) {
   .barra { padding-block: calc(var(--u) * 3.5) calc(var(--u) * 5.5); }
-  .barra .rejilla { align-items: end; }
-  .barra__titulo { grid-column: 1 / 8; }
-  .barra__precio { font-size: clamp(12rem, 30vw, 30rem); }
-  .barra__texto { grid-column: 9 / 13; margin: 0 0 1.2rem; }
+  .barra .rejilla { display: flex; align-items: flex-end; align-items: last baseline; }
+  .barra__titulo { flex: none; }
+  .barra__precio { font-size: clamp(12rem, 42vw, 52rem); }
+  /* Junto a una cifra de ese tamaño la frase sube de cuerpo: es el segundo dato de la sección. */
+  .barra__texto { flex: 0 1 15em; margin: 0; font-size: clamp(1.375rem, 0.6rem + 1.8vw, 2.4rem); line-height: 1.2; text-wrap: balance; }
+  /* Sin "last baseline", la frase se alinea al borde de la caja: se sube lo que la línea base
+     del precio queda por encima (medido). */
+  @supports not (align-items: last baseline) {
+    .barra__texto { margin-bottom: clamp(0.8rem, 2.3vw, 2.5rem); }
+  }
 }
 /* El fondo de hielo llega hasta la grieta: sube o baja el alto del corte (--sube, --baja) y su
    borde es el trazo mismo de la grieta (clip-path en línea, de src/data/grieta.ts). Cada sección

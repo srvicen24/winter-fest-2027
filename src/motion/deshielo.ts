@@ -1,10 +1,9 @@
 // EL DRIVER DEL CONCEPTO (awwwards patterns.md 1 y 2): una sola variable, el progreso del
 // scroll dentro del escenario fijo, mueve todo lo que cuenta el deshielo:
-//   la niebla que sube por debajo de la portada y la isla que sale de ella, las 7 esquirlas (se
-//   separan en capas), la luz cian que recorre las grietas en el crujido, el titular y la fecha
-//   que suben por el hueco mientras se abre, el final (las esquirlas de abajo caen y dejan el
-//   sitio al line-up; las de arriba se quedan enmarcando la frase) y la nieve (que lee
-//   `deshielo.open`).
+//   la isla que sube desde debajo del encuadre y se asienta, las 7 esquirlas (se separan en
+//   capas), la luz cian que recorre las grietas en el crujido, el titular y la fecha que suben por
+//   el hueco mientras se abre, el final (las esquirlas de abajo caen y dejan el sitio al line-up;
+//   las de arriba se quedan enmarcando la frase) y la nieve (que lee `deshielo.open`).
 // El progreso se publica en `deshielo`, no en una variable CSS de <html>: nadie la leía y
 // escribirla en cada fotograma obligaba a recalcular los estilos de todo el documento.
 // El verbo es "crujir y soltarse": al cruzar el umbral hay un golpe seco de 0,14 s (por tiempo)
@@ -27,17 +26,19 @@ export const deshielo = { open: 0, crack: 0 };
 //           No tiene hora fija: termina cuando el rótulo del line-up asoma por abajo (se mide,
 //           ver measure). Las de arriba no se van: se quedan abiertas alrededor de la frase hasta
 //           que el escenario se suelta, y suben con él.
-// En escritorio el pin dura dos pantallas. En el teléfono dura una (site.css) y todo va antes: la
-// isla cruje nada más quedar fija y la frase está entera a un tercio de pantalla de scroll.
-type Tiempos = { crack: number; open: number; salida: number };
-const ESCRITORIO: Tiempos = { crack: 0.2, open: 0.7, salida: 0.3 };
-const MOVIL: Tiempos = { crack: 0.06, open: 0.55, salida: 0.26 };
-const P_NIEBLA = 0.95; // tramo de la llegada de la sección en el que la niebla sube y se deshace
-// La isla del escenario sale de la niebla: no se ve hasta que la portada (y la isla de su vídeo)
-// ha subido media pantalla, y está entera antes de quedar fija. Nunca hay dos islas a la vez.
-const L_ISLA = 0.5;
-const L_ISLA_FIN = 0.8;
-const SUBE_ISLA = 0.25; // lo que la isla llega de más abajo, en pantallas: sube algo más deprisa que la página
+// En escritorio el pin dura algo menos de pantalla y media; en el teléfono, una (site.css). En los
+// dos la isla cruje nada más quedar fija: no hay una pantalla de isla sola antes del primer dato.
+//   isla    en qué punto de la llegada (de que la sección asoma por abajo a que el escenario queda
+//           fijo; no es progreso del pin) empieza a subir la isla.
+// La isla del escenario entra sola, sin fundido y sin nada delante: espera debajo del encuadre
+// hasta que la isla del vídeo de la portada, que va arriba, ha salido por detrás de la cabecera
+// (se va hacia el 40 % de la llegada en escritorio y algo antes en el teléfono), y entonces sube
+// más deprisa que la página y frena hasta quedar quieta justo cuando el escenario se fija. Nunca
+// hay dos islas a la vez, y nunca una isla a medio ver.
+type Tiempos = { crack: number; open: number; salida: number; isla: number };
+const ESCRITORIO: Tiempos = { crack: 0.08, open: 0.58, salida: 0.26, isla: 0.45 };
+const MOVIL: Tiempos = { crack: 0.06, open: 0.55, salida: 0.26, isla: 0.38 };
+const BAJO = 10; // px bajo el borde de abajo mientras espera: su vaivén de reposo no asoma
 const DERIVA = 0.1; // lo que las esquirlas que se quedan siguen abriéndose hasta que el escenario se suelta
 // El dibujo de la isla dentro de su marco (medido en el canal alfa de isla-recortada.png), en %:
 // fuera de ahí la caja de una esquirla es aire transparente y no cuenta para salir del encuadre.
@@ -67,6 +68,7 @@ const clamp01 = gsap.utils.clamp(0, 1);
 export function startDeshielo() {
   const slide = gsap.parseEase(ease.inOut);
   const suelta = gsap.parseEase('power1.in'); // la salida coge velocidad: lo que se suelta, cae
+  const asienta = gsap.parseEase('sine.out'); // la isla llega con velocidad y frena hasta pararse
 
   // La isla de la portada y la esquirla del 404 flotan con la misma entrada de reposo.
   onPage(() => {
@@ -99,9 +101,6 @@ export function startDeshielo() {
     const fecha = texto.lastElementChild as HTMLElement;
     const sigue = root.nextElementSibling as HTMLElement | null; // el line-up
     const els = gsap.utils.toArray<HTMLElement>('[data-esquirla]', root);
-    const niebla = root.querySelector<HTMLElement>('[data-niebla]');
-    const banco = root.querySelector<HTMLElement>('[data-niebla-banco]');
-    const capas = gsap.utils.toArray<HTMLElement>('[data-niebla-capa]', root);
 
     const shards: Shard[] = els.map((el, i) => ({
       dx: +el.dataset.dx!, dy: +el.dataset.dy!, z: +el.dataset.z!, rot: +el.dataset.rot!, ph: i * 1.7,
@@ -113,17 +112,15 @@ export function startDeshielo() {
     }));
     const islaY = gsap.quickSetter(isla, 'y', 'px') as (v: number) => void;
     const islaX = gsap.quickSetter(isla, 'x', 'px') as (v: number) => void;
-    const bancoVe = banco ? (gsap.quickSetter(banco, 'opacity') as (v: number) => void) : null;
     const textoY = gsap.quickSetter(texto, 'y', 'px') as (v: number) => void;
-    const nieblaY = niebla && banco ? (gsap.quickSetter(banco, 'yPercent') as (v: number) => void) : null;
-    const capaX = capas.map((el) => gsap.quickSetter(el, 'xPercent') as (v: number) => void);
 
     const state = { p: 0, crack: 0, llegada: 0 };
     let cracked = false;
-    let nieblaOn: boolean | null = null;
     let rota: boolean | null = null; // la isla es una imagen entera hasta que cruje
-    let luzVista = -1, textoVisto = -1, islaVista = -1; // lo último pintado: no se reescribe si no cambia
+    let islaVista: boolean | null = null;
+    let luzVista = -1, textoVisto = -1; // lo último pintado: no se reescribe si no cambia
     let alto = 0; // alto del escenario
+    let camino = 0; // de donde espera la isla (bajo el encuadre) a su sitio, en px
     let T = ESCRITORIO;
     let sale = 0.6, fin = 0.9; // la salida de las esquirlas, en progreso (se mide)
 
@@ -135,6 +132,7 @@ export function startDeshielo() {
       T = m ? MOVIL : ESCRITORIO;
       const W = stage.offsetWidth, H = stage.offsetHeight;
       alto = H;
+      camino = H + BAJO - isla.offsetTop;
       const A = W * 0.36; // cuánto se abren en horizontal y en vertical, en px
       const B = H * (m ? 0.29 : 0.31);
       // En el móvil las esquirlas de los lados salen de la pantalla para dejar sitio al texto.
@@ -184,24 +182,6 @@ export function startDeshielo() {
       deshielo.open = open;
       deshielo.crack = c;
 
-      // La niebla vive bajo la portada: su caja es la primera pantalla de esta sección y sube con
-      // la página; dentro, el banco sube algo más deprisa y se deshace contra el borde de la
-      // portada (la máscara de site.css). No pasa nunca por encima del rótulo, de la fecha ni de
-      // la compra. Sigue ahí cuando asoma la isla, que sale de ella, y se ha deshecho antes de
-      // que el escenario quede fijo. Sus dos capas derivan de lado en sentidos opuestos, también
-      // en reposo.
-      if (nieblaY) {
-        const f = clamp01(state.llegada / P_NIEBLA);
-        const on = f > 0 && f < 1 && state.p === 0;
-        if (on !== nieblaOn) { nieblaOn = on; gsap.set(niebla, { visibility: on ? 'visible' : 'hidden' }); }
-        if (on) {
-          nieblaY(12 - f * 62);
-          bancoVe?.(1 - clamp01((f - 0.78) / 0.22));
-          capaX[0]?.(Math.sin(idle.t * 0.16) * 5 - idle.x * 3);
-          capaX[1]?.(Math.cos(idle.t * 0.11) * -7 + idle.x * 5);
-        }
-      }
-
       // Entera hasta que cruje: una sola imagen, sin costuras entre trozos. Y la esquirla que ha
       // caído fuera del encuadre no se pinta.
       const ahora = c > 0;
@@ -221,14 +201,16 @@ export function startDeshielo() {
         s.r(s.rot * (c * 0.18 + open + (s.cae ? fuera * 0.6 : deriva)) + Math.sin(t * 0.3 + s.ph) * 0.8 * drift);
         s.s(1 + s.z * 0.2 * open);
       }
-      // La isla entera respira antes de romperse. Mientras llega la sección viene de más abajo
-      // (sube algo más deprisa que la página, hasta igualarla al quedar fija) y sale de la niebla:
-      // no se ve hasta que la isla del vídeo de la portada ha salido de la pantalla.
-      const falta = 1 - state.llegada;
-      islaY(Math.sin(t * 0.7) * 6 * (1 - open) + falta * falta * alto * SUBE_ISLA);
+      // La isla entera respira antes de romperse. Mientras llega la sección no viaja con la
+      // página: espera bajo el borde de abajo (sin pintarse) y desde T.isla sube por la pantalla
+      // hasta su sitio, deprisa al asomar y parándose al quedar fijo el escenario. Lo que se pone
+      // aquí es la diferencia con donde la llevaría la página.
+      const u = clamp01((state.llegada - T.isla) / (1 - T.isla));
+      const porLlegar = state.p > 0 ? 0 : camino * (1 - asienta(u)) - (1 - state.llegada) * alto;
+      const dentro = state.p > 0 || u > 0;
+      if (dentro !== islaVista) { islaVista = dentro; isla.style.visibility = dentro ? 'visible' : 'hidden'; }
+      islaY(Math.sin(t * 0.7) * 6 * (1 - open) + porLlegar);
       islaX(-idle.x * 14 * (1 - open));
-      const iv = state.p > 0 ? 1 : clamp01((state.llegada - L_ISLA) / (L_ISLA_FIN - L_ISLA));
-      if (iv !== islaVista) { islaVista = iv; isla.style.opacity = String(iv); }
 
       // La luz de la fiesta recorre las grietas con el crujido y se apaga en cuanto se abren.
       const l = c * (1 - clamp01(open / O_LUZ));
@@ -276,7 +258,7 @@ export function startDeshielo() {
       start: 'top bottom',
       end: 'bottom top',
       // Al salir se pinta una vez más con el estado final: si la página salta de golpe (un ancla,
-      // la tecla Fin), la niebla no se queda a medio cruzar encima de otra sección.
+      // la tecla Fin), nada se queda a medio camino.
       onToggle: (self) => {
         if (self.isActive) gsap.ticker.add(apply);
         else { gsap.ticker.remove(apply); apply(); }
@@ -293,7 +275,7 @@ export function startDeshielo() {
       gsap.killTweensOf(state);
       ScrollTrigger.removeEventListener('refreshInit', measure);
       document.documentElement.style.removeProperty('--deshielo-aire');
-      isla.style.removeProperty('opacity');
+      isla.style.removeProperty('visibility');
       shards.forEach((s) => s.el.style.removeProperty('visibility'));
       st.kill();
       llega.kill();

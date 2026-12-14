@@ -63,27 +63,27 @@ libre.
 | muted | `#93AECD` | texto secundario (AA sobre ground: 8,1:1) |
 | line | `rgba(238,246,255,0.14)` | filetes y bordes de las esquirlas |
 | accent | `#4FD8FF` | el cian del "9" del cartel: la luz de la fiesta. Fecha, hora, foco y lo que se enciende cuando algo cruje (la luz entre las esquirlas, el relleno de la píldora y los enlaces al señalarlos, el destello de las grietas) |
-| frost | `#CFE8FF` | botón principal (píldora) en reposo, banco de niebla bajo la portada |
+| frost | `#CFE8FF` | botón principal (píldora) en reposo, tinte de las luces en el duotono, la grieta dibujada bajo el nombre activo del line-up |
 Justificación de un azul que podría parecer "gradiente de IA": viene del cartel, que es la
 identidad; no hay degradados morados ni manchas de luz.
 
-**Niebla (2026-12-13, pasada 4 de QA).** Es un banco de `frost` que vive debajo de la portada, no
-encima. Su caja es la primera pantalla del deshielo y sube con la página; dentro, el banco sube
-algo más deprisa y se deshace contra el borde de la portada (una máscara de 16svh). Regla: la
-niebla nunca pasa por encima del rótulo, de la fecha ni de la compra, y ha desaparecido antes de
-que el escenario quede fijo. Desde la pasada 5 la isla del escenario sale de ella: no se ve hasta
-que la portada ha subido media pantalla (la isla del vídeo ya está fuera), aparece dentro del
-banco entre el 50 % y el 80 % de la llegada, subiendo algo más deprisa que la página, y el banco
-se deshace entre el 74 % y el 95 %. Regla: nunca hay dos islas en pantalla. (Antes la isla del
-escenario asomaba por abajo con los carámbanos de la del vídeo todavía arriba.) Con movimiento
-reducido no hay niebla ni entrada: la imagen fija de la portada y la isla quieta del escenario sí
-pueden coincidir a media pantalla de scroll. (En la pasada 2 eran jirones que
-cruzaban la pantalla entera de abajo arriba; a media portada tapaban "Comprar entradas" y la
-cuenta atrás mientras la píldora de la cabecera seguía apartada.) No se pasó por detrás del texto
-de la portada: `ground` sobre `frost` no se lee. La mueve el driver del deshielo (transform),
-con una deriva lateral lenta de sus dos capas en reposo; con movimiento reducido no existe, y el
+**La niebla se quitó (2026-12-14, ronda 6).** Entre la portada y el escenario hubo un banco de
+niebla en `frost` desde la pasada 2, retocado en la 4 y en la 5. Tres críticos seguidos, cada uno
+sin ver el anterior, lo leyeron igual: elipses grises difuminadas. Era el accesorio más débil de
+la página y el único que no salía del cartel, así que se aplicó el "quita un accesorio" de la
+Fase 4 del lead en vez de otro retoque. No queda ninguna capa entre la portada y el escenario:
+ni marcado, ni estilos, ni código en el driver.
+**Llegada de la isla (2026-12-14, ronda 6).** La isla del escenario entra sola sobre `ground`, sin
+fundido. Espera debajo del borde de abajo, sin pintarse, hasta que la isla del vídeo de la
+portada (que va arriba) ha salido por detrás de la cabecera: el 45 % de la llegada en escritorio
+y el 38 % en el teléfono. Desde ahí sube por la pantalla más deprisa que la página y frena
+(`sine.out`) hasta quedar quieta justo cuando el escenario se fija. Solo se mueve con
+`transform`. Reglas: nunca hay dos islas en pantalla y nunca una isla a medio ver (la pasada 5 la
+traía con opacidad del 50 % al 80 % y sin la niebla delante quedaba un fantasma). La otra salida
+que se pensó, que la isla de la portada bajara a asentarse en el escenario, no se puede: la isla
+de la portada está dentro del vídeo. Con movimiento reducido no hay entrada: la imagen fija de
+la portada y la isla quieta del escenario sí pueden coincidir a media pantalla de scroll. El
 fondo de la portada baja a `ground` con un degradado propio en vez de acabar en un canto recto.
-Dirección tomada de Tomorrowland Winter, no copiada.
 
 **La luz de las grietas (2026-12-13, pasada 3 de QA).** Era la silueta entera de la isla rellena
 de `accent` detrás de las esquirlas: al abrirse quedaba una mancha plana con forma de estrella
@@ -196,16 +196,20 @@ firma:
 - Grietas y cifras rotas: crujen una vez al entrar en pantalla (clase puesta por ScrollTrigger;
   el golpe es `translate` en 0,14 s y la suelta, `rotate` en 1,3 s). Con movimiento reducido o sin
   JS ya están rotas y frías.
-- Línea de tiempo del escenario (2026-12-13, pasadas 4 y 5), en progreso del tramo fijo.
-  Escritorio (dos pantallas): cruje en 0,20, las esquirlas llegan a su sitio en 0,70 y la frase
-  está entera hacia 0,53. En el teléfono todo va antes y el tramo dura una pantalla (1,4 en la
-  pasada 4; antes, dos): cruje en 0,06, sitio en 0,55, frase entera hacia 0,40.
+- Línea de tiempo del escenario (2026-12-14, ronda 6), en progreso del tramo fijo. Escritorio:
+  el tramo dura 1,45 pantallas (`245svh`; 1305 px a 1440 × 900 y 1044 px a 1280 × 720), cruje en
+  0,08, las esquirlas llegan a su sitio en 0,58 y la frase está entera hacia 0,45, a unos 590 px
+  de quedar fijo. Teléfono: una pantalla, cruje en 0,06, sitio en 0,55, frase entera hacia 0,40.
+  (Hasta la pasada 5 el escritorio tenía dos pantallas, 1800 px, crujía en 0,20 y la frase no
+  estaba entera hasta los 1000 px: una pantalla de isla sola antes del primer dato, y el line-up
+  500 px más abajo que ahora.)
 - Final del escenario (2026-12-13, pasada 5): solo caen las esquirlas de abajo, las que abiertas
   llegan por debajo de la fecha, que es por donde entra el line-up (tres en escritorio, cuatro
   en el teléfono). Siguen su camino hasta salir del encuadre, cada una lo que le falte (se mide
   su caja, ceñida al dibujo, contra el borde), y dejan de pintarse fuera. La caída no tiene hora
-  fija: acaba cuando el rótulo "LINE-UP" asoma por abajo (hacia 0,89 en escritorio; en el teléfono
-  el borde es el de la barra de compra, hacia 0,73) y dura 0,30 del tramo (0,26 en el teléfono).
+  fija: acaba cuando el rótulo "LINE-UP" asoma por abajo (hacia 0,84 en escritorio; en el teléfono
+  el borde es el de la barra de compra, hacia 0,73) y dura 0,26 del tramo. En escritorio empieza
+  justo cuando las esquirlas acaban de abrirse: no hay parada entre una cosa y otra.
   Las de arriba (cuatro en escritorio, tres en el teléfono) no se van: se quedan abiertas
   alrededor de la frase, siguen abriéndose un 10 % más hasta el final y suben con el escenario
   cuando se suelta. Regla: desde que la frase está entera hasta que el escenario se suelta, en
@@ -231,6 +235,29 @@ firma:
 - Line-up: el nombre activo es el último cuya fila ha cruzado el 55 % de la pantalla. Se calcula
   de la posición, no de eventos, así que acierta tras un salto (ancla, tecla Fin) y con
   movimiento reducido, donde cambia sin animación.
+- Fila del line-up (2026-12-14, ronda 6): la línea bajo cada nombre es hielo sin romper y se
+  rompe bajo el nombre que está puesto. Con JS ya no es un borde: es un filete recto y, encima,
+  una grieta con el trazo de los cortes entre secciones (`src/data/grieta.ts`, en espejo de una
+  fila a otra, a la escala de la fila). Dos capas. Estado: al ponerse un nombre (por scroll,
+  puntero, foco o clic), su filete se recoge hacia la derecha y la grieta se dibuja desde la
+  izquierda, a la vez, en 0,5 s con la curva del crujido, y la luz `accent` la recorre y se apaga
+  en 1,4 s, como en los cortes; al dejar de estarlo vuelve el filete, sin animación. También en
+  el teléfono, donde la fila puesta es la que cruza el 55 % de la pantalla. Evento: al señalar la
+  fila o llegar a su nombre con el teclado, la luz vuelve a la grieta en el mismo fotograma, con
+  halo, y se queda mientras dure, y el nombre la recoge: un resplandor `accent` en dos capas
+  (un filo de 0,05 em pegado a la letra y un halo de 0,26 em), de la familia del de la fecha del
+  escenario. El resplandor se pone en `.dj__nombre` y el botón de dentro lo hereda con
+  `text-shadow: inherit`: el navegador se lo quita a los botones y sin esa línea el nombre no se
+  enciende (así salió en la primera construcción de la ronda; se vio en las capturas). Al irse
+  se apaga despacio. Así la fila responde dentro de su caja, con
+  el verbo del concepto, y no solo en el retrato del otro lado. Con movimiento reducido la grieta
+  está o no está, sin dibujarse, y la luz se enciende sin transición.
+- Retratos del marco (2026-12-14, ronda 6): los que no están puestos tienen área cero (la
+  cortinilla es un `clip-path` cerrado) y la carga diferida no los pedía hasta ponerse: la
+  primera vez la cortinilla barría una esquirla vacía, y vacía se veía clara, porque la capa de
+  `frost` del duotono se pintaba sola. Ahora se piden los cuatro cuando la lista está a una
+  pantalla de entrar (solo donde hay marco) y se decodifican antes de pintarse, y una esquirla
+  sin foto cuenta como una foto negra: se funde con la noche, igual que los fondos negros.
 - Line-up con teclado (2026-12-13, pasada 5): en escritorio, donde el retrato es uno y cambia,
   cada nombre de cabeza de cartel es un botón de verdad (`<button type="button" aria-pressed>`
   dentro de su `h3`): pone su retrato en el marco y `aria-pressed` dice cuál está puesto, lo
@@ -267,9 +294,9 @@ firma:
 └───────────────────────────────────────┘
 5 LA BARRA (Par asimétrico)                6 ENTRADAS + PIE (Final)
 ┌───────────────────────────────────────┐  ┌───────────────────────────────────────┐
-│4 €          Copas a 4 €.               │  │COMPRAR                                │
-│(mega, 7 col) Bocadillos, montaditos    │  │ENTRADAS   (píldora gigante)           │
-│             y hamburguesas en la carpa │  │Aforo 1000 · compra en Fourvenues      │
+│COPAS A                                 │  │COMPRAR                                │
+│4 €  (mega, 42vw)                       │  │ENTRADAS   (píldora gigante)           │
+│4 €  Y para comer: bocadillos, ...      │  │Aforo 1000 · compra en Fourvenues      │
 └───────────────────────────────────────┘  │@fiestasnavares · Fiesta de la Tapa    │
                                            └───────────────────────────────────────┘
 Móvil: barra fija en píldora abajo con "faltan N días" y "Comprar entradas" (de Nameless Winter,
@@ -282,8 +309,12 @@ lado a lado, con la marca, el menú y, en escritorio, la píldora de compra; se 
 subir, también en el móvil y con movimiento reducido. (Antes la marca y el menú se apartaban al
 bajar y volvían al subir, y la píldora llevaba un cerco grueso de `ground`: el crítico contó
 demasiados estados.) La regla del lead de que la interfaz fija no choque con el contenido se cumple
-con el fondo propio: nada se lee a través de la barra. La píldora solo se aparta mientras hay un
-botón de compra de la página en pantalla (el de la portada o la píldora gigante): nunca dos. En el
+con el fondo propio: nada se lee a través de la barra. La píldora solo se aparta mientras se ve un
+botón de compra de la página (el de la portada o la píldora gigante): nunca dos, y desde la
+ronda 6 (2026-12-14) tampoco ninguno. Entra en cuanto la banda tapa del todo el botón de la
+portada, no cuando el bloque entero que lo contiene sale de la pantalla (antes contaba también la
+cuenta atrás y "Ver el line-up", y durante unos 125 px de scroll no había compra a la vista). Se va
+en 0,25 s y entra en 0,6 s. En el
 móvil la compra es de la barra de abajo: una caja opaca en píldora sobre un velo de `ground`, y
 cada sección termina con un hueco igual a la barra más 16 px.
 **Compra en la portada (2026-12-13, pasada 3).** En escritorio la píldora de la portada era la
@@ -295,6 +326,12 @@ reducido), con velo de `ground` arriba y abajo.
 de datos, a la derecha de "Primera edición" y en su misma línea base: 14 px (`--t-s`), área de
 toque de 44 px y borde derecho en el de la columna. Antes flotaba suelto, a 11 px, en el centro
 de la portada. Es la primera parada del tabulador de la portada, antes de la compra.
+**La barra (2026-12-14, ronda 6).** En escritorio el precio es el cartel de la sección: 42vw de
+cuerpo (605 px a 1440), y la frase de la comida cuelga de su línea base, pegada a la cifra a un
+medianil, con más cuerpo que el texto corrido (hasta 2,4 rem). Es una fila flexible alineada por
+la última línea base, no la rejilla: el ancho lo pone el glifo. Antes el precio iba a 30vw en
+siete columnas y la frase en la columna 9, abajo: entre los dos quedaban unos 450 px vacíos en
+el centro de la pantalla. El teléfono no cambia: la frase va debajo.
 **Finales de sección (2026-12-13, pasada 5).** La placa de hielo de Entradas llega hasta el filete
 del pie (antes el pie dejaba encima 6 unidades de margen: una franja lisa de unos 85 px entre la
 textura y la raya). La última fila de "El día entero" no lleva filete debajo: la cierra la grieta

@@ -1,6 +1,6 @@
 # Progreso: Navares Winter Fest 2027
 
-Actualizado: 2026-12-13 · Paso actual: 5 QA · Siguiente acción: pasada 6 solo con lo repetido entre críticos (quitar la niebla de llegada, píldora de cabecera en cuanto sale la de la portada, pin de escritorio más corto, grieta en la fila del line-up y vacío de "4 €"). Si vuelve a caer en 7,3 a 7,6, se para y decide Vicente. Objetivo 8/10. Pendiente de probar en un teléfono real: la píldora no se enciende al empezar un scroll con el dedo encima.
+Actualizado: 2026-12-13 · Paso actual: 5 QA · Siguiente acción: Vicente decide sobre la transición 404 ↔ inicio y el precio de la entrada; luego otra ronda o `jury`. Pendiente: probar en un teléfono real que la píldora no se enciende al empezar un scroll. Objetivo 8/10. Pendiente de probar en un teléfono real: la píldora no se enciende al empezar un scroll con el dedo encima.
 
 | Paso | Estado | Producido | Abierto |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Actualizado: 2026-12-13 · Paso actual: 5 QA · Siguiente acción: pasada 6 solo
 | 4 | `choreograph` | ejecutada: tabla por grupo, escalonado no uniforme en los nombres |
 | 4 | `mobile-native` | ejecutada: hover pegado, tap, áreas seguras, canvas con la barra del navegador |
 | 4 | `animation-performance` | no aplicable: `shoot.mjs` da 213 a 278 FPS en escritorio y 101 a 199 en móvil estrangulado |
-| 5 | `awwwards` (Fase 4) | pasadas 1 a 5 hechas (7,0, 7,0, 7,5, 7,3 y 7,45); pasada 6 pendiente |
+| 5 | `awwwards` (Fase 4) | pasadas 1 a 6 hechas (7,0, 7,0, 7,5, 7,3, 7,45 y 7,6); bucle parado a la espera de Vicente |
 | 5 | `jury` | pendiente |
 | 5 | `playwright-cli` | ejecutada por `landing-tester` (2026-12-12): los 4 botones de compra llegan al evento de Fourvenues (las dos URLs son el mismo); cuenta atrás correcta; 390 sin desbordes; reducido sin Lenis y todo visible; 404 real; 0 errores de consola |
 | 7 | `awwwards` (Fase 5) | pendiente |
@@ -44,6 +44,9 @@ Hallazgos aceptados, no se arreglan: sin transición 404 ↔ inicio (decisión d
 Pasada 4 (2026-12-13, `.shots/pasada4`, tras los once arreglos de la 3 hechos por `landing-disenador` con `awwwards`, `mobile-native` y `choreograph`): audit 0 FAIL 0 WARN; shoot 0 errores, axe 0, LCP móvil 804 ms, CLS 0,004, FPS móvil 59; hueco tras el escenario 100 px (1440) y 56 px (390); pulsado táctil con espera de 90 ms (sin probar en teléfono real). Crítico nuevo: 7,3 (Design 7, Usability 7,5, Creativity 7,5, Content 7,5; Responsive 7, Animations 7, Accessibility 7; SEO, WPO y Markup 8). Arreglos enviados a `landing-disenador`: tramo final del escenario en móvil con el titular solo; un toque corto no se ve; `li` con foco sin ser controles; duotono turbio de los retratos; marca descuadrada en hover y foco; "Y con" incoherente a 390; vídeo e isla del escenario a la vez en la niebla; contraste de los datos sobre el vídeo; banda vacía antes del pie y filete doble; peso del vídeo y LCP del 404.
 Pasada 5 (2026-12-14, `.shots/pasada5`, tras los diez arreglos de la 4: pin móvil de 1 pantalla, esquirlas aparcadas hasta soltar, `.is-pulsada` en toque corto, botones `aria-pressed` en el line-up desde 900 px, duotono real, marca en una línea base, "Y con" de uno en uno bajo 560 px, una sola isla en la llegada, velo local en la portada, LCP del 404 1052 ms): audit 0 FAIL 0 WARN; shoot 0 errores, axe 0, LCP móvil 896 ms, CLS 0,004. Crítico nuevo: 7,45 (Design 7,5, Usability 7,5, Creativity 7,5, Content 7; Responsive 8,5, WPO 8, Markup 8, Accessibility 7,5, Animations 7, SEO 7).
 Topes que repiten los críticos de las pasadas 3 a 5 y que decide Vicente: transición 404 ↔ inicio (Animations) y precio o condición de la entrada (Content). `skipLinkFirst:false` comprobado en `shoot.mjs`: mira solo si el texto del primer foco contiene "skip", "#main" o "#content"; "Saltar al contenido" no pasa.
+Pasada 6 (2026-12-14, `.shots/pasada6`, ronda 6 de `landing-disenador`: niebla quitada ("remove one accessory"), un solo botón de compra en cada paso, pin de escritorio 1305 px con crujido en p008, grieta en las filas del line-up, "4 €" recompuesto): audit 0 FAIL 0 WARN; shoot 0 errores, axe 0, LCP móvil 816 ms, CLS 0,004, FPS 59/60. Crítico nuevo: 7,6 (Design 7,5, Usability 8, Creativity 7,5, Content 7; WPO 9, Responsive 8, Accessibility 7,5, Animations 7, SEO 7, Markup 7).
+Bucle parado: seis críticos nuevos entre 7,0 y 7,6, con ruido de ±0,2 entre ellos. Lo que repiten todos y no mueve el pulido es decisión de Vicente: transición 404 ↔ inicio (Animations) y precio o condición de la entrada (Content). Siguientes candidatos si se sigue: una sola isla del vídeo al escenario (relevo en la posición de la del vídeo), vídeo del hero más nítido, píldora de cabecera al tocar el CTA de la portada el borde de la cabecera, retratos más luminosos, JSON-LD de Event a la vista del audit, pie más compuesto.
+Contador: dice "Faltan 26 días" el 13-dic por la noche porque cuenta días completos hasta las 19:30; por calendario serían 27. Sin tocar.
 Jury: no ejecutado
 
 Hallazgos del tester para la siguiente ronda: la barra móvil deja la caja de la cuenta vacía tras el evento (ocultarla); los botones de compra abren en la misma pestaña (se mantiene: en móvil es lo esperado); el HTML estático lleva "Faltan 28 días" del build (reconstruir cerca de la fecha).

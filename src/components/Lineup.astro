@@ -6,9 +6,15 @@
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import { djPhoto } from '../data/media';
+import { caja, linea, ramas } from '../data/grieta';
 
 const { lineup } = site;
 const cabezas = lineup.headliners.map((dj) => ({ ...dj, photo: djPhoto(dj.slug) }));
+// La línea bajo cada nombre es una grieta sin romper: el mismo trazo que corta las secciones
+// (src/data/grieta.ts), en espejo de una fila a otra. Se quiebra bajo el nombre que está puesto
+// y se enciende al señalarlo (site.css). Decorativa.
+const trazo = `${linea} ${ramas}`;
+const espejo = ['a', 'b', 'c'];
 ---
 <section class="seccion lineup" id="lineup" aria-labelledby="lineup-titulo">
   <div class="rejilla">
@@ -27,6 +33,13 @@ const cabezas = lineup.headliners.map((dj) => ({ ...dj, photo: djPhoto(dj.slug) 
               <Image src={dj.photo} alt={dj.alt} widths={[120, 240]} sizes="96px" width={240} height={300} loading="lazy" />
             </figure>
           )}
+          <div class:list={['dj__grieta', `dj__grieta--${espejo[i % espejo.length]}`]} aria-hidden="true">
+            <svg viewBox={caja} preserveAspectRatio="none" focusable="false">
+              <path class="dj__linea" d={trazo} />
+              <path class="dj__halo" d={trazo} />
+              <path class="dj__luz" d={trazo} />
+            </svg>
+          </div>
         </li>
       ))}
     </ol>
@@ -35,7 +48,7 @@ const cabezas = lineup.headliners.map((dj) => ({ ...dj, photo: djPhoto(dj.slug) 
       {cabezas.map((dj, i) => dj.photo && (
         <div class:list={['lineup__cara', { 'is-activa': i === 0 }]} data-cara>
           <figure class:list={['duotono', `duotono--e${(i % 4) + 1}`]}>
-            <Image src={dj.photo} alt={dj.alt} widths={[480, 720, 960]} sizes="(min-width: 900px) 30vw, 1px" loading="lazy" />
+            <Image src={dj.photo} alt={dj.alt} widths={[480, 720, 960]} sizes="(min-width: 900px) 30vw, 1px" loading="lazy" decoding="sync" />
           </figure>
         </div>
       ))}
