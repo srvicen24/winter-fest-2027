@@ -1,6 +1,10 @@
 # Progreso: Navares Winter Fest 2027
 
-Actualizado: 2026-12-13 · Paso actual: 5 QA · Siguiente acción: Vicente decide sobre la transición 404 ↔ inicio y el precio de la entrada; luego otra ronda o `jury`. Pendiente: probar en un teléfono real que la píldora no se enciende al empezar un scroll. Objetivo 8/10. Pendiente de probar en un teléfono real: la píldora no se enciende al empezar un scroll con el dedo encima.
+Actualizado: 2026-12-16 · Paso actual: 5 QA · Siguiente acción: ronda 8 con `landing-disenador`: portada «cartel de cine» con la dirección A de Astra (`.shots/codex/cartel/CARTEL.md`, material en `.shots/codex/cartel/produccion/`), que además debe devolver el LCP móvil por debajo de 2,5 s; después Astra aplica su lista B de `.shots/codex/revision-1.md`; luego pasada 7 con crítico nuevo + crítica de Astra. Objetivo 8/10. Pendiente de probar en un teléfono real: la píldora no se enciende al empezar un scroll con el dedo encima.
+
+Hilos de Astra (gpt-6.3-astra, Codex CLI; se continúan con `codex exec resume <id> -m gpt-6.3-astra`): revisión `01a27ba2-0886-76b0-b792-d26b840fb2e4` (informe `.shots/codex/revision-1.md`; siguiente: aplicar la lista B en código cuando el diseñador acabe); cartel `01a27bae-79d7-72b0-9699-3dad96faaca7` (`.shots/codex/cartel/`; siguiente: apoyo y key art para la ronda 8). Si Astra está en su límite de uso, se retoman estos hilos cuando se recupere.
+
+Ronda 7 (2026-12-16, `landing-disenador`, awwwards + choreograph + stop-slop ejecutadas): transición 404 ↔ inicio con ClientRouter (esquirla ↔ isla, sin intro repetida, reducido sin animación, vigía de 6,5 s); pie con grieta y esquirla, sin desborde (`overflow-x: clip`); compra de cabecera y barra móvil «nunca falta una entera»; retratos más claros; fila de la Tapa. A medias y aparcado por la ronda 8: relevo de la isla y portada móvil. Abierto: LCP móvil ~4300 ms (antes 816) por la portada móvil nueva; se resuelve en la ronda 8. Build 0 errores, audit 0 FAIL 0 WARN, axe 0. Evidencia en `.shots/pasada7-vuelta/`. Revisión de Astra: `.shots/codex/revision-1.md`.
 
 | Paso | Estado | Producido | Abierto |
 |---|---|---|---|
@@ -51,4 +55,4 @@ Jury: no ejecutado
 
 Hallazgos del tester para la siguiente ronda: la barra móvil deja la caja de la cuenta vacía tras el evento (ocultarla); los botones de compra abren en la misma pestaña (se mantiene: en móvil es lo esperado); el HTML estático lleva "Faltan 28 días" del build (reconstruir cerca de la fecha).
 
-Decisión del usuario (2026-12-12): sin transición entre la 404 y el inicio, como dice el brief. Si el crítico la pide, es un hallazgo aceptado.
+Decisión del usuario (2026-12-12): sin transición entre la 404 y el inicio. Cambiada el 2026-12-14: Vicente pide intentar mejorar la nota y se reabre la transición (anotado en el brief). El precio de la entrada sigue sin publicarse: no está en "Datos que se pueden publicar".

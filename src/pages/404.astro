@@ -2,41 +2,18 @@
 // 404: una esquirla sola, flotando.
 import Base from '../layouts/Base.astro';
 import Cabecera from '../components/Cabecera.astro';
-import IslaImg from '../components/IslaImg.astro';
+import Esquirla from '../components/Esquirla.astro';
 import Pill from '../components/Pill.astro';
 import HeroPreload from '../components/HeroPreload.astro';
 import { site } from '../data/site';
-import { isla } from '../data/media';
-import { esquirlaSources, ESQUIRLA_SIZES } from '../data/hero-img';
 const { notFound } = site;
-
-// El trozo de la isla que se ve, en % de la isla. Si existe su recorte (scripts/prepara-medios.mjs,
-// con la misma caja), se pinta solo ese cuarto de imagen, colocado en su sitio dentro del marco de
-// la isla y con el mismo polígono pasado a sus coordenadas; si no, la isla entera recortada.
-const TROZO = [[50, 52], [55, 26], [58, 0], [100, 0], [100, 18], [76, 34]];
-const poligono = (pts: number[][]) => `polygon(${pts.map(([x, y]) => `${+x.toFixed(2)}% ${+y.toFixed(2)}%`).join(', ')})`;
-const xs = TROZO.map(([x]) => x), ys = TROZO.map(([, y]) => y);
-const caja = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-const fuentes = await esquirlaSources();
-const recorte = fuentes && fuentes.caja.every((v, n) => v === caja[n]) ? fuentes : null;
-const [x0, y0, x1, y1] = caja;
-const dentro = TROZO.map(([x, y]) => [((x - x0) / (x1 - x0)) * 100, ((y - y0) / (y1 - y0)) * 100]);
 ---
 <Base title={notFound.metaTitle} description={notFound.description} noindex>
   <HeroPreload slot="head" soloIsla />
   <Cabecera slot="header" home={false} />
   <section class="derretida">
     <div class="derretida__esquirla">
-      <div class="derretida__trozo" data-flota style={`--ar: ${isla.width} / ${isla.height};${recorte ? '' : ` clip-path: ${poligono(TROZO)}`}`}>
-        {recorte ? (
-          <picture class="derretida__recorte" style={`left: ${x0}%; top: ${y0}%; width: ${x1 - x0}%; height: ${y1 - y0}%; clip-path: ${poligono(dentro)}`}>
-            <source type="image/avif" srcset={recorte.avif} sizes={ESQUIRLA_SIZES} />
-            <img src={recorte.src} srcset={recorte.webp} sizes={ESQUIRLA_SIZES} width={recorte.width} height={recorte.height} alt={notFound.shardAlt} loading="eager" fetchpriority="high" draggable="false" />
-          </picture>
-        ) : (
-          <IslaImg alt={notFound.shardAlt} eager />
-        )}
-      </div>
+      <Esquirla class="derretida__trozo" alt={notFound.shardAlt} eager />
     </div>
     <h1 class="display derretida__titulo" data-split="lines" data-intro>{notFound.title}</h1>
     <p class="derretida__texto">{notFound.text}</p>

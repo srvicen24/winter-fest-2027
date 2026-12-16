@@ -1,6 +1,7 @@
 ---
 // 3 Line-up (lista índice). Los cuatro primeros con foto en duotono, recortada en esquirla (una
-// forma por DJ: trozos del mismo hielo); el resto, con su nombre.
+// forma por DJ: trozos del mismo hielo) y con un filo de luz en el canto (.filo: la misma forma,
+// 2 px más grande, por detrás); el resto, con su nombre.
 // Móvil y sin JS: miniatura en línea junto a cada nombre. Escritorio con JS: un marco fijo a
 // la derecha que cambia de foto con el scroll (y con el puntero), sin depender del hover.
 import { Image } from 'astro:assets';
@@ -29,9 +30,11 @@ const espejo = ['a', 'b', 'c'];
         <li class:list={['dj', { 'is-activo': i === 0 }]} data-dj>
           <h3 class="display dj__nombre" data-wdth>{dj.name}</h3>
           {dj.photo && (
-            <figure class:list={['duotono dj__mini', `duotono--e${(i % 4) + 1}`]}>
-              <Image src={dj.photo} alt={dj.alt} widths={[120, 240]} sizes="96px" width={240} height={300} loading="lazy" />
-            </figure>
+            <div class:list={['filo dj__mini', `duotono--e${(i % 4) + 1}`]}>
+              <figure class="duotono">
+                <Image src={dj.photo} alt={dj.alt} widths={[140, 280, 400]} sizes="(max-width: 899px) 26vw, 1px" width={280} height={350} loading="lazy" />
+              </figure>
+            </div>
           )}
           <div class:list={['dj__grieta', `dj__grieta--${espejo[i % espejo.length]}`]} aria-hidden="true">
             <svg viewBox={caja} preserveAspectRatio="none" focusable="false">
@@ -47,9 +50,11 @@ const espejo = ['a', 'b', 'c'];
     <div class="lineup__marco" data-lineup-marco>
       {cabezas.map((dj, i) => dj.photo && (
         <div class:list={['lineup__cara', { 'is-activa': i === 0 }]} data-cara>
-          <figure class:list={['duotono', `duotono--e${(i % 4) + 1}`]}>
-            <Image src={dj.photo} alt={dj.alt} widths={[480, 720, 960]} sizes="(min-width: 900px) 30vw, 1px" loading="lazy" decoding="sync" />
-          </figure>
+          <div class:list={['filo', `duotono--e${(i % 4) + 1}`]}>
+            <figure class="duotono">
+              <Image src={dj.photo} alt={dj.alt} widths={[480, 720, 960]} sizes="(min-width: 900px) 30vw, 1px" loading="lazy" decoding="sync" />
+            </figure>
+          </div>
         </div>
       ))}
     </div>

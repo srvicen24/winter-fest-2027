@@ -74,17 +74,20 @@ function blockTween(el: HTMLElement, paused: boolean) {
 }
 
 /** Wire every reveal inside `root`. Returns the intro timeline (paused) for the page entrance. */
-export function initReveals(root: ParentNode = document) {
+export function initReveals(root: ParentNode = document, { sinIntro = false } = {}) {
   const intro = gsap.timeline({ paused: true });
   if (prefersReducedMotion()) return intro;
 
   root.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
     const isIntro = el.hasAttribute('data-intro');
+    // Sin entrada (se llega por navegación interna): el texto está en su sitio, sin partir.
+    if (isIntro && sinIntro) return void gsap.set(el, { visibility: 'visible' });
     const play = splitTween(el, isIntro);
     if (isIntro) intro.add(play, 0);
   });
   root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
     const isIntro = el.hasAttribute('data-intro');
+    if (isIntro && sinIntro) return void gsap.set(el, { visibility: 'visible' });
     const t = blockTween(el, isIntro);
     if (isIntro) intro.add(() => t.play(), 0);
   });

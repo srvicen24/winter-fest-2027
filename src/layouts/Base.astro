@@ -1,7 +1,10 @@
 ---
 import { getImage } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
 import { site } from '../data/site';
-import { ogBase } from '../data/media';
+import { isla, ogBase } from '../data/media';
+import { paso } from '../data/grieta';
+import IslaImg from '../components/IslaImg.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -18,7 +21,7 @@ const ogImage = new URL(og, Astro.site ?? site.url).href;
 const ld = jsonLd ? { ...jsonLd, image: ogImage } : null;
 ---
 <!doctype html>
-<html lang={site.lang}>
+<html lang={site.lang} transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -48,15 +51,30 @@ const ld = jsonLd ? { ...jsonLd, image: ogImage } : null;
       document.documentElement.classList.add('js');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
     </script>
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <a class="skip-link" href="#main">{site.skip}</a>
-    <div id="gl" aria-hidden="true"></div>
+    <div id="gl" transition:persist="gl" aria-hidden="true"></div>
     <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <slot name="footer" />
+    {/* El cambio de página (src/motion/paso.ts): la página que se va se parte por una grieta en dos
+        placas que se sueltan, y un trozo de la isla cruza de una página a otra. Persiste entre páginas.
+        Va al final: las copias de la página que lleva dentro quedan detrás de la página de verdad
+        en el orden del documento, y quien busque un elemento encuentra antes el de verdad. */}
+    <div id="curtain" transition:persist="curtain" aria-hidden="true">
+      <div class="paso__placa" data-placa="a" style={`clip-path: ${paso.arriba}`}></div>
+      <div class="paso__placa" data-placa="b" style={`clip-path: ${paso.abajo}`}></div>
+      <svg class="paso__luz" data-paso-luz viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+        <path class="paso__halo" d={`${paso.linea} ${paso.ramas}`} />
+        <path class="paso__brillo" d={`${paso.linea} ${paso.ramas}`} />
+        <path class="paso__filo" d={`${paso.linea} ${paso.ramas}`} />
+      </svg>
+      <div class="paso__isla" data-paso-isla style={`--ar: ${isla.width} / ${isla.height}`}><IslaImg data-paso-img /></div>
+    </div>
     <script>
       import { start } from '../engine/astro';
       import { setupMotion } from '../motion/setup';

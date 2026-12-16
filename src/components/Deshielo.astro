@@ -52,7 +52,9 @@ const mascara = `-webkit-mask: url(${silueta.src}) center / 100% 100% no-repeat;
 <section class="deshielo" id="deshielo" data-deshielo aria-labelledby="deshielo-frase">
   <div class="deshielo__escenario" data-escenario>
     <div class="deshielo__isla" data-isla style={`--ar: ${isla.width} / ${isla.height}; --arh: ${(isla.height / isla.width).toFixed(5)}`}>
-      <IslaImg class="deshielo__entera" data-isla-entera />
+      {/* Prioridad baja: con movimiento el escenario está en pantalla desde la carga (detrás de la
+          portada, sin pintarse) y su isla no debe competir con la imagen de la portada, que es el LCP. */}
+      <IslaImg class="deshielo__entera" data-isla-entera fetchpriority="low" />
       {esquirlas.map((e) => (
         <div
           class="esquirla"
@@ -65,7 +67,7 @@ const mascara = `-webkit-mask: url(${silueta.src}) center / 100% 100% no-repeat;
           data-caja={e.caja}
           style={`clip-path: ${e.clip}; transform-origin: ${e.origin}`}
         >
-          <IslaImg />
+          <IslaImg fetchpriority="low" />
         </div>
       ))}
       <svg class="deshielo__luz" data-luz aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none" style={mascara}>

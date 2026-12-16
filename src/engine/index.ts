@@ -1,24 +1,31 @@
-// Engine core (awwwards engine.md), reducido a lo que usa esta web: una página más el 404,
-// sin pantalla de carga, sin transiciones entre páginas y sin el módulo GL del motor
-// (la nieve es un lienzo propio en src/motion/nieve.ts, en el mismo reloj).
-//   boot(setup)   una vez, al cargar: setup → init de página → intro
-//   onPage(fn)    fn corre dentro de un gsap.context; devuelve su limpieza
+// Engine core (awwwards engine.md), reducido a lo que usa esta web: una página más el 404, con
+// transición entre las dos (ClientRouter de Astro; el adaptador es src/engine/astro.ts), sin
+// pantalla de carga y sin el módulo GL del motor (la nieve es un lienzo propio en
+// src/motion/nieve.ts, en el mismo reloj).
+//   boot(setup)          una vez, al cargar: setup → init de página → intro
+//   leave() → cleanup()  antes de que el router cambie el DOM (leave corre mientras se pide la página)
+//   enter()              con el DOM nuevo en su sitio: init de página → transición de entrada
+//   onPage(fn)           fn corre dentro de un gsap.context en cada página; devuelve su limpieza
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initScroll } from './scroll';
+import { initScroll, startScroll, stopScroll, syncScroll } from './scroll';
 import { initReveals } from './reveal';
+import { playEnter, playLeave } from './transition';
 import { prefersReducedMotion } from './env';
 
+export { setTransition } from './transition';
 export { onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from './scroll';
 export { ease, CRACK, isTouch, isMobile, prefersReducedMotion } from './env';
 
-export type PageFn = (page: { intro: gsap.core.Timeline; path: string }) => void | (() => void);
+/** `paso`: a esta página se ha llegado por navegación interna (no es la primera carga). */
+export type PageFn = (page: { intro: gsap.core.Timeline; path: string; paso: boolean }) => void | (() => void);
 const pageFns = new Set<PageFn>();
 const cleanups: (() => void)[] = [];
 let ctx: gsap.Context | null = null;
 let intro: gsap.core.Timeline | null = null;
 let ready = false;
 let booted = false;
+let paso = false;
 
 /** Run fn on every page load (and now, if a page is ready). Returns an unsubscribe. */
 export function onPage(fn: PageFn) {
@@ -29,7 +36,7 @@ export function onPage(fn: PageFn) {
 
 function runPageFn(fn: PageFn) {
   ctx?.add(() => {
-    const c = fn({ intro: intro!, path: location.pathname });
+    const c = fn({ intro: intro!, path: location.pathname, paso });
     if (typeof c === 'function') cleanups.push(c);
   });
 }
@@ -44,7 +51,8 @@ export function syncFlags() {
 function initPage() {
   syncFlags();
   ctx = gsap.context(() => {
-    intro = initReveals(document);
+    // Al llegar por navegación interna no se repite la entrada: la transición ya es la entrada.
+    intro = initReveals(document, { sinIntro: paso });
   });
   ready = true;
   pageFns.forEach(runPageFn);
@@ -76,4 +84,26 @@ export function cleanup() {
   cleanups.splice(0).forEach((c) => c());
   ctx?.revert();
   ctx = null;
+}
+
+/** La salida: para el scroll y lanza la transición de salida (acaba con la pantalla tapada). */
+export async function leave() {
+  stopScroll();
+  await playLeave();
+}
+
+/** La página nueva ya está en el DOM. El router ya ha puesto el scroll (arriba, en el ancla o
+ *  donde estaba al volver atrás), pero lo ha hecho antes de que el driver midiera: `coloca` lo
+ *  repite con las medidas puestas, y Lenis se pone al día con lo que haya quedado. */
+export async function enter({ coloca }: { coloca?: () => void } = {}) {
+  if (!booted) return;
+  cleanup(); // no hace nada si el adaptador ya limpió
+  paso = true;
+  initPage();
+  ScrollTrigger.refresh();
+  coloca?.();
+  syncScroll();
+  ScrollTrigger.update();
+  await playEnter();
+  startScroll();
 }

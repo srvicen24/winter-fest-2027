@@ -73,53 +73,40 @@ sin ver el anterior, lo leyeron igual: elipses grises difuminadas. Era el acceso
 la página y el único que no salía del cartel, así que se aplicó el "quita un accesorio" de la
 Fase 4 del lead en vez de otro retoque. No queda ninguna capa entre la portada y el escenario:
 ni marcado, ni estilos, ni código en el driver.
-**Llegada de la isla (2026-12-14, ronda 6).** La isla del escenario entra sola sobre `ground`, sin
-fundido. Espera debajo del borde de abajo, sin pintarse, hasta que la isla del vídeo de la
-portada (que va arriba) ha salido por detrás de la cabecera: el 45 % de la llegada en escritorio
-y el 38 % en el teléfono. Desde ahí sube por la pantalla más deprisa que la página y frena
-(`sine.out`) hasta quedar quieta justo cuando el escenario se fija. Solo se mueve con
-`transform`. Reglas: nunca hay dos islas en pantalla y nunca una isla a medio ver (la pasada 5 la
-traía con opacidad del 50 % al 80 % y sin la niebla delante quedaba un fantasma). La otra salida
-que se pensó, que la isla de la portada bajara a asentarse en el escenario, no se puede: la isla
-de la portada está dentro del vídeo. Con movimiento reducido no hay entrada: la imagen fija de
-la portada y la isla quieta del escenario sí pueden coincidir a media pantalla de scroll. El
-fondo de la portada baja a `ground` con un degradado propio en vez de acabar en un canto recto.
-
-**La luz de las grietas (2026-12-13, pasada 3 de QA).** Era la silueta entera de la isla rellena
-de `accent` detrás de las esquirlas: al abrirse quedaba una mancha plana con forma de estrella
-encima de la frase. Ahora la luz es solo el trazo de las siete grietas (halo, brillo y filo del
-mismo trazo, sin relleno, sin desenfoque y sin modo de fusión, recortado a la silueta del hielo). Se
-enciende con el crujido y se ha apagado cuando la grieta deja de ser una línea (apertura 0,14).
-La frase y la fecha entran después, siempre en `ink` y `accent` sobre `ground`: la luz y el
-texto nunca coinciden. Desde la pasada 4 suben por el hueco mientras las esquirlas se apartan
-(apertura 0,45 a 0,85; antes 0,6 a 0,8, con el hueco ya vacío). Van por detrás del hielo: lo que
-todavía no se ha apartado tapa las letras, no las corta.
-
-**Texto secundario sobre imagen (2026-12-13).** `muted` sobre `ground` mide 8,2:1 y no se toca.
-Sobre el vídeo de la portada bajaba a 2,8:1 en los carámbanos más claros (medido en capturas, sin
-el texto). Pasada 3: `frost` (5:1 en el peor píxel), que seguía viéndose apagado. Desde la pasada
-5 "Primera edición" y "Después de la XXIX Fiesta de la Tapa" van en `ink`, como el resto de la
-columna (la jerarquía la llevan el cuerpo y el peso), y la columna de datos lleva detrás su propio
-velo de `ground` (radial, 82 % en el centro, sin borde). Medido en diez fotogramas del vídeo sin
-el texto: 7,4:1 en el peor píxel a 1440 y más de 14:1 a 1920 y en el teléfono. El velo de la
-portada baja también desde arriba (62 % de `ground` en 8,5 rem):
-la marca y el menú se leen sobre la estela clara del cielo. "Si te surge una duda…" sobre el
-fondo de hielo mide 6,5:1 y se queda en `muted`.
-
-### Tipografía
-Una familia, dos personalidades: **Archivo** (Google, OFL, ejes de anchura 62 a 125 y peso).
-- Display: Archivo ancho 62 a 75, peso 800 a 900, mayúsculas, cursiva para las líneas de fecha
-  como en el cartel ("SÁBADO 9 ENERO"). Tracking -0,02 a -0,04 em, interlineado 0,85.
-- Texto e interfaz: Archivo ancho 100, peso 400 y 600.
-- Cinético: el eje de anchura de los nombres del line-up se estira al entrar en pantalla (de 62 a
-  80), una sola vez.
-- Números en `tabular-nums` (cuenta atrás, horas, precios).
-Escala: la de typography.md (`--t-mega` a `--t-xs`), con `--t-mega` en mínimo 3,6 rem en el móvil.
-
-### Retícula y ritmo
-12 columnas en escritorio y 4 en el móvil; gutter `clamp(16px, 4vw, 48px)`; todo cuelga de las
-columnas 1, 5 y 9. Espaciados por sección: pantalla completa (portada, deshielo), aireado (line-up),
-normal (el día, la barra), ajustado (entradas y pie).
+**El relevo: una sola isla de la portada al escenario (2026-12-15, ronda 7).** Sustituye a la
+"llegada de la isla" de la ronda 6, donde la isla del vídeo se iba por arriba y otra subía desde
+abajo: había un tramo de scroll sin isla y luego una isla distinta. Ahora hay una isla en pantalla
+desde el primer scroll hasta que cruje:
+- Arriba del todo la isla es la del vídeo. Con el primer scroll, el recorte nítido (la isla del
+  escenario) se funde encima de ella, en su sitio y a su tamaño, del 0,4 % al 12 % de la salida
+  de la portada. Va con el scroll y no en un golpe: el recorte tiene más luz y más color que el
+  fotograma del vídeo, y puesto de golpe la isla "se encendía". Encaja porque es el mismo dibujo:
+  su marco está medido sobre los dos pósteres (`EN_POSTER`, en `src/motion/deshielo.ts`; hay
+  que volver a medirlo si cambian).
+- Con la isla ya entera, la imagen de la portada (vídeo, póster y velo) se queda fija en la
+  pantalla y se funde por debajo, del 12 % al 46 %: queda la noche. No hay isla a medio ver
+  sobre el fondo liso.
+- La isla viaja de ahí al centro del escenario y crece hasta su tamaño (`power2.inOut`, del 8 %
+  al 100 %): llega parada justo cuando la portada ha terminado de subir, y cruje poco después.
+  Mientras está encima de la del vídeo no respira; el vaivén de reposo crece con el viaje.
+- El rótulo y los datos de la portada suben con la página por delante de la isla; el botón de
+  compra de la portada no se tapa nunca. El velo de los datos se deshace antes de llegar al borde
+  de su caja (`closest-side`): sobre la isla no hay ningún corte recto. El rótulo lleva otro
+  velo de noche, más ligero, que solo está mientras cruza las flores de la isla, que son casi
+  blancas (`--velo`, del 6 % al 24 %; lo pone el driver).
+- A medias, a propósito: la portada se va a rehacer (ronda 8) y este relevo con ella. En el
+  teléfono la isla pasa por detrás de la columna de datos entre el 30 % y el 50 % y se ve
+  apagada bajo los dos velos.
+Cómo está hecho: la sección del deshielo empieza arriba del todo, por detrás de la portada (sube
+el alto de la portada, `--hero-alto`, que mide el driver), así que el escenario está fijo desde
+el primer píxel y la isla no tiene que perseguir a la página; la imagen de la portada pasa a
+`position: fixed` con el motor arrancado. Las dos están quietas en la pantalla: no hay
+compensación de scroll en el hilo principal ni temblor con el dedo. El relevo espera a que la
+isla del escenario esté descargada (va con prioridad baja para no competir con el póster, que es
+el LCP); hasta entonces la portada se queda como está. El aire bajo la fecha
+(`--deshielo-aire`) no es el tramo sin isla y no cambia: es lo que sube el line-up. Con
+movimiento reducido o sin JS no hay relevo: la portada con su imagen fija y, debajo, la isla
+quieta del escenario.
 
 ### Forma
 Una regla: **solo las píldoras son redondas** (botones y barra fija, 999px). Todo lo demás tiene
@@ -137,6 +124,8 @@ firma:
   esquirla es la foto. Lo único añadido es un reflejo frío que entra por arriba a la derecha
   (`ground` con un 18 % de `accent`, apagado antes de media altura) para que el canto se lea
   también en la foto de fondo negro (Rosee M); abajo, esa foto se funde con la noche a propósito.
+  (Ronda 7, 2026-12-15: los medios tonos suben, la capa en `screen` es un paso más clara que
+  `ground` y la esquirla lleva un filo de luz; ver "Retratos" en el plan de composición.)
   (Antes: multiplicado por `frost` sobre un suelo plano de `ground` con un 26 % de `muted`; las
   caras quedaban en gris medio dentro de una caja azul.)
 - Entre sección y sección hay una grieta (trazo quebrado con ramas), no un filete: al entrar cruje
@@ -270,6 +259,36 @@ firma:
   retrato (como señalar la fila) y al salir de la lista vuelve a mandar la posición. (Pasada 4: las filas eran `li` con
   `tabindex`, paradas que no eran controles. Se eligió el botón y no quitar las paradas: sin
   ellas el teclado no podía ver los cuatro retratos.)
+- **Cambio de página, 404 ↔ inicio (2026-12-15, ronda 7).** Con el ClientRouter de Astro y el
+  ciclo del motor del lead (`leave` mientras se pide la página, `cleanup`, `enter`:
+  `src/engine/astro.ts`, `src/engine/transition.ts`); el aspecto está en `src/motion/paso.ts`.
+  El verbo es el del concepto, crujir y soltarse:
+  | Qué | Cuándo | Cuánto | Curva |
+  |---|---|---|---|
+  | Salida: las placas (una copia de la página, partida por la grieta) se separan 5 px y se enciende la luz de la grieta | 0 | 0,14 s | `--ease-crack` |
+  | Salida: quietas, con la grieta encendida, hasta que llega la página | 0,14 s | 0,16 s | |
+  | Entrada: el texto de la página que se va (titular, párrafo, botones) se deshace en sus placas | 0 | 0,22 s | `power1.out` |
+  | Entrada: las placas se sueltan, una hacia arriba y otra hacia abajo; por el hueco se ve la página nueva | 0 | 0,85 s (la de abajo sale 60 ms después) | `power3.inOut` |
+  | Entrada: la luz se apaga | 0,05 s | 0,35 s | `--ease-soft` |
+  | Entrada: el trozo de isla viaja de su sitio en una página a su sitio en la otra, y su recorte pasa de esquirla a isla entera (o al revés) | 0,12 s | 1,10 s | `power2.inOut` |
+  | En la portada: el trozo se funde sobre la isla del vídeo | 1,22 s | 0,35 s | `--ease-soft` |
+  Lo que sale va más rápido que lo que llega: el texto viejo se ha ido antes de que el hueco
+  enseñe el titular nuevo, que ocupa el mismo sitio de la pantalla (en la primera versión las
+  placas tardaban 1,10 s y a los 650 ms se leían los dos titulares a trozos), y el trozo de isla
+  sale después que las placas y llega cuando ya no están.
+  No se mueven: la cabecera (pasa por encima, es la misma en las dos páginas), la nieve (el
+  lienzo persiste y sigue cayendo por delante) y la página nueva, que no repite su entrada (ni el
+  rótulo con máscara de la portada ni el titular del 404: quien llega por navegación interna ya
+  las ha visto; la transición es la entrada). El trozo de isla solo cruza entre la esquirla del
+  404 y la isla de la portada con la portada arriba del todo; hacia un ancla (`/#lineup`) o al
+  volver a una portada con scroll, las placas se abren sobre la sección y la esquirla se va con
+  su placa. Si la página que se va es la portada con scroll (atrás desde mitad de página), las
+  placas no llevan copia: son noche lisa que se cierra sobre la grieta (0,45 s) y se abre sobre
+  el 404. Una navegación nueva a mitad de cambio recoge el telón y empieza de cero. Si la página
+  nueva no llega (la petición falla o se queda colgada), a los 6,5 s el telón se abre sobre la
+  página que hay y el scroll vuelve; si llega más tarde, entra sin transición. Con
+  movimiento reducido no hay nada de esto: el cambio es inmediato. Las anclas de la misma página
+  siguen siendo de Lenis (el router apunta la entrada del historial y Lenis hace el viaje).
 - Entrada de la portada (`data-intro`): la nieve empieza, la isla sube flotando 24 px, y "WINTER FEST"
   entra por líneas con máscara (desde la pasada 3 el rótulo lo hace en CSS: ver más arriba).
 
@@ -297,11 +316,13 @@ firma:
 │COPAS A                                 │  │COMPRAR                                │
 │4 €  (mega, 42vw)                       │  │ENTRADAS   (píldora gigante)           │
 │4 €  Y para comer: bocadillos, ...      │  │Aforo 1000 · compra en Fourvenues      │
-└───────────────────────────────────────┘  │@fiestasnavares · Fiesta de la Tapa    │
+└───────────────────────────────────────┘  │~grieta~ ◆ @fiestasnavares · la Tapa   │
+                                           │SÁB 9 ENE 2027  (de lado a lado)       │
                                            └───────────────────────────────────────┘
 Móvil: barra fija en píldora abajo con "faltan N días" y "Comprar entradas" (de Nameless Winter,
 resuelta en móvil, que allí falla). Desaparece cuando la sección Entradas está en pantalla.
-404: una esquirla sola flotando; "Esta página se ha derretido" y vuelta al inicio.
+404: una esquirla sola flotando; "Esta página se ha derretido" y vuelta al inicio. Al volver,
+la página cruje y la esquirla se completa hasta ser la isla de la portada (ver "Cambio de página").
 ```
 **Cabecera (2026-12-12, pasada 2 de QA).** Dos estados y ninguno más. Arriba del todo es
 transparente. En cuanto la página se mueve es una barra: banda de `ground` con filete `line`, de
@@ -309,12 +330,17 @@ lado a lado, con la marca, el menú y, en escritorio, la píldora de compra; se 
 subir, también en el móvil y con movimiento reducido. (Antes la marca y el menú se apartaban al
 bajar y volvían al subir, y la píldora llevaba un cerco grueso de `ground`: el crítico contó
 demasiados estados.) La regla del lead de que la interfaz fija no choque con el contenido se cumple
-con el fondo propio: nada se lee a través de la barra. La píldora solo se aparta mientras se ve un
-botón de compra de la página (el de la portada o la píldora gigante): nunca dos, y desde la
-ronda 6 (2026-12-14) tampoco ninguno. Entra en cuanto la banda tapa del todo el botón de la
-portada, no cuando el bloque entero que lo contiene sale de la pantalla (antes contaba también la
-cuenta atrás y "Ver el line-up", y durante unos 125 px de scroll no había compra a la vista). Se va
-en 0,25 s y entra en 0,6 s. En el
+con el fondo propio: nada se lee a través de la barra. La píldora solo se aparta mientras hay un
+botón de compra de la página entero a la vista (el de la portada o la píldora gigante). La regla,
+desde la ronda 7 (2026-12-15): **nunca falta un botón de compra entero**. Entra en cuanto el
+borde de arriba del botón de la página toca el borde de abajo de la banda, en los dos sentidos,
+y no se va hasta que el de la página ha entrado entero. Mientras uno de la página está a medias
+(tapándose bajo la banda o entrando por abajo) se ven los dos, uno entero y otro partido: la
+regla anterior, "nunca dos", dejaba con el scroll parado a media altura un botón partido bajo la
+cabecera y ninguno entero. Se va en 0,25 s y entra en 0,6 s. La barra de compra del teléfono
+sigue la misma regla desde la ronda 7: se aparta solo mientras la píldora gigante de Entradas
+está entera a la vista y vuelve en el pie (antes se iba al entrar la sección y no volvía: en un
+teléfono bajo se llegaba al final de la página sin ningún botón de compra en pantalla). En el
 móvil la compra es de la barra de abajo: una caja opaca en píldora sobre un velo de `ground`, y
 cada sección termina con un hueco igual a la barra más 16 px.
 **Compra en la portada (2026-12-13, pasada 3).** En escritorio la píldora de la portada era la
@@ -322,6 +348,17 @@ más pequeña de la composición. Ahora habla como la gigante del final (display
 mayúsculas, hasta 2,15 rem), va sola en su fila y debajo quedan la cuenta atrás y "Ver el
 line-up". La portada tiene ya su vídeo a sangre (imagen fija como respaldo y con movimiento
 reducido), con velo de `ground` arriba y abajo.
+**Portada en el teléfono (2026-12-15, ronda 7).** La imagen ya no llena la portada a lo alto: va a
+lo ancho, pegada arriba, con la isla entera a la vista (antes salía más ancha que la pantalla y
+sus carámbanos caían detrás de "WINTER"), y se deshace en la noche por abajo. Sube lo justo
+(`--sube`) para que la punta de la isla acabe encima del rótulo, que queda sobre cielo limpio,
+sin meter las flores debajo de la cabecera. "NAVARES" sale en el mismo blanco que en escritorio:
+el rótulo va por delante de la columna de datos y el velo de los datos ya no lo agrisa. En
+pantallas bajas no cabe todo y el rótulo monta sobre la base de la isla, como antes.
+Abierto: como la imagen ya no ocupa la pantalla entera, Chrome cuenta el primer fotograma del
+vídeo como LCP en el teléfono (4,3 s con la red y la CPU estranguladas; antes era la línea de la
+fecha, 0,8 s, porque una imagen a pantalla completa no cuenta). El póster se ve desde el primer
+pintado; es la medida la que empeora. Se arregla al rehacer la portada (ronda 8).
 **Pausa del vídeo (2026-12-13, pasada 4).** "Pausar el vídeo" va en la primera fila de la columna
 de datos, a la derecha de "Primera edición" y en su misma línea base: 14 px (`--t-s`), área de
 toque de 44 px y borde derecho en el de la columna. Antes flotaba suelto, a 11 px, en el centro
@@ -346,8 +383,34 @@ vuelve a usar la isla entera.
 "El día entero" cuelga de las columnas 1, 5 y 10: el nombre de la Tapa cabe en una línea desde
 1280 px. La barra del móvil, después de la fiesta, no deja el hueco de la cuenta: la píldora
 ocupa la caja entera.
-Fotos de los DJs: un único tratamiento (duotono en CSS: luces en `frost`, sombras en `ground`;
-recorte en esquirla); en móvil, miniatura en línea junto al nombre, sin depender del hover.
+Fotos de los DJs: un único tratamiento (duotono en CSS; recorte en esquirla); en móvil,
+miniatura en línea junto al nombre, sin depender del hover.
+**Retratos (2026-12-15, ronda 7).** El duotono en navy fundía las fotos con el fondo. Tres cambios:
+los medios tonos suben (`brightness(1.3) contrast(1.42)`, brillo antes que contraste: la cara y
+la ropa salen del fondo); la capa en `screen` deja de ser `ground` y es un azul de hielo en
+sombra, un paso por encima, así la esquirla es una placa que se distingue de la noche también
+donde la foto es negra; y cada esquirla lleva un filo de luz (`.filo`: la misma forma, 2 px más
+grande, por detrás), `ink` arriba a la derecha, `accent` al doblar y un hilo de `frost` hacia
+abajo: el canto del hielo, no un marco. En el teléfono la miniatura del nombre que está puesto
+crece 1,42 veces hacia la izquierda, con el golpe seco, y pasa por delante de las vecinas (unos
+94 px a 390 de ancho, frente a 66): no se abre un retrato bajo el nombre porque cambiaría el alto
+de la lista mientras se hace scroll. Por debajo de 360 px crece 1,2 veces (a 320, con 1,42,
+pisaba el final de "Javi Boss" y "Dany BPM"). En la miniatura el filo es de 1 px; los 2 px son
+del retrato grande.
+**El día entero (2026-12-15, ronda 7).** "Ir a la web de la Tapa" va debajo de "Tapa y quinto por
+2 €", en la columna del texto: las dos filas comparten columnas (hora en 1 a 4, texto en 5 a 12).
+Antes iba suelto en la columna 10, a unos 270 px de su frase, y la fila de las 19:30 dejaba esa
+columna vacía.
+**Pie (2026-12-15, ronda 7).** Eran dos enlaces y una línea. Ahora cierra con el lenguaje del
+sitio: lo abre una grieta (el corte de las secciones, que cruje al entrar) en vez de un filete;
+de ella cuelga la última esquirla de la isla, arriba a la derecha (la misma del 404:
+`Esquirla.astro`); y debajo de los enlaces va el día de la fiesta de lado a lado en `accent`,
+partido por una grieta como la hora de "El día" (`.rota--pie`), que es lo último que se lee.
+Ningún texto nuevo: es el día de la línea de la portada (`hero.when`) sin la hora, "Sáb 9 ene
+2027"; con la hora, la línea entera salía dos veces en la página. El pie recorta por los lados
+(`overflow-x: clip`): la esquirla, girada, se salía 19 px a 390 de ancho y ensanchaba la página
+(el menú y la barra de compra quedaban cortados). En el teléfono el pie deja al final el hueco
+de la barra de compra, que ahora vuelve (ver "Cabecera").
 
 ### Prueba de genericidad
 Un modelo genérico haría: degradado azul con copos, portada centrada, tarjetas iguales por DJ y una

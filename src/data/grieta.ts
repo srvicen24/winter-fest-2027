@@ -15,6 +15,18 @@ export const caja = `0 0 ${ANCHO} ${ALTO}`;
 export const linea = PUNTOS.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
 export const ramas = 'M395 21 L428 4 M655 17 L640 2 M770 33 L806 52 L838 47 M1020 37 L1046 55';
 
+// La grieta del cambio de página (src/motion/paso.ts): cruza la pantalla entera en diagonal. Va en
+// % del ancho y del alto de la pantalla, y de ella salen el trazo de luz y el recorte de las dos
+// placas en que se parte la página que se va.
+const PASO: [number, number][] = [[-4, 60], [12, 53], [25, 58], [39, 47], [52, 51], [66, 42], [81, 46], [104, 36]];
+const pct = (pts: [number, number][]) => `polygon(${pts.map(([px, py]) => `${px}% ${py}%`).join(', ')})`;
+export const paso = {
+  linea: PASO.map(([px, py], i) => `${i ? 'L' : 'M'}${px} ${py}`).join(' '),
+  ramas: 'M39 47 L43 39 M66 42 L63 35 M52 51 L57 59 L61 57',
+  arriba: pct([[-4, -4], [104, -4], ...[...PASO].reverse()]),
+  abajo: pct([...PASO, [104, 104], [-4, 104]]),
+};
+
 // Las variantes son el mismo trazo en espejo (site.css: b, de lado; c, boca abajo).
 const puntos = (v: Variante) =>
   PUNTOS.map(([x, y]): [number, number] => (v === 'b' ? [ANCHO - x, y] : v === 'c' ? [x, ALTO - y] : [x, y])).sort((p, q) => p[0] - q[0]);

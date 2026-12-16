@@ -1,7 +1,7 @@
 // EL DRIVER DEL CONCEPTO (awwwards patterns.md 1 y 2): una sola variable, el progreso del
 // scroll dentro del escenario fijo, mueve todo lo que cuenta el deshielo:
-//   la isla que sube desde debajo del encuadre y se asienta, las 7 esquirlas (se separan en
-//   capas), la luz cian que recorre las grietas en el crujido, el titular y la fecha que suben por
+//   el relevo de la portada (la isla del escenario se pone encima de la isla del vídeo y viaja al
+//   centro mientras la imagen de la portada se funde), las 7 esquirlas (se separan en capas), la luz cian que recorre las grietas en el crujido, el titular y la fecha que suben por
 //   el hueco mientras se abre, el final (las esquirlas de abajo caen y dejan el sitio al line-up;
 //   las de arriba se quedan enmarcando la frase) y la nieve (que lee `deshielo.open`).
 // El progreso se publica en `deshielo`, no en una variable CSS de <html>: nadie la leía y
@@ -19,6 +19,11 @@ gsap.registerPlugin(ScrollTrigger);
 /** Estado público del deshielo: 0 isla entera, 1 abierta del todo. */
 export const deshielo = { open: 0, crack: 0 };
 
+// El marco de la isla (el del recorte) encima de la isla del vídeo, en px de pantalla con la
+// página arriba del todo. Lo mide el driver; lo usa también el cambio de página (paso.ts).
+let enPortada: { x: number; y: number; w: number; h: number } | null = null;
+export const islaEnPortada = () => enPortada;
+
 // LA LÍNEA DE TIEMPO DEL ESCENARIO, en progreso del pin (0 queda fijo, 1 se suelta).
 //   crack   el crujido: golpe seco por tiempo y se enciende la luz de las grietas
 //   open    las esquirlas han llegado a su sitio (de crack a open, power2.inOut)
@@ -27,18 +32,32 @@ export const deshielo = { open: 0, crack: 0 };
 //           ver measure). Las de arriba no se van: se quedan abiertas alrededor de la frase hasta
 //           que el escenario se suelta, y suben con él.
 // En escritorio el pin dura algo menos de pantalla y media; en el teléfono, una (site.css). En los
-// dos la isla cruje nada más quedar fija: no hay una pantalla de isla sola antes del primer dato.
-//   isla    en qué punto de la llegada (de que la sección asoma por abajo a que el escenario queda
-//           fijo; no es progreso del pin) empieza a subir la isla.
-// La isla del escenario entra sola, sin fundido y sin nada delante: espera debajo del encuadre
-// hasta que la isla del vídeo de la portada, que va arriba, ha salido por detrás de la cabecera
-// (se va hacia el 40 % de la llegada en escritorio y algo antes en el teléfono), y entonces sube
-// más deprisa que la página y frena hasta quedar quieta justo cuando el escenario se fija. Nunca
-// hay dos islas a la vez, y nunca una isla a medio ver.
-type Tiempos = { crack: number; open: number; salida: number; isla: number };
-const ESCRITORIO: Tiempos = { crack: 0.08, open: 0.58, salida: 0.26, isla: 0.45 };
-const MOVIL: Tiempos = { crack: 0.06, open: 0.55, salida: 0.26, isla: 0.38 };
-const BAJO = 10; // px bajo el borde de abajo mientras espera: su vaivén de reposo no asoma
+// dos la isla cruje nada más llegar al centro: no hay una pantalla de isla sola antes del primer dato.
+type Tiempos = { crack: number; open: number; salida: number };
+const ESCRITORIO: Tiempos = { crack: 0.08, open: 0.58, salida: 0.26 };
+const MOVIL: Tiempos = { crack: 0.06, open: 0.55, salida: 0.26 };
+// EL RELEVO, en progreso de la salida de la portada (0 arriba del todo, 1 cuando la portada ha
+// salido entera y empieza el pin de arriba). Hay una sola isla en pantalla de principio a fin:
+//   R_ISLA   con el primer scroll, la isla del escenario (el recorte nítido) se funde encima de
+//            la isla del vídeo, en su sitio y a su tamaño. Va con el scroll y no de golpe: el
+//            recorte tiene más luz y más color que el fotograma del vídeo, que lleva el velo de
+//            la portada encima, y puesto en un fotograma la isla "se encendía". Fundido sobre el
+//            mismo dibujo, la isla coge luz mientras la página empieza a moverse.
+//   R_FUNDE  con la isla ya entera, la imagen de la portada (vídeo, póster y velo) se funde por
+//            debajo: queda la noche. Nunca hay una isla a medio ver sobre el fondo liso.
+//   R_VIAJE  la isla viaja de ahí al centro del escenario y crece hasta su tamaño, power2.inOut:
+//            sale despacio, cruza y llega parada justo cuando la portada ha terminado de subir.
+//   R_VELO   el rótulo de la portada sube con la página por delante de la isla y cruza sus
+//            flores, que son casi blancas: mientras la cruza lleva detrás un velo de noche.
+// El rótulo y los datos de la portada suben con la página, por delante de la isla.
+const R_ISLA = [0.004, 0.12];
+const R_FUNDE = [0.12, 0.46];
+const R_VIAJE = [0.08, 1];
+const R_VELO = [0.06, 0.24];
+// Dónde está la isla en la imagen de la portada: el marco del recorte encajado sobre la isla de
+// cada póster (x, y y ancho, en % del póster; medido por correlación sobre
+// hero-poster-16x9.jpg y hero-poster-9x16.jpg). Si cambian los pósteres, hay que volver a medir.
+const EN_POSTER = { ancho: [43.33, 3.45, 48.06], alto: [2.22, 12.19, 93.06] };
 const DERIVA = 0.1; // lo que las esquirlas que se quedan siguen abriéndose hasta que el escenario se suelta
 // El dibujo de la isla dentro de su marco (medido en el canal alfa de isla-recortada.png), en %:
 // fuera de ahí la caja de una esquirla es aire transparente y no cuenta para salir del encuadre.
@@ -68,7 +87,8 @@ const clamp01 = gsap.utils.clamp(0, 1);
 export function startDeshielo() {
   const slide = gsap.parseEase(ease.inOut);
   const suelta = gsap.parseEase('power1.in'); // la salida coge velocidad: lo que se suelta, cae
-  const asienta = gsap.parseEase('sine.out'); // la isla llega con velocidad y frena hasta pararse
+  const viaja = gsap.parseEase('power2.inOut'); // la isla sale despacio y llega parada
+  const suave = (x: number) => x * x * (3 - 2 * x);
 
   // La isla de la portada y la esquirla del 404 flotan con la misma entrada de reposo.
   onPage(() => {
@@ -100,6 +120,9 @@ export function startDeshielo() {
     const texto = root.querySelector<HTMLElement>('[data-grieta]')!;
     const fecha = texto.lastElementChild as HTMLElement;
     const sigue = root.nextElementSibling as HTMLElement | null; // el line-up
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const media = hero?.querySelector<HTMLElement>('.hero__media') ?? null;
+    const poster = media?.querySelector<HTMLImageElement>('.hero__poster img') ?? null;
     const els = gsap.utils.toArray<HTMLElement>('[data-esquirla]', root);
 
     const shards: Shard[] = els.map((el, i) => ({
@@ -112,15 +135,24 @@ export function startDeshielo() {
     }));
     const islaY = gsap.quickSetter(isla, 'y', 'px') as (v: number) => void;
     const islaX = gsap.quickSetter(isla, 'x', 'px') as (v: number) => void;
+    // quickSetter no entiende 'scale' (es un atajo de los tweens): van los dos ejes.
+    const islaSX = gsap.quickSetter(isla, 'scaleX') as (v: number) => void;
+    const islaSY = gsap.quickSetter(isla, 'scaleY') as (v: number) => void;
     const textoY = gsap.quickSetter(texto, 'y', 'px') as (v: number) => void;
 
+    const rotulo = hero?.querySelector<HTMLElement>('.hero__texto') ?? null;
     const state = { p: 0, crack: 0, llegada: 0 };
     let cracked = false;
+    // El relevo espera a que la isla del escenario esté descargada: hasta entonces la portada se
+    // queda como está (con la isla del vídeo), aunque la página se mueva.
+    let lista = entera instanceof HTMLImageElement ? entera.complete && entera.naturalWidth > 0 : true;
     let rota: boolean | null = null; // la isla es una imagen entera hasta que cruje
-    let islaVista: boolean | null = null;
+    let islaVista = -1, mediaVista = -1, veloVisto = -1;
     let luzVista = -1, textoVisto = -1; // lo último pintado: no se reescribe si no cambia
-    let alto = 0; // alto del escenario
-    let camino = 0; // de donde espera la isla (bajo el encuadre) a su sitio, en px
+    let heroAlto = 0; // alto de la portada: lo que dura el relevo, en px de scroll
+    // De dónde sale la isla: lo que hay que moverla (x, y) y encogerla (s) desde su sitio en el
+    // centro del escenario para que caiga encima de la isla del vídeo.
+    const desde = { x: 0, y: 0, s: 1 };
     let T = ESCRITORIO;
     let sale = 0.6, fin = 0.9; // la salida de las esquirlas, en progreso (se mide)
 
@@ -131,13 +163,34 @@ export function startDeshielo() {
       const m = isMobile();
       T = m ? MOVIL : ESCRITORIO;
       const W = stage.offsetWidth, H = stage.offsetHeight;
-      alto = H;
-      camino = H + BAJO - isla.offsetTop;
+      // La sección sube el alto de la portada (site.css): tiene que estar puesto antes de medir.
+      heroAlto = hero ? hero.offsetHeight : 0;
+      document.documentElement.style.setProperty('--hero-alto', `${heroAlto}px`);
       const A = W * 0.36; // cuánto se abren en horizontal y en vertical, en px
       const B = H * (m ? 0.29 : 0.31);
       // En el móvil las esquirlas de los lados salen de la pantalla para dejar sitio al texto.
       const lateral = m ? 2.2 : 1;
       const ix = isla.offsetLeft, iy = isla.offsetTop, iw = isla.offsetWidth, ih = isla.offsetHeight;
+      // La isla del vídeo, en px de pantalla: la imagen de la portada llena su caja (object-fit:
+      // cover, centrada) y la isla está donde dice EN_POSTER. El escenario y la imagen de la
+      // portada están fijos en la pantalla, los dos desde arriba: comparten coordenadas.
+      if (media && poster && poster.offsetWidth) {
+        const bw = poster.offsetWidth, bh = poster.offsetHeight;
+        let bx = 0, by = 0;
+        for (let e: HTMLElement | null = poster; e && e !== media; e = e.offsetParent as HTMLElement | null) { bx += e.offsetLeft; by += e.offsetTop; }
+        const alta = poster.naturalWidth ? poster.naturalHeight > poster.naturalWidth : m;
+        const ar = poster.naturalWidth ? poster.naturalWidth / poster.naturalHeight : alta ? 9 / 16 : 16 / 9;
+        const rw = Math.max(bw, bh * ar), rh = rw / ar;
+        const [px, py, pw] = alta ? EN_POSTER.alto : EN_POSTER.ancho;
+        const w = rw * pw / 100, h = w * ih / iw;
+        desde.s = w / iw;
+        desde.x = bx + (bw - rw) / 2 + rw * px / 100 + w / 2 - (ix + iw / 2);
+        desde.y = by + (bh - rh) / 2 + rh * py / 100 + h / 2 - (iy + ih / 2);
+        enPortada = { x: bx + (bw - rw) / 2 + rw * px / 100, y: by + (bh - rh) / 2 + rh * py / 100, w, h };
+      } else {
+        desde.x = 0; desde.y = 0; desde.s = 1;
+        enPortada = null;
+      }
       // El aire bajo la fecha. El line-up sube exactamente eso (site.css lee --deshielo-aire):
       // cuando el escenario se suelta, su rótulo va pegado a la fecha, a un padding de distancia.
       const aire = Math.max(0, H - (fecha.offsetTop + fecha.offsetHeight));
@@ -164,7 +217,7 @@ export function startDeshielo() {
       }
       // La caída termina cuando el rótulo del line-up asoma por el borde de abajo, todavía con el
       // escenario fijo: las esquirlas de abajo le dejan el sitio, no se cruzan con él.
-      const pin = Math.max(1, root.offsetHeight - H);
+      const pin = Math.max(1, root.offsetHeight - heroAlto - H);
       const entrada = sigue ? parseFloat(getComputedStyle(sigue).paddingTop) || 0 : 0;
       // En el teléfono el borde de abajo es el de la barra de compra: el rótulo no se ve hasta que
       // la pasa, y hasta entonces siguen cayendo esquirlas por ahí.
@@ -201,16 +254,35 @@ export function startDeshielo() {
         s.r(s.rot * (c * 0.18 + open + (s.cae ? fuera * 0.6 : deriva)) + Math.sin(t * 0.3 + s.ph) * 0.8 * drift);
         s.s(1 + s.z * 0.2 * open);
       }
-      // La isla entera respira antes de romperse. Mientras llega la sección no viaja con la
-      // página: espera bajo el borde de abajo (sin pintarse) y desde T.isla sube por la pantalla
-      // hasta su sitio, deprisa al asomar y parándose al quedar fijo el escenario. Lo que se pone
-      // aquí es la diferencia con donde la llevaría la página.
-      const u = clamp01((state.llegada - T.isla) / (1 - T.isla));
-      const porLlegar = state.p > 0 ? 0 : camino * (1 - asienta(u)) - (1 - state.llegada) * alto;
-      const dentro = state.p > 0 || u > 0;
-      if (dentro !== islaVista) { islaVista = dentro; isla.style.visibility = dentro ? 'visible' : 'hidden'; }
-      islaY(Math.sin(t * 0.7) * 6 * (1 - open) + porLlegar);
-      islaX(-idle.x * 14 * (1 - open));
+      // El relevo: la isla se funde encima de la del vídeo, la imagen de la portada se funde por
+      // debajo y la isla viaja al centro. Encima de la del vídeo está quieta (un vaivén sobre
+      // ella delataría el cambio); el vaivén de reposo crece con el viaje y está entero al llegar.
+      const q = state.p > 0 ? 1 : lista ? state.llegada : 0;
+      const v = viaja(clamp01((q - R_VIAJE[0]) / (R_VIAJE[1] - R_VIAJE[0])));
+      const op = suave(clamp01((q - R_ISLA[0]) / (R_ISLA[1] - R_ISLA[0])));
+      if (op !== islaVista) {
+        islaVista = op;
+        isla.style.opacity = String(op);
+        isla.style.visibility = op > 0 ? 'visible' : 'hidden';
+      }
+      if (media) {
+        const f = 1 - clamp01((q - R_FUNDE[0]) / (R_FUNDE[1] - R_FUNDE[0]));
+        if (f !== mediaVista) {
+          mediaVista = f;
+          media.style.opacity = String(f);
+          media.style.visibility = f > 0 ? 'visible' : 'hidden';
+        }
+      }
+      if (rotulo) {
+        const velo = suave(clamp01((q - R_VELO[0]) / (R_VELO[1] - R_VELO[0])));
+        if (velo !== veloVisto) { veloVisto = velo; rotulo.style.setProperty('--velo', String(velo)); }
+      }
+      const quieta = v * (1 - open);
+      islaX(desde.x * (1 - v) - idle.x * 14 * quieta);
+      islaY(desde.y * (1 - v) + Math.sin(t * 0.7) * 6 * quieta);
+      const talla = desde.s + (1 - desde.s) * v;
+      islaSX(talla);
+      islaSY(talla);
 
       // La luz de la fiesta recorre las grietas con el crujido y se apaga en cuanto se abren.
       const l = c * (1 - clamp01(open / O_LUZ));
@@ -220,6 +292,7 @@ export function startDeshielo() {
       if (tin !== textoVisto) {
         textoVisto = tin;
         texto.style.opacity = String(tin);
+        texto.style.visibility = tin > 0 ? 'visible' : 'hidden';
         textoY((1 - tin) * 28);
       }
     };
@@ -227,10 +300,10 @@ export function startDeshielo() {
     const checkCrack = () => {
       if (!cracked && state.p >= T.crack) {
         cracked = true;
-        gsap.to(state, { crack: 1, duration: CRACK, ease: ease.crack, overwrite: true });
+        gsap.to(state, { crack: 1, duration: CRACK, ease: ease.crack, overwrite: 'auto' });
       } else if (cracked && state.p < T.crack - 0.03) {
         cracked = false;
-        gsap.to(state, { crack: 0, duration: 0.3, ease: ease.soft, overwrite: true });
+        gsap.to(state, { crack: 0, duration: 0.3, ease: ease.soft, overwrite: 'auto' });
       }
     };
 
@@ -238,18 +311,20 @@ export function startDeshielo() {
     // que viene detrás, así que tiene que estar puesto cuando se calculan las posiciones.
     measure();
     ScrollTrigger.addEventListener('refreshInit', measure);
+    // La sección empieza arriba del todo: primero la portada sale (el relevo) y luego el pin.
     const st = ScrollTrigger.create({
       trigger: root,
-      start: 'top top',
+      start: () => `top+=${heroAlto} top`,
       end: 'bottom bottom',
       invalidateOnRefresh: true,
       onUpdate: (self) => { state.p = self.progress; checkCrack(); },
     });
-    // La llegada: de que la sección asoma por abajo a que el escenario queda fijo.
+    // El relevo: de arriba del todo a que la portada ha salido entera.
     const llega = ScrollTrigger.create({
       trigger: root,
-      start: 'top bottom',
-      end: 'top top',
+      start: 'top top',
+      end: () => `top+=${heroAlto} top`,
+      invalidateOnRefresh: true,
       onUpdate: (self) => { state.llegada = self.progress; },
     });
     // El escenario se repinta en el reloj común solo mientras está en pantalla (reposo incluido).
@@ -267,6 +342,11 @@ export function startDeshielo() {
     state.p = st.progress;
     state.llegada = llega.progress;
     if (state.p >= T.crack) { cracked = true; state.crack = 1; }
+    const yaEsta = () => { lista = true; };
+    if (!lista) entera.addEventListener('load', yaEsta, { once: true });
+    // El póster puede no haber cargado aún al medir (no se sabría si es el ancho o el alto).
+    const alCargar = () => { measure(); };
+    if (poster && !poster.complete) poster.addEventListener('load', alCargar, { once: true });
     apply();
     if (live.isActive) gsap.ticker.add(apply);
 
@@ -275,7 +355,18 @@ export function startDeshielo() {
       gsap.killTweensOf(state);
       ScrollTrigger.removeEventListener('refreshInit', measure);
       document.documentElement.style.removeProperty('--deshielo-aire');
+      document.documentElement.style.removeProperty('--hero-alto');
+      poster?.removeEventListener('load', alCargar);
+      entera.removeEventListener('load', yaEsta);
+      enPortada = null;
       isla.style.removeProperty('visibility');
+      isla.style.removeProperty('opacity');
+      texto.style.removeProperty('visibility');
+      media?.style.removeProperty('opacity');
+      media?.style.removeProperty('visibility');
+      rotulo?.style.removeProperty('--velo');
+      deshielo.open = 0;
+      deshielo.crack = 0;
       shards.forEach((s) => s.el.style.removeProperty('visibility'));
       st.kill();
       llega.kill();

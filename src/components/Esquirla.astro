@@ -1,0 +1,40 @@
+---
+// Una esquirla de la isla del cartel: el trozo de arriba a la derecha, suelto. La llevan el 404
+// (es todo lo que queda de la página) y el pie (el último trozo, al final del recorrido).
+// El trozo va en % del marco de la isla. Si existe su recorte (scripts/prepara-medios.mjs, con la
+// misma caja), se pinta solo ese cuarto de imagen, colocado en su sitio dentro del marco y con el
+// mismo polígono pasado a sus coordenadas; si no, la isla entera recortada.
+// `data-trozo` lleva el polígono: el cambio de página (src/motion/paso.ts) lo lee para que la
+// esquirla del 404 se complete hasta ser la isla de la portada.
+import IslaImg from './IslaImg.astro';
+import { isla } from '../data/media';
+import { esquirlaSources, ESQUIRLA_SIZES } from '../data/hero-img';
+
+interface Props {
+  alt?: string;
+  class?: string;
+  /** La imagen es lo primero que se ve (404): se pide ya y con prioridad. */
+  eager?: boolean;
+  sizes?: string;
+}
+const { alt = '', class: cls, eager = false, sizes = ESQUIRLA_SIZES } = Astro.props;
+
+const TROZO = [[50, 52], [55, 26], [58, 0], [100, 0], [100, 18], [76, 34]];
+const poligono = (pts: number[][]) => `polygon(${pts.map(([x, y]) => `${+x.toFixed(2)}% ${+y.toFixed(2)}%`).join(', ')})`;
+const xs = TROZO.map(([x]) => x), ys = TROZO.map(([, y]) => y);
+const caja = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+const fuentes = await esquirlaSources();
+const recorte = fuentes && fuentes.caja.every((v, n) => v === caja[n]) ? fuentes : null;
+const [x0, y0, x1, y1] = caja;
+const dentro = TROZO.map(([x, y]) => [((x - x0) / (x1 - x0)) * 100, ((y - y0) / (y1 - y0)) * 100]);
+---
+<div class:list={['trozo', cls]} data-flota data-trozo={TROZO.map((p) => p.join(',')).join(' ')} style={`--ar: ${isla.width} / ${isla.height};${recorte ? '' : ` clip-path: ${poligono(TROZO)}`}`}>
+  {recorte ? (
+    <picture class="trozo__recorte" style={`left: ${x0}%; top: ${y0}%; width: ${x1 - x0}%; height: ${y1 - y0}%; clip-path: ${poligono(dentro)}`}>
+      <source type="image/avif" srcset={recorte.avif} sizes={sizes} />
+      <img src={recorte.src} srcset={recorte.webp} sizes={sizes} width={recorte.width} height={recorte.height} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding={eager ? undefined : 'async'} draggable="false" />
+    </picture>
+  ) : (
+    <IslaImg alt={alt} eager={eager} />
+  )}
+</div>

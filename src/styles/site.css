@@ -385,7 +385,13 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
   padding: 4.5rem var(--gutter) calc(var(--gutter) + 5rem);
   overflow: clip;
 }
-.hero__media { position: absolute; inset: 0; z-index: -1; }
+.hero__media { position: absolute; inset: 0; z-index: -1; overflow: clip; }
+/* Con movimiento, la portada y el escenario del deshielo son un solo plano (ver "El relevo", más
+   abajo): la imagen de la portada se queda fija detrás, la isla del escenario se pone encima de la
+   del vídeo y el rótulo y los datos pasan por delante de las dos. Por eso la portada deja de ser
+   un contexto de apilamiento aparte y su texto lleva su propio nivel. */
+html.motion .hero { isolation: auto; }
+html.motion.is-booted .hero__media { position: fixed; inset: 0 auto auto 0; width: 100%; height: var(--hero-alto, 100svh); }
 .hero__isla {
   position: absolute;
   top: 8svh;
@@ -404,6 +410,23 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero__poster img { width: 100%; height: 100%; object-fit: cover; }
 .hero__video { opacity: 0; transition: opacity 1.2s var(--ease-soft); }
+/* En el teléfono la imagen no llena la portada a lo alto (la isla salía más ancha que la pantalla
+   y sus carámbanos caían detrás de "WINTER"): va a lo ancho, pegada arriba, con la isla entera a
+   la vista, y se deshace en la noche por abajo. Sube lo justo (--sube) para que la punta de la isla
+   acabe encima del rótulo, que queda sobre cielo limpio, sin meter las flores debajo de la cabecera:
+   la isla ocupa del 12 % al 52 % del alto de la imagen, y el rótulo y lo que lleva debajo miden
+   unos 141vw + 20,5rem contando desde abajo. En pantallas bajas no cabe todo y el rótulo monta
+   sobre la base de la isla, como antes. */
+@media (max-width: 767px) {
+  .hero--media .hero__poster,
+  .hero--media .hero__video {
+    --sube: clamp(3.5rem - 23vw, 100svh - 141vw - 20.5rem, 0px);
+    inset: var(--sube) auto auto 0;
+    height: 177.78vw;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 11rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 11rem), transparent);
+  }
+}
 .hero__video.is-playing { opacity: 1; }
 /* El velo sobre el vídeo: sube desde abajo para el rótulo y los datos, y baja un palmo desde
    arriba para la marca y el menú (en el móvil caen sobre la estela clara del cielo). */
@@ -423,17 +446,33 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
    fuera sin borde: el vídeo pasa por debajo sin comerse la letra. */
 .hero--media .hero__edicion,
 .hero--media .hero__tras { color: var(--c-fg); }
-.hero--media .hero__datos { position: relative; isolation: isolate; }
+.hero--media .hero__datos { isolation: isolate; }
 .hero--media .hero__datos::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -4rem calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) -5rem;
-  background: radial-gradient(ellipse 72% 64% at 54% 56%, rgb(6 18 38 / 0.82) 0, rgb(6 18 38 / 0.62) 52%, rgb(6 18 38 / 0) 100%);
+  /* El velo se deshace del todo antes de llegar al borde de su caja (closest-side): cuando la isla
+     pasa por detrás de los datos, en el relevo, no hay ningún corte recto sobre ella. */
+  inset: -5rem -4rem -4rem -6rem;
+  background: radial-gradient(closest-side, rgb(6 18 38 / 0.86) 0, rgb(6 18 38 / 0.7) 55%, rgb(6 18 38 / 0.34) 80%, rgb(6 18 38 / 0) 100%);
   pointer-events: none;
 }
 
-.hero__texto { grid-column: 1 / -1; grid-row: 2; }
+/* El rótulo va por delante de la columna de datos: el velo de los datos sube por detrás de
+   "NAVARES" y no lo agrisa (en el móvil lo tapaba y salía gris frente al blanco de escritorio). */
+.hero__texto { grid-column: 1 / -1; grid-row: 2; position: relative; z-index: 3; }
+/* En el relevo el rótulo sube por delante de la isla y cruza sus flores, que son casi blancas:
+   lleva detrás un velo de noche que solo está mientras la cruza (--velo lo pone el driver del
+   deshielo, de 0 a 1; sin movimiento no existe). Se deshace antes de llegar al borde de su caja. */
+.hero__texto::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3.5rem -5rem -2.5rem -5rem;
+  background: radial-gradient(closest-side, rgb(6 18 38 / 0.64) 0, rgb(6 18 38 / 0.5) 55%, rgb(6 18 38 / 0.22) 82%, rgb(6 18 38 / 0) 100%);
+  opacity: var(--velo, 0);
+  pointer-events: none;
+}
 .hero__mega {
   display: block;
   font-size: clamp(3.6rem, 28.5vw, 9rem);
@@ -473,7 +512,7 @@ html.motion .hero__navares { animation: hero-sube 1s var(--ease-out) 0.2s backwa
   background: repeating-linear-gradient(90deg, var(--c-frost) 0 0.24em, transparent 0.24em 0.5em);
   transform: skewX(-24deg);
 }
-.hero__datos { grid-column: 1 / -1; grid-row: 3; display: grid; gap: 0.2rem; }
+.hero__datos { grid-column: 1 / -1; grid-row: 3; display: grid; gap: 0.2rem; position: relative; z-index: 2; }
 /* "Primera edición" y, a su derecha, el botón del vídeo: misma línea base, mismo cuerpo, y el botón
    acaba en el margen de la página, como la píldora de la cabecera. Sus 44 px de alto son área de
    toque; el margen negativo evita que la fila crezca (y que la portada se mueva cuando aparece). */
@@ -541,8 +580,18 @@ html.motion .hero__navares { animation: hero-sube 1s var(--ease-out) 0.2s backwa
 /* El pin: 1,45 pantallas en escritorio (unos 1300 px a 900 de alto) y una en el teléfono. La isla
    cruje nada más quedar fija y, en cuanto la frase está entera, ya asoma el line-up por abajo
    (los tiempos, en src/motion/deshielo.ts). El corte de 768 px es el de isMobile() del driver. */
-html.motion .deshielo { height: 245svh; }
-@media (max-width: 767px) { html.motion .deshielo { height: 200svh; } }
+html.motion .deshielo { height: calc(245svh + var(--hero-alto, 100svh)); }
+@media (max-width: 767px) { html.motion .deshielo { height: calc(200svh + var(--hero-alto, 100svh)); } }
+/* El relevo. La sección empieza arriba del todo, por detrás de la portada (sube el alto de la
+   portada, que mide el driver: --hero-alto), así que el escenario está fijo desde el primer píxel
+   de scroll y la isla del escenario se puede poner justo encima de la isla del vídeo, en su sitio
+   y a su tamaño, sin perseguir a la página: las dos están quietas en la pantalla. Desde ahí viaja
+   al centro mientras el texto de la portada sube y la imagen de la portada se funde (los tiempos,
+   en src/motion/deshielo.ts). Hasta que el driver las enseña, la isla y la frase no se pintan:
+   arriba del todo solo está la portada. */
+html.motion .deshielo { margin-top: calc(-1 * var(--hero-alto, 100svh)); }
+html.motion .deshielo__isla,
+html.motion .deshielo__texto { visibility: hidden; }
 /* El escenario no recibe el puntero: el line-up sube por encima de su parte baja cuando aún está
    fijo y sus filas tienen que responder. La frase y la fecha sí: son texto que se puede copiar. */
 html.motion .deshielo__escenario { position: sticky; top: 0; height: 100svh; display: block; padding: 0; pointer-events: none; }
@@ -596,21 +645,30 @@ html.motion .deshielo__texto {
 .duotono--e2 { --esquirla: polygon(8% 0, 100% 6%, 94% 88%, 44% 100%, 0 89%, 3% 27%); }
 .duotono--e3 { --esquirla: polygon(0 0, 86% 4%, 100% 33%, 92% 100%, 19% 96%, 4% 68%); }
 .duotono--e4 { --esquirla: polygon(13% 3%, 95% 0, 100% 61%, 83% 95%, 0 100%, 5% 23%); }
-/* Duotono de verdad, en tres pasos: la foto en grises con contraste alto (los fondos de estudio
-   son gris medio y aplanaban la cara); multiplicada por frost, que tiñe las luces de hielo; y
-   sobre eso ground en modo screen, que lleva las sombras exactamente a la noche de la página. No
-   hay caja de relleno: donde la foto es negra, la esquirla se funde con el fondo. Lo único que se
-   añade es un reflejo frío que entra por arriba a la derecha y se apaga antes de media altura:
-   marca el canto de la esquirla también en las fotos de fondo negro, sin velar la cara. */
-.duotono img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(1.02) contrast(1.65); }
+/* Duotono de verdad, en tres pasos: la foto en grises, con los medios tonos subidos (brillo antes
+   que contraste: la cara y la ropa salen del fondo en vez de hundirse en él); multiplicada por
+   frost, que tiñe las luces de hielo; y sobre eso un azul de hielo en sombra, en modo screen, un
+   paso por encima de ground: la esquirla es una placa que se distingue de la noche de la página
+   también donde la foto es negra, y no se funde con el fondo. El reflejo frío entra por arriba a
+   la derecha y se apaga hacia abajo, sin velar la cara. */
+.duotono img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(1.3) contrast(1.42); }
 .duotono::before,
 .duotono::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
 .duotono::before { z-index: 1; background: var(--c-frost); mix-blend-mode: multiply; }
 .duotono::after {
   z-index: 2;
-  background: linear-gradient(200deg, color-mix(in oklab, var(--c-bg) 82%, var(--c-accent)) 0%, var(--c-bg) 62%);
+  background: linear-gradient(200deg, color-mix(in oklab, var(--c-bg) 72%, var(--c-accent)) 0%, color-mix(in oklab, var(--c-bg) 88%, var(--c-frost)) 70%);
   mix-blend-mode: screen;
 }
+/* El filo de luz de la esquirla: la misma forma, 2 px más grande, por detrás de la foto. La luz
+   da en el canto de arriba y de la derecha (ink, y accent al doblar) y se pierde hacia abajo a la
+   izquierda, donde queda un hilo de frost: el canto del hielo, no un marco. */
+.filo {
+  padding: 2px;
+  clip-path: var(--esquirla, none);
+  background: linear-gradient(205deg, var(--c-fg) 0%, var(--c-accent) 26%, rgb(79 216 255 / 0.3) 52%, rgb(207 232 255 / 0.16) 100%);
+}
+.filo > .duotono { width: 100%; height: 100%; }
 
 /* ---------- 3 Line-up (lista índice) ---------- */
 /* El ancla aterriza con el título a un palmo de la cabecera: el scroll-padding de <html> (4,5 rem)
@@ -639,6 +697,14 @@ html.motion .deshielo__texto {
   transition: color 0.3s var(--ease-soft);
 }
 .dj__mini { flex: none; width: clamp(60px, 17vw, 96px); aspect-ratio: 4 / 5; --corte: 12px; }
+/* En la miniatura el filo es de 1 px: con 2 px, en 66 px de ancho, pesaba como un marco. */
+.dj__mini.filo { padding: 1px; }
+/* En el teléfono no hay marco: la miniatura del nombre que está puesto (is-activo, de ui.ts) crece
+   hacia la izquierda, con el golpe seco, y pasa por delante de las vecinas. Vuelve despacio. */
+html.js .dj__mini { position: relative; transform-origin: 100% 50%; transition: scale 0.35s var(--ease-soft); }
+html.js .dj.is-activo .dj__mini { z-index: 1; scale: 1.42; transition: scale var(--crack) var(--ease-crack); }
+/* Por debajo de 360 px el nombre más largo llega casi hasta la miniatura: crece menos. */
+@media (max-width: 359px) { html.js .dj.is-activo .dj__mini { scale: 1.2; } }
 /* La línea de cada fila es hielo sin romper, y se rompe bajo el nombre que está puesto (is-activo:
    el que cruza el centro de la pantalla o el que se señala; lo pone src/motion/ui.ts). Con JS la
    línea ya no es un borde: es un filete recto (::after) y, encima, la grieta (el trazo de los
@@ -799,7 +865,7 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
        entonces se recoge de golpe. (Si se cerraba a la vez, entre las dos asomaba el fondo.) */
     transition: clip-path 0s linear var(--cortina), opacity 0s linear var(--cortina);
   }
-  .lineup__cara .duotono { width: 100%; height: 100%; }
+  .lineup__cara .filo { width: 100%; height: 100%; }
   .lineup__cara.is-activa {
     z-index: 1;
     opacity: 1;
@@ -829,17 +895,17 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 .dia__que { grid-column: 1 / -1; }
 .dia__nombre { font-size: var(--t-m); font-weight: 700; line-height: 1.2; }
 .dia__detalle { color: var(--c-muted); }
-.dia__enlace { grid-column: 1 / -1; justify-self: start; }
+/* El enlace a la web de la Tapa va bajo su dato, dentro de la misma columna: las dos filas
+   comparten columnas (hora y texto) y ninguna deja una tercera vacía. Antes iba solo en el borde
+   derecho, a un palmo de su texto, y la fila de las 19:30 no tenía nada en esa columna. */
+.dia__enlace { display: flex; width: fit-content; margin-top: 0.15rem; }
 @media (min-width: 768px) {
   .dia { padding-block: calc(var(--u) * 2.5) calc(var(--u) * 2.5); }
   .dia__hora { grid-column: 1 / 5; font-size: clamp(6rem, 12.5vw, 13rem); }
-  .dia__que { grid-column: 5 / 10; padding-bottom: 0.6rem; }
-  .dia__enlace { grid-column: 10 / 13; justify-self: end; padding-bottom: 0.2rem; }
-}
-/* En tableta el enlace no cabe en tres columnas sin partirse: baja a la columna del texto. */
-@media (min-width: 768px) and (max-width: 1099px) {
-  .dia__que { grid-column: 5 / 13; }
-  .dia__enlace { grid-column: 5 / 13; justify-self: start; }
+  .dia__que { grid-column: 5 / 13; padding-bottom: 0.6rem; }
+  /* Los 44 px de área de toque del enlace no cuentan como aire: su línea queda donde acabaría el
+     texto, sobre la línea base de la hora. */
+  .dia__enlace { margin-top: 0; margin-bottom: -0.7rem; }
 }
 
 /* ---------- 5 La barra (par asimétrico) ---------- */
@@ -896,17 +962,47 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   .entradas__soporte { grid-column: 7 / 13; margin-top: calc(var(--u) * 3.5); }
 }
 
-/* En el móvil la barra de compra ya se ha ido cuando se llega aquí (Entradas la aparta); sin JS
-   no se va nunca y el pie le deja su hueco. */
-.pie { position: relative; z-index: var(--z-content); padding-block: calc(var(--u) * 5) calc(var(--gutter) + 1rem); border-top: 1px solid var(--c-line); }
-html:not(.js) .pie { padding-bottom: calc(var(--fin) + 1rem); }
+/* En el móvil la barra de compra vuelve cuando la píldora gigante de Entradas deja de verse
+   entera (y sin JS no se va nunca): el pie le deja su hueco. */
+/* El pie se abre con una grieta (no con un filete) y de ella cuelga la última esquirla de la isla,
+   arriba a la derecha, girada, a medias sobre el corte. Debajo de los dos enlaces, la fecha de la
+   fiesta de lado a lado, partida como la hora de "El día": es lo último que se lee. */
+/* La esquirla asoma por arriba (sobre la sección anterior) pero no por el lado: girada, su caja
+   se sale del borde derecho y ensanchaba la página. */
+.pie { position: relative; z-index: var(--z-content); padding-block: 0 calc(var(--fin) + 1rem); overflow-x: clip; }
+.pie > .grieta { margin-bottom: calc(var(--u) * 4); }
+.pie__esquirla {
+  position: absolute;
+  z-index: -1;
+  /* El marco es el de la isla entera y el trozo ocupa su cuarto de arriba a la derecha: se coloca
+     el marco para que el trozo caiga en la esquina del pie, con la punta por encima de la grieta. */
+  top: calc(var(--grieta) * -0.9);
+  right: calc(var(--gutter) * -0.4);
+  width: clamp(230px, 40vw, 620px);
+  rotate: 9deg;
+  pointer-events: none;
+}
+.pie__fecha {
+  grid-column: 1 / -1;
+  margin-top: calc(var(--u) * 3);
+  /* De lado a lado en una línea: el cuerpo sale del ancho de la pantalla. */
+  font-size: clamp(2.6rem, 14.2vw, 16rem);
+  line-height: 0.95;
+  color: var(--c-accent);
+}
+.rota--pie {
+  --salto: 0.02em 0.012em;
+  --giro: 0.7deg;
+  --mitad-a: polygon(-10% -30%, 60% -30%, 57% 24%, 59.5% 52%, 55% 130%, -10% 130%);
+  --mitad-b: polygon(60% -30%, 120% -30%, 120% 130%, 55% 130%, 59.5% 52%, 57% 24%);
+}
 .pie__bloque { grid-column: 1 / -1; display: grid; justify-items: start; margin-bottom: calc(var(--u) * 2.5); }
 .pie__enlace { font-size: var(--t-m); }
-.pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: calc(var(--u) * 2); color: var(--c-muted); font-size: var(--t-s); }
+.pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: calc(var(--u) * 1.5); color: var(--c-muted); font-size: var(--t-s); }
 @media (min-width: 768px) {
-  .pie, html:not(.js) .pie { padding-bottom: var(--gutter); }
+  .pie { padding-bottom: var(--gutter); }
   .pie__bloque { grid-column: span 4; }
-  .pie__bloque + .pie__bloque { grid-column: 7 / 13; }
+  .pie__bloque + .pie__bloque { grid-column: 5 / 10; }
 }
 
 /* ---------- Barra fija del móvil ----------
@@ -1014,14 +1110,44 @@ html.motion .rota:not(.is-rota)::after { translate: 0 0; rotate: 0deg; }
   width: min(250vw, 120svh);
   rotate: -12deg;
 }
-/* El marco es el de la isla entera; el polígono del trozo va en línea (src/pages/404.astro). Si hay
-   recorte, solo se pinta ese cuarto de imagen, colocado en su sitio dentro del marco. */
-.derretida__trozo { position: relative; aspect-ratio: var(--ar); }
-.derretida__trozo img { width: 100%; height: 100%; }
-.derretida__recorte { position: absolute; display: block; }
+/* La esquirla (Esquirla.astro; la llevan el 404 y el pie). El marco es el de la isla entera; el
+   polígono del trozo va en línea. Si hay recorte, solo se pinta ese cuarto de imagen, colocado en
+   su sitio dentro del marco. */
+.trozo { position: relative; aspect-ratio: var(--ar); }
+.trozo img { width: 100%; height: 100%; }
+.trozo__recorte { position: absolute; display: block; }
 .derretida__titulo { font-size: clamp(3.2rem, 13vw, 11rem); max-width: 8em; }
 .derretida__texto { font-size: var(--t-m); line-height: 1.35; max-width: 26em; }
 .derretida__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: calc(var(--u) * 1); }
 @media (min-width: 768px) {
   .derretida__esquirla { top: 4svh; right: -8vw; width: min(60vw, 92svh); }
 }
+
+/* ---------- Cambio de página (404 ↔ inicio) ----------
+   La página que se va se parte por una grieta que cruza la pantalla: dos placas (cada una lleva
+   su mitad de la página, o es noche lisa) que dan el golpe seco y se sueltan, y por el hueco se ve
+   la página nueva. La luz de la fiesta recorre la grieta en el crujido. Un trozo de la isla cruza
+   de una página a otra: la esquirla del 404 se completa hasta ser la isla de la portada, y al
+   revés. Todo lo mueve src/motion/paso.ts; aquí solo está la forma. */
+.paso__placa { position: absolute; inset: 0; overflow: clip; background: var(--c-bg); visibility: hidden; will-change: transform; }
+/* La copia de la página dentro de una placa: quieta, sin recibir nada, en el sitio donde estaba. */
+.paso__copia { position: absolute; left: 0; right: 0; top: 0; }
+/* El trozo que cruza sale del sitio de la esquirla del 404: la de la copia no se pinta dos veces. */
+.paso--trozo .paso__copia .derretida__trozo { visibility: hidden; }
+.paso__luz { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.paso__luz path { fill: none; stroke: var(--c-accent); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.paso__halo { stroke-width: 26px; opacity: 0.22; }
+.paso__brillo { stroke-width: 8px; opacity: 0.7; }
+.paso__luz .paso__filo { stroke: var(--c-fg); stroke-width: 2px; }
+/* El trozo de isla que cruza: el marco es el de la isla entera y lo coloca el script. */
+.paso__isla { position: absolute; left: 0; top: 0; aspect-ratio: var(--ar); display: none; will-change: transform; }
+.paso__isla picture { display: block; width: 100%; height: 100%; }
+.paso__isla img { width: 100%; height: 100%; max-width: none; }
+/* Mientras dura el cambio la nieve cae por delante de las placas, como por delante de todo. */
+html.pasando #gl { z-index: calc(var(--z-curtain) + 1); }
+/* Y la cabecera, que es la misma en las dos páginas, se queda quieta por encima. */
+html.pasando .cabecera__izq,
+html.pasando .cabecera__der { z-index: calc(var(--z-curtain) + 2); }
+/* Quien llega por navegación interna ya ha visto la entrada del rótulo: no se repite. */
+html.de-paso .hero__linea > span,
+html.de-paso .hero__navares { animation: none; }

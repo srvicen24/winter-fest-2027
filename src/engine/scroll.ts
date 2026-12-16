@@ -36,21 +36,39 @@ export function initScroll() {
   });
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
+  document.addEventListener('click', antesDelClic, true);
   document.addEventListener('click', onAnchorClick);
 }
 
 // Anclas de la misma página: menú, "Ver el line-up", la marca y "Volver arriba".
-// No se cancela el clic: el navegador actualiza la URL y el punto de foco; Lenis hace el viaje.
+// El clic es del router de Astro (ClientRouter): lo cancela, apunta la entrada en el historial y
+// salta al ancla de golpe, con lo que la URL y el punto de foco quedan como con un enlace normal y
+// el botón atrás vuelve a donde estaba la página sin cambiar de documento. Aquí solo se pone el
+// viaje: se apunta dónde estaba la página antes del clic (en la fase de captura, antes de que
+// nadie la mueva) y, cuando todos los oyentes del clic han acabado y antes de pintar, se deshace
+// el salto y Lenis lo recorre. Por eso no se mira `defaultPrevented`.
+let antes = 0;
+function antesDelClic() { antes = window.scrollY; }
 function onAnchorClick(e: MouseEvent) {
-  if (!lenis || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!lenis || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
   if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
   const url = new URL(a.href);
   if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
   const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
   if (!target) return;
-  // Con el teclado (Intro sobre el enlace, el salto al contenido) no hay viaje: llega al momento.
-  scrollToTarget(target, e.detail === 0);
+  const teclado = e.detail === 0;
+  const desde = antes;
+  requestAnimationFrame(() => {
+    if (!lenis) return;
+    // Con el teclado (Intro sobre el enlace, el salto al contenido) no hay viaje: llega al momento.
+    if (teclado) return void scrollToTarget(target, true);
+    if (Math.abs(window.scrollY - desde) > 1) {
+      window.scrollTo({ top: desde, behavior: 'instant' });
+      lenis.scrollTo(desde, { immediate: true, force: true });
+    }
+    scrollToTarget(target);
+  });
 }
 
 function nativeTick() {
@@ -73,6 +91,20 @@ export function resetScroll() {
   else scrollTo(0, 0);
   state.y = 0;
   state.velocity = 0;
+}
+/** Tras un cambio de página: el router ya ha colocado el scroll de la ventana; Lenis mide la
+ *  página nueva y se pone ahí, sin viaje, y los drivers reciben la posición. */
+export function syncScroll() {
+  const y = window.scrollY;
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(y, { immediate: true, force: true });
+  }
+  const max = document.documentElement.scrollHeight - innerHeight;
+  state.y = y;
+  state.velocity = 0;
+  state.progress = max > 0 ? y / max : 0;
+  listeners.forEach((fn) => fn(state));
 }
 // El viaje de un ancla. La curva es la de DESIGN.md para lo que arrastra el scroll (power2.inOut):
 // la página arranca, cruza y frena, en vez de salir disparada. La duración crece con la distancia

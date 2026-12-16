@@ -43,7 +43,8 @@ Logo: no hay logo aparte; la identidad es el cartel generado con IA, `public/car
 Guía: ninguna
 Colores: no hay colores fijos; la paleta sale del cartel (azul hielo, cian, blanco, azul noche) y la
 reparte el lead.
-Tipografía: sin fuentes propias; preferencia: gruesa y condensada, como la del cartel.
+Tipografía: sin fuentes propias; preferencia: gruesa y condensada, como la del cartel. Vicente pide
+el 2026-12-15 darle una vuelta a fuentes y estilos: el lead puede cambiarlas si suben el nivel.
 Evitar: nada indicado.
 
 ## Material
@@ -106,7 +107,14 @@ scroll sea fluido y que se genere lo que haga falta para ello (2026-12-11)
 Vídeo: un vídeo de fondo (bucle en la portada)
 3D / WebGL: si sirve al tema (una capa ligera de nieve)
 Modelo 3D: ninguno
-Pantalla de carga y transiciones entre páginas: no
+Line-up (Vicente, 2026-12-15): más principal, no escondido. Los cuatro DJs principales (Javi Boss,
+Dany BPM, Di Carlo, Rosee M) se ven claramente en la portada, compuesta como un cartel de película
+de cine; el resto del line-up sigue con su nombre. Fuentes, estilos e imágenes generadas se
+revisan para que el conjunto sea espectacular. El trabajo creativo se reparte entre Fable y
+GPT gpt-6.3-astra (Codex). Vicente elige el 2026-12-16 la dirección A de Astra, «La corona de
+hielo» (`.shots/codex/cartel/CARTEL.md`): los cuatro retratos reales alrededor de la isla, nombres
+bajo cada cara, WINTER FEST debajo, «Y con» y la compra.
+Pantalla de carga: no. Transición entre páginas: sí, entre la 404 y el inicio (Vicente, 2026-12-14, tras seis revisiones a ciegas que la pedían; antes era "no")
 
 ## Media a producir
 ### Generado
