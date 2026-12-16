@@ -13,7 +13,7 @@ export const site = {
   title: 'Navares Winter Fest · 9 de enero de 2027 · Entradas',
   description:
     'Sábado 9 de enero de 2027 a las 19:30, en la Carpa Festera de Navares, después de la Tapa. Javi Boss, Dany BPM, Di Carlo y Rosee M. Entradas en Fourvenues.',
-  themeColor: '#061226',
+  themeColor: '#031127',
 
   buy: {
     label: 'Comprar entradas',
@@ -42,6 +42,7 @@ export const site = {
     where: 'Carpa Festera de Navares, Caravaca de la Cruz',
     after: 'Después de la XXIX Fiesta de la Tapa',
     secondary: { label: 'Ver el line-up', href: '#lineup' },
+    castAlt: 'Javi Boss, Dany BPM, Di Carlo y Rosee M, los cuatro retratos del cartel sobre un cielo de hielo',
     islandAlt: 'La isla helada del cartel: flores de hielo sobre una roca nevada que flota en la noche',
     pause: { on: 'Pausar el vídeo', off: 'Reproducir el vídeo' },
   },

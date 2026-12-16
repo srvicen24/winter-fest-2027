@@ -6,7 +6,7 @@
 //   src/assets/generated/hero-poster-9x16.jpg    imagen fija de la portada, móvil
 //   src/assets/generated/fondo-hielo-*.jpg       fondos de sección
 //   src/assets/generated/og-base.jpg             imagen para redes (respaldo: public/og.jpg)
-//   public/video/hero-loop-16x9.mp4, hero-loop-9x16.mp4   bucle de la portada
+//   public/video/hero-loop-16x9.mp4, hero-loop-9x16.mp4   bucle de la portada (sin uso desde la ronda 8: la portada es el cartel, sin vídeo)
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ImageMetadata } from 'astro';
@@ -55,3 +55,9 @@ export const ogBase = pick('og-base.jpg');
 const djFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/dj/*.jpg', { eager: true });
 export const djPhoto = (slug: string) =>
   Object.entries(djFiles).find(([file]) => file.endsWith(`/${slug}.jpg`))?.[1].default;
+
+// El reparto de la portada: los cuatro retratos reales sobre el cielo generado, compuestos por
+// scripts/compone-cartel.mjs (ancho para escritorio, alto para el teléfono).
+const cartel = import.meta.glob<{ default: ImageMetadata }>('../assets/cartel/reparto-*.webp', { eager: true });
+const delCartel = (name: string) => Object.entries(cartel).find(([file]) => file.endsWith(`/${name}`))?.[1].default;
+export const reparto = { ancho: delCartel('reparto-ancho.webp'), alto: delCartel('reparto-alto.webp') };

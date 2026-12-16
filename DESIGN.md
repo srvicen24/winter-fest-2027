@@ -58,14 +58,33 @@ libre.
 ### Paleta (sale del cartel: noche polar, nieve, el "9" cian)
 | Rol | Hex | Uso |
 |---|---|---|
-| ground | `#061226` | fondo, la noche helada detrás de la isla |
+| ground | `#031127` | fondo, la noche helada detrás de la isla. Es la noche del cartel (ronda 8; antes `#061226`): el plano de fotos de la portada se funde en este mismo color y no hay costura |
 | ink | `#EEF6FF` | texto, nieve |
 | muted | `#93AECD` | texto secundario (AA sobre ground: 8,1:1) |
 | line | `rgba(238,246,255,0.14)` | filetes y bordes de las esquirlas |
-| accent | `#4FD8FF` | el cian del "9" del cartel: la luz de la fiesta. Fecha, hora, foco y lo que se enciende cuando algo cruje (la luz entre las esquirlas, el relleno de la píldora y los enlaces al señalarlos, el destello de las grietas) |
+| accent | `#62E5FF` (ronda 8; antes `#4FD8FF`) | el cian del "9" del cartel: la luz de la fiesta. Fecha, hora, foco y lo que se enciende cuando algo cruje (la luz entre las esquirlas, el relleno de la píldora y los enlaces al señalarlos, el destello de las grietas) |
 | frost | `#CFE8FF` | botón principal (píldora) en reposo, tinte de las luces en el duotono, la grieta dibujada bajo el nombre activo del line-up |
 Justificación de un azul que podría parecer "gradiente de IA": viene del cartel, que es la
 identidad; no hay degradados morados ni manchas de luz.
+
+### Tipografía (2026-12-16, ronda 8)
+Dos familias, cada una con su papel:
+| Papel | Familia | Dónde |
+|---|---|---|
+| reparto y rótulos | **Anton** 400 (Google, OFL; `public/fonts/anton-400-normal.woff2`, 18 kB) | los nombres de los DJs, los titulares de sección, las cifras (14:00, 19:30, 4 €), la compra grande, la marca de la cabecera |
+| fechas | Anton inclinada (la inclina el navegador: es letra de palo y el sesgo sale limpio) en `accent` | "Sáb 9 ene 2027 / 19:30", la fecha de la grieta, la del pie. Lleva la inclinación del rótulo |
+| texto y controles | **Archivo** variable, redonda | ficha, créditos, menú, botones pequeños, párrafos |
+| rótulo | dibujo vectorial del cartel (`src/assets/cartel/winter-fest.svg`, de Astra) | solo "WINTER FEST" en la portada, en línea dentro del `<h1>`, cuyo nombre accesible es "Navares Winter Fest" |
+Se probó Anton frente a Archivo condensada (la de las siete rondas anteriores: anchura 68, peso
+900) en los cuatro nombres y en los titulares, en navegador
+(`.shots/pasada8-vuelta/tipografia-*.png`). Al mismo cuerpo ocupan casi lo mismo (a 1440: 178,
+183, 156 y 154 px frente a 179, 181, 159 y 154), así que no se elige por lo que cabe. Se elige
+Anton por el dibujo: es letra de cartel de cine, más alta y con contraformas más cerradas, y deja
+aire entre "JAVI" y "BOSS" donde Archivo, tan apretada, los pega; junto al rótulo inclinado del
+cartel, Archivo se lee como interfaz. Archivo se queda de texto. Se va la cursiva de Archivo
+(101 kB que solo servían a las fechas) y con ella el estirado de anchura de los nombres del
+line-up, que animaba la maquetación. En la carga van Anton (18 kB) y Archivo redonda (90 kB),
+después de la imagen de la portada.
 
 **La niebla se quitó (2026-12-14, ronda 6).** Entre la portada y el escenario hubo un banco de
 niebla en `frost` desde la pasada 2, retocado en la 4 y en la 5. Tres críticos seguidos, cada uno
@@ -73,7 +92,7 @@ sin ver el anterior, lo leyeron igual: elipses grises difuminadas. Era el acceso
 la página y el único que no salía del cartel, así que se aplicó el "quita un accesorio" de la
 Fase 4 del lead en vez de otro retoque. No queda ninguna capa entre la portada y el escenario:
 ni marcado, ni estilos, ni código en el driver.
-**El relevo: una sola isla de la portada al escenario (2026-12-15, ronda 7).** Sustituye a la
+**El relevo de la ronda 7 (sustituido en la ronda 8; ver "Ronda 8: la portada es un cartel de cine").** Sustituía a la
 "llegada de la isla" de la ronda 6, donde la isla del vídeo se iba por arriba y otra subía desde
 abajo: había un tramo de scroll sin isla y luego una isla distinta. Ahora hay una isla en pantalla
 desde el primer scroll hasta que cruje:
@@ -271,7 +290,7 @@ firma:
   | Entrada: las placas se sueltan, una hacia arriba y otra hacia abajo; por el hueco se ve la página nueva | 0 | 0,85 s (la de abajo sale 60 ms después) | `power3.inOut` |
   | Entrada: la luz se apaga | 0,05 s | 0,35 s | `--ease-soft` |
   | Entrada: el trozo de isla viaja de su sitio en una página a su sitio en la otra, y su recorte pasa de esquirla a isla entera (o al revés) | 0,12 s | 1,10 s | `power2.inOut` |
-  | En la portada: el trozo se funde sobre la isla del vídeo | 1,22 s | 0,35 s | `--ease-soft` |
+  | En la portada: el trozo aterriza sobre la isla del cartel, que no se pinta mientras cruza (`html.isla-en-camino`), y se funde sobre ella (ronda 8; antes, sobre la isla del vídeo) | 1,22 s | 0,25 s | `--ease-soft` |
   Lo que sale va más rápido que lo que llega: el texto viejo se ha ido antes de que el hueco
   enseñe el titular nuevo, que ocupa el mismo sitio de la pantalla (en la primera versión las
   placas tardaban 1,10 s y a los 650 ms se leían los dos titulares a trozos), y el trozo de isla
@@ -294,22 +313,26 @@ firma:
 
 ### Plan de composición
 ```
-1 PORTADA (Escena)                         2 DESHIELO (escenario fijo, 2 pantallas)
+1 PORTADA (cartel de cine)                 2 DESHIELO (escenario fijo, 2 pantallas)
 ┌───────────────────────────────────────┐  ┌───────────────────────────────────────┐
-│Winter Fest Navares   [Comprar entradas]│  │        ◆   ◆                          │
-│      ~~ bucle: isla flotando ~~        │  │   ◆    LA TAPA ACABA Y LA NOCHE  ◆    │
-│                                        │  │      SIGUE EN LA CARPA FESTERA        │
-│WINTER                                  │  │  ◆   SÁBADO 9 DE ENERO · 19:30   ◆    │
-│FEST  (mega, col 1)                     │  │        ◆      ◆      ◆                │
-│Sáb 9 ene · 19:30 · Carpa   faltan 28 d │  └───────────────────────────────────────┘
-└───────────────────────────────────────┘  esquirlas de la isla abriéndose en capas
-3 LINE-UP (Lista índice)                   4 EL DÍA ENTERO (Datos)
+│Winter Fest NAVARES   Line-up  El día   │  │        ◆   ◆                          │
+│ [JB]   [DB]  primera edición [DC] [RM] │  │   ◆    LA TAPA ACABA Y LA NOCHE  ◆    │
+│JAVI BOSS DANY BPM <isla> DI CARLO ROSEE│  │      SIGUE EN LA CARPA FESTERA        │
+│        W I N T E R   F E S T           │  │  ◆   SÁBADO 9 DE ENERO · 19:30   ◆    │
+│          /// NAVARES ///               │  │        ◆      ◆      ◆                │
+│      SÁB 9 ENE 2027 / 19:30            │  └───────────────────────────────────────┘
+│  Carpa Festera… · Después de la Tapa   │  esquirlas de la isla abriéndose en capas
+│Y CON los siete ……… [Comprar entradas]  │
+└───────────────────────────────────────┘
+Teléfono: los cuatro en dos parejas (JB · DB arriba; DC · isla · RM abajo), cada nombre bajo su
+cara; rótulo, ficha y «Y con» en columna; la compra es la barra fija.
+3 LINE-UP (la ficha)                       4 EL DÍA ENTERO (Datos)
 ┌───────────────────────────────────────┐  ┌───────────────────────────────────────┐
-│JAVI BOSS ─────────────── [foto azul]   │  │14:00  XXIX Fiesta de la Tapa          │
-│DANY BPM                                │  │       tapa + quinto, 2 €  → web Tapa  │
-│DI CARLO                                │  │19:30  Navares Winter Fest             │
-│ROSEE M                                 │  │       Carpa Festera                   │
-│Sergio Sánchez ✻ Gaby Reales ✻ ...      │  └───────────────────────────────────────┘
+│┌─────────────────┐  JAVI BOSS          │  │14:00  XXIX Fiesta de la Tapa          │
+││ retrato grande, │  DANY BPM ~~~~~     │  │       tapa + quinto, 2 €  → web Tapa  │
+││ de cuerpo, frío │  DI CARLO           │  │19:30  Navares Winter Fest             │
+││ (media pantalla)│  ROSEE M            │  │       Carpa Festera                   │
+│└─────────────────┘  Y CON: los siete   │  └───────────────────────────────────────┘
 └───────────────────────────────────────┘
 5 LA BARRA (Par asimétrico)                6 ENTRADAS + PIE (Final)
 ┌───────────────────────────────────────┐  ┌───────────────────────────────────────┐
@@ -343,12 +366,12 @@ está entera a la vista y vuelve en el pie (antes se iba al entrar la sección y
 teléfono bajo se llegaba al final de la página sin ningún botón de compra en pantalla). En el
 móvil la compra es de la barra de abajo: una caja opaca en píldora sobre un velo de `ground`, y
 cada sección termina con un hueco igual a la barra más 16 px.
-**Compra en la portada (2026-12-13, pasada 3).** En escritorio la píldora de la portada era la
+**Compra en la portada (2026-12-13, pasada 3; la composición cambió en la ronda 8, la voz de la píldora sigue).** En escritorio la píldora de la portada era la
 más pequeña de la composición. Ahora habla como la gigante del final (display condensada, en
 mayúsculas, hasta 2,15 rem), va sola en su fila y debajo quedan la cuenta atrás y "Ver el
 line-up". La portada tiene ya su vídeo a sangre (imagen fija como respaldo y con movimiento
 reducido), con velo de `ground` arriba y abajo.
-**Portada en el teléfono (2026-12-15, ronda 7).** La imagen ya no llena la portada a lo alto: va a
+**Portada en el teléfono (ronda 7; sustituida en la ronda 8).** La imagen ya no llena la portada a lo alto: va a
 lo ancho, pegada arriba, con la isla entera a la vista (antes salía más ancha que la pantalla y
 sus carámbanos caían detrás de "WINTER"), y se deshace en la noche por abajo. Sube lo justo
 (`--sube`) para que la punta de la isla acabe encima del rótulo, que queda sobre cielo limpio,
@@ -359,7 +382,7 @@ Abierto: como la imagen ya no ocupa la pantalla entera, Chrome cuenta el primer 
 vídeo como LCP en el teléfono (4,3 s con la red y la CPU estranguladas; antes era la línea de la
 fecha, 0,8 s, porque una imagen a pantalla completa no cuenta). El póster se ve desde el primer
 pintado; es la medida la que empeora. Se arregla al rehacer la portada (ronda 8).
-**Pausa del vídeo (2026-12-13, pasada 4).** "Pausar el vídeo" va en la primera fila de la columna
+**Pausa del vídeo (pasada 4; desde la ronda 8 la portada no lleva vídeo y el botón no se pinta).** "Pausar el vídeo" va en la primera fila de la columna
 de datos, a la derecha de "Primera edición" y en su misma línea base: 14 px (`--t-s`), área de
 toque de 44 px y borde derecho en el de la columna. Antes flotaba suelto, a 11 px, en el centro
 de la portada. Es la primera parada del tabulador de la portada, antes de la compra.
@@ -384,8 +407,8 @@ vuelve a usar la isla entera.
 1280 px. La barra del móvil, después de la fiesta, no deja el hueco de la cuenta: la píldora
 ocupa la caja entera.
 Fotos de los DJs: un único tratamiento (duotono en CSS; recorte en esquirla); en móvil,
-miniatura en línea junto al nombre, sin depender del hover.
-**Retratos (2026-12-15, ronda 7).** El duotono en navy fundía las fotos con el fondo. Tres cambios:
+miniatura en línea junto al nombre, sin depender del hover (hasta la ronda 7; desde la 8, ficha grande).
+**Retratos (ronda 7; en la ronda 8 el tratamiento pasa a frío y la miniatura del teléfono a ficha grande, ver "El line-up es la ficha").** El duotono en navy fundía las fotos con el fondo. Tres cambios:
 los medios tonos suben (`brightness(1.3) contrast(1.42)`, brillo antes que contraste: la cara y
 la ropa salen del fondo); la capa en `screen` deja de ser `ground` y es un azul de hielo en
 sombra, un paso por encima, así la esquirla es una placa que se distingue de la noche también
@@ -411,6 +434,103 @@ Ningún texto nuevo: es el día de la línea de la portada (`hero.when`) sin la 
 (`overflow-x: clip`): la esquirla, girada, se salía 19 px a 390 de ancho y ensanchaba la página
 (el menú y la barra de compra quedaban cortados). En el teléfono el pie deja al final el hueco
 de la barra de compra, que ahora vuelve (ver "Cabecera").
+
+### Ronda 8: la portada es un cartel de cine (2026-12-16)
+Encargo de Vicente: el line-up pasa a ser lo principal y la portada se rehace como un cartel de
+película, con los cuatro DJs principales bien visibles. Dirección elegida: la A de Astra, «La
+corona de hielo» (`.shots/codex/cartel/CARTEL.md`). Lo que se decidió al construirla:
+
+**La mesa del cartel (`--k`).** La portada está compuesta sobre una mesa de referencia (390 × 844
+en el teléfono, 1440 × 900 en escritorio) y `--k` son los px de pantalla por px de mesa. Todo lo
+que va sobre las fotos (los cuatro nombres, la isla, "Primera edición") y los cuerpos de la ficha
+se dan en unidades de `k`: el nombre no se despega de su cara a ningún tamaño. En el teléfono
+manda el ancho (`100vw / 390`). En escritorio el cartel cabe entero en la pantalla
+(`min(100vw / 1440, 100svh / 900)`): en pantallas más apaisadas que 16:10 el cielo se abre a los
+lados (el lienzo lleva 120 px de más por lado) y se deshace en la noche antes de su borde; en
+pantallas más altas, el aire de sobra se reparte entre rótulo, ficha y créditos. Una pantalla más
+alta que ancha que no es un teléfono (una tableta de pie: desde 768 px de ancho y proporción
+por debajo de 1:1) lleva la composición vertical, entera en la pantalla y centrada
+(`min(100vw / 390, 100svh / 844)`), con el plano de fotos deshecho por los lados y la compra en
+la barra fija de abajo, como en el teléfono (la píldora de la cabecera no sale); con la
+apaisada, las caras se quedaban en una tira de 240 px y tres de los siete nombres no cabían. Se
+probó con una píldora en la portada, bajo los créditos, y se quitó: quedaba en el camino de la
+isla, que la tapaba entera entre los 500 y los 700 px de scroll con la de la cabecera apartada. Las consultas son las mismas en la hoja de estilos, en el
+`<picture>` y en la precarga (`REPARTO_MEDIA`, en `src/data/hero-img.ts`).
+
+**Qué se ve sin scroll.** A 1440 × 900, 1280 × 720, 1920 × 1080, 768 × 1024 y 390 × 844: todo
+(caras, nombres, rótulo, fecha, sitio, «Y con» con los siete y la compra). A 375 × 667 y
+320 × 568: las cuatro caras con sus nombres, el rótulo, NAVARES, la fecha y la compra (la barra
+fija); el sitio queda a medias tras la barra y «Y con» baja al primer scroll. No se encoge el
+cartel para meterlo: los nombres bajarían de 22 px.
+
+**El reparto es una imagen; los nombres, texto.** `scripts/compone-cartel.mjs` monta el plano de
+fotos con las capas de Astra (el cielo generado sin personas y los cuatro recortes reales en
+tratamiento frío) siguiendo su receta de posiciones y fundidos. Los retratos solo se escalan y se
+colocan: ninguna cara se genera ni se retoca. Dos cambios sobre los pósteres que entregó: la isla
+no va impresa (es un elemento aparte: flota en reposo y es la que viaja al deshielo; impresa
+dejaba una copia pegada al cielo) y solo se compone la franja de fotos (lo de abajo es noche lisa
+y va en CSS), más ancha y al doble de resolución en escritorio (3360 × 940; el póster entregado
+era 1440 × 900 a 1×). Una sola imagen por formato, en AVIF (47 kB la del teléfono a 780 px), con
+su precarga delante de las tipografías: es el LCP.
+
+**Sin vídeo en la portada.** Los dos bucles existentes enseñan la isla en otra composición (sola,
+grande, sin retratos) y el primer fotograma del vídeo era el LCP de 4,3 s de la ronda 7. La vida
+de la portada la ponen la nieve (OGL), la isla, que flota entre los cuatro, y la entrada. Los MP4
+siguen en `public/video/` sin usarse; el botón de pausa no se pinta porque no hay nada que parar.
+Para recuperar un bucle haría falta un plano nuevo de cielo sin isla (lo describe CARTEL.md).
+
+**Entrada, en el verbo (crujir y soltarse).** En CSS, para que todo se pinte con el primer
+fotograma. Las fotos (el LCP), la cabecera y la compra no se mueven.
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+|---|---|---|---|---|---|
+| Rótulo (WINTER · FEST) | protagonista | 180 ms | 140 ms + 1,1 s | las dos palabras dan el golpe seco hacia fuera (8 px; 12 en el teléfono) por la raja que las separa y vuelven despacio | — |
+| Raja de luz entre las dos palabras | decoración | 180 ms | 140 ms + 1,1 s | se enciende con el golpe y se apaga | con el rótulo |
+| Cuatro nombres | apoyo | 320 ms (+0, 60, 105, 135) | 700 ms | suben 0,45 em y aparecen | salen con el impacto del golpe; ola que se acorta |
+| Isla | apoyo | 320 ms | 1,2 s | crece de 0,84 a 1 y baja a su sitio; luego flota | con el impacto |
+| Edición, NAVARES, ficha, créditos | decoración | 400 ms | 600 ms | solo aparecen, a la vez | juntos |
+| Fotos, cabecera, compra | quietos | — | — | — | — |
+Con movimiento reducido o sin JS no hay entrada: el cartel está entero. Quien llega desde la 404
+(`html.de-paso`) tampoco la ve otra vez.
+
+**El relevo: la isla del cartel es la que se rompe.** Sustituye al de la ronda 7 (fundido de un
+póster fijo con la isla del vídeo debajo). El cartel sube con la página como una hoja. La isla no:
+`src/motion/deshielo.ts` pone la isla del escenario encima de la de la portada (mismo dibujo, en
+su sitio, a su tamaño y con su mismo vaivén; la pequeña deja de pintarse en ese fotograma, cuando
+la grande está decodificada y la entrada ha terminado) y desde ahí la lleva al centro del
+escenario creciendo (`power2.inOut` sobre toda la salida de la portada: sale despacio y llega
+parada). Viene hacia delante. El rótulo, que está pegado a ella desde el reposo y es letra
+grande, pasa por detrás y se apaga mientras lo cruza (del 3 % al 20 % de la salida): ese cruce
+se ve, como profundidad. La ficha y los créditos, que son letra pequeña, van por distancia y no
+por tiempo: cada bloque empieza a apagarse cuando el borde de abajo de la isla está a un 11 % de
+pantalla y ha desaparecido 10 px antes de que lo toque, así que no queda una línea a medio
+tapar. En escritorio la compra de la portada está a la derecha, fuera del camino de la isla, y
+no se apaga; en el teléfono y la tableta de pie es la barra fija.
+Si alguien baja antes de que la isla del escenario esté (aún se descarga, o la entrada no ha
+terminado), la pequeña hace el mismo viaje, y el relevo llega en el mismo sitio y al mismo
+tamaño (medido a media entrada en escritorio: 0,1 px de diferencia). Antes de que arranque el
+script la isla sube con el cartel, como cualquier imagen; al arrancar se coloca. Al llegar al centro cruje, como antes. No hay caja medida a mano:
+el origen es la caja de maquetación de la isla de la portada, y la misma caja es el destino del
+trozo que cruza al volver de la 404 (`islaEnPortada()`), que ahora aterriza sobre la isla de
+verdad: mientras cruza, la de la portada no se pinta.
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+|---|---|---|---|---|---|
+| Isla | protagonista | scroll 0 | toda la salida de la portada | se queda en la pantalla, viaja al centro y crece | — |
+| Cartel (fotos y nombres) | quieto | — | — | sube con la página, sin efecto | lo lleva el scroll |
+| Rótulo | apoyo | 3 % | 17 % | se apaga | mientras la isla lo cruza |
+| Ficha | apoyo | isla a 11 % de pantalla | hasta 10 px antes del contacto | se apaga | la marca la isla, no el reloj |
+| Créditos («Y con») | apoyo | isla a 11 % de pantalla | hasta 10 px antes del contacto | se apagan | después de la ficha |
+| Compra de la portada (escritorio) | quieta | — | — | — | nunca se apaga |
+| Esquirlas, luz, frase | — | al llegar | — | lo de siempre | en secuencia: primero llega, luego cruje |
+
+**El line-up es la ficha.** La portada presenta a los cuatro por la cara, con su nombre. La
+sección ya no puede ser otra lista de nombres con foto pequeña: enseña el plano abierto de prensa
+de cada uno (la chaqueta de Javi Boss, los brazos de Dany BPM, las manos de Di Carlo, las gafas y
+el tatuaje de Rosee M), grande. En el teléfono cada DJ es una ficha: el retrato al 80 % del ancho
+y el nombre montado sobre su borde, alternando de lado. En escritorio el retrato ocupa la mitad
+izquierda, fijo, y cambia con el scroll, el puntero o el teclado (los mismos botones de antes);
+a la derecha, los once nombres en una columna: los cuatro y, debajo, «Y con» y los siete. Las
+fotos llevan el tratamiento frío del cartel (un tercio de su color bajo azul noche y plata;
+antes, duotono entero) y siguen recortadas en esquirla con su filo.
 
 ### Prueba de genericidad
 Un modelo genérico haría: degradado azul con copos, portada centrada, tarjetas iguales por DJ y una

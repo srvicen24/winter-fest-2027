@@ -1,15 +1,17 @@
 ---
 // Precarga de la imagen que va a ser el LCP, con los mismos archivos que usa su <img>.
-// Portada: la imagen fija generada si existe; si no, la isla. 404: su esquirla recortada si
-// existe; si no, la isla.
-import { esquirlaSources, islaSources, posterSources, ESQUIRLA_SIZES, ISLA_SIZES } from '../data/hero-img';
+// Portada: el reparto del cartel (y su isla, pequeña). 404: su esquirla recortada si existe; si
+// no, la isla.
+import { esquirlaSources, islaSources, islaChicaSources, repartoSources, ESQUIRLA_SIZES, ISLA_SIZES, ISLA_CHICA_SIZES, REPARTO_MEDIA, REPARTO_SIZES } from '../data/hero-img';
 interface Props { soloIsla?: boolean }
 const { soloIsla = false } = Astro.props;
-const p = soloIsla ? null : await posterSources();
+const r = soloIsla ? null : await repartoSources();
+const c = r ? await islaChicaSources() : null;
 const e = soloIsla ? await esquirlaSources() : null;
-const i = p || e ? null : await islaSources();
+const i = r || e ? null : await islaSources();
 ---
-{p && p.tall && <link rel="preload" as="image" type="image/webp" media="(max-width: 767px)" imagesrcset={p.tall.srcset} imagesizes="100vw" fetchpriority="high" />}
-{p && <link rel="preload" as="image" type="image/webp" media={p.tall ? '(min-width: 768px)' : undefined} imagesrcset={p.wide.srcset} imagesizes="100vw" fetchpriority="high" />}
+{r && <link rel="preload" as="image" type="image/avif" media={REPARTO_MEDIA.alto} imagesrcset={r.alto.srcset} imagesizes={REPARTO_SIZES.alto} fetchpriority="high" />}
+{r && <link rel="preload" as="image" type="image/avif" media={REPARTO_MEDIA.ancho} imagesrcset={r.ancho.srcset} imagesizes={REPARTO_SIZES.ancho} fetchpriority="high" />}
+{c && <link rel="preload" as="image" type="image/avif" imagesrcset={c.avif} imagesizes={ISLA_CHICA_SIZES} />}
 {e && <link rel="preload" as="image" type="image/avif" imagesrcset={e.avif} imagesizes={ESQUIRLA_SIZES} fetchpriority="high" />}
 {i && <link rel="preload" as="image" type="image/avif" imagesrcset={i.avif} imagesizes={ISLA_SIZES} fetchpriority="high" />}

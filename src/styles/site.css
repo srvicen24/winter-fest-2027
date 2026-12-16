@@ -4,20 +4,20 @@
 /* ---------- Tipografía ---------- */
 .display {
   font-family: var(--f-display);
-  font-stretch: 68%;
-  font-weight: 900;
+  font-weight: 400;
   text-transform: uppercase;
-  line-height: 0.85;
-  letter-spacing: -0.03em;
-  word-spacing: 0.1em;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+  word-spacing: 0.04em;
 }
 .fecha {
+  /* La misma letra del reparto, inclinada como el rótulo (Anton no trae cursiva: la inclina el
+     navegador, que en una letra de palo es un sesgo limpio). */
   font-family: var(--f-display);
-  font-stretch: 75%;
-  font-weight: 800;
+  font-weight: 400;
   font-style: italic;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.012em;
   color: var(--c-accent);
   font-variant-numeric: tabular-nums;
 }
@@ -64,7 +64,7 @@
   letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: clip;
-  box-shadow: 0 0 0 1px rgb(6 18 38 / 0.22);
+  box-shadow: 0 0 0 1px rgb(3 17 39 / 0.22);
   transition: scale 0.25s var(--ease-soft); /* al soltar: vuelta suave */
   -webkit-user-select: none;
   user-select: none; /* es un control: mantenerlo pulsado no selecciona la etiqueta */
@@ -109,7 +109,7 @@
    después (la etiqueta que cruje y sube) y la vuelta: al salir, el fondo vuelve a frost de golpe
    y el relleno accent (::before) se retira en diagonal, despacio. */
 @media (hover: hover) and (pointer: fine) {
-  .pill:hover { background-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent), 0 0 1.8em rgb(79 216 255 / 0.5); }
+  .pill:hover { background-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent), 0 0 1.8em rgb(98 229 255 / 0.5); }
   .pill:hover::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); transition-duration: 0s; }
   .pill:hover .pill__label::before { --jx: -0.22em; --jy: -150%; transition-delay: var(--crack), 0s; }
   .pill:hover .pill__label::after { --jx: 0.22em; --jy: -150%; transition-delay: calc(var(--crack) + 0.04s), 0s; }
@@ -119,7 +119,7 @@
    quien parte la etiqueta y llena la píldora. */
 .pill:focus-visible,
 .pill:active,
-.pill.is-pulsada { background-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent), 0 0 1.8em rgb(79 216 255 / 0.5); }
+.pill.is-pulsada { background-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent), 0 0 1.8em rgb(98 229 255 / 0.5); }
 .pill:focus-visible::before,
 .pill:active::before,
 .pill.is-pulsada::before { clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%); transition-duration: 0s; }
@@ -167,11 +167,10 @@
   min-height: 0;
   padding: 0.3em 0.5em 0.26em;
   font-family: var(--f-display);
-  font-stretch: 66%;
-  font-weight: 900;
+  font-weight: 400;
   font-size: clamp(1.9rem, 11cqi, 13rem);
-  letter-spacing: -0.03em;
-  word-spacing: 0.1em;
+  letter-spacing: 0.005em;
+  word-spacing: 0.04em;
   text-transform: uppercase;
 }
 .pill--giga .pill__label { padding-block: 0.06em; }
@@ -181,11 +180,10 @@
   min-height: 56px;
   padding: 0.6em 1.3em 0.54em;
   font-family: var(--f-display);
-  font-stretch: 72%;
-  font-weight: 900;
+  font-weight: 400;
   font-size: clamp(1.2rem, 2.05vw, 2.15rem);
-  letter-spacing: -0.015em;
-  word-spacing: 0.08em;
+  letter-spacing: 0.01em;
+  word-spacing: 0.04em;
   text-transform: uppercase;
 }
 .pill--hero .pill__label { padding-block: 0.08em; }
@@ -307,7 +305,9 @@ html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
   transition: translate 0.6s var(--ease-out);
 }
 html.js .cabecera__der { position: fixed; }
-@media (min-width: 768px) { .cabecera__der { display: block; } }
+/* En una pantalla más alta que ancha (tableta de pie) la compra es la barra fija, como en el
+   teléfono: ver "1 Portada". */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) { .cabecera__der { display: block; } }
 /* Empieza apartada antes del primer pintado, sin esperar al script, que la trae con `compra-fija`
    y mientras está fuera la deja inerte (no recibe el foco: lo recibe el botón de la página). */
 html.js .cabecera--inicio .cabecera__der { translate: 0 -220%; transition-duration: 0.25s; }
@@ -322,10 +322,9 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
   padding-inline: 0.6em;
   margin-inline: -0.6em;
   font-family: var(--f-display);
-  font-stretch: 80%;
-  font-weight: 900;
-  font-size: var(--t-s);
-  letter-spacing: 0.02em;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  letter-spacing: 0.045em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -333,7 +332,8 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
 .marca b,
 .marca span { display: inline-block; transition: translate 0.35s var(--ease-soft); }
 .marca b { font-weight: inherit; }
-.marca span { font-weight: 500; margin-left: 0.4em; letter-spacing: 0.18em; }
+/* Como en el cartel: el rótulo en la letra del reparto y "NAVARES" en la de texto, espaciada. */
+.marca span { font-family: var(--f-body); font-weight: 700; font-size: 0.8em; margin-left: 0.5em; letter-spacing: 0.22em; color: var(--c-frost); }
 /* La marca entera cruje: se enciende, "WINTER FEST" y "NAVARES" se separan de un golpe seco
    (instantáneo) como dos esquirlas, de lado y sobre la misma línea base (no suben ni bajan: son
    una sola línea de texto), y debajo aparece la línea ya rota. Al salir vuelven despacio. */
@@ -372,179 +372,250 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
   .cabecera__izq { right: 0; justify-content: space-between; }
 }
 
-/* ---------- 1 Portada (Escena) ---------- */
+/* ---------- 1 Portada (cartel de cine) ----------
+   La portada es un cartel compuesto en una mesa de referencia (390 × 844 en el teléfono,
+   1440 × 900 en escritorio) y --k son los px de pantalla por px de esa mesa: todo lo que va sobre
+   las fotos (los cuatro nombres, la isla) y los cuerpos de la ficha se dan en unidades de k, así
+   el nombre nunca se despega de su cara. En el teléfono manda el ancho; en escritorio el cartel
+   cabe entero en la pantalla (el menor de ancho/1440 y alto/900) y el cielo se abre a los lados.
+   En una pantalla más alta que ancha que no es un teléfono (una tableta de pie) va la composición
+   vertical, entera en la pantalla y centrada, con la compra en la barra fija, como en el teléfono
+   (una píldora en la portada quedaba en el camino de la isla, que la tapaba al bajar). */
 .hero {
+  --k: calc(100vw / 390);
   position: relative;
-  isolation: isolate;
   min-height: 100svh;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: 1fr auto auto;
-  column-gap: var(--gutter);
-  row-gap: calc(var(--u) * 2.5);
-  padding: 4.5rem var(--gutter) calc(var(--gutter) + 5rem);
-  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--fin);
+  overflow-x: clip;
 }
-.hero__media { position: absolute; inset: 0; z-index: -1; overflow: clip; }
-/* Con movimiento, la portada y el escenario del deshielo son un solo plano (ver "El relevo", más
-   abajo): la imagen de la portada se queda fija detrás, la isla del escenario se pone encima de la
-   del vídeo y el rótulo y los datos pasan por delante de las dos. Por eso la portada deja de ser
-   un contexto de apilamiento aparte y su texto lleva su propio nivel. */
-html.motion .hero { isolation: auto; }
-html.motion.is-booted .hero__media { position: fixed; inset: 0 auto auto 0; width: 100%; height: var(--hero-alto, 100svh); }
-.hero__isla {
+/* El reparto: la imagen y, encima, la mesa de referencia con la isla y los nombres. */
+.cartel { position: relative; flex: none; height: calc(400 * var(--k)); }
+.cartel__foto img {
   position: absolute;
-  top: 8svh;
-  /* Centrada con left, sin translate: GSAP mueve este elemento y fundiría el translate en su transform. */
-  left: calc(50% - var(--w) / 2);
-  /* El segundo tope cuenta con la proporción de la imagen: la isla no pasa de media pantalla. */
-  --w: min(146vw, 46svh / var(--arh, 0.44));
-  width: var(--w);
+  top: 0;
+  left: calc(50% - 195 * var(--k));
+  width: calc(390 * var(--k));
+  height: calc(400 * var(--k));
   max-width: none;
-  /* En el móvil el rótulo monta sobre la base de la isla: se funde con la noche. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
-  mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
 }
-.hero__isla img { width: 100%; }
-.hero__poster,
-.hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero__poster img { width: 100%; height: 100%; object-fit: cover; }
-.hero__video { opacity: 0; transition: opacity 1.2s var(--ease-soft); }
-/* En el teléfono la imagen no llena la portada a lo alto (la isla salía más ancha que la pantalla
-   y sus carámbanos caían detrás de "WINTER"): va a lo ancho, pegada arriba, con la isla entera a
-   la vista, y se deshace en la noche por abajo. Sube lo justo (--sube) para que la punta de la isla
-   acabe encima del rótulo, que queda sobre cielo limpio, sin meter las flores debajo de la cabecera:
-   la isla ocupa del 12 % al 52 % del alto de la imagen, y el rótulo y lo que lleva debajo miden
-   unos 141vw + 20,5rem contando desde abajo. En pantallas bajas no cabe todo y el rótulo monta
-   sobre la base de la isla, como antes. */
-@media (max-width: 767px) {
-  .hero--media .hero__poster,
-  .hero--media .hero__video {
-    --sube: clamp(3.5rem - 23vw, 100svh - 141vw - 20.5rem, 0px);
-    inset: var(--sube) auto auto 0;
-    height: 177.78vw;
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 11rem), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 11rem), transparent);
-  }
-}
-.hero__video.is-playing { opacity: 1; }
-/* El velo sobre el vídeo: sube desde abajo para el rótulo y los datos, y baja un palmo desde
-   arriba para la marca y el menú (en el móvil caen sobre la estela clara del cielo). */
-.hero__velo {
+.cartel__ref { position: absolute; top: 0; left: calc(50% - 195 * var(--k)); width: calc(390 * var(--k)); height: 100%; }
+.cartel__edicion {
   position: absolute;
-  inset: 0;
-  /* La última capa lleva el borde de abajo hasta ground del todo: la portada se funde con la
-     sección siguiente en vez de acabar en una línea. */
-  background:
-    linear-gradient(to bottom, rgb(6 18 38 / 0.62) 0, rgb(6 18 38 / 0) 8.5rem),
-    linear-gradient(to top, rgb(6 18 38 / 0.92) 0%, rgb(6 18 38 / 0.55) 42%, rgb(6 18 38 / 0.2) 100%),
-    linear-gradient(to top, rgb(6 18 38) 0, rgb(6 18 38 / 0.6) 3rem, rgb(6 18 38 / 0) 9rem);
+  /* En el teléfono va entre las dos parejas, sobre la isla; en escritorio, arriba, en el cielo. */
+  top: calc(229 * var(--k));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: max(0.625rem, calc(10.5 * var(--k)));
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: var(--c-frost);
 }
-/* Sobre el vídeo, el texto secundario de la portada va en ink, como el resto de la columna (la
-   jerarquía la llevan el cuerpo y el peso): en muted y en frost se quedaba apagado sobre los
-   carámbanos. Y la columna de datos lleva su propio velo de ground detrás, que se deshace hacia
-   fuera sin borde: el vídeo pasa por debajo sin comerse la letra. */
-.hero--media .hero__edicion,
-.hero--media .hero__tras { color: var(--c-fg); }
-.hero--media .hero__datos { isolation: isolate; }
-.hero--media .hero__datos::before {
+/* La isla, en su hueco entre los cuatro (la caja es el marco entero del recorte, con su aire). */
+.cartel__isla { position: absolute; left: calc(129 * var(--k)); top: calc(267 * var(--k)); width: calc(132 * var(--k)); }
+.cartel__isla img { display: block; width: 100%; height: auto; }
+/* Su resplandor: luz de la propia isla, detrás. Se va con ella. */
+.cartel__isla::before {
   content: '';
   position: absolute;
   z-index: -1;
-  /* El velo se deshace del todo antes de llegar al borde de su caja (closest-side): cuando la isla
-     pasa por detrás de los datos, en el relevo, no hay ningún corte recto sobre ella. */
-  inset: -5rem -4rem -4rem -6rem;
-  background: radial-gradient(closest-side, rgb(6 18 38 / 0.86) 0, rgb(6 18 38 / 0.7) 55%, rgb(6 18 38 / 0.34) 80%, rgb(6 18 38 / 0) 100%);
-  pointer-events: none;
+  inset: 6% -8% 2%;
+  background: radial-gradient(closest-side, rgb(98 229 255 / 0.5), rgb(98 229 255 / 0.16) 55%, rgb(98 229 255 / 0) 100%);
 }
-
-/* El rótulo va por delante de la columna de datos: el velo de los datos sube por detrás de
-   "NAVARES" y no lo agrisa (en el móvil lo tapaba y salía gris frente al blanco de escritorio). */
-.hero__texto { grid-column: 1 / -1; grid-row: 2; position: relative; z-index: 3; }
-/* En el relevo el rótulo sube por delante de la isla y cruza sus flores, que son casi blancas:
-   lleva detrás un velo de noche que solo está mientras la cruza (--velo lo pone el driver del
-   deshielo, de 0 a 1; sin movimiento no existe). Se deshace antes de llegar al borde de su caja. */
-.hero__texto::before {
-  content: '';
+.cartel__nombre {
   position: absolute;
-  z-index: -1;
-  inset: -3.5rem -5rem -2.5rem -5rem;
-  background: radial-gradient(closest-side, rgb(6 18 38 / 0.64) 0, rgb(6 18 38 / 0.5) 55%, rgb(6 18 38 / 0.22) 82%, rgb(6 18 38 / 0) 100%);
-  opacity: var(--velo, 0);
-  pointer-events: none;
-}
-.hero__mega {
-  display: block;
-  font-size: clamp(3.6rem, 28.5vw, 9rem);
-  margin-left: -0.04em;
+  left: calc(var(--xm) * var(--k));
+  /* La caja de la línea empieza un poco por encima de las mayúsculas: se descuenta. */
+  top: calc((var(--ym) - 2) * var(--k));
+  translate: -50% 0;
+  font-size: calc(27.5 * var(--k));
+  line-height: 1;
   white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0.04em 0.5em rgb(3 17 39 / 0.7);
 }
-/* Entrada del rótulo: cada línea sube dentro de su máscara, la segunda 80 ms después. Va en CSS
-   (transform, una vez) para que el rótulo se pinte con el primer fotograma, sin esperar al
-   script: antes tardaba 3,9 s en un móvil lento. Con movimiento reducido o sin JS está en su sitio. */
-/* La máscara de cada línea acaba en su línea base (el rótulo va en mayúsculas, sin descendentes):
-   mientras sube, "FEST" no asoma por debajo ni pisa "NAVARES". Antes la máscara bajaba 0,14 em más
-   y el rótulo se pintaba encima de la línea siguiente. Arriba deja sitio para una tilde. */
-.hero__linea { display: block; clip-path: inset(-0.16em -0.2em 0.055em -0.2em); }
-.hero__linea > span { display: block; }
-html.motion .hero__linea > span { animation: hero-sube 1.2s var(--ease-out) calc(var(--i, 0) * 0.08s) backwards; }
-@keyframes hero-sube { from { translate: 0 110%; rotate: 2deg; } }
-/* "NAVARES" es la tercera línea: entra con su propia máscara, detrás de "FEST". */
-.hero__navares-linea { display: block; clip-path: inset(-0.2em -1em -0.15em -1em); margin-top: 0.55em; }
-html.motion .hero__navares { animation: hero-sube 1s var(--ease-out) 0.2s backwards; }
+.cartel__nombre > span { display: block; }
+
+/* El bloque de abajo: rótulo, ficha y créditos, al centro. */
+.hero__bloque {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  /* Si la pantalla es más alta que el cartel, el aire de sobra se reparte entre rótulo, ficha y
+     créditos: el cartel se estira como se estira un formato más alto. */
+  justify-content: space-between;
+  padding-inline: var(--gutter);
+  margin-top: calc(13 * var(--k));
+}
+.hero__titulo { display: grid; justify-items: center; }
+/* El rótulo del cartel. En el teléfono se estira un poco a lo alto (348 × 65 de la mesa). */
+.hero__rotulo { display: block; width: calc(352 * var(--k)); height: calc(65 * var(--k)); overflow: visible; }
+.hero__raja { fill: none; stroke: var(--c-accent); stroke-width: 2.5; stroke-linejoin: miter; opacity: 0; }
 .hero__navares {
   display: inline-flex;
   align-items: center;
-  gap: 0.7em;
-  font-family: var(--f-display);
-  font-stretch: 110%;
-  font-weight: 800;
-  font-size: clamp(1rem, 4.4vw, 1.9rem);
+  gap: 1.4em;
+  margin-top: calc(15 * var(--k));
+  font-weight: 700;
+  font-size: calc(15 * var(--k));
   letter-spacing: 0.42em;
+  /* El espaciado deja un hueco tras la última letra: se compensa para que quede centrado. */
+  text-indent: 0.42em;
   text-transform: uppercase;
   line-height: 1;
+  color: var(--c-frost);
 }
 /* Las tres barras inclinadas que flanquean "NAVARES" en el cartel. */
-.hero__navares::before {
+.hero__navares::before,
+.hero__navares::after {
   content: '';
   width: 1.5em;
-  height: 0.72em;
-  background: repeating-linear-gradient(90deg, var(--c-frost) 0 0.24em, transparent 0.24em 0.5em);
+  height: 0.8em;
+  background: repeating-linear-gradient(90deg, var(--c-accent) 0 0.24em, transparent 0.24em 0.5em);
   transform: skewX(-24deg);
 }
-.hero__datos { grid-column: 1 / -1; grid-row: 3; display: grid; gap: 0.2rem; position: relative; z-index: 2; }
-/* "Primera edición" y, a su derecha, el botón del vídeo: misma línea base, mismo cuerpo, y el botón
-   acaba en el margen de la página, como la píldora de la cabecera. Sus 44 px de alto son área de
-   toque; el margen negativo evita que la fila crezca (y que la portada se mueva cuando aparece). */
-.hero__cab { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
-.hero__pausa { flex: none; margin-block: -0.75rem; font-size: var(--t-s); }
-.hero__cuando { font-size: clamp(1.7rem, 7.6vw, 2.6rem); line-height: 1; margin-bottom: 0.35rem; }
-.hero__donde { font-weight: 600; }
-.hero__tras { color: var(--c-muted); }
-.hero__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; margin-top: calc(var(--u) * 1.5); }
-.hero__cuenta { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hero__ficha { margin-top: calc(24 * var(--k)); }
+.hero__cuando { font-size: calc(27 * var(--k)); line-height: 1; white-space: nowrap; }
+.hero__barra { margin-inline: 0.35em; }
+.hero__donde { margin-top: calc(13 * var(--k)); font-size: max(0.9375rem, calc(16 * var(--k))); line-height: 1.38; color: var(--c-frost); }
+.hero__donde span { display: block; }
+.hero__carpa { font-weight: 700; font-size: 1.14em; color: var(--c-fg); }
+.hero__donde .hero__coma,
+.hero__donde .hero__punto { display: none; }
+/* Los créditos: un filete con «Y con» en el centro y los siete debajo, 2 + 2 + 3. */
+.hero__creditos { width: 100%; margin-top: calc(17 * var(--k)); }
+.hero__ycon { display: flex; align-items: center; gap: 1em; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--c-accent); }
+.hero__ycon::before,
+.hero__ycon::after { content: ''; flex: 1; height: 1px; background: rgb(158 223 255 / 0.4); }
+.hero__mas { margin-top: calc(7 * var(--k)); font-weight: 700; font-size: max(0.9375rem, calc(16 * var(--k))); line-height: 1.38; }
+.hero__mas li { display: inline; white-space: nowrap; }
+.hero__mas li:nth-child(2n)::before,
+.hero__mas li:last-child::before { content: '·'; margin-inline: 0.7em; color: var(--c-accent); }
+.hero__mas li:nth-child(2)::after,
+.hero__mas li:nth-child(4)::after { content: '\A'; white-space: pre; }
+/* En el teléfono la compra de la portada es la barra fija de abajo. */
+.hero__taquilla { display: none; }
+.hero__cuenta { font-weight: 700; font-size: var(--t-s); font-variant-numeric: tabular-nums; color: var(--c-frost); white-space: nowrap; }
 .hero__cuenta:empty { display: none; }
-@media (max-width: 767px) { .hero__cuenta { display: none; } }
-.hero__compra { display: none; }
 
-@media (min-width: 768px) {
-  .hero {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: 1fr auto;
-    align-items: end;
-    padding-bottom: var(--gutter);
+@media (min-width: 768px) and (max-aspect-ratio: 999/1000) {
+  .hero { --k: min(100vw / 390, 100svh / 844); }
+  /* El plano vertical llega de borde a borde en el teléfono; aquí queda en el centro y se deshace
+     en la noche por los lados. */
+  .cartel__foto img {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%);
   }
-  /* El tercer tope deja libre la columna de datos (unos 21rem desde abajo) en pantallas anchas y
-     bajas: el texto atenuado nunca queda sobre la nieve clara de la isla. */
-  .hero__isla { top: 7svh; left: auto; right: -1vw; width: min(76vw, 138svh, (93svh - 21rem) / var(--arh, 0.44)); -webkit-mask-image: none; mask-image: none; }
-  .hero__texto { grid-column: 1 / 9; grid-row: 2; }
-  .hero__mega { font-size: clamp(7rem, 16.2vw, 17rem); }
-  .hero__datos { grid-column: 9 / 13; grid-row: 2; padding-bottom: 0.4rem; }
-  .hero__cuando { font-size: clamp(1.6rem, 2.5vw, 2.6rem); }
-  /* La compra, sola en su fila; debajo, la cuenta atrás y el enlace al line-up. */
-  .hero__pie { gap: 0.35rem 1.5rem; margin-top: calc(var(--u) * 2); }
-  .hero__compra { display: block; flex: 0 0 100%; }
+  .hero__bloque { padding-inline: max(var(--gutter), calc(50% - 179 * var(--k))); }
 }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+  .hero {
+    --k: max(0.5px, min(100vw / 1440, 100svh / 900));
+    padding-bottom: calc(38 * var(--k));
+  }
+  .cartel { height: calc(450 * var(--k)); }
+  /* El lienzo lleva 120 px de cielo de más por lado. Si la pantalla es aún más apaisada, el cielo
+     se deshace en la noche antes de su borde. */
+  .cartel__foto img {
+    left: calc(50% - 840 * var(--k));
+    width: calc(1680 * var(--k));
+    height: calc(470 * var(--k));
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  }
+  .cartel__ref { left: calc(50% - 720 * var(--k)); width: calc(1440 * var(--k)); }
+  .cartel__edicion { top: calc(84 * var(--k)); font-size: max(0.6875rem, calc(13 * var(--k))); }
+  .cartel__isla { left: calc(602.5 * var(--k)); top: calc(277 * var(--k)); width: calc(235 * var(--k)); }
+  .cartel__nombre { left: calc(var(--xd) * var(--k)); top: calc((var(--yd) - 4) * var(--k)); font-size: calc(46.5 * var(--k)); }
+  .hero__bloque { margin-top: calc(21 * var(--k)); }
+  .hero__rotulo { width: calc(894 * var(--k)); height: calc(135 * var(--k)); }
+  .hero__navares { margin-top: calc(24 * var(--k)); font-size: max(0.8125rem, calc(22 * var(--k))); letter-spacing: 0.5em; text-indent: 0.5em; }
+  .hero__ficha { margin-top: calc(28 * var(--k)); }
+  .hero__cuando { font-size: calc(38 * var(--k)); }
+  .hero__donde { margin-top: calc(14 * var(--k)); font-size: max(0.9375rem, calc(18 * var(--k))); }
+  .hero__donde span { display: inline; }
+  .hero__donde .hero__coma { display: inline; }
+  .hero__donde .hero__punto { display: inline; margin-inline: 0.9em; color: var(--c-accent); }
+  .hero__carpa { font-size: 1em; }
+  /* El filete y, debajo, una sola fila: «Y con» y los siete a la izquierda, la compra a la derecha. */
+  .hero__creditos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(34 * var(--k));
+    width: min(100%, calc(1260 * var(--k)));
+    margin-top: calc(24 * var(--k));
+    padding-top: calc(16 * var(--k));
+    border-top: 1px solid rgb(158 223 255 / 0.28);
+  }
+  /* Si no caben en una línea, los siete parten en dos dentro de su columna: la compra no baja. */
+  .hero__elenco { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: calc(28 * var(--k)); text-align: left; }
+  .hero__ycon { flex: none; }
+  .hero__ycon::before,
+  .hero__ycon::after { content: none; }
+  /* En fila y con salto: el punto va en el hueco, a la izquierda de cada nombre, y el del primero
+     de cada línea queda fuera de la caja, que lo recorta. */
+  .hero__mas {
+    --hueco: max(1.1rem, calc(25 * var(--k)));
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--hueco);
+    overflow: clip;
+    margin-top: 0;
+    font-size: max(0.8125rem, calc(17 * var(--k)));
+  }
+  .hero__mas li { position: relative; }
+  .hero__mas li:nth-child(n)::after { content: none; }
+  .hero__mas li:nth-child(n)::before { content: '·'; position: absolute; right: 100%; width: var(--hueco); margin: 0; text-align: center; color: var(--c-accent); }
+  /* La cuenta atrás cuelga sobre el filete, encima de la compra. */
+  .hero__taquilla { flex: none; display: block; position: relative; }
+  .hero__cuenta { position: absolute; right: 0; bottom: calc(100% + 28 * var(--k)); }
+  .pill--hero { min-height: max(48px, calc(62 * var(--k))); font-size: max(1.15rem, calc(27 * var(--k))); }
+}
+
+/* ENTRADA DE LA PORTADA, en el verbo del concepto: crujir y soltarse. Va en CSS para que todo se
+   pinte con el primer fotograma, sin esperar al script; las fotos (el LCP) y la compra no se mueven.
+     0,18 s  el rótulo cruje: sus dos palabras dan el golpe seco (0,14 s) por la raja que las
+             separa, que se enciende, y se sueltan despacio de vuelta a su sitio (1,1 s).
+     0,32 s  con el golpe se sueltan los cuatro nombres (suben 0,45 em, cada uno un poco después
+             del anterior y cada vez menos: 0, 60, 105 y 135 ms) y la isla, que crece hasta su
+             tamaño y se queda flotando.
+     0,40 s  lo demás (la edición, NAVARES, la ficha y los créditos) aparece a la vez, sin moverse.
+   Con movimiento reducido o sin JS no hay nada de esto: el cartel está entero. Quien llega por
+   navegación interna (html.de-paso) ya lo ha visto y tampoco se repite. */
+.hero__palabra { transform-box: fill-box; transform-origin: 50% 100%; --golpe: 12px; }
+html.motion .hero__palabra { animation: hero-cruje 1.25s 0.18s backwards; }
+.hero__palabra--a { --lado: -1; }
+.hero__palabra--b { --lado: 1; }
+@keyframes hero-cruje {
+  0% { translate: 0 0; rotate: 0deg; animation-timing-function: var(--ease-crack); }
+  11.2% { translate: calc(var(--golpe) * var(--lado)) 0; rotate: calc(0.6deg * var(--lado)); animation-timing-function: var(--ease-soft); }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+html.motion .hero__raja { animation: hero-raja 1.25s 0.18s backwards; }
+@keyframes hero-raja {
+  0% { opacity: 0; animation-timing-function: var(--ease-crack); }
+  11.2% { opacity: 1; animation-timing-function: var(--ease-soft); }
+  100% { opacity: 0; }
+}
+html.motion .cartel__nombre > span { animation: hero-suelta 0.7s var(--ease-out) calc(0.32s + var(--d, 0s)) backwards; }
+.cartel__nombre:nth-child(2) { --d: 0.06s; }
+.cartel__nombre:nth-child(3) { --d: 0.105s; }
+.cartel__nombre:nth-child(4) { --d: 0.135s; }
+@keyframes hero-suelta { from { translate: 0 0.45em; opacity: 0; } }
+.cartel__isla picture { display: block; }
+html.motion .cartel__isla picture { animation: hero-isla 1.2s var(--ease-out) 0.32s backwards; }
+@keyframes hero-isla { from { scale: 0.84; translate: 0 7%; } }
+html.motion :is(.cartel__edicion, .hero__navares, .hero__ficha, .hero__elenco) { animation: hero-aparece 0.6s var(--ease-soft) 0.4s backwards; }
+@keyframes hero-aparece { from { opacity: 0; } }
+html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__isla picture, .cartel__edicion, .hero__navares, .hero__ficha, .hero__elenco) { animation: none; }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) { .hero__palabra { --golpe: 8px; } }
 
 /* ---------- 2 Deshielo (escenario fijo) ----------
    Por defecto (sin JS o con movimiento reducido): la isla entera y el texto debajo.
@@ -575,21 +646,21 @@ html.motion .hero__navares { animation: hero-sube 1s var(--ease-out) 0.2s backwa
 .deshielo__luz .deshielo__filo { stroke: var(--c-fg); stroke-width: 2px; }
 .deshielo__texto { display: grid; justify-items: center; gap: calc(var(--u) * 2.5); text-align: center; }
 .deshielo__frase { font-size: clamp(2.3rem, 5.2vw, 5.4rem); line-height: 0.92; max-width: 14.5em; }
-.deshielo__fecha { font-size: clamp(1.5rem, 3.3vw, 3.2rem); line-height: 1; text-shadow: 0 0 1.2em rgb(79 216 255 / 0.55); }
+.deshielo__fecha { font-size: clamp(1.5rem, 3.3vw, 3.2rem); line-height: 1; text-shadow: 0 0 1.2em rgb(98 229 255 / 0.55); }
 
 /* El pin: 1,45 pantallas en escritorio (unos 1300 px a 900 de alto) y una en el teléfono. La isla
    cruje nada más quedar fija y, en cuanto la frase está entera, ya asoma el line-up por abajo
    (los tiempos, en src/motion/deshielo.ts). El corte de 768 px es el de isMobile() del driver. */
 html.motion .deshielo { height: calc(245svh + var(--hero-alto, 100svh)); }
 @media (max-width: 767px) { html.motion .deshielo { height: calc(200svh + var(--hero-alto, 100svh)); } }
-/* El relevo. La sección empieza arriba del todo, por detrás de la portada (sube el alto de la
+/* El relevo. La sección empieza arriba del todo, por delante de la portada (sube el alto de la
    portada, que mide el driver: --hero-alto), así que el escenario está fijo desde el primer píxel
-   de scroll y la isla del escenario se puede poner justo encima de la isla del vídeo, en su sitio
-   y a su tamaño, sin perseguir a la página: las dos están quietas en la pantalla. Desde ahí viaja
-   al centro mientras el texto de la portada sube y la imagen de la portada se funde (los tiempos,
-   en src/motion/deshielo.ts). Hasta que el driver las enseña, la isla y la frase no se pintan:
-   arriba del todo solo está la portada. */
-html.motion .deshielo { margin-top: calc(-1 * var(--hero-alto, 100svh)); }
+   de scroll y la isla del escenario se puede poner justo encima de la isla de la portada, en su
+   sitio y a su tamaño. Cuando el cartel sube con la página, la isla se queda en la pantalla y
+   viaja al centro creciendo; el rótulo y la ficha pasan por detrás (los tiempos, en
+   src/motion/deshielo.ts). Hasta que el driver las enseña, la isla y la frase no se pintan. La
+   sección no recibe el puntero: debajo está la portada, con su compra. */
+html.motion .deshielo { margin-top: calc(-1 * var(--hero-alto, 100svh)); pointer-events: none; }
 html.motion .deshielo__isla,
 html.motion .deshielo__texto { visibility: hidden; }
 /* El escenario no recibe el puntero: el line-up sube por encima de su parte baja cuando aún está
@@ -628,7 +699,8 @@ html.motion .deshielo__texto {
   html.motion .deshielo__frase { max-width: 11.5em; }
 }
 
-/* ---------- Duotono: un solo tratamiento para todas las fotos ---------- */
+/* ---------- Frío: un solo tratamiento para todas las fotos ----------
+   El del cartel: la foto conserva un tercio de su color bajo una curva de azul noche a plata. */
 .duotono {
   position: relative;
   isolation: isolate;
@@ -645,13 +717,14 @@ html.motion .deshielo__texto {
 .duotono--e2 { --esquirla: polygon(8% 0, 100% 6%, 94% 88%, 44% 100%, 0 89%, 3% 27%); }
 .duotono--e3 { --esquirla: polygon(0 0, 86% 4%, 100% 33%, 92% 100%, 19% 96%, 4% 68%); }
 .duotono--e4 { --esquirla: polygon(13% 3%, 95% 0, 100% 61%, 83% 95%, 0 100%, 5% 23%); }
-/* Duotono de verdad, en tres pasos: la foto en grises, con los medios tonos subidos (brillo antes
-   que contraste: la cara y la ropa salen del fondo en vez de hundirse en él); multiplicada por
+/* En tres pasos: la foto casi en grises (se queda con un tercio de su color, como los retratos
+   de la portada), con los medios tonos subidos (brillo antes que contraste: la cara y la ropa
+   salen del fondo en vez de hundirse en él); multiplicada por
    frost, que tiñe las luces de hielo; y sobre eso un azul de hielo en sombra, en modo screen, un
    paso por encima de ground: la esquirla es una placa que se distingue de la noche de la página
    también donde la foto es negra, y no se funde con el fondo. El reflejo frío entra por arriba a
    la derecha y se apaga hacia abajo, sin velar la cara. */
-.duotono img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(1.3) contrast(1.42); }
+.duotono img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.68) brightness(1.22) contrast(1.3); }
 .duotono::before,
 .duotono::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
 .duotono::before { z-index: 1; background: var(--c-frost); mix-blend-mode: multiply; }
@@ -666,45 +739,39 @@ html.motion .deshielo__texto {
 .filo {
   padding: 2px;
   clip-path: var(--esquirla, none);
-  background: linear-gradient(205deg, var(--c-fg) 0%, var(--c-accent) 26%, rgb(79 216 255 / 0.3) 52%, rgb(207 232 255 / 0.16) 100%);
+  background: linear-gradient(205deg, var(--c-fg) 0%, var(--c-accent) 26%, rgb(98 229 255 / 0.3) 52%, rgb(207 232 255 / 0.16) 100%);
 }
 .filo > .duotono { width: 100%; height: 100%; }
 
-/* ---------- 3 Line-up (lista índice) ---------- */
+/* ---------- 3 Line-up (la ficha) ---------- */
 /* El ancla aterriza con el título a un palmo de la cabecera: el scroll-padding de <html> (4,5 rem)
    menos 2,5 rem deja el borde de la sección 2 rem bajo el borde de la pantalla, tapado por la barra. */
 .lineup { padding-block: calc(var(--u) * 7) var(--fin); scroll-margin-top: -2.5rem; }
 .lineup__cab { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: calc(var(--u) * 4); }
-.lineup__titulo { font-size: var(--t-l); line-height: 1; font-stretch: 75%; }
+.lineup__titulo { font-size: var(--t-xl); line-height: 1; }
 .lineup__cuerpo { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
 .lineup__lista { grid-column: 1 / -1; }
+/* En el teléfono cada DJ es una ficha: el retrato grande y, montado sobre su borde de abajo, el
+   nombre. Alternan de lado, como dos columnas de un cartel. */
 .dj {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-block: 0.7rem 0.55rem;
+  display: grid;
+  justify-items: start;
+  padding-block: 1.4rem 1rem;
   border-top: 1px solid var(--c-line);
 }
+.dj:nth-child(even) { justify-items: end; text-align: right; }
 .dj:last-child { border-bottom: 1px solid var(--c-line); }
 .dj__nombre {
-  --wdth: 76;
-  font-stretch: normal;
-  font-variation-settings: 'wdth' var(--wdth);
-  font-size: clamp(2.9rem, 14.6vw, 6.5rem);
+  position: relative;
+  z-index: 1;
+  margin-top: -0.62em;
+  font-size: clamp(3.6rem, 21vw, 8.5rem);
   line-height: 0.9;
   white-space: nowrap;
+  text-shadow: 0 0.03em 0.4em rgb(3 17 39 / 0.75);
   transition: color 0.3s var(--ease-soft);
 }
-.dj__mini { flex: none; width: clamp(60px, 17vw, 96px); aspect-ratio: 4 / 5; --corte: 12px; }
-/* En la miniatura el filo es de 1 px: con 2 px, en 66 px de ancho, pesaba como un marco. */
-.dj__mini.filo { padding: 1px; }
-/* En el teléfono no hay marco: la miniatura del nombre que está puesto (is-activo, de ui.ts) crece
-   hacia la izquierda, con el golpe seco, y pasa por delante de las vecinas. Vuelve despacio. */
-html.js .dj__mini { position: relative; transform-origin: 100% 50%; transition: scale 0.35s var(--ease-soft); }
-html.js .dj.is-activo .dj__mini { z-index: 1; scale: 1.42; transition: scale var(--crack) var(--ease-crack); }
-/* Por debajo de 360 px el nombre más largo llega casi hasta la miniatura: crece menos. */
-@media (max-width: 359px) { html.js .dj.is-activo .dj__mini { scale: 1.2; } }
+.dj__mini { order: -1; width: min(80%, 26rem); aspect-ratio: 4 / 5; }
 /* La línea de cada fila es hielo sin romper, y se rompe bajo el nombre que está puesto (is-activo:
    el que cruza el centro de la pantalla o el que se señala; lo pone src/motion/ui.ts). Con JS la
    línea ya no es un borde: es un filete recto (::after) y, encima, la grieta (el trazo de los
@@ -761,12 +828,11 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   margin-left: calc(-1 * (var(--sep) + 2 * var(--sep-aire)));
   clip-path: inset(-0.5em -1em -0.5em calc(var(--sep) + 2 * var(--sep-aire)));
   font-family: var(--f-display);
-  font-stretch: 75%;
-  font-weight: 800;
+  font-weight: 400;
   font-size: var(--t-l);
   line-height: 1.2;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
 }
 .lineup__mas li { display: inline-flex; align-items: center; white-space: nowrap; }
 .lineup__mas li::before {
@@ -788,20 +854,30 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 
 @media (min-width: 900px) {
   .lineup { padding-block: calc(var(--u) * 7) calc(var(--u) * 3); }
-  .lineup__lista { grid-column: 1 / 9; grid-row: 1; }
-  .dj { padding-block: 1rem 0.7rem; }
-  .dj__nombre { --wdth: 80; font-size: clamp(5rem, 10.6vw, 12rem); }
-  /* Con JS: la foto vive en un marco fijo a la derecha y cambia con el scroll. */
+  /* Sin JS, las cuatro fichas en dos columnas. */
+  .lineup__lista { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
+  .dj:nth-child(even) { justify-items: start; text-align: left; }
+  .dj__nombre { font-size: clamp(3.6rem, 7.2vw, 8.5rem); }
+  /* Con JS: la foto vive en un marco fijo que ocupa la mitad izquierda y cambia con el scroll; a
+     la derecha, los once nombres en una columna (los cuatro y, debajo, «Y con»). */
+  html.js .lineup__lista { grid-column: 7 / 13; grid-row: 1; display: block; }
+  html.js .dj { display: block; padding-block: 0.9rem 0.6rem; }
+  html.js .dj__nombre { margin-top: 0; text-shadow: none; font-size: clamp(4rem, 8.3vw, 9.6rem); }
   html.js .dj__mini { display: none; }
   html.js .lineup__marco {
     display: block;
-    grid-column: 9 / 13;
-    grid-row: 1;
+    grid-column: 1 / 7;
+    grid-row: 1 / span 2;
     position: sticky;
-    top: 16svh;
+    top: max(5.5rem, 50svh - var(--alto) / 2);
     align-self: start;
-    aspect-ratio: 4 / 5;
+    /* Nunca más alto que la pantalla (menos la cabecera): en una ventana baja se estrecha. */
+    --alto: min(100svh - 8rem, 47vw * 1.25);
+    width: calc(var(--alto) * 0.8);
+    height: var(--alto);
+    margin-bottom: calc(var(--u) * 2);
   }
+  html.js .lineup__resto { grid-column: 7 / 13; grid-row: 2; }
   html.js .dj:not(.is-activo) .dj__nombre { color: var(--c-muted); }
   /* Señalar la fila (o llegar a su nombre con el teclado: is-foco, de ui.ts) la enciende dentro
      de su caja, no solo en el retrato del otro lado: la luz vuelve a la grieta en el mismo
@@ -809,11 +885,11 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   .dj__nombre { transition: color 0.3s var(--ease-soft), text-shadow 0.6s var(--ease-soft); }
   html.js .dj.is-activo.is-foco .dj__luz { opacity: 1; transition: none; }
   html.js .dj.is-activo.is-foco .dj__halo { opacity: 0.24; transition: none; }
-  html.js .dj.is-activo.is-foco .dj__nombre { text-shadow: 0 0 0.05em rgb(79 216 255 / 0.85), 0 0 0.26em rgb(79 216 255 / 0.42); transition: color 0.3s var(--ease-soft), text-shadow 0s; }
+  html.js .dj.is-activo.is-foco .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); transition: color 0.3s var(--ease-soft), text-shadow 0s; }
   @media (hover: hover) and (pointer: fine) {
     html.js .dj.is-activo:hover .dj__luz { opacity: 1; transition: none; }
     html.js .dj.is-activo:hover .dj__halo { opacity: 0.24; transition: none; }
-    html.js .dj.is-activo:hover .dj__nombre { text-shadow: 0 0 0.05em rgb(79 216 255 / 0.85), 0 0 0.26em rgb(79 216 255 / 0.42); transition: color 0.3s var(--ease-soft), text-shadow 0s; }
+    html.js .dj.is-activo:hover .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); transition: color 0.3s var(--ease-soft), text-shadow 0s; }
   }
   /* Con marco, cada nombre es un botón (lo monta src/motion/ui.ts dentro del h3, solo desde 900 px
      y con JS: en el móvil la foto va junto al nombre y un botón ahí no haría nada). Pone su
@@ -827,7 +903,6 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
     padding: 0;
     text-align: left;
     cursor: default;
-    font-variation-settings: inherit;
     letter-spacing: inherit;
     word-spacing: inherit;
     line-height: inherit;
@@ -872,7 +947,6 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
     clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%);
     transition: clip-path var(--cortina) var(--ease-out);
   }
-  .lineup__resto { grid-column: 1 / 11; }
 }
 
 /* ---------- 4 El día entero (datos) ---------- */
@@ -911,7 +985,7 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 /* ---------- 5 La barra (par asimétrico) ---------- */
 .barra { padding-block: calc(var(--u) * 6) var(--fin); overflow-x: clip; }
 .barra__titulo { grid-column: 1 / -1; display: grid; }
-.barra__rotulo { font-size: var(--t-l); font-stretch: 75%; line-height: 1; }
+.barra__rotulo { font-size: var(--t-l); line-height: 1; }
 /* La sangría compensa el blanco del "4" (0,016 em medido): su punta izquierda cae justo en el
    margen de la rejilla. Con -0,05 em invadía el medianil. */
 .barra__precio { font-size: clamp(9rem, 50vw, 17rem); line-height: 0.8; letter-spacing: -0.05em; margin-left: -0.016em; white-space: nowrap; }
@@ -952,7 +1026,7 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 /* ---------- 6 Entradas y pie (final) ---------- */
 /* La placa de Entradas llega hasta el filete del pie: entre los dos no queda una franja lisa. */
 .entradas { padding-block: calc(var(--u) * 6) calc(var(--u) * 6); }
-.entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; font-stretch: 75%; margin-bottom: calc(var(--u) * 3); max-width: 14em; }
+.entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; margin-bottom: calc(var(--u) * 3); max-width: 14em; }
 .entradas__boton { grid-column: 1 / -1; container-type: inline-size; }
 .entradas__datos { grid-column: 1 / -1; margin-top: calc(var(--u) * 3.5); display: grid; gap: 0.35rem; }
 .entradas__datos li { font-weight: 600; }
@@ -1016,7 +1090,7 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   right: 0;
   bottom: 0;
   padding: var(--barra-velo) max(12px, env(safe-area-inset-right, 0px)) max(var(--barra-bajo), env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
-  background: linear-gradient(to top, var(--c-bg) calc(100% - var(--barra-velo)), rgb(6 18 38 / 0));
+  background: linear-gradient(to top, var(--c-bg) calc(100% - var(--barra-velo)), rgb(3 17 39 / 0));
   pointer-events: none;
   transition: translate 0.6s var(--ease-out), visibility 0s;
 }
@@ -1039,7 +1113,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 .barra-movil__caja:has(.barra-movil__cuenta:empty) { padding-left: 6px; }
 /* Se va por donde vino y más deprisa de lo que entra; ya fuera, deja de recibir el foco. */
 html.en-entradas .barra-movil { translate: 0 110%; visibility: hidden; transition: translate 0.45s var(--ease-out), visibility 0s linear 0.45s; }
-@media (min-width: 768px) { .barra-movil { display: none; } }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) { .barra-movil { display: none; } }
+/* En la tableta de pie la caja no va de lado a lado: se queda en el ancho del cartel. */
+@media (min-width: 768px) and (max-aspect-ratio: 999/1000) { .barra-movil__caja { max-width: 30rem; margin-inline: auto; } }
 
 /* ---------- Grietas: los cortes entre secciones ----------
    La página es una placa de hielo: entre sección y sección hay una fisura, no un filete recto.
@@ -1134,6 +1210,10 @@ html.motion .rota:not(.is-rota)::after { translate: 0 0; rotate: 0deg; }
 .paso__copia { position: absolute; left: 0; right: 0; top: 0; }
 /* El trozo que cruza sale del sitio de la esquirla del 404: la de la copia no se pinta dos veces. */
 .paso--trozo .paso__copia .derretida__trozo { visibility: hidden; }
+.paso--isla .paso__copia :is(.cartel__isla, .deshielo__isla) { visibility: hidden !important; }
+/* Al volver a la portada, su isla no se pinta hasta que el trozo que cruza llega a su sitio. */
+html.isla-en-camino [data-hero] .cartel__isla,
+html.isla-en-camino .deshielo__isla { visibility: hidden !important; }
 .paso__luz { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .paso__luz path { fill: none; stroke: var(--c-accent); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
 .paso__halo { stroke-width: 26px; opacity: 0.22; }
@@ -1148,6 +1228,4 @@ html.pasando #gl { z-index: calc(var(--z-curtain) + 1); }
 /* Y la cabecera, que es la misma en las dos páginas, se queda quieta por encima. */
 html.pasando .cabecera__izq,
 html.pasando .cabecera__der { z-index: calc(var(--z-curtain) + 2); }
-/* Quien llega por navegación interna ya ha visto la entrada del rótulo: no se repite. */
-html.de-paso .hero__linea > span,
-html.de-paso .hero__navares { animation: none; }
+

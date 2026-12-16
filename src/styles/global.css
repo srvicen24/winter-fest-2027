@@ -4,16 +4,26 @@
 @import './site.css' layer(components);
 
 @theme {
-  --color-ground: #061226;
+  --color-ground: #031127;
   --color-ink: #eef6ff;
   --color-muted: #93aecd;
-  --color-accent: #4fd8ff;
+  --color-accent: #62e5ff;
   --color-frost: #cfe8ff;
   --color-line: rgb(238 246 255 / 0.14);
   /* Los respaldos son condensados y negros, uno por sistema (Windows y macOS, iOS, Android): el
      rótulo se pinta con ellos si Archivo aún no ha llegado y no se sale de la pantalla. */
-  --font-display: 'Archivo', 'Impact', 'HelveticaNeue-CondensedBlack', 'Avenir Next Condensed', 'sans-serif-condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-display: 'Anton', 'Impact', 'HelveticaNeue-CondensedBlack', 'Avenir Next Condensed', 'sans-serif-condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-sans: 'Archivo', system-ui, sans-serif;
+}
+
+/* Anton (Google, OFL), 400: rótulos, nombres y cifras. Descargada con font.mjs. */
+@font-face {
+  font-family: 'Anton';
+  src: url('/fonts/anton-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* Archivo (Google, OFL), variable: peso 100 a 900 y anchura 62 a 125. Descargada con font.mjs. */
@@ -22,15 +32,6 @@
   src: url('/fonts/archivo-100_900-normal.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
-  font-stretch: 62% 125%;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Archivo';
-  src: url('/fonts/archivo-100_900-italic.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: italic;
   font-stretch: 62% 125%;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;

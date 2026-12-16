@@ -37,7 +37,7 @@ const VIAJE = 1.1; // lo que tarda el trozo de isla en cruzar
 const ESPERA = 0.12; // el trozo sale después que las placas
 const TEXTO = 0.22; // lo que tarda en deshacerse el texto de la página que se va
 // El texto de la página que se va, dentro de sus copias.
-const TEXTOS = '.hero__texto, .hero__datos, .derretida__titulo, .derretida__texto, .derretida__acciones';
+const TEXTOS = '.hero__bloque, .cartel__reparto, .cartel__edicion, .derretida__titulo, .derretida__texto, .derretida__acciones';
 const GOLPE = 5; // px que se separa cada placa en el crujido
 const ARRIBA = 8; // px de scroll hasta los que la portada cuenta como "arriba del todo"
 
@@ -147,8 +147,8 @@ function recoge(c: HTMLElement) {
   gsap.set(p.luz, { opacity: 0 });
   gsap.set(p.isla, { display: 'none', opacity: 1 });
   c.style.visibility = 'hidden';
-  c.classList.remove('paso--trozo');
-  html().classList.remove('pasando');
+  c.classList.remove('paso--trozo', 'paso--isla');
+  html().classList.remove('pasando', 'isla-en-camino');
   if (trozoOculto) { trozoOculto.style.removeProperty('visibility'); trozoOculto = null; }
   origen = null;
   soltar?.();
@@ -207,9 +207,10 @@ export function startPaso() {
         const base = Math.max(origen.marco.w, 1);
         p.isla.style.width = `${base}px`;
         p.isla.dataset.base = String(base);
-        gsap.set(p.isla, { display: 'block', opacity: origen.tipo === 'inicio' ? 0 : 1 });
+        gsap.set(p.isla, { display: 'block', opacity: 1 });
         pinta(p.isla, origen.marco, base, origen.poligono);
-        if (origen.tipo === '404') c.classList.add('paso--trozo');
+        // El trozo es el mismo dibujo que hay en la página, en el mismo sitio: el de la copia no se pinta.
+        c.classList.add(origen.tipo === '404' ? 'paso--trozo' : 'paso--isla');
       }
 
       tl = gsap.timeline({ onComplete: () => { soltar = null; resolve(); } });
@@ -224,7 +225,6 @@ export function startPaso() {
           .to({}, { duration: 0.06 });
       }
       // En la portada el recorte nítido aparece encima de la isla del vídeo, en un golpe.
-      if (origen?.tipo === 'inicio') tl.to(p.isla, { opacity: 1, duration: CRACK, ease: ease.crack }, 0);
       // Si la página nueva no llega (la navegación se cancela), el telón no se queda puesto.
       vigia = gsap.delayedCall(6, () => recoge(c));
     }),
@@ -246,7 +246,9 @@ export function startPaso() {
       const trozo = de?.tipo === '404' ? de.poligono : cruza?.poligono ?? [];
       if (de && !cruza) gsap.set(p.isla, { display: 'none' });
       if (cruza?.el) { trozoOculto = cruza.el; cruza.el.style.visibility = 'hidden'; }
-      if (!cruza) c.classList.remove('paso--trozo');
+      if (!cruza) c.classList.remove('paso--trozo', 'paso--isla');
+      // En la portada espera la isla de verdad: no se pinta hasta que el trozo llega a su sitio.
+      if (cruza?.tipo === 'inicio') html().classList.add('isla-en-camino');
 
       tl = gsap.timeline({ onComplete: () => recoge(c) });
       tl.to(p.luz, { opacity: 0, duration: 0.35, ease: ease.soft }, 0.05)
@@ -273,8 +275,9 @@ export function startPaso() {
             }, base, trozo);
           },
         }, ESPERA);
-        // En la portada la isla de verdad es la del vídeo, que está debajo: el trozo se funde.
-        if (cruza.tipo === 'inicio') tl.to(p.isla, { opacity: 0, duration: 0.35, ease: ease.soft }, ESPERA + VIAJE);
+        // En la portada el trozo aterriza sobre la isla de verdad, que aparece debajo en ese
+        // fotograma (mismo dibujo, mismo sitio), y se funde encima.
+        if (cruza.tipo === 'inicio') tl.call(() => html().classList.remove('isla-en-camino'), [], ESPERA + VIAJE).to(p.isla, { opacity: 0, duration: 0.25, ease: ease.soft }, ESPERA + VIAJE);
       }
     }),
   });

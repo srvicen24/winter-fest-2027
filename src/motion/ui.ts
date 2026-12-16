@@ -4,7 +4,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { countdown } from '../data/site';
-import { ease, isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
+import { isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -120,10 +120,8 @@ function crujidos() {
   return () => { sts.forEach((st) => st.kill()); els.forEach((el) => el.classList.remove('is-rota')); };
 }
 
-const WAVE = [0, 0.06, 0.1, 0.13]; // segundos: huecos de 60, 40 y 30 ms
-
 // Line-up: en escritorio la foto del marco es la del nombre que cruza el centro de la
-// pantalla (o el que señala el puntero). Los nombres se estiran al entrar, una sola vez.
+// pantalla (o el que señala el puntero).
 function lineup() {
   const rows = gsap.utils.toArray<HTMLElement>('[data-dj]');
   const caras = gsap.utils.toArray<HTMLElement>('[data-cara]');
@@ -231,25 +229,6 @@ function lineup() {
   monta();
   conMarco.addEventListener('change', monta);
   off.push(() => { conMarco.removeEventListener('change', monta); desmonta(); });
-  // El estirado de anchura (DESIGN.md, tipografía cinética): cada nombre se abre una vez al
-  // entrar. Si entran varios en el mismo fotograma (se llega por un ancla o con un gesto largo)
-  // salen en ola, con huecos que se acortan, en vez de abrirse todos a la vez.
-  if (!prefersReducedMotion()) {
-    const names = gsap.utils.toArray<HTMLElement>('[data-wdth]');
-    const to = new Map(names.map((el) => [el, parseFloat(getComputedStyle(el).getPropertyValue('--wdth')) || 80]));
-    gsap.set(names, { '--wdth': 62 });
-    ScrollTrigger.batch(names, {
-      start: 'top 88%',
-      once: true,
-      onEnter: (batch) => gsap.to(batch, {
-        '--wdth': (_i: number, el: HTMLElement) => to.get(el) ?? 80,
-        duration: 1.3,
-        ease: ease.out,
-        stagger: (i: number) => WAVE[Math.min(i, WAVE.length - 1)],
-        overwrite: true,
-      }),
-    });
-  }
   return () => { triggers.forEach((t) => t.kill()); off.forEach((fn) => fn()); caras.forEach((cara) => cara.style.removeProperty('z-index')); };
 }
 
@@ -311,11 +290,8 @@ function toqueCorto() {
 }
 
 export function startUI() {
-  onPage(({ intro }) => {
+  onPage(() => {
     const cleanups = [cuentaAtras(), cabecera(), barraMovil(), lineup(), crujidos(), bucle(), toqueCorto()];
-    // Entrada de la portada: la isla sube flotando 24 px mientras el rótulo entra por líneas.
-    const isla = document.querySelector('[data-hero-isla]');
-    if (isla && !prefersReducedMotion()) intro.add(gsap.from(isla, { y: 24, duration: 1.6, ease: ease.out }), 0);
     return () => cleanups.forEach((fn) => fn?.());
   });
 }
