@@ -281,7 +281,9 @@ firma:
 - **Cambio de página, 404 ↔ inicio (2026-12-15, ronda 7).** Con el ClientRouter de Astro y el
   ciclo del motor del lead (`leave` mientras se pide la página, `cleanup`, `enter`:
   `src/engine/astro.ts`, `src/engine/transition.ts`); el aspecto está en `src/motion/paso.ts`.
-  El verbo es el del concepto, crujir y soltarse:
+  El verbo es el del concepto, crujir y soltarse. (Los tiempos de esta tabla, y los 6,5 s de
+  espera de más abajo, son los de la ronda 7: los vigentes están en «Ronda 9 · vuelta de la
+  pasada 7», apartado del cambio de página.)
   | Qué | Cuándo | Cuánto | Curva |
   |---|---|---|---|
   | Salida: las placas (una copia de la página, partida por la grieta) se separan 5 px y se enciende la luz de la grieta | 0 | 0,14 s | `--ease-crack` |
@@ -548,10 +550,138 @@ portada y en la barra móvil, sin cajas; el único efecto es la isla que se part
 ## Ronda 9 · La recompensa del deshielo (gpt-6.3-astra, 2026-12-16)
 
 1. Narrativa: la portada presenta el reparto, la rotura revela «11 DJs / para romper el hielo / sáb 9 ene · 19:30» y el line-up desarrolla el cartel. La cifra se calcula a partir del reparto real.
-2. Coreografía, gobernada por `deshielo.open` y reversible: la cifra entre el 42 % y el 69 % de apertura, el lema entre el 56 % y el 82 %, la fecha entre el 68 % y el 94 %. Sin otro ScrollTrigger.
+2. Coreografía, gobernada por `deshielo.open` y reversible: la cifra entre el 42 % y el 69 % de apertura, el lema entre el 56 % y el 82 %, la fecha entre el 68 % y el 94 %. Sin otro ScrollTrigger. **Sustituido en la vuelta de la pasada 7 (abajo): la frase ya no va atada al scroll fotograma a fotograma, entra por umbral y por tiempo.**
 3. Compra: la regla «nunca falta una compra entera» se comprueba también durante las transiciones. La compra fija se repone al instante; en escritorio sale en 0,25 s.
 4. Movimiento ambiental: la nieve y la flotación comparten un control de pausa (WCAG 2.2.2) en la cabecera, con `aria-pressed`. El estado se conserva entre páginas y el control desaparece con movimiento reducido. La portada no tiene vídeo.
 5. Cuenta atrás: cuenta días de calendario en Madrid y muestra «Hoy a las 19:30» o «Mañana a las 19:30». Tras el inicio queda vacía. Hay texto estático de respaldo y la refresca `gsap.delayedCall`.
 6. Resiliencia: la entrada CSS de la portada se completa sola y el motor activa lo que depende de JS. El escenario reserva su sitio desde el primer pintado (CLS 0,001).
 7. Imagen para redes: `public/og-winter-2027.jpg` (1200×630), con el reparto real, la isla y el rótulo. Se regenera con `node scripts/compone-redes.mjs`.
 8. Presupuesto: solo se animan transform, opacity y clip-path. En móvil, la nieve baja a unos 30 fps pasado el escenario.
+
+## Ronda 9 · vuelta de la pasada 7 (2026-12-16)
+
+Arreglos sobre el build `ff112a4`, a partir de dos críticas a ciegas (7,0 y 7,8). Evidencia en
+`.shots/pasada9-vuelta/` (`antes/` y `despues/` con las mismas capturas).
+
+### Anton con tildes: la regla de interlineado
+Medido en navegador (em): altura de mayúscula 0,859; una mayúscula con tilde (É, Á) sube hasta
+1,109 y la Ñ hasta 1,078; la coma baja 0,125. Con interlineado 0,92, la tilde de una segunda línea
+se mete 0,19 em en la línea de arriba (era «PRIMEBO»).
+- Un titular en Anton de más de una línea que pueda llevar tilde en la segunda usa
+  `.display--tildes` (interlineado 1,2: quedan 0,10 em entre la tilde y la línea de arriba). Lo
+  lleva «Primero la Tapa, después la Carpa». El titular del 404 lo aplica solo por debajo de
+  360 px, donde parte en tres líneas y «PÁGINA» cae en la segunda.
+- Las cifras (14:00, 19:30) llevan tracking +0,02 em (era −0,04 em: los ceros se fundían y los dos
+  puntos tocaban las cifras).
+- La grieta de la hora parte el último cero y no el 3. La de «11 DJs» va en diagonal: nace en
+  el hueco entre «11» y «DJs» y sube hacia la derecha cruzando las tres letras a media altura;
+  «11» queda entero. Se probaron tres rajas de arriba abajo dentro de una letra y las tres
+  cambiaban la palabra (por la S, «DJ$»; por la D, «I)»).
+- «Copas a» se separa del «4 €» gigante con un hueco calculado sobre el cuerpo de la cifra
+  (`.barra__titulo`, `row-gap`).
+- Comprobación: `tinta` (script de la sesión; mide la tinta real de cada glifo entre líneas,
+  entre cifras vecinas y contra el resto de textos) en inicio y 404, de 320 a 1440 px.
+
+### El tramo fijo de «11 DJs»: cada fase cambia algo
+El pin se acorta: 1,15 pantallas en escritorio (era 1,45) y 0,85 en el teléfono (era 1,0). Una
+sola variable (`deshielo.open`, del progreso del pin) sigue moviéndolo todo.
+
+| Elemento | Papel | Empieza (progreso del pin) | Dura | Movimiento | Relación |
+|---|---|---|---|---|---|
+| Isla → 7 esquirlas | Protagonista | 0,08 (0,06 móvil) | golpe de 0,14 s y, después, con el scroll hasta 0,60 (0,58) | crujido y apertura en capas | — |
+| Luz de las grietas | Decoración | con el crujido | hasta el 14 % de apertura | solo opacidad | junto al crujido |
+| Cifra «11 DJs» | Apoyo | al 50 % de apertura (o cuando ninguna esquirla pisa su zona) | 0,5 s | sube 24 px y aparece, por tiempo | solapa con las esquirlas, que siguen abriéndose |
+| Lema | Apoyo | al 62 % de apertura, nunca a menos de un 7 % de la cifra | 0,5 s | igual, menos recorrido visual por tamaño | solapa con la cifra |
+| Fecha | Apoyo | al 72 % | 0,5 s | igual | solapa con el lema |
+| Esquirlas de abajo | Apoyo | al terminar de abrirse | 0,26 del pin | caen y salen del encuadre (`power1.in`) | secuencia: dejan el sitio al line-up |
+| Raja de la cifra | Acento | 0,64 (0,60 móvil) | golpe de 0,14 s; luego con el scroll hasta soltar el pin | el trozo de abajo de «DJs» se separa y gira (`--suelta`) | cae con la salida de las esquirlas de abajo |
+| Line-up | Apoyo | asoma hacia 0,80 (1440 × 900) y 0,65 (390 × 844) | — | sube con la página | secuencia tras la caída |
+| Esquirlas de arriba | Estático relativo | — | — | se quedan enmarcando la frase y derivan un 14 % más | — |
+
+- La frase ya no se funde con el scroll: quien se para a mitad no encuentra una fecha al 30 %.
+  Al volver atrás por debajo del umbral (con 5 % de histéresis) se va en 0,2 s.
+- **Zona segura.** `despeja()` calcula con las medidas de maquetación el polígono de cada
+  esquirla a cada apertura y alarga su recorrido lo necesario para que ninguna entre en la caja
+  de la cifra, el lema o la fecha más 16 px (más lo que deriva en reposo y, con ratón, lo que la
+  mueve el puntero). El umbral de cada parte se retrasa si su zona aún no está libre.
+  Comprobado en píxeles: 0 px de esquirla dentro de la zona en 320 × 568, 360 × 640, 390 × 844,
+  430 × 932, 768 × 1024, 1280 × 720 y 1440 × 900.
+- Con movimiento reducido no cambia nada: isla quieta y la frase entera.
+
+### Relevo de la isla: los nombres se van con sus retratos
+Las fotos del cartel, sus cuatro nombres y «Primera edición» se apagan juntos mientras suben,
+entre el 14 % y el 55 % del alto del cartel (`R_CARTEL`, por distancia de scroll). Cuando la
+cabecera corta las caras ya no queda ni foto ni nombre. La isla viaja con `power2.out` (crece
+desde el primer píxel; con `inOut`, a un tercio del camino seguía pequeña sobre un campo vacío).
+
+### Cambio de página 404 ↔ inicio
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+|---|---|---|---|---|---|
+| Placas (copia de la página) | Soporte | 0 | 0,14 s | crujido: se separan 5 px y se enciende la grieta | — |
+| (llega el DOM nuevo; el scroll vuelve aquí) | | ~0,18 s | | | |
+| Lo que llevan las placas (fotos, titular, texto) | Decoración | 0 de la entrada | 0,16 s | se apaga: placas de noche lisa | junto a la salida de la isla |
+| Trozo de isla | Protagonista | 0 | 0,40 s | cruza a su sitio en la otra página (`power2.inOut`); encoge hasta un 30 % a mitad de camino | sobre las placas cerradas |
+| Placas | Apoyo | 0,38 s | 0,40 s (la de abajo, 50 ms después) | se sueltan y descubren la página nueva | secuencia: la isla ya está puesta |
+| Luz de la grieta | Decoración | 0,40 s | 0,30 s | se apaga | con las placas |
+| Isla de la portada | — | 0,40 s | 0,20 s | el trozo se funde sobre ella | relevo en el mismo sitio |
+
+- Parte visible: unos 0,7 s desde que llega el DOM nuevo (medido: el telón desaparece 0,95 a
+  0,99 s después del clic, con la salida incluida). Antes, 1,5 a 2,2 s, y el scroll seguía parado todo ese tiempo.
+- El scroll vuelve en cuanto llega el DOM nuevo (medido: 0,17 a 0,22 s después del clic):
+  `enter()` arranca Lenis antes de la transición de entrada, no después.
+- **Interrupción.** Si quien mira mueve la página durante la entrada, el trozo que cruza se
+  apaga en 0,12 s, la isla de la página aparece en su sitio y las placas terminan al triple de
+  velocidad.
+- **Si la página no llega:** a los 1,9 s se recoge el telón y a los 2,0 s vuelve el scroll (antes
+  6 y 6,5 s). Si llega después, entra sin transición, como una navegación normal.
+- **Compra durante el cambio.** Con las placas cerradas sobre la portada, la píldora de la
+  cabecera se queda puesta y usable (`placas-cerradas`) hasta que la placa de abajo ha
+  descubierto la del cartel; en el teléfono la barra fija pasa por encima de las placas
+  (`entrando`). La página nueva nace con las dos marcas puestas. Medido fotograma a fotograma
+  (`.shots/pasada9-vuelta/paso-scroll.txt`): en escritorio, del 404 a la portada, la píldora de
+  la cabecera está entera todo el cambio, y durante unos 60 ms conviven ella, que se va, y la
+  del cartel, recién descubierta; de la portada al 404 quedan unos 50 ms sin píldora entre que
+  se apaga la copia de la portada y llega la cabecera del 404. En los dos sentidos hay unos
+  100 ms en los que el navegador cambia el DOM: el botón sigue pintado, pero un clic no lo
+  alcanza. El 404 en el teléfono no tiene píldora de compra (lleva un enlace de texto): ahí la
+  barra aparece al llegar la portada.
+- No se mueven: la cabecera, la nieve y la página nueva (no repite su entrada).
+
+### Píldoras de compra: la grieta
+La acción principal responde en el verbo, no solo con el relleno: al señalar, enfocar o pulsar,
+una cuña de noche con dos quiebros (el dibujo de las grietas de los cortes) baja por el extremo
+derecho de la píldora en el golpe seco de 0,14 s (`.pill::after`, `clip-path`) y corta la punta
+como una esquirla; al soltar se recoge en 0,4 s. Va pasada la última letra: no toca el texto. Vale
+para la píldora de la portada, la de la cabecera, la gigante de Entradas (más a la derecha y más
+de pie, `--raja-x` y `--raja-d`: su etiqueta llega casi al borde), la de la barra fija
+(`:active` y `.is-pulsada`, que aguanta el toque corto) y «Volver al inicio» en el 404. Con
+movimiento reducido la grieta aparece sin transición.
+
+### 320 px, alturas bajas y tableta
+- **Cabecera a menos de 365 px:** la marca sigue en una línea («WINTER FEST NAVARES»), con el
+  cuerpo un punto menor y el menú más junto; el botón de pausa mide 36 × 44.
+- **Barra fija a menos de 360 px:** «Mañana 19:30» / «Hoy 19:30» (el «a las» va en un span que se
+  esconde); la etiqueta nunca parte línea.
+- **Teléfono bajo** (`max-width: 767px` y más ancho que la mitad de su alto): el montaje de
+  retratos tiene escala propia (`--kc`, entre 0,85 y 1 veces la del teléfono) y los espacios del
+  bloque de texto se cierran. La fecha y las tres líneas del lugar quedan por encima del velo
+  de la barra (medido: 5 a 9 px de margen en 320 × 568, 360 × 640, 375 × 667 y 390 × 664), y
+  «Y con» empieza ya detrás de la barra: no queda una etiqueta a medio apagar.
+- **Tableta de pie:** el montaje ocupa el 80 % del ancho (79 % a 768 × 1024); el texto va a la
+  escala de la pantalla, con el lugar en una línea y los siete nombres en dos filas (4 + 3).
+
+### Técnico
+- El `<h1>` contiene solo el nombre accesible («Navares Winter Fest», una vez) y el rótulo
+  vectorial con `aria-hidden`. «NAVARES», que es adorno del rótulo, sale del titular.
+- Los retratos del line-up se codifican a calidad 62 (van bajo el duotono): las imágenes de la
+  portada bajan de 1436 a 1243 KB y la página de 1629 a 1439 KB (`audit.txt`).
+- Contrastes que axe deja «para revisar» (texto sobre foto o degradado): medidos a mano contra el
+  fondo real, tabla en `.shots/pasada9-vuelta/contraste.txt`. De ahí salen dos cambios:
+  «Primera edición» sube a 11 px como mínimo y lleva un halo de noche pegado a la letra (sobre el
+  cielo del montaje, el píxel más claro tras el texto daba 2,1:1); y en el teléfono el pie de cada
+  retrato del line-up se deshace en su placa de hielo en sombra, porque el nombre monta encima
+  y caía sobre ropa clara (1,2:1 sobre la chaqueta blanca). «Y con» (12,7:1), los
+  nombres atenuados (`muted` sobre `ground`, 8,2:1) y el pie gris (8,2:1) pasan AA sin cambios.
+  Resultado: 59 textos medidos, ninguno por debajo de AA en el percentil 5 de sus píxeles; en
+  tres (los dos «Primera edición» y un enlace del 404 con una mota de nieve detrás) algún píxel
+  suelto queda por debajo.

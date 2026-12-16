@@ -11,7 +11,7 @@
 // En reposo: la isla entera flota y, ya rota, cada esquirla deriva unos píxeles.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CRACK, ease, isMobile, onPage, prefersReducedMotion } from '../engine';
+import { CRACK, ease, isMobile, isTouch, onPage, prefersReducedMotion } from '../engine';
 import { idle } from './idle';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,18 +31,45 @@ export const islaEnPortada = () => enPortada;
 //           No tiene hora fija: termina cuando el rótulo del line-up asoma por abajo (se mide,
 //           ver measure). Las de arriba no se van: se quedan abiertas alrededor de la frase hasta
 //           que el escenario se suelta, y suben con él.
-// En escritorio el pin dura algo menos de pantalla y media; en el teléfono, una (site.css). En los
-// dos la isla cruje nada más llegar al centro: no hay una pantalla de isla sola antes del primer dato.
-type Tiempos = { crack: number; open: number; salida: number };
-const ESCRITORIO: Tiempos = { crack: 0.08, open: 0.58, salida: 0.26 };
-const MOVIL: Tiempos = { crack: 0.06, open: 0.55, salida: 0.26 };
+//   raja    la cifra («11 DJs») cruje: golpe seco por tiempo, y desde ahí su trozo se va soltando
+//           con el scroll hasta que el escenario se suelta.
+// En escritorio el pin dura 1,15 pantallas; en el teléfono, 0,85 (site.css). En los dos la isla
+// cruje nada más llegar al centro: no hay una pantalla de isla sola antes del primer dato. Y no hay
+// un tramo en el que el scroll no cambie nada: mientras la frase está entera, las esquirlas de
+// abajo caen, la cifra se raja y el line-up sube por abajo (ronda 9: antes el pin duraba 1,45
+// pantallas y, con la frase ya puesta, pasaba media pantalla de scroll sin que se moviera nada).
+type Tiempos = { crack: number; open: number; salida: number; raja: number };
+const ESCRITORIO: Tiempos = { crack: 0.08, open: 0.6, salida: 0.26, raja: 0.64 };
+const MOVIL: Tiempos = { crack: 0.06, open: 0.58, salida: 0.26, raja: 0.6 };
+// LA FRASE entra en tres golpes, cifra, lema y fecha, cada uno al cruzar su umbral de apertura
+// (`deshielo.open`, el mismo valor que mueve las esquirlas) y cada uno por tiempo: sube 24 px y
+// aparece en ENTRA segundos; si la página vuelve atrás por debajo del umbral, se va en SALE. No va
+// atado al scroll fotograma a fotograma: quien se para a mitad no se encuentra una fecha al 30 %.
+// El umbral de cada parte es su valor de FRASE o, si es más tarde, el momento en que ninguna
+// esquirla pisa su zona segura (se mide: ver `despeja`).
+const FRASE = [0.5, 0.62, 0.72];
+const FRASE_PASO = 0.07; // lo mínimo que separa un golpe del siguiente, en apertura
+const FRASE_VUELTA = 0.05; // histéresis: no parpadea si el scroll se para en el umbral
+const ENTRA = 0.5;
+const SALE = 0.2;
+// La zona segura: ninguna esquirla entra en la caja de la cifra, el lema o la fecha más ZONA px
+// (16 de aire y lo que la esquirla deriva en reposo; con ratón, además, lo que la mueve el puntero).
+const ZONA = 16;
+const ZONA_DERIVA = 12;
+const ZONA_PUNTERO = 20;
+// A esta apertura la cifra tiene que estar ya despejada: si hace falta, la esquirla anda más.
+const O_DESPEJA = 0.62;
 // EL RELEVO, en progreso de la salida de la portada (0 arriba del todo, 1 cuando la portada ha
 // salido entera y empieza el pin). La isla de la portada y la del escenario son el mismo dibujo:
 // en cuanto la grande está descargada se pone encima de la pequeña, en su sitio, a su tamaño y con
 // su mismo vaivén, y la pequeña deja de pintarse. Desde ahí hay una sola isla:
 //   R_VIAJE  el cartel sube con la página y la isla no: se queda en la pantalla y viaja al centro
-//            del escenario creciendo hasta su tamaño (power2.inOut: sale despacio, cruza y llega
-//            parada justo cuando la portada ha terminado de subir).
+//            del escenario creciendo hasta su tamaño (power2.out: crece desde el primer píxel de
+//            scroll y llega parada justo cuando la portada ha terminado de subir; con inOut, a un
+//            tercio del camino seguía pequeña en mitad de una pantalla vacía).
+//   R_CARTEL las fotos y sus cuatro nombres se van juntos: se apagan mientras suben, entre el 14 %
+//            y el 55 % del alto del cartel. Cuando la cabecera corta las caras ya no hay ni foto
+//            ni nombre (antes los nombres quedaban sobre una franja de retratos sin cabeza).
 //   R_SALE   el rótulo sube por detrás de la isla, que viene hacia delante, y se apaga mientras
 //            ella lo cruza: es letra grande y está pegado a la isla desde el reposo, así que el
 //            cruce se ve, como profundidad. La ficha y los créditos, que son letra pequeña, no
@@ -50,13 +77,14 @@ const MOVIL: Tiempos = { crack: 0.06, open: 0.55, salida: 0.26 };
 //            borde de abajo de la isla lo toque (SALE_MARGEN px antes) y empieza a hacerlo
 //            SALE_TRAMO de pantalla antes. No queda una línea a medio tapar. La compra no se apaga.
 const R_VIAJE = [0, 1];
-const R_SALE = [0.03, 0.2];
+const R_SALE = [0.02, 0.15];
+const R_CARTEL = [0.14, 0.55];
 const SALE_MARGEN = 10;
 const SALE_TRAMO = 0.11;
 // El vaivén de reposo de la isla, en px. En la portada (pequeña) es menos de la mitad.
 const VAIVEN = 6;
 const VAIVEN_CHICA = 0.4;
-const DERIVA = 0.1; // lo que las esquirlas que se quedan siguen abriéndose hasta que el escenario se suelta
+const DERIVA = 0.14; // lo que las esquirlas que se quedan siguen abriéndose hasta que el escenario se suelta
 // El dibujo de la isla dentro de su marco (medido en el canal alfa de isla-recortada.png), en %:
 // fuera de ahí la caja de una esquirla es aire transparente y no cuenta para salir del encuadre.
 const DIBUJO = [3.8, 4.9, 95.7, 94.5];
@@ -68,6 +96,8 @@ type Shard = {
   dx: number; dy: number; z: number; rot: number; ph: number;
   caja: number[]; // la caja del trozo en reposo, en % del marco de la isla: x0, y0, x1, y1
   vx: number; vy: number; // hasta dónde llega al abrirse, en px
+  pts: number[][]; // su polígono (solo donde hay dibujo), en % del marco de la isla
+  ox: number; oy: number; // el punto sobre el que gira y crece, en % del marco
   k: number; // cuántas veces más tiene que andar para salir del encuadre
   cae: boolean; // las de abajo caen para dejar sitio al line-up; las demás se quedan
   vista: boolean | null; // lo último puesto en visibility
@@ -80,7 +110,7 @@ const clamp01 = gsap.utils.clamp(0, 1);
 export function startDeshielo() {
   const slide = gsap.parseEase(ease.inOut);
   const suelta = gsap.parseEase('power1.in'); // la salida coge velocidad: lo que se suelta, cae
-  const viaja = gsap.parseEase('power2.inOut'); // la isla sale despacio y llega parada
+  const viaja = gsap.parseEase('power2.out'); // la isla crece desde el primer píxel y llega parada
   const suave = (x: number) => x * x * (3 - 2 * x);
 
   // La isla de la portada y la esquirla del 404 flotan con la misma entrada de reposo.
@@ -115,16 +145,21 @@ export function startDeshielo() {
     const luz = root.querySelector<HTMLElement>('[data-luz]')!;
     const texto = root.querySelector<HTMLElement>('[data-grieta]')!;
     const fecha = texto.querySelector<HTMLElement>('.deshielo__fecha')!;
-    // Intervalos de apertura, no segundos. Primero la cifra, luego el lema y la fecha.
-    const partes = [
-      { el: texto.querySelector<HTMLElement>('.deshielo__total')!, desde: 0.42, hasta: 0.69 },
-      { el: texto.querySelector<HTMLElement>('.deshielo__lema')!, desde: 0.56, hasta: 0.82 },
-      { el: fecha, desde: 0.68, hasta: 0.94 },
-    ].map((p) => ({ ...p, y: gsap.quickSetter(p.el, 'y', 'px'), visto: -1 }));
+    // Primero la cifra, luego el lema y la fecha: `desde` es el umbral de apertura (se mide), `a`
+    // lo que lleva de entrada (0 fuera, 1 puesta; lo anima un tween por tiempo) y `meta` adónde va.
+    const total = texto.querySelector<HTMLElement>('.deshielo__total')!;
+    const cifra = total.querySelector<HTMLElement>('.rota'); // la cifra, que se raja
+    const partes = [total, texto.querySelector<HTMLElement>('.deshielo__lema')!, fecha]
+      .map((el, i) => ({ el, desde: FRASE[i], a: 0, meta: -1, y: gsap.quickSetter(el, 'y', 'px'), visto: -1 }));
+    let rajada: boolean | null = null, sueltaVista = -1;
+
     const sigue = root.nextElementSibling as HTMLElement | null; // el line-up
     const hero = document.querySelector<HTMLElement>('[data-hero]');
     const chica = hero?.querySelector<HTMLElement>('[data-hero-isla]') ?? null; // la isla de la portada
     const seVan = hero ? gsap.utils.toArray<HTMLElement>('.hero__titulo, .hero__ficha, .hero__elenco', hero) : [];
+    // Las fotos del cartel y sus nombres (la isla pequeña no: es la que viaja).
+    const cartel = hero ? gsap.utils.toArray<HTMLElement>('.cartel__foto, .cartel__reparto, .cartel__edicion', hero) : [];
+    let cartelAlto = 0, cartelVisto = -1;
     const els = gsap.utils.toArray<HTMLElement>('[data-esquirla]', root);
 
     const escala = (el: HTMLElement) => {
@@ -132,14 +167,39 @@ export function startDeshielo() {
       const y = gsap.quickSetter(el, 'scaleY');
       return (v: number) => { x(v); y(v); };
     };
-    const shards: Shard[] = els.map((el, i) => ({
+    // El polígono de cada trozo sale de su clip-path (Deshielo.astro lo escribe en %), recortado
+    // a donde hay dibujo: fuera de ahí la caja de la isla es aire.
+    const numeros = (t: string) => (t.match(/-?[\d.]+/g) ?? []).map(Number);
+    const recorta = (pts: number[][]) => {
+      // Sutherland-Hodgman contra el rectángulo del dibujo.
+      const lados: [number, number, number][] = [[0, DIBUJO[0], 1], [0, DIBUJO[2], -1], [1, DIBUJO[1], 1], [1, DIBUJO[3], -1]];
+      let out = pts;
+      for (const [eje, lim, sg] of lados) {
+        const dentro = (q: number[]) => (q[eje] - lim) * sg >= 0;
+        const sal: number[][] = [];
+        out.forEach((b, i) => {
+          const a = out[(i + out.length - 1) % out.length];
+          if (dentro(a) !== dentro(b)) { const u = (lim - a[eje]) / (b[eje] - a[eje]); sal.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+          if (dentro(b)) sal.push(b);
+        });
+        out = sal;
+      }
+      return out;
+    };
+    const shards: Shard[] = els.map((el, i) => {
+      const c = numeros(el.style.clipPath), o = numeros(el.style.transformOrigin);
+      const pts: number[][] = [];
+      for (let j = 0; j + 1 < c.length; j += 2) pts.push([c[j], c[j + 1]]);
+      return {
       dx: +el.dataset.dx!, dy: +el.dataset.dy!, z: +el.dataset.z!, rot: +el.dataset.rot!, ph: i * 1.7,
+      pts: recorta(pts), ox: o[0] ?? 50, oy: o[1] ?? 50,
       caja: el.dataset.caja!.split(',').map(Number), vx: 0, vy: 0, k: 1, cae: false, vista: null, el,
       x: gsap.quickSetter(el, 'x', 'px') as (v: number) => void,
       y: gsap.quickSetter(el, 'y', 'px') as (v: number) => void,
       r: gsap.quickSetter(el, 'rotation', 'deg') as (v: number) => void,
       s: escala(el),
-    }));
+      };
+    });
     const islaY = gsap.quickSetter(isla, 'y', 'px') as (v: number) => void;
     const islaX = gsap.quickSetter(isla, 'x', 'px') as (v: number) => void;
     // quickSetter no entiende 'scale' (es un atajo de los tweens): van los dos ejes.
@@ -201,10 +261,14 @@ export function startDeshielo() {
       // cuando el escenario se suelta, su rótulo va pegado a la fecha, a un padding de distancia.
       const aire = Math.max(0, H - (fecha.offsetTop + fecha.offsetHeight));
       document.documentElement.style.setProperty('--deshielo-aire', `${Math.round(aire)}px`);
+      cartelAlto = hero?.querySelector<HTMLElement>('[data-cartel]')?.offsetHeight ?? 0;
       for (const s of shards) {
         const reach = 0.75 + s.z * 0.5; // las de delante viajan más: capas
         s.vx = s.dx * (Math.abs(s.dx) > 0.9 ? A * lateral : A) * reach;
         s.vy = s.dy * B * reach;
+      }
+      despeja(ix, iy, iw, ih);
+      for (const s of shards) {
         // La caja del trozo (solo donde hay dibujo), con holgura para su giro, su escala y la
         // deriva de reposo.
         const cx0 = Math.max(s.caja[0], DIBUJO[0]), cy0 = Math.max(s.caja[1], DIBUJO[1]);
@@ -233,6 +297,65 @@ export function startDeshielo() {
       sale = fin - T.salida;
     };
 
+    // LA ZONA SEGURA DE LA FRASE. Con las medidas de maquetación (nada transformado) se calcula
+    // dónde queda el polígono de cada esquirla a una apertura dada (lo mismo que hace `apply`:
+    // traslación, giro y escala sobre su punto) y si pisa la caja de una parte de la frase más su
+    // margen. Con eso: 1) la esquirla que al abrirse del todo, o cuando la cifra ya ha entrado,
+    // pisa la zona, anda más (hasta 3 veces su recorrido: en una pantalla estrecha las de los
+    // lados acaban fuera del encuadre); 2) cada parte de la frase entra cuando su zona está libre.
+    const despeja = (ix: number, iy: number, iw: number, ih: number) => {
+      const margen = ZONA + ZONA_DERIVA + (isTouch() ? 0 : ZONA_PUNTERO);
+      const cajas = partes.map(({ el }) => {
+        let x = 0, y = 0;
+        for (let e: HTMLElement | null = el; e && e !== stage; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
+        // La parte sube 24 px al entrar: la zona cuenta también de dónde viene.
+        return [x - margen, y - margen, x + el.offsetWidth + margen, y + el.offsetHeight + margen + 24];
+      });
+      const poligono = (s: Shard, o: number, f: number) => {
+        const ox = ix + iw * s.ox / 100, oy = iy + ih * s.oy / 100;
+        const g = s.rot * o * Math.PI / 180, cs = Math.cos(g), sn = Math.sin(g), e = 1 + s.z * 0.2 * o;
+        return s.pts.map(([px, py]) => {
+          const x = (ix + iw * px / 100 - ox) * e, y = (iy + ih * py / 100 - oy) * e;
+          return [ox + x * cs - y * sn + o * s.vx * f, oy + x * sn + y * cs + o * s.vy * f];
+        });
+      };
+      const corta = (a: number[], b: number[], r: number[]) => {
+        // Liang-Barsky: ¿el segmento a-b toca el rectángulo?
+        let t0 = 0, t1 = 1;
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        for (const [pp, qq] of [[-dx, a[0] - r[0]], [dx, r[2] - a[0]], [-dy, a[1] - r[1]], [dy, r[3] - a[1]]]) {
+          if (pp === 0) { if (qq < 0) return false; continue; }
+          const t = qq / pp;
+          if (pp < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+        }
+        return true;
+      };
+      const dentro = (x: number, y: number, pol: number[][]) => {
+        let d = false;
+        for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+          const [xi, yi] = pol[i], [xj, yj] = pol[j];
+          if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) d = !d;
+        }
+        return d;
+      };
+      const pisa = (s: Shard, o: number, f: number, r: number[]) => {
+        const pol = poligono(s, o, f);
+        if (pol.length < 3) return false;
+        return pol.some((a, i) => corta(a, pol[(i + 1) % pol.length], r)) || dentro((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, pol);
+      };
+      for (const s of shards) {
+        let f = 1;
+        while (f < 3 && (cajas.some((r) => pisa(s, 1, f, r)) || pisa(s, O_DESPEJA, f, cajas[0]))) f += 0.05;
+        s.vx *= f; s.vy *= f;
+      }
+      partes.forEach((p, i) => {
+        let libre = 0;
+        for (let o = 1; o >= 0; o -= 0.02) if (shards.some((s) => pisa(s, o, 1, cajas[i]))) { libre = o + 0.02; break; }
+        p.desde = Math.min(0.96, Math.max(FRASE[i], libre + 0.02, i ? partes[i - 1].desde + FRASE_PASO : 0));
+      });
+    };
+
+    let primera = true; // el primer pintado pone cada cosa en su estado, sin animarla
     const apply = () => {
       const open = slide(clamp01((state.p - T.crack) / (T.open - T.crack)));
       const fuera = suelta(clamp01((state.p - sale) / (fin - sale)));
@@ -289,6 +412,9 @@ export function startDeshielo() {
       // El borde de abajo de la isla en la pantalla y cuánto ha subido la página.
       const bajo = islaCY + desde.y * (1 - v) + islaAlto * talla / 2;
       const subida = state.llegada * heroAlto;
+      // Las fotos y sus nombres se apagan juntos mientras suben.
+      const sinCartel = state.p > 0 ? 1 : cartelAlto ? suave(clamp01((subida / cartelAlto - R_CARTEL[0]) / (R_CARTEL[1] - R_CARTEL[0]))) : 0;
+      if (sinCartel !== cartelVisto) { cartelVisto = sinCartel; for (const el of cartel) el.style.opacity = String(1 - sinCartel); }
       seVan.forEach((el, i) => {
         let apaga = 0;
         if (puesta && state.p > 0) apaga = 1;
@@ -300,15 +426,29 @@ export function startDeshielo() {
       // La luz de la fiesta recorre las grietas con el crujido y se apaga en cuanto se abren.
       const l = c * (1 - clamp01(open / O_LUZ));
       if (l !== luzVista) { luzVista = l; luz.style.opacity = String(l); }
-      // Tres entradas reversibles gobernadas por la misma apertura que las esquirlas.
+      // Los tres golpes de la frase: el umbral lo pone la apertura; la entrada, el tiempo.
       for (const p of partes) {
-        const avance = suave(clamp01((open - p.desde) / (p.hasta - p.desde)));
-        if (avance === p.visto) continue;
-        if (p === partes[0]) texto.style.visibility = avance ? 'visible' : 'hidden';
-        p.visto = avance;
-        p.el.style.opacity = String(avance);
-        p.y((1 - avance) * 24);
+        const meta = open >= p.desde ? 1 : open < p.desde - FRASE_VUELTA ? 0 : p.meta < 0 ? 0 : p.meta;
+        if (meta !== p.meta) {
+          p.meta = meta;
+          if (primera) { gsap.killTweensOf(p); p.a = meta; }
+          else gsap.to(p, { a: meta, duration: meta ? ENTRA : SALE, ease: meta ? ease.out : ease.soft, overwrite: 'auto' });
+        }
+        if (p.a === p.visto) continue;
+        p.visto = p.a;
+        p.el.style.opacity = String(p.a);
+        p.y((1 - p.a) * 24);
+        if (p === partes[0]) texto.style.visibility = p.a ? 'visible' : 'hidden';
       }
+      // La cifra cruje (el golpe y la suelta lenta son de site.css, .rota) y su trozo sigue
+      // soltándose con el scroll hasta que el escenario se suelta.
+      if (cifra) {
+        const raja = rajada ? state.p >= T.raja - 0.03 : state.p >= T.raja;
+        if (raja !== rajada) { rajada = raja; cifra.classList.toggle('is-rota', raja); }
+        const sl = Math.round(clamp01((state.p - T.raja) / (1 - T.raja)) * 40) / 40;
+        if (sl !== sueltaVista) { sueltaVista = sl; cifra.style.setProperty('--suelta', String(sl)); }
+      }
+      primera = false;
     };
 
     const checkCrack = () => {
@@ -373,7 +513,11 @@ export function startDeshielo() {
       enPortada = null;
       isla.style.removeProperty('visibility');
       texto.style.removeProperty('visibility');
+      gsap.killTweensOf(partes);
       partes.forEach(({ el }) => gsap.set(el, { clearProps: 'transform,opacity' }));
+      cartel.forEach((el) => el.style.removeProperty('opacity'));
+      cifra?.classList.remove('is-rota');
+      cifra?.style.removeProperty('--suelta');
       if (chica) { chica.style.removeProperty('visibility'); gsap.set(chica, { clearProps: 'transform' }); }
       seVan.forEach((el) => el.style.removeProperty('opacity'));
       deshielo.open = 0;

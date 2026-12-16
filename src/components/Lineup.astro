@@ -32,7 +32,7 @@ const espejo = ['a', 'b', 'c'];
           {dj.photo && (
             <div class:list={['filo dj__mini', `duotono--e${(i % 4) + 1}`]}>
               <figure class="duotono">
-                <Image src={dj.photo} alt={dj.alt} widths={[320, 480, 640, 800]} sizes="(max-width: 899px) 78vw, 1px" width={640} height={800} loading="lazy" />
+                <Image src={dj.photo} alt={dj.alt} widths={[320, 480, 640, 800]} sizes="(max-width: 899px) 78vw, 1px" width={640} height={800} quality={62} loading="lazy" />
               </figure>
             </div>
           )}
@@ -52,7 +52,7 @@ const espejo = ['a', 'b', 'c'];
         <div class:list={['lineup__cara', { 'is-activa': i === 0 }]} data-cara aria-hidden={i !== 0}>
           <div class:list={['filo', `duotono--e${(i % 4) + 1}`]}>
             <figure class="duotono">
-              <Image src={dj.photo} alt={dj.alt} widths={[640, 960, 1280]} sizes="(min-width: 900px) 46vw, 1px" loading="lazy" decoding="sync" />
+              <Image src={dj.photo} alt={dj.alt} widths={[640, 960, 1280]} sizes="(min-width: 900px) 46vw, 1px" quality={62} loading="lazy" decoding="sync" />
             </figure>
           </div>
         </div>

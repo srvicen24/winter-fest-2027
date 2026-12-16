@@ -11,7 +11,10 @@ let navigating = false;
 let volviendo = false; // atrás o adelante: el scroll vuelve a donde estaba
 let destino = 0; // donde el router dejó el scroll al cambiar el DOM
 let vigia = 0; // si la página nueva no llega, la de ahora no se queda parada
-const ESPERA_MAX = 6500; // ms
+// A los 2 s sin página nueva se deja de esperar: el telón se ha quitado (src/motion/paso.ts lo
+// recoge a los 1,9 s) y el scroll vuelve. Si la página llega después, entra sin transición, como
+// una navegación normal.
+const ESPERA_MAX = 2000; // ms
 
 // Astro coloca el scroll dentro del cambio de DOM, antes de que el driver del deshielo mida (el
 // aire bajo la fecha mueve el line-up y todo lo que viene detrás). Con las medidas ya puestas se

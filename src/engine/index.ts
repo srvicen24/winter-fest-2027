@@ -104,6 +104,9 @@ export async function enter({ coloca }: { coloca?: () => void } = {}) {
   coloca?.();
   syncScroll();
   ScrollTrigger.update();
-  await playEnter();
+  // El scroll vuelve en cuanto la página nueva está en su sitio: la transición de entrada corre
+  // por encima, pero no retiene la página (antes Lenis seguía parado hasta que la entrada acababa,
+  // de 1,5 a 2,2 s después del clic).
   startScroll();
+  await playEnter();
 }

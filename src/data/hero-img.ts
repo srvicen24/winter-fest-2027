@@ -44,7 +44,8 @@ export const esquirlaSources = () => (esquirlaCache ??= esquirlaBuild());
 //   alto   1170 × 1200, referencia 390 (teléfono)
 // Se pinta a 1680/1440 del ancho de la referencia, y la referencia nunca pasa del ancho de la
 // pantalla: de ahí el 117vw.
-export const REPARTO_SIZES = { ancho: '117vw', alto: '100vw' };
+// En la tableta de pie el montaje vertical ocupa el 80 % del ancho (site.css, "1 Portada").
+export const REPARTO_SIZES = { ancho: '117vw', alto: '(min-width: 768px) 80vw, 100vw' };
 // Cuándo va cada composición (las mismas consultas que en site.css, "1 Portada"): la vertical en
 // el teléfono y en cualquier pantalla más alta que ancha; la apaisada en el resto.
 export const REPARTO_MEDIA = { alto: '(max-width: 767px), (max-aspect-ratio: 999/1000)', ancho: '(min-width: 768px) and (min-aspect-ratio: 1/1)' };

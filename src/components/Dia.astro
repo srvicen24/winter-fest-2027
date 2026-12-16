@@ -6,7 +6,7 @@ const { day } = site;
 ---
 <section class="seccion dia" id="dia" aria-labelledby="dia-titulo">
   <div class="rejilla">
-    <h2 class="display dia__titulo" id="dia-titulo" data-split="lines">{day.heading}</h2>
+    <h2 class="display display--tildes dia__titulo" id="dia-titulo" data-split="lines">{day.heading}</h2>
     <ol class="dia__filas">
       {day.rows.map((row) => (
         <li class:list={['dia__fila', { 'is-noche': 'current' in row }]}>

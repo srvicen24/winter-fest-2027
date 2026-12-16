@@ -17,7 +17,17 @@ function cuentaAtras() {
     siguiente?.kill();
     if (document.hidden) return;
     const text = countdown();
-    els.forEach((el) => { if (el.textContent !== text) el.textContent = text; });
+    // «a las» va en su propio span: en un teléfono muy estrecho se esconde (site.css) y la barra
+    // dice «Mañana 19:30» en una línea. Sin cuenta, el elemento queda vacío (:empty).
+    const corte = text.indexOf(' a las ');
+    els.forEach((el) => {
+      if (el.textContent === text) return;
+      if (corte < 0) return void (el.textContent = text);
+      const larga = document.createElement('span');
+      larga.className = 'cuenta__larga';
+      larga.textContent = ' a las';
+      el.replaceChildren(text.slice(0, corte), larga, text.slice(corte + 6));
+    });
     if (text) siguiente = gsap.delayedCall((60_000 - Date.now() % 60_000) / 1000, paint);
   };
   paint();
@@ -84,7 +94,9 @@ function cabecera() {
   if (!fija || !enPagina.length) return () => { off(); root.remove('cabecera-fondo'); };
   let sts: ScrollTrigger[] = [];
   const sync = () => {
-    const libre = !sts.some((st) => st.isActive);
+    // Con las placas del cambio de página cerradas encima (paso.ts), el botón de la página no se
+    // ve aunque esté en su sitio: la píldora de la cabecera sigue puesta y usable.
+    const libre = root.contains('placas-cerradas') || !sts.some((st) => st.isActive);
     root.toggle('compra-fija', libre);
     fija.inert = !libre;
   };
@@ -101,10 +113,12 @@ function cabecera() {
   // triggers ya se han medido: a mitad de refresh su estado es el de la página en scroll 0.
   const trasRefresh = () => gsap.delayedCall(0.05, sync);
   ScrollTrigger.addEventListener('refresh', trasRefresh);
+  window.addEventListener('placas', sync);
   sync();
   return () => {
     off();
     ScrollTrigger.removeEventListener('refresh', trasRefresh);
+    window.removeEventListener('placas', sync);
     gsap.killTweensOf(sync);
     sts.forEach((st) => st.kill());
     fija.inert = false;

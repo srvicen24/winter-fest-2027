@@ -79,7 +79,8 @@ const mascara = `-webkit-mask: url(${silueta.src}) center / 100% 100% no-repeat;
     </div>
     <div class="deshielo__texto" data-grieta>
       <h2 class="display deshielo__frase" id="deshielo-frase">
-        <span class="deshielo__total">{total} DJs</span>
+        {/* La cifra se raja a mitad del pin (deshielo.ts): la copia del trozo es un pseudo-elemento, sin texto para lectores. */}
+        <span class="deshielo__total"><span class="rota rota--total" data-t={`${total} DJs`}><span class="rota__a">{total} DJs</span></span></span>
         <span class="deshielo__lema">{thaw.statement}</span>
       </h2>
       <time class="fecha deshielo__fecha" datetime={site.event.start}>{thaw.date} · <span class="nums">{thaw.time}</span></time>

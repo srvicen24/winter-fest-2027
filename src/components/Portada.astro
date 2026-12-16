@@ -23,7 +23,7 @@ const sitios: Record<string, number[]> = {
   'rosee-m': [1195, 390, 302, 362],
 };
 // El rótulo es un dibujo (el del cartel: inclinado, con la muesca de la R). Va partido en sus dos
-// palabras para que puedan crujir por separado; el nombre accesible lo lleva el <h1>.
+// palabras para que puedan crujir por separado; el nombre accesible lo lleva el <h1> (una sola vez).
 const trazo = rotulo.match(/ d="([^"]+)"/)![1];
 const corte = trazo.indexOf('M447');
 const forma = rotulo.match(/transform="([^"]+)"/)![1];
@@ -53,7 +53,11 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
   </div>
 
   <div class="hero__bloque">
-    <h1 class="hero__titulo">
+    {/* El <h1> solo lleva el nombre («Navares Winter Fest», una vez) y el rótulo dibujado, que es
+        adorno. «NAVARES» en letra espaciada repite una palabra del nombre: va fuera del título y
+        sin leerse, para que el título no diga «Navares» dos veces. */}
+    <div class="hero__titulo">
+      <h1 class="hero__h1">
       <span class="sr-only">{site.name}</span>
       <svg class="hero__rotulo" viewBox="0 0 894 135" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <linearGradient id="nwf" x2="0" y2="100%"><stop stop-color="#fff" /><stop offset=".48" stop-color="#f2fcff" /><stop offset="1" stop-color="#9edfff" /></linearGradient>
@@ -61,8 +65,9 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
         <g class="hero__palabra hero__palabra--b"><path fill="url(#nwf)" fill-rule="evenodd" transform={forma} d={trazo.slice(corte)} /></g>
         <path class="hero__raja" d="M556 -6 L548 46 L556 52 L535 141" />
       </svg>
-      <span class="hero__navares" aria-hidden="true">{hero.place}</span>
-    </h1>
+      </h1>
+      <p class="hero__navares" aria-hidden="true">{hero.place}</p>
+    </div>
     <div class="hero__ficha">
       <time class="fecha nums hero__cuando" datetime={event.start}>{dia} <span class="hero__barra" aria-hidden="true">/</span> {hora}</time>
       <p class="hero__donde">

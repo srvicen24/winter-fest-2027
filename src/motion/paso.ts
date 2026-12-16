@@ -5,25 +5,32 @@
 // otra: la esquirla del 404 se completa hasta ser la isla de la portada; al volver, la isla se
 // queda en esquirla.
 //
-//   SALIDA (mientras se pide la página; 0,30 s)
+//   SALIDA (mientras se pide la página; 0,18 s)
 //     0,00  las placas llevan una copia de la página, cada una su mitad: no cambia nada a la vista
 //     0,00–0,14  crujido: las placas se separan 5 px y se enciende la luz de la grieta
-//     0,14–0,30  quietas, con la grieta encendida
-//   (cambio de DOM, por debajo de las placas)
-//   ENTRADA (1,22 s; 1,57 hacia la portada)
-//     0,00–0,22  el texto de la página que se va (titular, párrafo, botones) se deshace en sus
-//                placas: cuando el hueco se abre, el titular viejo ya no está y no se pisa con
-//                el nuevo, que ocupa el mismo sitio de la pantalla
-//     0,00–0,85  las placas se sueltan, una hacia arriba y otra hacia abajo, power3.inOut;
-//                la de abajo sale 60 ms después
-//     0,05–0,40  la luz se apaga: la grieta ya no es una línea
-//     0,12–1,22  el trozo de isla viaja de su sitio en una página a su sitio en la otra
-//                (power2.inOut) y su recorte cambia de esquirla a isla entera, o al revés:
-//                sale después que las placas y llega cuando ya se han ido
-//     1,22–1,57  en la portada, el trozo se funde sobre la isla del cartel, que está debajo
+//     0,14–0,18  quietas, con la grieta encendida
+//   (cambio de DOM, por debajo de las placas; el scroll vuelve aquí, sin esperar a la entrada)
+//   ENTRADA (0,78 s)
+//     0,00–0,16  lo que llevan las placas (fotos, titular, párrafo, botones) se apaga: quedan de
+//                noche lisa, con la grieta encendida
+//     0,00–0,40  el trozo de isla cruza, sobre las placas cerradas, de su sitio en una página a
+//                su sitio en la otra (power2.inOut). Encoge mientras cruza (hasta un 30 % a mitad
+//                de camino) y su recorte cambia de esquirla a isla entera, o al revés. No pasa por
+//                encima de caras, nombres ni titulares: la página vieja ya está apagada y la nueva
+//                no se ve todavía
+//     0,38–0,78  con la isla ya en su sitio, las placas se sueltan, una hacia arriba y otra hacia
+//                abajo (power3.inOut; la de abajo, 50 ms después), y descubren la página nueva:
+//                los nombres del cartel, o el titular del 404, aparecen con la isla ya puesta
+//     0,40–0,70  la luz se apaga: la grieta ya no es una línea
+//     0,40–0,60  en la portada, el trozo se funde sobre la isla del cartel, que está debajo
+// (Ronda 9. Antes la entrada duraba de 1,2 a 1,6 s, las placas se abrían primero y la isla cruzaba
+// a su tamaño por encima de la página nueva: tapaba caras, nombres y titulares a mitad de camino.)
 //
 // No se mueven: la cabecera (pasa por encima, es la misma en las dos páginas), la nieve (sigue
 // cayendo por delante de todo) y la página nueva, que no repite su entrada.
+// Si quien mira mueve la página a mitad de la entrada (el scroll ya es suyo), el trozo que cruza
+// se apaga, la isla de la página aparece en su sitio y las placas terminan de irse al triple de
+// velocidad: nada se queda esperando a un destino que ya se ha movido.
 // Si la página que se va es la portada con scroll (atrás desde mitad de página), las placas no
 // llevan copia: son noche lisa que se cierra sobre la grieta, y al abrirse está la otra página.
 // Con movimiento reducido no hay nada de esto (src/engine/transition.ts): el cambio es inmediato.
@@ -31,13 +38,15 @@ import { gsap } from 'gsap';
 import { CRACK, ease, onPage, setTransition } from '../engine';
 import { islaEnPortada } from './deshielo';
 
-const SALIDA = 0.3;
-const PLACAS = 0.85; // lo que tardan las placas en salir
-const VIAJE = 1.1; // lo que tarda el trozo de isla en cruzar
-const ESPERA = 0.12; // el trozo sale después que las placas
-const TEXTO = 0.22; // lo que tarda en deshacerse el texto de la página que se va
-// El texto de la página que se va, dentro de sus copias.
-const TEXTOS = '.hero__bloque, .cartel__reparto, .cartel__edicion, .derretida__titulo, .derretida__texto, .derretida__acciones';
+const SALIDA = 0.18;
+const VIAJE = 0.4; // lo que tarda el trozo de isla en cruzar
+const ABRE = 0.38; // cuándo empiezan a soltarse las placas: con la isla ya llegando
+const PLACAS = 0.4; // lo que tardan las placas en salir
+const TEXTO = 0.16; // lo que tarda en apagarse lo que llevan las placas
+const ENCOGE = 0.3; // cuánto encoge la isla a mitad del cruce
+const VIGIA = 1.9; // s: si la página nueva no ha llegado, el telón se quita (el adaptador, a los 2 s, devuelve el scroll)
+// Lo que llevan las placas de la página que se va: las fotos y el texto.
+const TEXTOS = '.cartel__foto, .hero__bloque, .cartel__reparto, .cartel__edicion, .derretida__titulo, .derretida__texto, .derretida__acciones';
 const GOLPE = 5; // px que se separa cada placa en el crujido
 const ARRIBA = 8; // px de scroll hasta los que la portada cuenta como "arriba del todo"
 
@@ -55,8 +64,16 @@ let origen: Origen | null = null;
 let trozoOculto: HTMLElement | null = null;
 let vigia: gsap.core.Tween | null = null;
 let soltar: (() => void) | null = null;
+let mira: (() => void) | null = null; // vigila el scroll durante la entrada
 
 const html = () => document.documentElement;
+/** Con las placas cerradas sobre la página nueva, la compra de la página está tapada: la cabecera
+ *  mantiene la suya (src/motion/ui.ts escucha `placas`; estilos en site.css). */
+function tapada(si: boolean) {
+  if (html().classList.contains('placas-cerradas') === si) return;
+  html().classList.toggle('placas-cerradas', si);
+  window.dispatchEvent(new Event('placas'));
+}
 const partes = (c: HTMLElement) => ({
   a: c.querySelector<HTMLElement>('[data-placa="a"]')!,
   b: c.querySelector<HTMLElement>('[data-placa="b"]')!,
@@ -127,6 +144,7 @@ function recoge(c: HTMLElement) {
   tl = null;
   vigia?.kill();
   vigia = null;
+  if (mira) { gsap.ticker.remove(mira); mira = null; }
   gsap.killTweensOf([p.a, p.b, p.luz, p.isla]);
   c.querySelectorAll('.paso__copia').forEach((el) => el.remove());
   gsap.set([p.a, p.b], { x: 0, y: 0, rotation: 0, visibility: 'hidden' });
@@ -134,7 +152,8 @@ function recoge(c: HTMLElement) {
   gsap.set(p.isla, { display: 'none', opacity: 1 });
   c.style.visibility = 'hidden';
   c.classList.remove('paso--trozo', 'paso--isla');
-  html().classList.remove('pasando', 'isla-en-camino');
+  html().classList.remove('pasando', 'isla-en-camino', 'entrando');
+  tapada(false);
   if (trozoOculto) { trozoOculto.style.removeProperty('visibility'); trozoOculto = null; }
   origen = null;
   soltar?.();
@@ -163,6 +182,13 @@ export function startPaso() {
     if (document.readyState === 'complete') alCargar();
     else window.addEventListener('load', alCargar, { once: true });
     return () => { window.clearTimeout(id); window.removeEventListener('load', alCargar); };
+  });
+
+  // La página nueva nace ya con las dos marcas de la entrada (`placas-cerradas`, `entrando`): la
+  // compra de la cabecera, o la barra del teléfono, está a la vista desde su primer pintado, sin
+  // esperar a que el motor arranque la entrada (unos 100 ms). Las quita `recoge`.
+  document.addEventListener('astro:before-swap', (e) => {
+    if (html().classList.contains('pasando')) e.newDocument.documentElement.classList.add('placas-cerradas', 'entrando');
   });
 
   setTransition({
@@ -206,12 +232,12 @@ export function startPaso() {
           .to(p.b, { x: -f.nx * GOLPE, y: -f.ny * GOLPE, duration: CRACK, ease: ease.crack }, 0)
           .to({}, { duration: SALIDA - CRACK });
       } else {
-        tl.to([p.a, p.b], { x: 0, y: 0, rotation: 0, duration: 0.45, ease: 'power2.in' }, 0)
-          .to(p.luz, { opacity: 1, duration: CRACK, ease: ease.crack }, 0.45)
+        tl.to([p.a, p.b], { x: 0, y: 0, rotation: 0, duration: 0.32, ease: 'power2.in' }, 0)
+          .to(p.luz, { opacity: 1, duration: CRACK, ease: ease.crack }, 0.32)
           .to({}, { duration: 0.06 });
       }
       // Si la página nueva no llega (la navegación se cancela), el telón no se queda puesto.
-      vigia = gsap.delayedCall(6, () => recoge(c));
+      vigia = gsap.delayedCall(VIGIA, () => recoge(c));
     }),
 
     enter: (c) => new Promise<void>((resolve) => {
@@ -235,35 +261,58 @@ export function startPaso() {
       // En la portada espera la isla de verdad: no se pinta hasta que el trozo llega a su sitio.
       if (cruza?.tipo === 'inicio') html().classList.add('isla-en-camino');
 
+      // Sin trozo que cruce no hay nada que esperar: las placas se sueltan ya.
+      const abre = cruza ? ABRE : 0;
+      html().classList.add('entrando');
+      tapada(true);
       tl = gsap.timeline({ onComplete: () => recoge(c) });
-      tl.to(p.luz, { opacity: 0, duration: 0.35, ease: ease.soft }, 0.05)
-        .to(p.a, { ...f.a, duration: PLACAS, ease: 'power3.inOut' }, 0)
-        .to(p.b, { ...f.b, duration: PLACAS - 0.06, ease: 'power3.inOut' }, 0.06);
+      // La compra de la cabecera se va cuando la placa de abajo ya ha descubierto la del cartel.
+      tl.call(() => tapada(false), [], abre + PLACAS * 0.7);
+      tl.to(p.luz, { opacity: 0, duration: 0.3, ease: ease.soft }, abre + 0.02)
+        .to(p.a, { ...f.a, duration: PLACAS, ease: 'power3.inOut' }, abre)
+        .to(p.b, { ...f.b, duration: PLACAS - 0.05, ease: 'power3.inOut' }, abre + 0.05);
       const textos = c.querySelectorAll(`.paso__copia :is(${TEXTOS})`);
       if (textos.length) tl.to(textos, { opacity: 0, duration: TEXTO, ease: 'power1.out' }, 0);
+      let viajeTween: gsap.core.Tween | null = null;
       if (de && cruza) {
         const viaje = { u: 0 };
-        tl.to(viaje, {
-          u: 1,
-          duration: VIAJE,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            // El destino se lee en cada fotograma: la esquirla del 404 flota.
-            const fin = cruza.el ? marcoDe(cruza.el) : cruza.marco;
-            const u = viaje.u, m = de.marco;
-            pinta(p.isla, {
-              cx: m.cx + (fin.cx - m.cx) * u,
-              cy: m.cy + (fin.cy - m.cy) * u,
-              w: m.w + (fin.w - m.w) * u,
-              giro: m.giro + (fin.giro - m.giro) * u,
-              entera: m.entera + (fin.entera - m.entera) * u,
-            }, base, trozo);
-          },
-        }, ESPERA);
+        const coloca = () => {
+          // El destino se lee en cada fotograma: la esquirla del 404 flota.
+          const fin = cruza.el ? marcoDe(cruza.el) : cruza.marco;
+          const u = viaje.u, m = de.marco;
+          pinta(p.isla, {
+            cx: m.cx + (fin.cx - m.cx) * u,
+            cy: m.cy + (fin.cy - m.cy) * u,
+            // La posición y el tamaño no van a la par: a mitad de camino la isla es más pequeña.
+            w: (m.w + (fin.w - m.w) * u) * (1 - ENCOGE * Math.sin(Math.PI * u)),
+            giro: m.giro + (fin.giro - m.giro) * u,
+            entera: m.entera + (fin.entera - m.entera) * u,
+          }, base, trozo);
+        };
+        viajeTween = gsap.to(viaje, { u: 1, duration: VIAJE, ease: 'power2.inOut', onUpdate: coloca });
+        tl.add(viajeTween, 0);
         // En la portada el trozo aterriza sobre la isla de verdad, que aparece debajo en ese
-        // fotograma (mismo dibujo, mismo sitio), y se funde encima.
-        if (cruza.tipo === 'inicio') tl.call(() => html().classList.remove('isla-en-camino'), [], ESPERA + VIAJE).to(p.isla, { opacity: 0, duration: 0.25, ease: ease.soft }, ESPERA + VIAJE);
+        // fotograma (mismo dibujo, mismo sitio), y se funde encima. En el 404 se queda puesto, y
+        // sigue a la esquirla de la página (que flota) hasta que el telón se recoge.
+        if (cruza.tipo === 'inicio') tl.call(() => html().classList.remove('isla-en-camino'), [], VIAJE).to(p.isla, { opacity: 0, duration: 0.2, ease: ease.soft }, VIAJE);
+        else tl.to({}, { duration: abre + PLACAS - VIAJE, onUpdate: coloca }, VIAJE);
       }
+      // El scroll ya es de quien mira (el motor lo devuelve al llegar el DOM, sin esperar a esta
+      // entrada). Si mueve la página, el destino de la isla ya no está donde se midió: el trozo
+      // se apaga, la isla de la página aparece y las placas acaban al triple de velocidad.
+      const y0 = window.scrollY;
+      const esta = tl;
+      mira = () => {
+        if (Math.abs(window.scrollY - y0) < 3) return;
+        if (mira) { gsap.ticker.remove(mira); mira = null; }
+        if (tl !== esta) return;
+        viajeTween?.kill();
+        html().classList.remove('isla-en-camino');
+        if (trozoOculto) { trozoOculto.style.removeProperty('visibility'); trozoOculto = null; }
+        gsap.to(p.isla, { opacity: 0, duration: 0.12, ease: ease.soft, overwrite: true });
+        esta.timeScale(3);
+      };
+      gsap.ticker.add(mira);
     }),
   });
 }
