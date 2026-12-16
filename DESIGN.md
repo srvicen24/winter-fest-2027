@@ -544,3 +544,14 @@ portada y en la barra móvil, sin cajas; el único efecto es la isla que se part
   cartel sobre `ground`.
 - El bucle de la portada y su imagen fija, los fondos de hielo y la imagen para redes, como ya
   pedía el brief.
+
+## Ronda 9 · La recompensa del deshielo (gpt-6.3-astra, 2026-12-16)
+
+1. Narrativa: la portada presenta el reparto, la rotura revela «11 DJs / para romper el hielo / sáb 9 ene · 19:30» y el line-up desarrolla el cartel. La cifra se calcula a partir del reparto real.
+2. Coreografía, gobernada por `deshielo.open` y reversible: la cifra entre el 42 % y el 69 % de apertura, el lema entre el 56 % y el 82 %, la fecha entre el 68 % y el 94 %. Sin otro ScrollTrigger.
+3. Compra: la regla «nunca falta una compra entera» se comprueba también durante las transiciones. La compra fija se repone al instante; en escritorio sale en 0,25 s.
+4. Movimiento ambiental: la nieve y la flotación comparten un control de pausa (WCAG 2.2.2) en la cabecera, con `aria-pressed`. El estado se conserva entre páginas y el control desaparece con movimiento reducido. La portada no tiene vídeo.
+5. Cuenta atrás: cuenta días de calendario en Madrid y muestra «Hoy a las 19:30» o «Mañana a las 19:30». Tras el inicio queda vacía. Hay texto estático de respaldo y la refresca `gsap.delayedCall`.
+6. Resiliencia: la entrada CSS de la portada se completa sola y el motor activa lo que depende de JS. El escenario reserva su sitio desde el primer pintado (CLS 0,001).
+7. Imagen para redes: `public/og-winter-2027.jpg` (1200×630), con el reparto real, la isla y el rótulo. Se regenera con `node scripts/compone-redes.mjs`.
+8. Presupuesto: solo se animan transform, opacity y clip-path. En móvil, la nieve baja a unos 30 fps pasado el escenario.

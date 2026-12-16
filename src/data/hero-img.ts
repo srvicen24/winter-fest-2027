@@ -1,9 +1,8 @@
-// Las imágenes que pueden ser el LCP (la isla de la portada y del 404, o la imagen fija generada
-// de la portada) se calculan en un solo sitio: el <img> y su <link rel="preload"> tienen que
+// La isla, la esquirla y el reparto se calculan en un solo sitio: el <img> y su <link rel="preload"> tienen que
 // apuntar exactamente a los mismos archivos, o el navegador descarga dos.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { esquirla404, isla, poster, reparto } from './media';
+import { esquirla404, isla, reparto } from './media';
 
 /** Portada, deshielo y 404 comparten srcset y sizes: el navegador baja un solo archivo. */
 export const ISLA_SIZES = '(max-width: 767px) 100vw, 80vw';
@@ -38,20 +37,6 @@ async function esquirlaBuild() {
   return { avif: avif.srcset, webp: webp.srcset, src: webp.imgs[Math.min(1, webp.imgs.length - 1)].src, width: esquirla404.img.width, height: esquirla404.img.height, caja: esquirla404.caja };
 }
 export const esquirlaSources = () => (esquirlaCache ??= esquirlaBuild());
-
-let posterCache: ReturnType<typeof posterBuild> | null = null;
-async function posterBuild() {
-  const ancha = poster.wide ?? poster.tall;
-  if (!ancha) return null;
-  const wide = await conjunto(ancha, [768, 1280, 1920], 'webp', 72);
-  // En el móvil la imagen fija vertical sustituye a la horizontal, en anchos de teléfono.
-  const tall = poster.tall && poster.wide ? await conjunto(poster.tall, [540, 780, 1080], 'webp', 72) : null;
-  return {
-    wide: { srcset: wide.srcset, src: wide.imgs[wide.imgs.length - 1].src, width: ancha.width, height: ancha.height },
-    tall: tall ? { srcset: tall.srcset } : null,
-  };
-}
-export const posterSources = () => (posterCache ??= posterBuild());
 
 // EL REPARTO: el plano de fotos de la portada (scripts/compone-cartel.mjs). Es la imagen más
 // grande del primer pantallazo y, por tanto, el LCP: un solo archivo por formato, en AVIF.

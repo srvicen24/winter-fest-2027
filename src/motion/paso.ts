@@ -20,7 +20,7 @@
 //     0,12–1,22  el trozo de isla viaja de su sitio en una página a su sitio en la otra
 //                (power2.inOut) y su recorte cambia de esquirla a isla entera, o al revés:
 //                sale después que las placas y llega cuando ya se han ido
-//     1,22–1,57  en la portada, el trozo se funde sobre la isla del vídeo, que está debajo
+//     1,22–1,57  en la portada, el trozo se funde sobre la isla del cartel, que está debajo
 //
 // No se mueven: la cabecera (pasa por encima, es la misma en las dos páginas), la nieve (sigue
 // cayendo por delante de todo) y la página nueva, que no repite su entrada.
@@ -99,20 +99,6 @@ function copia(): HTMLElement {
     if (el.id === 'gl' || el.id === 'curtain' || el.tagName === 'SCRIPT' || el.matches('.skip-link, .cabecera')) continue;
     caja.append(el.cloneNode(true));
   }
-  // El vídeo de la portada no se copia (volvería a cargarse): va su fotograma de ahora.
-  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('main video'));
-  caja.querySelectorAll<HTMLVideoElement>('video').forEach((v, i) => {
-    const real = videos[i];
-    let lienzo: HTMLCanvasElement | null = null;
-    if (real && real.readyState >= 2 && real.videoWidth) {
-      lienzo = document.createElement('canvas');
-      lienzo.width = real.videoWidth;
-      lienzo.height = real.videoHeight;
-      lienzo.className = v.className;
-      try { lienzo.getContext('2d')!.drawImage(real, 0, 0); } catch { lienzo = null; }
-    }
-    if (lienzo) v.replaceWith(lienzo); else v.remove();
-  });
   caja.querySelectorAll('script').forEach((s) => s.remove());
   const limpia = (el: Element) => {
     const esMain = el.id === 'main';
@@ -224,7 +210,6 @@ export function startPaso() {
           .to(p.luz, { opacity: 1, duration: CRACK, ease: ease.crack }, 0.45)
           .to({}, { duration: 0.06 });
       }
-      // En la portada el recorte nítido aparece encima de la isla del vídeo, en un golpe.
       // Si la página nueva no llega (la navegación se cancela), el telón no se queda puesto.
       vigia = gsap.delayedCall(6, () => recoge(c));
     }),

@@ -18,7 +18,8 @@ const { event, lineup } = site;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'MusicEvent',
-  name: site.name,
+  '@id': `${site.url}/#evento`,
+  name: `${site.name} 2027`,
   description: site.description,
   startDate: event.start,
   eventStatus: 'https://schema.org/EventScheduled',

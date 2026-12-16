@@ -10,11 +10,11 @@ const { day } = site;
     <ol class="dia__filas">
       {day.rows.map((row) => (
         <li class:list={['dia__fila', { 'is-noche': 'current' in row }]}>
-          <p class="display nums dia__hora">
+          <time class="display nums dia__hora" datetime={site.event.start.replace(/T\d{2}:\d{2}/, `T${row.time}`)}>
             {'current' in row
               ? <span class="rota rota--hora" data-t={row.time} data-cruje><span class="rota__a">{row.time}</span></span>
               : row.time}
-          </p>
+          </time>
           <div class="dia__que">
             <h3 class="dia__nombre">{row.name}</h3>
             <p class="dia__detalle">{row.detail}</p>

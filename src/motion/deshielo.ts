@@ -63,11 +63,6 @@ const DIBUJO = [3.8, 4.9, 95.7, 94.5];
 // La luz es un trazo sobre las grietas: se enciende con el crujido y se ha apagado cuando la
 // grieta deja de ser una línea. Nunca coincide con el texto.
 const O_LUZ = 0.14;
-// El texto sube por el hueco mientras se van las esquirlas: empieza con el centro a medio abrir
-// (la luz lleva apagada desde 0,14) y está entero antes de que lleguen a su sitio. Va por detrás
-// del hielo: lo que aún no se ha apartado lo tapa, no lo corta.
-const O_TEXTO = 0.45;
-const O_TEXTO_FIN = 0.85;
 
 type Shard = {
   dx: number; dy: number; z: number; rot: number; ph: number;
@@ -94,10 +89,13 @@ export function startDeshielo() {
     const flotas = gsap.utils.toArray<HTMLElement>('[data-flota]');
     if (!flotas.length) return;
     const setters = flotas.map((el) => ({ x: gsap.quickSetter(el, 'x', 'px'), y: gsap.quickSetter(el, 'y', 'px') }));
-    const tick = () => setters.forEach((set, i) => {
-      set.x(-idle.x * 18);
-      set.y(Math.sin(idle.t * 0.7 + i) * 7 - idle.y * 12);
-    });
+    const tick = () => {
+      if (idle.paused) return;
+      setters.forEach((set, i) => {
+        set.x(-idle.x * 18);
+        set.y(Math.sin(idle.t * 0.7 + i) * 7 - idle.y * 12);
+      });
+    };
     const st = ScrollTrigger.create({
       trigger: flotas[0].closest('section') ?? flotas[0],
       start: 'top bottom',
@@ -116,32 +114,39 @@ export function startDeshielo() {
     const entera = root.querySelector<HTMLElement>('[data-isla-entera]')!;
     const luz = root.querySelector<HTMLElement>('[data-luz]')!;
     const texto = root.querySelector<HTMLElement>('[data-grieta]')!;
-    const fecha = texto.lastElementChild as HTMLElement;
+    const fecha = texto.querySelector<HTMLElement>('.deshielo__fecha')!;
+    // Intervalos de apertura, no segundos. Primero la cifra, luego el lema y la fecha.
+    const partes = [
+      { el: texto.querySelector<HTMLElement>('.deshielo__total')!, desde: 0.42, hasta: 0.69 },
+      { el: texto.querySelector<HTMLElement>('.deshielo__lema')!, desde: 0.56, hasta: 0.82 },
+      { el: fecha, desde: 0.68, hasta: 0.94 },
+    ].map((p) => ({ ...p, y: gsap.quickSetter(p.el, 'y', 'px'), visto: -1 }));
     const sigue = root.nextElementSibling as HTMLElement | null; // el line-up
     const hero = document.querySelector<HTMLElement>('[data-hero]');
     const chica = hero?.querySelector<HTMLElement>('[data-hero-isla]') ?? null; // la isla de la portada
     const seVan = hero ? gsap.utils.toArray<HTMLElement>('.hero__titulo, .hero__ficha, .hero__elenco', hero) : [];
     const els = gsap.utils.toArray<HTMLElement>('[data-esquirla]', root);
 
+    const escala = (el: HTMLElement) => {
+      const x = gsap.quickSetter(el, 'scaleX');
+      const y = gsap.quickSetter(el, 'scaleY');
+      return (v: number) => { x(v); y(v); };
+    };
     const shards: Shard[] = els.map((el, i) => ({
       dx: +el.dataset.dx!, dy: +el.dataset.dy!, z: +el.dataset.z!, rot: +el.dataset.rot!, ph: i * 1.7,
       caja: el.dataset.caja!.split(',').map(Number), vx: 0, vy: 0, k: 1, cae: false, vista: null, el,
       x: gsap.quickSetter(el, 'x', 'px') as (v: number) => void,
       y: gsap.quickSetter(el, 'y', 'px') as (v: number) => void,
       r: gsap.quickSetter(el, 'rotation', 'deg') as (v: number) => void,
-      s: gsap.quickSetter(el, 'scale') as (v: number) => void,
+      s: escala(el),
     }));
     const islaY = gsap.quickSetter(isla, 'y', 'px') as (v: number) => void;
     const islaX = gsap.quickSetter(isla, 'x', 'px') as (v: number) => void;
     // quickSetter no entiende 'scale' (es un atajo de los tweens): van los dos ejes.
-    const islaSX = gsap.quickSetter(isla, 'scaleX') as (v: number) => void;
-    const islaSY = gsap.quickSetter(isla, 'scaleY') as (v: number) => void;
-    const textoY = gsap.quickSetter(texto, 'y', 'px') as (v: number) => void;
-
+    const islaS = escala(isla);
     const chicaX = chica ? gsap.quickSetter(chica, 'x', 'px') as (v: number) => void : null;
     const chicaY = chica ? gsap.quickSetter(chica, 'y', 'px') as (v: number) => void : null;
-    const chicaSX = chica ? gsap.quickSetter(chica, 'scaleX') as (v: number) => void : null;
-    const chicaSY = chica ? gsap.quickSetter(chica, 'scaleY') as (v: number) => void : null;
+    const chicaS = chica ? escala(chica) : null;
     const state = { p: 0, crack: 0, llegada: 0 };
     let cracked = false;
     // El relevo espera a que la isla del escenario esté descargada: hasta entonces la portada se
@@ -152,7 +157,7 @@ export function startDeshielo() {
     const saleVisto = seVan.map(() => -1);
     // Dónde empieza cada uno en la página y dónde está el centro de la isla en el escenario.
     let saleTop: number[] = [], islaCY = 0, islaAlto = 0, tramo = 80;
-    let luzVista = -1, textoVisto = -1; // lo último pintado: no se reescribe si no cambia
+    let luzVista = -1; // lo último pintado: no se reescribe si no cambia
     let heroAlto = 0; // alto de la portada: lo que dura el relevo, en px de scroll
     // De dónde sale la isla: lo que hay que moverla (x, y) y encogerla (s) desde su sitio en el
     // centro del escenario para que caiga encima de la isla de la portada.
@@ -275,13 +280,12 @@ export function startDeshielo() {
       if (!puesta) {
         chicaX?.(fx - desde.x * v);
         chicaY?.(fy - desde.y * v + state.llegada * heroAlto);
-        chicaSX?.(talla / desde.s);
-        chicaSY?.(talla / desde.s);
+        chicaS?.(talla / desde.s);
+      } else {
+        islaX(desde.x * (1 - v) + fx);
+        islaY(desde.y * (1 - v) + fy);
+        islaS(talla);
       }
-      islaX(desde.x * (1 - v) + fx);
-      islaY(desde.y * (1 - v) + fy);
-      islaSX(talla);
-      islaSY(talla);
       // El borde de abajo de la isla en la pantalla y cuánto ha subido la página.
       const bajo = islaCY + desde.y * (1 - v) + islaAlto * talla / 2;
       const subida = state.llegada * heroAlto;
@@ -296,13 +300,14 @@ export function startDeshielo() {
       // La luz de la fiesta recorre las grietas con el crujido y se apaga en cuanto se abren.
       const l = c * (1 - clamp01(open / O_LUZ));
       if (l !== luzVista) { luzVista = l; luz.style.opacity = String(l); }
-      // El titular y la fecha suben por el hueco mientras las esquirlas se apartan.
-      const tin = clamp01((open - O_TEXTO) / (O_TEXTO_FIN - O_TEXTO));
-      if (tin !== textoVisto) {
-        textoVisto = tin;
-        texto.style.opacity = String(tin);
-        texto.style.visibility = tin > 0 ? 'visible' : 'hidden';
-        textoY((1 - tin) * 28);
+      // Tres entradas reversibles gobernadas por la misma apertura que las esquirlas.
+      for (const p of partes) {
+        const avance = suave(clamp01((open - p.desde) / (p.hasta - p.desde)));
+        if (avance === p.visto) continue;
+        if (p === partes[0]) texto.style.visibility = avance ? 'visible' : 'hidden';
+        p.visto = avance;
+        p.el.style.opacity = String(avance);
+        p.y((1 - avance) * 24);
       }
     };
 
@@ -368,6 +373,7 @@ export function startDeshielo() {
       enPortada = null;
       isla.style.removeProperty('visibility');
       texto.style.removeProperty('visibility');
+      partes.forEach(({ el }) => gsap.set(el, { clearProps: 'transform,opacity' }));
       if (chica) { chica.style.removeProperty('visibility'); gsap.set(chica, { clearProps: 'transform' }); }
       seVan.forEach((el) => el.style.removeProperty('opacity'));
       deshielo.open = 0;

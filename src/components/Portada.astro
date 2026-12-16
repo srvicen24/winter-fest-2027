@@ -4,7 +4,7 @@
 // los cuatro nombres, que son texto colocado sobre la imagen en unidades del cartel (--k). Debajo,
 // el rótulo, la ficha, los créditos («Y con» y los siete) y la compra.
 // La isla va aparte de la imagen: flota en reposo y es la que viaja al deshielo (deshielo.ts).
-import { site, countdown } from '../data/site';
+import { site, cuentaEstatica } from '../data/site';
 import { isla } from '../data/media';
 import { islaChicaSources, repartoSources, ISLA_CHICA_SIZES, REPARTO_MEDIA, REPARTO_SIZES } from '../data/hero-img';
 import rotulo from '../assets/cartel/winter-fest.svg?raw';
@@ -64,7 +64,7 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
       <span class="hero__navares" aria-hidden="true">{hero.place}</span>
     </h1>
     <div class="hero__ficha">
-      <p class="fecha nums hero__cuando">{dia} <span class="hero__barra" aria-hidden="true">/</span> {hora}</p>
+      <time class="fecha nums hero__cuando" datetime={event.start}>{dia} <span class="hero__barra" aria-hidden="true">/</span> {hora}</time>
       <p class="hero__donde">
         <span class="hero__carpa">{event.venue}</span><span class="hero__coma">, </span><span class="hero__lugar">{event.locality}</span>
         <span class="hero__punto" aria-hidden="true">·</span>
@@ -79,7 +79,7 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
         </ul>
       </div>
       <div class="hero__taquilla">
-        <p class="hero__cuenta" data-cuenta>{countdown()}</p>
+        <p class="hero__cuenta" data-cuenta>{cuentaEstatica}</p>
         <div class="hero__compra" data-compra-en-pagina><Pill class="pill--hero" href={site.buy.href} label={site.buy.label} /></div>
       </div>
     </div>

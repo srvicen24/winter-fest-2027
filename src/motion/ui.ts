@@ -1,9 +1,10 @@
 // Comportamiento de la página fuera del escenario del deshielo: cuenta atrás, cabecera, barra
 // del móvil, la foto activa del line-up, el estirado de los nombres, el crujido de grietas y
-// cifras, el bucle de la portada y la respuesta al toque corto.
+// cifras, la pausa ambiental y la respuesta al toque corto.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { countdown } from '../data/site';
+import { idle } from './idle';
+import { countdown, site } from '../data/site';
 import { isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -11,13 +12,20 @@ gsap.registerPlugin(ScrollTrigger);
 function cuentaAtras() {
   const els = document.querySelectorAll<HTMLElement>('[data-cuenta]');
   if (!els.length) return;
+  let siguiente: gsap.core.Tween | undefined;
   const paint = () => {
+    siguiente?.kill();
+    if (document.hidden) return;
     const text = countdown();
     els.forEach((el) => { if (el.textContent !== text) el.textContent = text; });
+    if (text) siguiente = gsap.delayedCall((60_000 - Date.now() % 60_000) / 1000, paint);
   };
   paint();
-  const id = setInterval(paint, 60_000);
-  return () => clearInterval(id);
+  document.addEventListener('visibilitychange', paint);
+  return () => {
+    siguiente?.kill();
+    document.removeEventListener('visibilitychange', paint);
+  };
 }
 
 // La barra del móvil se aparta solo mientras la píldora gigante de Entradas está entera a la
@@ -138,6 +146,7 @@ function lineup() {
       const on = n === i;
       if (on && !cara.classList.contains('is-activa')) cara.style.zIndex = String(++z);
       cara.classList.toggle('is-activa', on);
+      cara.setAttribute('aria-hidden', String(!on));
     });
   };
   // El nombre activo sale de la posición, no de eventos de entrada y salida: es el último cuya
@@ -232,32 +241,19 @@ function lineup() {
   return () => { triggers.forEach((t) => t.kill()); off.forEach((fn) => fn()); caras.forEach((cara) => cara.style.removeProperty('z-index')); };
 }
 
-// Bucle de la portada: solo con movimiento permitido y sin ahorro de datos; se para fuera
-// de pantalla y con su botón. Sin vídeo, la portada es la imagen fija.
-function bucle() {
-  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
-  if (!video || prefersReducedMotion()) return;
-  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  const button = document.querySelector<HTMLButtonElement>('[data-hero-pausa]');
-  let wanted = true;
-  const play = () => { if (wanted) video.play().catch(() => {}); };
-  const onPlaying = () => video.classList.add('is-playing');
-  video.addEventListener('playing', onPlaying);
-  video.preload = 'auto';
-  const st = ScrollTrigger.create({
-    trigger: video.closest('section'),
-    start: 'top bottom',
-    end: 'bottom top',
-    onToggle: (self) => (self.isActive ? play() : video.pause()),
-  });
-  if (st.isActive) play();
-  const toggle = () => {
-    wanted = !wanted;
-    if (wanted) play(); else video.pause();
-    if (button) button.textContent = wanted ? button.dataset.on! : button.dataset.off!;
+// La preferencia vive con el reloj de reposo y persiste al cambiar de página.
+function pausaAmbiente() {
+  const boton = document.querySelector<HTMLButtonElement>('[data-ambiente]');
+  if (!boton || prefersReducedMotion()) return;
+  const pinta = () => {
+    boton.setAttribute('aria-pressed', String(idle.paused));
+    boton.title = idle.paused ? site.ambient.resume : site.ambient.pause;
   };
-  if (button) { button.hidden = false; button.addEventListener('click', toggle); }
-  return () => { st.kill(); video.removeEventListener('playing', onPlaying); button?.removeEventListener('click', toggle); };
+  const alterna = () => { idle.paused = !idle.paused; pinta(); };
+  pinta();
+  boton.hidden = false;
+  boton.addEventListener('click', alterna);
+  return () => boton.removeEventListener('click', alterna);
 }
 
 // El toque corto. Con el dedo, el pulsado (:active) espera 90 ms antes de verse (site.css, --toque)
@@ -291,7 +287,7 @@ function toqueCorto() {
 
 export function startUI() {
   onPage(() => {
-    const cleanups = [cuentaAtras(), cabecera(), barraMovil(), lineup(), crujidos(), bucle(), toqueCorto()];
+    const cleanups = [cuentaAtras(), cabecera(), barraMovil(), lineup(), crujidos(), pausaAmbiente(), toqueCorto()];
     return () => cleanups.forEach((fn) => fn?.());
   });
 }

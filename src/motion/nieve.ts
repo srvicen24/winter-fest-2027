@@ -2,7 +2,7 @@
 // vertex shader), pintada en el reloj de GSAP. No arranca con movimiento reducido, con
 // ahorro de datos ni sin WebGL: la página está completa sin ella.
 import { gsap } from 'gsap';
-import { isMobile, prefersReducedMotion, scrollState } from '../engine';
+import { isMobile, scrollState } from '../engine';
 import { deshielo } from './deshielo';
 import { idle } from './idle';
 
@@ -42,8 +42,7 @@ const ESCALA = 0.75;
 let started = false;
 
 export async function startNieve() {
-  if (started || prefersReducedMotion()) return;
-  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  if (started) return;
   const host = document.getElementById('gl');
   if (!host) return;
   started = true;
@@ -79,22 +78,27 @@ export async function startNieve() {
   // El lienzo mide lo que mide #gl, que en el móvil es el alto mayor de la pantalla (100lvh):
   // cuando la barra del navegador se esconde al hacer scroll no se rehace el lienzo ni cambia
   // la escala de la nevada (antes se rehacía en cada cambio de alto, a mitad de gesto).
+  let movil = isMobile();
   let vw = 0;
   let vh = 0;
   const resize = () => {
     const w = host.clientWidth || innerWidth;
     const h = host.clientHeight || innerHeight;
     if (w === vw && h === vh) return;
-    vw = w; vh = h;
+    vw = w; vh = h; movil = isMobile();
     renderer.setSize(w, h);
   };
   resize();
   addEventListener('resize', resize);
 
+  let ultimo = -Infinity;
   gsap.ticker.add((t) => {
-    if (document.hidden) return;
+    if (document.hidden || idle.paused) return;
     const s = scrollState();
-    uniforms.uTime.value = t;
+    // Tras la rotura en móvil la nevada de fondo basta a 30 fps.
+    if (movil && s.y > 2.6 * vh && t - ultimo < 0.032) return;
+    ultimo = t;
+    uniforms.uTime.value = idle.t;
     uniforms.uScroll.value = s.y / vh;
     uniforms.uWind.value = idle.x;
     // Nevada cerrada en la portada; al soltarse el hielo afloja y deja leer el resto.

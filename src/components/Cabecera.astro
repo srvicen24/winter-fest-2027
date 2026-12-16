@@ -11,6 +11,13 @@ const base = home ? '' : '/';
     <nav class="cabecera__nav" aria-label="Principal">
       {site.nav.map((item) => <a class="enlace" href={`${base}${item.href}`}>{item.label}</a>)}
     </nav>
+    <button class="ambiente" type="button" data-ambiente aria-label={site.ambient.label} aria-pressed="false" title={site.ambient.pause} hidden>
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M2 2h28v21l-7 7H2Z" fill="none" stroke="currentColor" />
+        <path class="ambiente__pausa" fill="currentColor" d="M12 10h3l-2 12h-3zm7 0h3l-2 12h-3z" />
+        <path class="ambiente__play" fill="currentColor" d="M12 9l11 7-11 7z" />
+      </svg>
+    </button>
   </div>
   <div class="cabecera__der">
     <Pill href={site.buy.href} label={site.buy.label} />

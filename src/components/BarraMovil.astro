@@ -1,12 +1,12 @@
 ---
 // Barra fija del móvil: cuenta atrás y compra, siempre a mano. Se aparta cuando la sección
 // de entradas está en pantalla (ahí ya está la píldora gigante).
-import { site, countdown } from '../data/site';
+import { site, cuentaEstatica } from '../data/site';
 import Pill from './Pill.astro';
 ---
 <aside class="barra-movil" aria-label="Entradas" data-barra-movil>
   <div class="barra-movil__caja">
-    <p class="barra-movil__cuenta" data-cuenta>{countdown()}</p>
+    <p class="barra-movil__cuenta" data-cuenta>{cuentaEstatica}</p>
     <Pill href={site.buy.href} label={site.mobileBar.label} />
   </div>
 </aside>

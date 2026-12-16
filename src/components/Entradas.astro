@@ -13,12 +13,11 @@ const fondo = fondos[1];
   {fondo && <Image class="fondo" style={hastaLaGrieta({ arriba: 'c' })} src={fondo} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="lazy" />}
   <div class="rejilla">
     <h2 class="display entradas__titulo" id="entradas-titulo">{tickets.heading}</h2>
+    <p class="entradas__venta">{tickets.availability}</p>
     <div class="entradas__boton">
       <Pill class="pill--giga" href={site.buy.href} label={site.buy.label} data-compra-en-pagina />
     </div>
-    <ul class="entradas__datos">
-      {tickets.facts.map((fact) => <li>{fact}</li>)}
-    </ul>
+    <p class="entradas__datos">Aforo de {site.event.capacity} personas</p>
     <p class="entradas__soporte">{tickets.support}</p>
   </div>
 </section>

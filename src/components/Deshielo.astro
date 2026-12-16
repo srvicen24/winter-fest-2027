@@ -40,7 +40,8 @@ const esquirlas = grietas.map((g, i) => {
     rot: giro[i],
   };
 });
-const { thaw } = site;
+const { thaw, lineup } = site;
+const total = lineup.headliners.length + lineup.more.length;
 // La luz de la fiesta: solo el trazo de las grietas (del centro al borde, con su quiebro), nunca un
 // relleno. La silueta de la isla hace de máscara: la luz no sale del hielo.
 const trazo = grietas.map((g) => `M${C[0]} ${C[1]} L${g.k[0]} ${g.k[1]} L${g.b[0]} ${g.b[1]}`).join(' ');
@@ -77,8 +78,11 @@ const mascara = `-webkit-mask: url(${silueta.src}) center / 100% 100% no-repeat;
       </svg>
     </div>
     <div class="deshielo__texto" data-grieta>
-      <h2 class="display deshielo__frase" id="deshielo-frase">{thaw.statement}</h2>
-      <p class="fecha deshielo__fecha">{thaw.date} · <span class="nums">{thaw.time}</span></p>
+      <h2 class="display deshielo__frase" id="deshielo-frase">
+        <span class="deshielo__total">{total} DJs</span>
+        <span class="deshielo__lema">{thaw.statement}</span>
+      </h2>
+      <time class="fecha deshielo__fecha" datetime={site.event.start}>{thaw.date} · <span class="nums">{thaw.time}</span></time>
     </div>
   </div>
 </section>

@@ -39,24 +39,19 @@ export const site = {
     place: 'Navares',
     edition: 'Primera edición',
     when: 'Sáb 9 ene 2027 · 19:30',
-    where: 'Carpa Festera de Navares, Caravaca de la Cruz',
     after: 'Después de la XXIX Fiesta de la Tapa',
-    secondary: { label: 'Ver el line-up', href: '#lineup' },
     castAlt: 'Javi Boss, Dany BPM, Di Carlo y Rosee M, los cuatro retratos del cartel sobre un cielo de hielo',
     islandAlt: 'La isla helada del cartel: flores de hielo sobre una roca nevada que flota en la noche',
-    pause: { on: 'Pausar el vídeo', off: 'Reproducir el vídeo' },
   },
 
   thaw: {
-    // La frase que aparece en la grieta nombra lo que se ve: la isla se parte y la fiesta empieza.
-    statement: 'Sales de la Tapa y rompes el hielo en la Carpa Festera.',
-    date: 'Sábado 9 de enero',
+    statement: 'Para romper el hielo',
+    date: 'Sáb 9 ene',
     time: '19:30',
   },
 
   lineup: {
     heading: 'Line-up',
-    lead: 'Once DJs desde las 19:30.',
     headliners: [
       { slug: 'javi-boss', name: 'Javi Boss', alt: 'Javi Boss, retrato de estudio con chaqueta plateada' },
       { slug: 'dany-bpm', name: 'Dany BPM', alt: 'Dany BPM, retrato de estudio con los brazos cruzados' },
@@ -79,7 +74,7 @@ export const site = {
       {
         time: '19:30',
         name: 'Navares Winter Fest',
-        detail: 'En la Carpa Festera, con los once DJs.',
+        detail: 'En la Carpa Festera de Navares.',
         current: true,
       },
     ],
@@ -92,9 +87,9 @@ export const site = {
   },
 
   tickets: {
-    heading: 'Entradas promocionales, ya a la venta',
-    facts: ['Compras tu entrada en Fourvenues.', 'En la carpa caben 1000 personas.'],
-    support: 'Si te surge una duda con la compra, te la resuelve el soporte de Fourvenues.',
+    heading: 'Entradas promocionales',
+    availability: 'Ya a la venta en Fourvenues',
+    support: '¿Dudas con tu entrada? Contacta con el soporte de Fourvenues.',
   },
 
   footer: {
@@ -105,6 +100,7 @@ export const site = {
   },
 
   mobileBar: { label: 'Comprar entradas' },
+  ambient: { label: 'Pausa de nieve y flotación', pause: 'Pausar nieve y flotación', resume: 'Reanudar nieve y flotación' },
 
   notFound: {
     title: 'Esta página se ha derretido',
@@ -118,16 +114,24 @@ export const site = {
   skip: 'Saltar al contenido',
 } as const;
 
-/** Texto de la cuenta atrás. Vacío cuando la fiesta ya ha pasado. */
+// Comparar fechas civiles, sin contar horas ni depender del huso del visitante.
+const madrid = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'Europe/Madrid', day: 'numeric', month: 'numeric', year: 'numeric',
+});
+function diaMadrid(fecha: Date) {
+  const partes = madrid.formatToParts(fecha);
+  const valor = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value);
+  return Date.UTC(valor('year'), valor('month') - 1, valor('day')) / 86_400_000;
+}
+
+const inicio = new Date(site.event.start);
+const diaInicio = diaMadrid(inicio);
+export const cuentaEstatica = `9 ene · ${site.thaw.time}`;
+
 export function countdown(now: Date = new Date()): string {
-  const start = new Date(site.event.start).getTime();
-  const diff = start - now.getTime();
-  if (diff <= 0) return diff > -8 * 3600_000 ? 'Es ahora' : '';
-  const days = Math.floor(diff / 86_400_000);
-  if (days > 1) return `Faltan ${days} días`;
-  if (days === 1) return 'Falta 1 día';
-  const hours = Math.floor(diff / 3600_000);
-  if (hours > 1) return `Faltan ${hours} horas`;
-  if (hours === 1) return 'Falta 1 hora';
-  return 'Falta menos de una hora';
+  if (now >= inicio) return '';
+  const dias = diaInicio - diaMadrid(now);
+  if (dias === 0) return `Hoy a las ${site.thaw.time}`;
+  if (dias === 1) return `Mañana a las ${site.thaw.time}`;
+  return `Faltan ${dias} días`;
 }

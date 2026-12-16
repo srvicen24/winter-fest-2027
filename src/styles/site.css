@@ -294,24 +294,24 @@ html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
 /* La píldora de compra del escritorio (en el móvil ese papel es de la barra de abajo). Va sobre
    la banda, sin cerco. Se aparta mientras se ve un botón de compra de la página (el de la portada
    o la píldora gigante de Entradas) y entra en cuanto la banda lo tapa: siempre hay uno a la
-   vista y nunca dos, ni uno encima de otro. Se va deprisa (0,25 s), porque el de la página ya
-   está asomando; entra con calma. */
+   vista. La salida puede durar 0,25 s. La vuelta es inmediata: el de la página ya se corta. */
 .cabecera__der {
   position: absolute;
   z-index: var(--z-header);
   top: clamp(8px, 1.2vw, 16px);
   right: var(--gutter);
   display: none;
-  transition: translate 0.6s var(--ease-out);
+  transition: translate 0s var(--ease-out);
 }
 html.js .cabecera__der { position: fixed; }
+html:not(.js) .cabecera--inicio .cabecera__der { display: none; }
 /* En una pantalla más alta que ancha (tableta de pie) la compra es la barra fija, como en el
    teléfono: ver "1 Portada". */
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) { .cabecera__der { display: block; } }
 /* Empieza apartada antes del primer pintado, sin esperar al script, que la trae con `compra-fija`
    y mientras está fuera la deja inerte (no recibe el foco: lo recibe el botón de la página). */
 html.js .cabecera--inicio .cabecera__der { translate: 0 -220%; transition-duration: 0.25s; }
-html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transition-duration: 0.6s; }
+html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transition-duration: 0s; }
 .marca {
   position: relative;
   display: inline-flex;
@@ -366,10 +366,31 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
 .marca.is-pulsada b,
 .marca.is-pulsada span { transition-delay: 0s; }
 .marca.is-pulsada::after { transition: scale 0s, clip-path 0s; }
+html.intro-css:not(.js) .cabecera__izq::after { content: ''; flex: 0 0 44px; }
+.ambiente:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  cursor: pointer;
+  color: var(--c-frost);
+  transition: transform var(--crack) var(--ease-crack);
+}
+.ambiente:is(:hover, :focus-visible, [aria-pressed="true"]) { color: var(--c-accent); }
+.ambiente:is(:hover, :focus-visible) { transform: scale(1.09); }
+.ambiente:active { transform: scale(0.9); }
+.ambiente[aria-pressed="false"] .ambiente__play,
+.ambiente[aria-pressed="true"] .ambiente__pausa { display: none; }
+@media (max-width: 364px) {
+  .marca { flex-direction: column; justify-content: center; }
+  .marca span { font-size: 0.65em; }
+}
 .cabecera__nav { display: flex; gap: clamp(0.9rem, 1.8vw, 1.8rem); }
 .cabecera__nav a { font-size: var(--t-s); font-weight: 600; }
 @media (max-width: 767px) {
-  .cabecera__izq { right: 0; justify-content: space-between; }
+  .cabecera__izq { right: 0; gap: 0.5rem; }
+  .cabecera__nav { margin-left: auto; }
 }
 
 /* ---------- 1 Portada (cartel de cine) ----------
@@ -479,7 +500,7 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
   transform: skewX(-24deg);
 }
 .hero__ficha { margin-top: calc(24 * var(--k)); }
-.hero__cuando { font-size: calc(27 * var(--k)); line-height: 1; white-space: nowrap; }
+.hero__cuando { display: block; font-size: calc(27 * var(--k)); line-height: 1; white-space: nowrap; }
 .hero__barra { margin-inline: 0.35em; }
 .hero__donde { margin-top: calc(13 * var(--k)); font-size: max(0.9375rem, calc(16 * var(--k))); line-height: 1.38; color: var(--c-frost); }
 .hero__donde span { display: block; }
@@ -590,7 +611,7 @@ html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transiti
    Con movimiento reducido o sin JS no hay nada de esto: el cartel está entero. Quien llega por
    navegación interna (html.de-paso) ya lo ha visto y tampoco se repite. */
 .hero__palabra { transform-box: fill-box; transform-origin: 50% 100%; --golpe: 12px; }
-html.motion .hero__palabra { animation: hero-cruje 1.25s 0.18s backwards; }
+html.intro-css .hero__palabra { animation: hero-cruje 1.25s 0.18s backwards; }
 .hero__palabra--a { --lado: -1; }
 .hero__palabra--b { --lado: 1; }
 @keyframes hero-cruje {
@@ -598,21 +619,21 @@ html.motion .hero__palabra { animation: hero-cruje 1.25s 0.18s backwards; }
   11.2% { translate: calc(var(--golpe) * var(--lado)) 0; rotate: calc(0.6deg * var(--lado)); animation-timing-function: var(--ease-soft); }
   100% { translate: 0 0; rotate: 0deg; }
 }
-html.motion .hero__raja { animation: hero-raja 1.25s 0.18s backwards; }
+html.intro-css .hero__raja { animation: hero-raja 1.25s 0.18s backwards; }
 @keyframes hero-raja {
   0% { opacity: 0; animation-timing-function: var(--ease-crack); }
   11.2% { opacity: 1; animation-timing-function: var(--ease-soft); }
   100% { opacity: 0; }
 }
-html.motion .cartel__nombre > span { animation: hero-suelta 0.7s var(--ease-out) calc(0.32s + var(--d, 0s)) backwards; }
+html.intro-css .cartel__nombre > span { animation: hero-suelta 0.7s var(--ease-out) calc(0.32s + var(--d, 0s)) backwards; }
 .cartel__nombre:nth-child(2) { --d: 0.06s; }
 .cartel__nombre:nth-child(3) { --d: 0.105s; }
 .cartel__nombre:nth-child(4) { --d: 0.135s; }
 @keyframes hero-suelta { from { translate: 0 0.45em; opacity: 0; } }
 .cartel__isla picture { display: block; }
-html.motion .cartel__isla picture { animation: hero-isla 1.2s var(--ease-out) 0.32s backwards; }
+html.intro-css .cartel__isla picture { animation: hero-isla 1.2s var(--ease-out) 0.32s backwards; }
 @keyframes hero-isla { from { scale: 0.84; translate: 0 7%; } }
-html.motion :is(.cartel__edicion, .hero__navares, .hero__ficha, .hero__elenco) { animation: hero-aparece 0.6s var(--ease-soft) 0.4s backwards; }
+html.intro-css :is(.cartel__edicion, .hero__navares, .hero__ficha, .hero__elenco) { animation: hero-aparece 0.6s var(--ease-soft) 0.4s backwards; }
 @keyframes hero-aparece { from { opacity: 0; } }
 html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__isla picture, .cartel__edicion, .hero__navares, .hero__ficha, .hero__elenco) { animation: none; }
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) { .hero__palabra { --golpe: 8px; } }
@@ -645,12 +666,23 @@ html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__i
 .deshielo__brillo { stroke-width: 7px; opacity: 0.7; }
 .deshielo__luz .deshielo__filo { stroke: var(--c-fg); stroke-width: 2px; }
 .deshielo__texto { display: grid; justify-items: center; gap: calc(var(--u) * 2.5); text-align: center; }
-.deshielo__frase { font-size: clamp(2.3rem, 5.2vw, 5.4rem); line-height: 0.92; max-width: 14.5em; }
-.deshielo__fecha { font-size: clamp(1.5rem, 3.3vw, 3.2rem); line-height: 1; text-shadow: 0 0 1.2em rgb(98 229 255 / 0.55); }
+.deshielo__frase { display: grid; justify-items: center; line-height: 1; }
+.deshielo__total { font-size: min(14vw, 18svh, 12rem); }
+.deshielo__lema { font-size: min(3.2vw, 5.4svh, 3.25rem); margin-top: 0.5em; }
+@media (max-width: 767px) {
+  .deshielo__total { font-size: min(28vw, 16svh); }
+  .deshielo__lema { font-size: min(7vw, 5svh); }
+}
+.deshielo__fecha { font-size: clamp(1.35rem, 3vw, 2.8rem); line-height: 1; text-shadow: 0 0 1.2em rgb(98 229 255 / 0.55); }
 
 /* El pin: 1,45 pantallas en escritorio (unos 1300 px a 900 de alto) y una en el teléfono. La isla
    cruje nada más quedar fija y, en cuanto la frase está entera, ya asoma el line-up por abajo
    (los tiempos, en src/motion/deshielo.ts). El corte de 768 px es el de isMobile() del driver. */
+/* Antes de que llegue el motor, el marco ya empieza sobre el cartel. El relleno mantiene
+   la isla y el texto en el flujo, debajo de él, aunque falle la descarga de JavaScript. */
+html.intro-css:not(.motion) .deshielo { margin-top: -100svh; pointer-events: none; }
+html.intro-css:not(.motion) .deshielo__escenario { padding-top: calc(100svh + var(--u) * 6); }
+html.intro-css:not(.motion) .deshielo__texto { pointer-events: auto; }
 html.motion .deshielo { height: calc(245svh + var(--hero-alto, 100svh)); }
 @media (max-width: 767px) { html.motion .deshielo { height: calc(200svh + var(--hero-alto, 100svh)); } }
 /* El relevo. La sección empieza arriba del todo, por delante de la portada (sube el alto de la
@@ -696,7 +728,6 @@ html.motion .deshielo__texto {
 }
 @media (min-width: 768px) {
   html.motion .deshielo__isla { --w: min(86vw, (100svh - 9rem) / var(--arh)); }
-  html.motion .deshielo__frase { max-width: 11.5em; }
 }
 
 /* ---------- Frío: un solo tratamiento para todas las fotos ----------
@@ -769,7 +800,6 @@ html.motion .deshielo__texto {
   line-height: 0.9;
   white-space: nowrap;
   text-shadow: 0 0.03em 0.4em rgb(3 17 39 / 0.75);
-  transition: color 0.3s var(--ease-soft);
 }
 .dj__mini { order: -1; width: min(80%, 26rem); aspect-ratio: 4 / 5; }
 /* La línea de cada fila es hielo sin romper, y se rompe bajo el nombre que está puesto (is-activo:
@@ -882,14 +912,13 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   /* Señalar la fila (o llegar a su nombre con el teclado: is-foco, de ui.ts) la enciende dentro
      de su caja, no solo en el retrato del otro lado: la luz vuelve a la grieta en el mismo
      fotograma y se queda mientras dure, y el nombre la recoge. Al irse, se apaga despacio. */
-  .dj__nombre { transition: color 0.3s var(--ease-soft), text-shadow 0.6s var(--ease-soft); }
   html.js .dj.is-activo.is-foco .dj__luz { opacity: 1; transition: none; }
   html.js .dj.is-activo.is-foco .dj__halo { opacity: 0.24; transition: none; }
-  html.js .dj.is-activo.is-foco .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); transition: color 0.3s var(--ease-soft), text-shadow 0s; }
+  html.js .dj.is-activo.is-foco .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); }
   @media (hover: hover) and (pointer: fine) {
     html.js .dj.is-activo:hover .dj__luz { opacity: 1; transition: none; }
     html.js .dj.is-activo:hover .dj__halo { opacity: 0.24; transition: none; }
-    html.js .dj.is-activo:hover .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); transition: color 0.3s var(--ease-soft), text-shadow 0s; }
+    html.js .dj.is-activo:hover .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); }
   }
   /* Con marco, cada nombre es un botón (lo monta src/motion/ui.ts dentro del h3, solo desde 900 px
      y con JS: en el móvil la foto va junto al nombre y un botón ahí no haría nada). Pone su
@@ -1026,10 +1055,10 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 /* ---------- 6 Entradas y pie (final) ---------- */
 /* La placa de Entradas llega hasta el filete del pie: entre los dos no queda una franja lisa. */
 .entradas { padding-block: calc(var(--u) * 6) calc(var(--u) * 6); }
-.entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; margin-bottom: calc(var(--u) * 3); max-width: 14em; }
+.entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; }
+.entradas__venta { grid-column: 1 / -1; color: var(--c-accent); font-weight: 700; margin-block: var(--u) calc(var(--u) * 3); }
 .entradas__boton { grid-column: 1 / -1; container-type: inline-size; }
-.entradas__datos { grid-column: 1 / -1; margin-top: calc(var(--u) * 3.5); display: grid; gap: 0.35rem; }
-.entradas__datos li { font-weight: 600; }
+.entradas__datos { grid-column: 1 / -1; margin-top: calc(var(--u) * 3.5); font-weight: 600; }
 .entradas__soporte { grid-column: 1 / -1; margin-top: calc(var(--u) * 2); color: var(--c-muted); max-width: 30em; }
 @media (min-width: 768px) {
   .entradas__datos { grid-column: 1 / 6; }
@@ -1092,7 +1121,6 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   padding: var(--barra-velo) max(12px, env(safe-area-inset-right, 0px)) max(var(--barra-bajo), env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
   background: linear-gradient(to top, var(--c-bg) calc(100% - var(--barra-velo)), rgb(3 17 39 / 0));
   pointer-events: none;
-  transition: translate 0.6s var(--ease-out), visibility 0s;
 }
 .barra-movil__caja {
   display: flex;
@@ -1111,8 +1139,8 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 .barra-movil__cuenta:empty { display: none; }
 .barra-movil__cuenta:empty + .pill { flex: 1; }
 .barra-movil__caja:has(.barra-movil__cuenta:empty) { padding-left: 6px; }
-/* Se va por donde vino y más deprisa de lo que entra; ya fuera, deja de recibir el foco. */
-html.en-entradas .barra-movil { translate: 0 110%; visibility: hidden; transition: translate 0.45s var(--ease-out), visibility 0s linear 0.45s; }
+/* Relevo en el mismo fotograma: a medio salir taparía la gigante por abajo. */
+html.en-entradas .barra-movil { visibility: hidden; }
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) { .barra-movil { display: none; } }
 /* En la tableta de pie la caja no va de lado a lado: se queda en el ancho del cartel. */
 @media (min-width: 768px) and (max-aspect-ratio: 999/1000) { .barra-movil__caja { max-width: 30rem; margin-inline: auto; } }
