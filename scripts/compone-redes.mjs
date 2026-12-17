@@ -16,7 +16,7 @@ try {
       @font-face { font-family: Archivo; font-weight: 100 900; src: url(${recurso('public/fonts/archivo-100_900-normal.woff2', 'font/woff2')}); }
       body { margin: 0; background: ${site.themeColor}; color: white; text-align: center; font: 38px/1 Anton; text-transform: uppercase; }
       img, span { position: absolute; transform: translateX(-50%); left: 50%; }
-      .reparto { top: -25px; width: 1400px; mask-image: linear-gradient(black 74%, transparent); }
+      .reparto { top: -25px; width: 1650px; mask-image: linear-gradient(black 74%, transparent); }
       .isla { top: 198px; width: 208px; }
       .nombre { top: 297px; text-shadow: 0 2px 12px #031127; }
       .rotulo { top: 358px; width: 736px; }

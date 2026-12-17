@@ -3,6 +3,7 @@
 // cifras, la pausa ambiental y la respuesta al toque corto.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { deshielo } from './deshielo';
 import { idle } from './idle';
 import { countdown, site } from '../data/site';
 import { isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
@@ -38,32 +39,17 @@ function cuentaAtras() {
   };
 }
 
-// La barra del móvil se aparta solo mientras la píldora gigante de Entradas está entera a la
-// vista: la misma regla que la píldora de la cabecera en escritorio (nunca falta un botón de
-// compra entero). Antes se iba al entrar la sección y no volvía: con el pie más alto, en un
-// teléfono bajo se llegaba al final de la página sin ningún botón de compra en pantalla.
-function barraMovil() {
-  const giga = document.querySelector<HTMLElement>('[data-entradas] [data-compra-en-pagina]');
-  if (!giga || !document.querySelector('[data-barra-movil]')) return;
-  const banda = document.querySelector<HTMLElement>('.cabecera__izq');
-  const set = (on: boolean) => document.documentElement.classList.toggle('en-entradas', on);
-  const st = ScrollTrigger.create({
-    trigger: giga,
-    start: 'bottom bottom',
-    end: () => `top top+=${banda?.offsetHeight ?? 0}`,
-    onToggle: (self) => set(self.isActive),
-  });
-  // Tras un refresh se vuelve a mirar con todo ya medido (como la píldora de la cabecera): a
-  // mitad de refresh el estado es el de la página en scroll 0 y sin las medidas del deshielo.
-  const sync = () => set(Boolean(st.isActive)); // antes de la primera medida isActive no es un booleano
-  const trasRefresh = () => gsap.delayedCall(0.05, sync);
-  ScrollTrigger.addEventListener('refresh', trasRefresh);
-  sync();
-  return () => {
-    ScrollTrigger.removeEventListener('refresh', trasRefresh);
-    gsap.killTweensOf(sync);
-    st.kill();
-    document.documentElement.classList.remove('en-entradas');
+// ScrollTrigger considera abiertos sus dos extremos. Contamos como entero
+// el primer y el último píxel completos, redondeando una sola vez (incluida
+// la banda, que a 1280 mide una fracción de píxel).
+function intervaloCompra(el: HTMLElement, banda: HTMLElement | null) {
+  return {
+    trigger: el,
+    start: () => Math.round(el.getBoundingClientRect().bottom + scrollY - innerHeight) - 1,
+    end: () => {
+      const limite = Math.round(el.getBoundingClientRect().top + scrollY - (banda?.getBoundingClientRect().bottom ?? 0)) + 1;
+      return el.closest('[data-hero]') ? Math.min(limite, deshielo.compraHasta) : limite;
+    },
   };
 }
 
@@ -80,35 +66,24 @@ function cabecera() {
     const lejos = y > CABECERA_ARRIBA;
     if (lejos !== fondo) { fondo = lejos; root.toggle('cabecera-fondo', fondo); }
   });
-  // La píldora fija de compra (escritorio) se aparta solo mientras hay un botón de compra de la
-  // página entero a la vista: el de la portada o la píldora gigante de Entradas. Fuera, queda
-  // inerte. La regla es que nunca falte un botón de compra entero: entra en cuanto el borde de
-  // arriba del de la página toca el borde de abajo de la banda de la cabecera, antes de que la
-  // banda empiece a taparlo (si esperaba a que quedara tapado del todo, con el scroll parado a
-  // media altura se veía un botón partido bajo la cabecera y ninguno entero), y no se va hasta
-  // que el de la página ha entrado entero por abajo. Mientras uno de la página está a medias se
-  // ven los dos, uno entero y otro partido. La misma línea vale en los dos sentidos.
+  // El escenario mide cuándo la isla alcanza la franja de créditos. En la
+  // versión estática solo intervienen los límites de la pantalla.
   const fija = document.querySelector<HTMLElement>('.cabecera--inicio .cabecera__der');
   const banda = document.querySelector<HTMLElement>('.cabecera__izq');
   const enPagina = gsap.utils.toArray<HTMLElement>('[data-compra-en-pagina]');
   if (!fija || !enPagina.length) return () => { off(); root.remove('cabecera-fondo'); };
-  let sts: ScrollTrigger[] = [];
+  const sts: ScrollTrigger[] = [];
   const sync = () => {
-    // Con las placas del cambio de página cerradas encima (paso.ts), el botón de la página no se
-    // ve aunque esté en su sitio: la píldora de la cabecera sigue puesta y usable.
-    const libre = root.contains('placas-cerradas') || !sts.some((st) => st.isActive);
+    const cubierta = root.contains('placas-cerradas');
+    const gigante = sts.some((st) => st.isActive && st.trigger?.classList.contains('pill--giga'));
+    const libre = cubierta || !sts.some((st) => st.isActive);
+    root.toggle('en-entradas', !cubierta && gigante);
     root.toggle('compra-fija', libre);
     fija.inert = !libre;
   };
-  fija.inert = true;
-  sts = enPagina.map((el) => ScrollTrigger.create({
-    trigger: el,
-    // Cuenta mientras está entero: desde que su borde de abajo entra en la pantalla hasta que el
-    // de arriba toca la banda.
-    start: 'bottom bottom',
-    end: () => `top top+=${banda?.offsetHeight ?? 0}`,
-    onToggle: sync,
-  }));
+  for (const el of enPagina) {
+    sts.push(ScrollTrigger.create({ ...intervaloCompra(el, banda), onToggle: sync }));
+  }
   // Tras un refresh (cambio de tamaño, fuentes cargadas) se vuelve a mirar cuando todos los
   // triggers ya se han medido: a mitad de refresh su estado es el de la página en scroll 0.
   const trasRefresh = () => gsap.delayedCall(0.05, sync);
@@ -122,7 +97,7 @@ function cabecera() {
     gsap.killTweensOf(sync);
     sts.forEach((st) => st.kill());
     fija.inert = false;
-    root.remove('cabecera-fondo', 'compra-fija');
+    root.remove('cabecera-fondo', 'compra-fija', 'en-entradas');
   };
 }
 
@@ -301,7 +276,7 @@ function toqueCorto() {
 
 export function startUI() {
   onPage(() => {
-    const cleanups = [cuentaAtras(), cabecera(), barraMovil(), lineup(), crujidos(), pausaAmbiente(), toqueCorto()];
+    const cleanups = [cuentaAtras(), cabecera(), lineup(), crujidos(), pausaAmbiente(), toqueCorto()];
     return () => cleanups.forEach((fn) => fn?.());
   });
 }

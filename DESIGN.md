@@ -685,3 +685,43 @@ movimiento reducido la grieta aparece sin transición.
   Resultado: 59 textos medidos, ninguno por debajo de AA en el percentil 5 de sus píxeles; en
   tres (los dos «Primera edición» y un enlace del 404 con una mota de nieve detrás) algún píxel
   suelto queda por debajo.
+
+## Ronda 10 · El cartel suelta la isla (gpt-6.3-astra, 2026-12-17)
+
+Mientras se apagan el título y los nombres más próximos, la isla acompaña al papel durante el primer 6,5 % del recorrido. Después se suelta y crece. Su borde inferior gobierna la salida de la ficha y de toda la franja de créditos, incluida la línea. En ese umbral la compra pasa a la cabecera en un solo cambio de estado, reversible. Al entrar en Entradas manda la geometría de la píldora completa. La 404 comparte la compra fija. Cabecera y barra móvil quedan fuera de las placas.
+
+El pin recorre 95 svh en escritorio y 85 svh en móvil. El mismo driver de deshielo mide el hueco entre las siete esquirlas. Primero aparece «11 DJs», después el lema y después la fecha. La placa inferior se desplaza 1 px a la derecha y 2 px hacia abajo. Al 90 % la palabra ya se lee entera. Con movimiento reducido se compone en una sola pieza desde el principio. En escritorio, el rótulo del line-up comparte fila con el primer retrato. En El día, el título y las dos horas forman una sola composición a partir de 1100 px.
+
+En el viaje entre la 404 y la portada se cruzan dos versiones del dibujo, el recorte de la esquirla y la isla con su transparencia original. El golpe inicial de las placas es vertical. Los controles conservan su posición durante el cambio. La pausa responde inclinando el símbolo interior. El cartel usa los cuatro recortes v2 y prolonga el cielo lateral para cubrir también las pantallas bajas.
+
+### Coreografía del cartel y el pin
+
+En la tabla, q es la fracción recorrida de la portada y p la del pin. Las parejas de valores indican escritorio y móvil. La columna de duración distingue desplazamiento de tiempo real. Los umbrales de lectura dependen también del espacio disponible.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación | Qué no se mueve |
+| --- | --- | --- | --- | --- | --- | --- |
+| Título y pareja cercana | Despejar el centro | q = 0 | 6,5 % de portada | Opacidad de 1 a 0 | Acompañan la isla antes de crecer | Posición dentro del cartel |
+| Retratos, edición y nombres exteriores | Despedir el cartel | 10 % del alto del cartel | 43 % de ese alto | Opacidad de 1 a 0 | Salen con el papel | Recorte relativo de cada cara |
+| Isla | Conducir al escenario | q = 0,065 | Hasta q = 1 | Traslación y escala con power2.out | Parte de la posición del recorte de portada | Centro final del escenario |
+| Ficha y créditos | Evitar solapes | Cuando el borde inferior se acerca a cada bloque | 11 % del alto de pantalla | Opacidad hasta 0 con 10 px de margen | La línea sale con los créditos | Distancias internas |
+| Compra | Mantener una acción entera | Cuando empiezan a salir los créditos o al límite de visibilidad | Un cambio de estado | Alternancia sin interpolación | En Entradas manda la caja completa | Posición de la cabecera y la barra |
+| Siete esquirlas | Abrir la isla | p = 8 % / 6 % | Golpe de 140 ms, apertura hasta 52 % / 53 % | Traslación, escala y giro | La luz se apaga al despejar el centro | Centro de la frase |
+| Cifra, lema y hora | Revelar tres líneas | Apertura de 62 %, 78 % y 90 %, tras despejar cada zona | 500 ms por línea, vuelta en 200 ms | Suben 24 px y aparecen | Mismo progreso que las esquirlas | Eje de lectura |
+| Raja de DJs | Acento corto | p = 54 % / 52 % | Golpe de 140 ms, cerrada en p = 90 % | Traslación de 1 × 2 px sin giro | Se cierra antes de salir | El 11 y la parte alta |
+| Esquirlas inferiores | Abrir paso al reparto | 24 / 22 puntos de pin antes de que asome el line-up | Hasta esa entrada | Caída acelerada | El borde del line-up fija el final | Frase y eje del retrato |
+
+### Coreografía del cambio de página y la pausa
+
+Los tiempos de entrada se cuentan desde el intercambio de documento. La salida con copia dura 180 ms. Si se navega desde media página, las placas lisas cierran primero en 320 ms y después crujen.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación | Qué no se mueve |
+| --- | --- | --- | --- | --- | --- | --- |
+| Placas | Crujir | Salida 0 | 140 ms | ±5 px en vertical | Luz de la grieta al mismo tiempo | Laterales, cabecera y compra |
+| Texto saliente | Dejar sitio | Entrada 0 | 160 ms | Opacidad a 0 | Solapa el inicio del viaje | Contenido nuevo |
+| Esquirla e isla | Conectar las dos páginas | Entrada 0 | 400 ms | Viaje, giro, reducción del tamaño en un 30 % y fundido de siluetas | Lee el destino en movimiento | Contorno alfa de cada imagen |
+| Placas y luz | Soltar la vista nueva | 380, 430 y 400 ms | 400, 350 y 300 ms | Separación, giro y extinción de luz | Ambas placas terminan a los 780 ms | Navegación y compra |
+| Isla de tránsito | Entregar al cartel | 560 ms | 200 ms | Opacidad a 0 | La isla real está debajo. Al interrumpir, fundido de 120 ms y placas a velocidad triple | Isla de destino en su propio recorrido |
+| Pausa | Mostrar respuesta | Puntero, foco visible o pulsación | 140 ms de entrada y 360 ms de vuelta del icono | Giro de 24° y escala 1,16. Pulsación a 0,9 | Sigue el estado accesible | Caja interactiva en el flujo |
+
+El ticker de GSAP gobierna el movimiento programático. Sin escucha de scroll ni rAF nuevos en producción. Con reducción de movimiento se omiten viaje, pin animado y pausa ambiental. Toda la información permanece legible.
+

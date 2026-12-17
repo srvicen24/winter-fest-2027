@@ -59,6 +59,9 @@ export function start(setup?: () => void) {
     // tamaño de la ventana a mitad, por ejemplo), el DOM se cambia igual: que su `ready` rechazada
     // no llegue a la consola como error sin capturar.
     e.viewTransition?.ready?.catch(() => {});
+    // El telón ya cubre la página. Liberar la instantánea del navegador permite
+    // que el enlace persistente siga recibiendo el puntero durante el cambio.
+    e.viewTransition?.skipTransition?.();
   });
   document.addEventListener('astro:after-swap', () => {
     syncFlags();

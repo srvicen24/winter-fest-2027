@@ -4,7 +4,7 @@
 import { site, cuentaEstatica } from '../data/site';
 import Pill from './Pill.astro';
 ---
-<aside class="barra-movil" aria-label="Entradas" data-barra-movil>
+<aside transition:persist="compra-movil" class="barra-movil" aria-label="Entradas" data-barra-movil>
   <div class="barra-movil__caja">
     <p class="barra-movil__cuenta" data-cuenta>{cuentaEstatica}</p>
     <Pill href={site.buy.href} label={site.mobileBar.label} />

@@ -8,7 +8,6 @@ import Dia from '../components/Dia.astro';
 import Barra from '../components/Barra.astro';
 import Entradas from '../components/Entradas.astro';
 import Pie from '../components/Pie.astro';
-import BarraMovil from '../components/BarraMovil.astro';
 import Grieta from '../components/Grieta.astro';
 import HeroPreload from '../components/HeroPreload.astro';
 import { site } from '../data/site';
@@ -56,8 +55,5 @@ const jsonLd = {
   <Barra />
   <Grieta variante="c" />
   <Entradas />
-  <Fragment slot="footer">
-    <Pie />
-    <BarraMovil />
-  </Fragment>
+  <Pie slot="footer" />
 </Base>

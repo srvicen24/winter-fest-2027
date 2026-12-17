@@ -334,27 +334,26 @@ html.js .cabecera__izq { position: fixed; }
 }
 html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
 
-/* La píldora de compra del escritorio (en el móvil ese papel es de la barra de abajo). Va sobre
-   la banda, sin cerco. Se aparta mientras se ve un botón de compra de la página (el de la portada
-   o la píldora gigante de Entradas) y entra en cuanto la banda lo tapa: siempre hay uno a la
-   vista. La salida puede durar 0,25 s. La vuelta es inmediata: el de la página ya se corta. */
+/* Relevo atómico entre cartel y cabecera: ninguna píldora entra a medias. */
 .cabecera__der {
   position: absolute;
   z-index: var(--z-header);
   top: clamp(8px, 1.2vw, 16px);
   right: var(--gutter);
   display: none;
-  transition: translate 0s var(--ease-out);
 }
 html.js .cabecera__der { position: fixed; }
-html:not(.js) .cabecera--inicio .cabecera__der { display: none; }
 /* En una pantalla más alta que ancha (tableta de pie) la compra es la barra fija, como en el
    teléfono: ver "1 Portada". */
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) { .cabecera__der { display: block; } }
-/* Empieza apartada antes del primer pintado, sin esperar al script, que la trae con `compra-fija`
-   y mientras está fuera la deja inerte (no recibe el foco: lo recibe el botón de la página). */
-html.js .cabecera--inicio .cabecera__der { translate: 0 -220%; transition-duration: 0.25s; }
-html.js.compra-fija .cabecera--inicio .cabecera__der { translate: none; transition-duration: 0s; }
+/* Mostrar la fija solo si se le ha cedido la compra, también durante el telón. */
+html:not(.compra-fija):not(.placas-cerradas) .cabecera--inicio .cabecera__der { display: none; }
+/* El hueco permanece para que la medida de la franja nunca dependa del relevo. */
+html.compra-fija .hero__compra .pill,
+html.placas-cerradas .hero__compra .pill {
+  visibility: hidden;
+  translate: 0 -200vh;
+}
 .marca {
   position: relative;
   display: inline-flex;
@@ -420,9 +419,23 @@ html.intro-css:not(.js) .cabecera__izq::after { content: ''; flex: 0 0 44px; }
   color: var(--c-frost);
   transition: transform var(--crack) var(--ease-crack);
 }
-.ambiente:is(:hover, :focus-visible, [aria-pressed="true"]) { color: var(--c-accent); }
-.ambiente:is(:hover, :focus-visible) { transform: scale(1.09); }
-.ambiente:active { transform: scale(0.9); }
+.ambiente[aria-pressed="true"], .ambiente:is(:focus-visible, :active) { color: var(--c-accent); }
+.ambiente svg path:not(:first-child) {
+  transform-origin: 16px 16px;
+  transition: transform 0.36s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ambiente:hover { color: var(--c-accent); }
+  html.motion .ambiente:hover svg path:not(:first-child) {
+    transform: rotate(24deg) scale(1.16);
+    transition-duration: var(--crack);
+  }
+}
+html.motion .ambiente:is(:focus-visible, :active) svg path:not(:first-child) {
+  transform: rotate(24deg) scale(1.16);
+  transition-duration: var(--crack);
+}
+html.motion .ambiente:active { transform: scale(0.9); }
 .ambiente[aria-pressed="false"] .ambiente__play,
 .ambiente[aria-pressed="true"] .ambiente__pausa { display: none; }
 /* Por debajo de 365 px la marca sigue en una línea, como en el resto de anchos (antes se partía
@@ -485,7 +498,10 @@ html.intro-css:not(.js) .cabecera__izq::after { content: ''; flex: 0 0 44px; }
   color: var(--c-frost);
   /* Va sobre el cielo del montaje, que tiene nubes y copos claros: un halo de noche pegado a la
      letra le da fondo oscuro también ahí (medido: el píxel más claro tras el texto daba 2,1:1). */
-  text-shadow: 0 0 0.25em rgb(3 17 39 / 0.95), 0 0 0.7em rgb(3 17 39 / 0.85);
+  font-weight: 800;
+  text-shadow: 0 0 2px var(--c-bg), 0 0 5px var(--c-bg);
+  background: radial-gradient(ellipse 7rem 120% at center, rgb(3 17 39 / 0.84) 30%, transparent);
+
 }
 /* La isla, en su hueco entre los cuatro (la caja es el marco entero del recorte, con su aire). */
 .cartel__isla { position: absolute; left: calc(129 * var(--k)); top: calc(267 * var(--k)); width: calc(132 * var(--k)); }
@@ -573,6 +589,14 @@ html.intro-css:not(.js) .cabecera__izq::after { content: ''; flex: 0 0 44px; }
 .hero__mas li:nth-child(4)::after { content: '\A'; white-space: pre; }
 /* En el teléfono la compra de la portada es la barra fija de abajo. */
 .hero__taquilla { display: none; }
+/* A 390 × 844 el último crédito termina diez píxeles antes del velo. */
+@media (max-width: 767px) and (max-aspect-ratio: 499/1000) {
+  .hero { padding-bottom: calc(var(--barra-caja) + var(--barra-bajo) + var(--barra-velo) + 10px); }
+  .hero__ficha { margin-top: calc(20 * var(--k)); }
+  .hero__donde { margin-top: calc(10 * var(--k)); }
+  .hero__creditos { margin-top: calc(12 * var(--k)); }
+  .hero__mas { margin-top: calc(5 * var(--k)); }
+}
 .hero__cuenta { font-weight: 700; font-size: var(--t-s); font-variant-numeric: tabular-nums; color: var(--c-frost); white-space: nowrap; }
 .hero__cuenta:empty { display: none; }
 
@@ -631,14 +655,11 @@ html.intro-css:not(.js) .cabecera__izq::after { content: ''; flex: 0 0 44px; }
     padding-bottom: calc(38 * var(--k));
   }
   .cartel { height: calc(450 * var(--k)); }
-  /* El lienzo lleva 120 px de cielo de más por lado. Si la pantalla es aún más apaisada, el cielo
-     se deshace en la noche antes de su borde. */
+  /* 270 px más de cielo por lado sin ensanchar las caras. */
   .cartel__foto img {
-    left: calc(50% - 840 * var(--k));
-    width: calc(1680 * var(--k));
+    left: calc(50% - 990 * var(--k));
+    width: calc(1980 * var(--k));
     height: calc(470 * var(--k));
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
   }
   .cartel__ref { left: calc(50% - 720 * var(--k)); width: calc(1440 * var(--k)); }
   .cartel__edicion { top: calc(84 * var(--k)); font-size: max(0.6875rem, calc(13 * var(--k))); }
@@ -767,7 +788,7 @@ html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__i
 }
 .deshielo__fecha { font-size: clamp(1.35rem, 3vw, 2.8rem); line-height: 1; text-shadow: 0 0 1.2em rgb(98 229 255 / 0.55); }
 
-/* El pin: 1,15 pantallas en escritorio (unos 1035 px a 900 de alto) y 0,85 en el teléfono. La isla
+/* El pin: 0,95 pantallas en escritorio (unos 1035 px a 900 de alto) y 0,85 en el teléfono. La isla
    cruje nada más quedar fija y, con la frase entera, las esquirlas de abajo caen, la cifra se raja
    y el line-up sube por abajo: el scroll siempre cambia algo (los tiempos, en
    src/motion/deshielo.ts). El corte de 768 px es el de isMobile() del driver. */
@@ -776,7 +797,7 @@ html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__i
 html.intro-css:not(.motion) .deshielo { margin-top: -100svh; pointer-events: none; }
 html.intro-css:not(.motion) .deshielo__escenario { padding-top: calc(100svh + var(--u) * 6); }
 html.intro-css:not(.motion) .deshielo__texto { pointer-events: auto; }
-html.motion .deshielo { height: calc(215svh + var(--hero-alto, 100svh)); }
+html.motion .deshielo { height: calc(195svh + var(--hero-alto, 100svh)); }
 @media (max-width: 767px) { html.motion .deshielo { height: calc(185svh + var(--hero-alto, 100svh)); } }
 /* El relevo. La sección empieza arriba del todo, por delante de la portada (sube el alto de la
    portada, que mide el driver: --hero-alto), así que el escenario está fijo desde el primer píxel
@@ -990,7 +1011,12 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   .dj__nombre { font-size: clamp(3.6rem, 7.2vw, 8.5rem); }
   /* Con JS: la foto vive en un marco fijo que ocupa la mitad izquierda y cambia con el scroll; a
      la derecha, los once nombres en una columna (los cuatro y, debajo, «Y con»). */
-  html.js .lineup__lista { grid-column: 7 / 13; grid-row: 1; display: block; }
+  /* El rótulo y el primer retrato llegan en la misma línea. */
+  html.js .lineup { padding-top: calc(var(--u) * 5.5); }
+  html.js .lineup__cab { grid-column: 7 / 13; grid-row: 1; align-self: start; margin: 0; }
+  html.js .lineup__titulo { font-size: clamp(2.4rem, 4vw, 4.5rem); color: var(--c-accent); }
+  html.js .lineup__cuerpo { grid-row: 1; }
+  html.js .lineup__lista { margin-top: calc(clamp(2.4rem, 4vw, 4.5rem) + var(--u) * 1.6); grid-column: 7 / 13; grid-row: 1; display: block; }
   html.js .dj { display: block; padding-block: 0.9rem 0.6rem; }
   html.js .dj__nombre { margin-top: 0; text-shadow: none; font-size: clamp(4rem, 8.3vw, 9.6rem); }
   html.js .dj__mini { display: none; }
@@ -1113,6 +1139,14 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
      texto, sobre la línea base de la hora. */
   .dia__enlace { margin-top: 0; margin-bottom: -0.7rem; }
 }
+@media (min-width: 1100px) {
+  .dia__titulo { text-wrap: balance; grid-column: 1 / 6; margin-bottom: 0; font-size: min(6.6vw, 8rem); max-width: 6em; }
+  .dia__filas { grid-column: 6 / 13; align-self: start; }
+  .dia__fila { align-items: start; }
+  .dia__hora { grid-column: 1 / 4; font-size: min(8.7vw, 10.5rem); }
+  .dia__que { grid-column: 4 / 8; padding: 0; }
+  .dia__nombre { font-size: clamp(1.25rem, 1.72vw, 2rem); }
+}
 
 /* ---------- 5 La barra (par asimétrico) ---------- */
 .barra { padding-block: calc(var(--u) * 6) var(--fin); overflow-x: clip; }
@@ -1179,6 +1213,11 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 /* La esquirla asoma por arriba (sobre la sección anterior) pero no por el lado: girada, su caja
    se sale del borde derecho y ensanchaba la página. */
 .pie { position: relative; z-index: var(--z-content); padding-block: 0 calc(var(--fin) + 1rem); overflow-x: clip; }
+/* En pantallas altas el botón grande permanece entero al llegar al pie.
+   No ligar este relleno al scroll: el final de página no puede moverse al leerlo. */
+@media (max-width: 767px) and (min-height: 800px) {
+  html.js .pie { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+}
 .pie > .grieta { margin-bottom: calc(var(--u) * 4); }
 .pie__esquirla {
   position: absolute;
@@ -1309,15 +1348,18 @@ html.motion .rota:not(.is-rota)::after { translate: 0 0; rotate: 0deg; }
    se sigue leyendo. Se probaron tres rajas de arriba abajo dentro de una letra y las tres
    cambiaban la palabra: por la S se leía «DJ$» y por la D, «I)» (el palo se separaba del arco).
    La raja la pone el driver al cruzar su punto del pin (golpe seco) y, desde ahí, el trozo de
-   abajo se va soltando con el scroll (--suelta, de 0 a 1). */
+   abajo se separa un instante y vuelve a su sitio antes de soltar el pin. */
 .rota--total {
-  --suelta: 0;
-  --salto: calc(0.014em + 0.022em * var(--suelta)) calc(0.016em + 0.03em * var(--suelta));
-  --giro: calc(0.5deg + 1.1deg * var(--suelta));
+  --salto: 1px 2px;
+  --giro: 0deg;
   --mitad-a: polygon(-10% -30%, 120% -30%, 120% 24%, 66% 62%, 51% 57%, 35% 86%, 31% 130%, -10% 130%);
   --mitad-b: polygon(31% 130%, 35% 86%, 51% 57%, 66% 62%, 120% 24%, 120% 130%);
 }
-.rota--total::after { transition: translate var(--crack) var(--ease-crack), rotate 0.5s var(--ease-out); }
+.rota--total::after { transition: translate var(--crack) var(--ease-crack); }
+html.motion .rota--total:not(.is-rota) .rota__a { clip-path: none; }
+html.motion .rota--total:not(.is-rota)::after { opacity: 0; }
+html:not(.motion) .rota--total .rota__a { clip-path: none; }
+html:not(.motion) .rota--total::after { content: none; }
 /* En el precio la grieta suelta solo la punta del euro: la cifra y el cuerpo del símbolo quedan
    enteros y el precio se lee igual. */
 .rota--precio {
@@ -1359,6 +1401,9 @@ html.motion .rota:not(.is-rota)::after { translate: 0 0; rotate: 0deg; }
    titular sigue prieto. */
 @media (max-width: 359px) { .derretida__titulo { line-height: 1.2; } }
 .derretida__texto { font-size: var(--t-m); line-height: 1.35; max-width: 26em; }
+@media (max-width: 767px), (max-aspect-ratio: 999/1000) {
+  .derretida { padding-bottom: calc(var(--fin) + var(--barra-velo)); }
+}
 .derretida__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: calc(var(--u) * 1); }
 @media (min-width: 768px) {
   .derretida__esquirla { top: 4svh; right: -8vw; width: min(60vw, 92svh); }
@@ -1393,12 +1438,8 @@ html.pasando #gl { z-index: calc(var(--z-curtain) + 1); }
 /* Y la cabecera, que es la misma en las dos páginas, se queda quieta por encima. */
 html.pasando .cabecera__izq,
 html.pasando .cabecera__der { z-index: calc(var(--z-curtain) + 2); }
-/* Al entrar en la portada con las placas todavía cerradas, la compra de la página (la píldora del
-   cartel o la barra del teléfono) está debajo de ellas. Para que no falte un botón de compra
-   entero ni ese medio segundo: en escritorio la píldora de la cabecera se queda puesta hasta que
-   las placas han descubierto la del cartel (`placas-cerradas`: la pone y la quita paso.ts, y
-   src/motion/ui.ts la deja usable mientras tanto), y en el teléfono la barra pasa por encima de
-   las placas mientras dura la entrada (`entrando`). */
-html.js.placas-cerradas .cabecera--inicio .cabecera__der { translate: none; transition-duration: 0s; }
-html.entrando .barra-movil { z-index: calc(var(--z-curtain) + 2); }
+/* Ambas compras persisten en Astro, por encima de las dos placas. */
+html.pasando .barra-movil { visibility: visible; z-index: calc(var(--z-curtain) + 2); }
+html.pasando .pill--giga { visibility: hidden; }
+.paso__isla .paso__recorte { position: absolute; inset: 0; }
 

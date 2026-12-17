@@ -22,7 +22,7 @@
 //                abajo (power3.inOut; la de abajo, 50 ms después), y descubren la página nueva:
 //                los nombres del cartel, o el titular del 404, aparecen con la isla ya puesta
 //     0,40–0,70  la luz se apaga: la grieta ya no es una línea
-//     0,40–0,60  en la portada, el trozo se funde sobre la isla del cartel, que está debajo
+//     0,56–0,76  en la portada, el trozo se funde sobre la isla del cartel, que está debajo
 // (Ronda 9. Antes la entrada duraba de 1,2 a 1,6 s, las placas se abrían primero y la isla cruzaba
 // a su tamaño por encima de la página nueva: tapaba caras, nombres y titulares a mitad de camino.)
 //
@@ -55,9 +55,6 @@ const ARRIBA = 8; // px de scroll hasta los que la portada cuenta como "arriba d
 type Marco = { cx: number; cy: number; w: number; giro: number; entera: number };
 type Origen = { tipo: '404' | 'inicio'; marco: Marco; poligono: number[][] };
 
-// La isla entera como polígono, con los mismos seis puntos y en el mismo sentido que el trozo
-// del 404: cada punto del trozo tiene uno al que ir.
-const ENTERA = [[0, 100], [0, 0], [58, 0], [100, 0], [100, 100], [60, 100]];
 
 let tl: gsap.core.Timeline | null = null;
 let origen: Origen | null = null;
@@ -113,7 +110,7 @@ function copia(): HTMLElement {
   caja.className = 'paso__copia';
   caja.style.top = `${-window.scrollY}px`;
   for (const el of Array.from(document.body.children)) {
-    if (el.id === 'gl' || el.id === 'curtain' || el.tagName === 'SCRIPT' || el.matches('.skip-link, .cabecera')) continue;
+    if (el.id === 'gl' || el.id === 'curtain' || el.tagName === 'SCRIPT' || el.matches('.skip-link, .cabecera, .barra-movil')) continue;
     caja.append(el.cloneNode(true));
   }
   caja.querySelectorAll('script').forEach((s) => s.remove());
@@ -128,13 +125,24 @@ function copia(): HTMLElement {
   return caja;
 }
 
-const poligono = (a: number[][], b: number[][], u: number) =>
-  `polygon(${a.map(([x, y], i) => `${(x + (b[i][0] - x) * u).toFixed(2)}% ${(y + (b[i][1] - y) * u).toFixed(2)}%`).join(', ')})`;
+// Una capa conserva el recorte real del 404. La otra conserva todo el alfa
+// del dibujo: no se interpola un rectángulo a través de las flores.
+function preparaRecorte(isla: HTMLElement, puntos: number[][]) {
+  const copia = isla.querySelector('picture')!.cloneNode(true) as HTMLElement;
+  copia.querySelector('img')!.removeAttribute('data-paso-img');
+  copia.style.clipPath = 'polygon(' + puntos.map(([x, y]) => x + '% ' + y + '%').join(',') + ')';
+  copia.className = 'paso__recorte';
+  isla.append(copia);
+}
 
 /** Pone el trozo de isla que cruza en un marco: centro, tamaño, giro y cuánta isla se ve. */
-function pinta(isla: HTMLElement, m: Marco, base: number, trozo: number[][]) {
+function pinta(isla: HTMLElement, m: Marco, base: number) {
   gsap.set(isla, { x: m.cx, y: m.cy, xPercent: -50, yPercent: -50, scale: m.w / base, rotation: m.giro });
-  isla.style.clipPath = m.entera >= 1 ? 'none' : poligono(trozo, ENTERA, m.entera);
+  const dibujo = isla.firstElementChild as HTMLElement;
+  const recorte = isla.querySelector<HTMLElement>('.paso__recorte');
+  // La silueta se completa lejos del borde del móvil.
+  dibujo.style.opacity = String(gsap.utils.clamp(0, 1, (m.entera - 0.28) / 0.36));
+  if (recorte) recorte.style.opacity = String(gsap.utils.clamp(0, 1, (0.78 - m.entera) / 0.14));
 }
 
 /** Deja el telón como si no hubiera pasado nada. */
@@ -150,6 +158,7 @@ function recoge(c: HTMLElement) {
   gsap.set([p.a, p.b], { x: 0, y: 0, rotation: 0, visibility: 'hidden' });
   gsap.set(p.luz, { opacity: 0 });
   gsap.set(p.isla, { display: 'none', opacity: 1 });
+  p.isla.querySelector('.paso__recorte')?.remove();
   c.style.visibility = 'hidden';
   c.classList.remove('paso--trozo', 'paso--isla');
   html().classList.remove('pasando', 'isla-en-camino', 'entrando');
@@ -167,7 +176,7 @@ function fuera() {
   const dx = 1.08 * W, dy = -0.24 * H; // la grieta, de punta a punta
   const l = Math.hypot(dx, dy);
   const nx = dy / l, ny = -dx / l; // la normal, hacia arriba
-  return { nx, ny, a: { x: nx * H * 0.78, y: ny * H * 0.78, rotation: -3 }, b: { x: -nx * H * 0.82, y: -ny * H * 0.82, rotation: 2.5 } };
+  return { a: { x: nx * H * 0.78, y: ny * H * 0.78, rotation: -3 }, b: { x: -nx * H * 0.82, y: -ny * H * 0.82, rotation: 2.5 } };
 }
 
 export function startPaso() {
@@ -204,7 +213,8 @@ export function startPaso() {
       if (!lista) p.img.loading = 'eager';
       origen = s && { tipo: s.tipo, marco: s.marco, poligono: s.poligono };
 
-      html().classList.add('pasando');
+      html().classList.add('pasando', 'entrando');
+      tapada(true);
       c.style.visibility = 'visible';
       gsap.set([p.a, p.b], { visibility: 'visible' });
       if (conCopia) {
@@ -220,16 +230,18 @@ export function startPaso() {
         p.isla.style.width = `${base}px`;
         p.isla.dataset.base = String(base);
         gsap.set(p.isla, { display: 'block', opacity: 1 });
-        pinta(p.isla, origen.marco, base, origen.poligono);
+        if (origen.tipo === '404') preparaRecorte(p.isla, origen.poligono);
+        pinta(p.isla, origen.marco, base);
         // El trozo es el mismo dibujo que hay en la página, en el mismo sitio: el de la copia no se pinta.
         c.classList.add(origen.tipo === '404' ? 'paso--trozo' : 'paso--isla');
       }
 
       tl = gsap.timeline({ onComplete: () => { soltar = null; resolve(); } });
       if (conCopia) {
+        // El golpe es vertical: un desplazamiento lateral dejaría ver el borde de la página nueva.
         tl.to(p.luz, { opacity: 1, duration: CRACK, ease: ease.crack }, 0)
-          .to(p.a, { x: f.nx * GOLPE, y: f.ny * GOLPE, duration: CRACK, ease: ease.crack }, 0)
-          .to(p.b, { x: -f.nx * GOLPE, y: -f.ny * GOLPE, duration: CRACK, ease: ease.crack }, 0)
+          .to(p.a, { y: -GOLPE, duration: CRACK, ease: ease.crack }, 0)
+          .to(p.b, { y: GOLPE, duration: CRACK, ease: ease.crack }, 0)
           .to({}, { duration: SALIDA - CRACK });
       } else {
         tl.to([p.a, p.b], { x: 0, y: 0, rotation: 0, duration: 0.32, ease: 'power2.in' }, 0)
@@ -254,7 +266,7 @@ export function startPaso() {
       const a = de ? sitio() : null;
       const cruza = de && a && a.tipo !== de.tipo ? a : null;
       const base = parseFloat(p.isla.dataset.base || '1');
-      const trozo = de?.tipo === '404' ? de.poligono : cruza?.poligono ?? [];
+      if (cruza?.tipo === '404') preparaRecorte(p.isla, cruza.poligono);
       if (de && !cruza) gsap.set(p.isla, { display: 'none' });
       if (cruza?.el) { trozoOculto = cruza.el; cruza.el.style.visibility = 'hidden'; }
       if (!cruza) c.classList.remove('paso--trozo', 'paso--isla');
@@ -267,7 +279,7 @@ export function startPaso() {
       tapada(true);
       tl = gsap.timeline({ onComplete: () => recoge(c) });
       // La compra de la cabecera se va cuando la placa de abajo ya ha descubierto la del cartel.
-      tl.call(() => tapada(false), [], abre + PLACAS * 0.7);
+      // La compra persistente queda fuera de las placas hasta recoge().
       tl.to(p.luz, { opacity: 0, duration: 0.3, ease: ease.soft }, abre + 0.02)
         .to(p.a, { ...f.a, duration: PLACAS, ease: 'power3.inOut' }, abre)
         .to(p.b, { ...f.b, duration: PLACAS - 0.05, ease: 'power3.inOut' }, abre + 0.05);
@@ -287,14 +299,14 @@ export function startPaso() {
             w: (m.w + (fin.w - m.w) * u) * (1 - ENCOGE * Math.sin(Math.PI * u)),
             giro: m.giro + (fin.giro - m.giro) * u,
             entera: m.entera + (fin.entera - m.entera) * u,
-          }, base, trozo);
+          }, base);
         };
         viajeTween = gsap.to(viaje, { u: 1, duration: VIAJE, ease: 'power2.inOut', onUpdate: coloca });
         tl.add(viajeTween, 0);
         // En la portada el trozo aterriza sobre la isla de verdad, que aparece debajo en ese
         // fotograma (mismo dibujo, mismo sitio), y se funde encima. En el 404 se queda puesto, y
         // sigue a la esquirla de la página (que flota) hasta que el telón se recoge.
-        if (cruza.tipo === 'inicio') tl.call(() => html().classList.remove('isla-en-camino'), [], VIAJE).to(p.isla, { opacity: 0, duration: 0.2, ease: ease.soft }, VIAJE);
+        if (cruza.tipo === 'inicio') tl.call(() => html().classList.remove('isla-en-camino'), [], VIAJE).to(p.isla, { opacity: 0, duration: 0.2, ease: ease.soft }, ABRE + 0.18);
         else tl.to({}, { duration: abre + PLACAS - VIAJE, onUpdate: coloca }, VIAJE);
       }
       // El scroll ya es de quien mira (el motor lo devuelve al llegar el DOM, sin esperar a esta

@@ -17,7 +17,7 @@ import { idle } from './idle';
 gsap.registerPlugin(ScrollTrigger);
 
 /** Estado público del deshielo: 0 isla entera, 1 abierta del todo. */
-export const deshielo = { open: 0, crack: 0 };
+export const deshielo = { open: 0, crack: 0, compraHasta: Infinity };
 
 // El marco de la isla de la portada (el del recorte entero), en px de pantalla con la página
 // arriba del todo. Lo mide el driver; lo usa también el cambio de página (paso.ts).
@@ -31,23 +31,17 @@ export const islaEnPortada = () => enPortada;
 //           No tiene hora fija: termina cuando el rótulo del line-up asoma por abajo (se mide,
 //           ver measure). Las de arriba no se van: se quedan abiertas alrededor de la frase hasta
 //           que el escenario se suelta, y suben con él.
-//   raja    la cifra («11 DJs») cruje: golpe seco por tiempo, y desde ahí su trozo se va soltando
-//           con el scroll hasta que el escenario se suelta.
-// En escritorio el pin dura 1,15 pantallas; en el teléfono, 0,85 (site.css). En los dos la isla
-// cruje nada más llegar al centro: no hay una pantalla de isla sola antes del primer dato. Y no hay
-// un tramo en el que el scroll no cambie nada: mientras la frase está entera, las esquirlas de
-// abajo caen, la cifra se raja y el line-up sube por abajo (ronda 9: antes el pin duraba 1,45
-// pantallas y, con la frase ya puesta, pasaba media pantalla de scroll sin que se moviera nada).
+//   raja    golpe corto en la cifra; se cierra antes de la salida.
 type Tiempos = { crack: number; open: number; salida: number; raja: number };
-const ESCRITORIO: Tiempos = { crack: 0.08, open: 0.6, salida: 0.26, raja: 0.64 };
-const MOVIL: Tiempos = { crack: 0.06, open: 0.58, salida: 0.26, raja: 0.6 };
+const ESCRITORIO: Tiempos = { crack: 0.08, open: 0.52, salida: 0.24, raja: 0.54 };
+const MOVIL: Tiempos = { crack: 0.06, open: 0.53, salida: 0.22, raja: 0.52 };
 // LA FRASE entra en tres golpes, cifra, lema y fecha, cada uno al cruzar su umbral de apertura
 // (`deshielo.open`, el mismo valor que mueve las esquirlas) y cada uno por tiempo: sube 24 px y
 // aparece en ENTRA segundos; si la página vuelve atrás por debajo del umbral, se va en SALE. No va
 // atado al scroll fotograma a fotograma: quien se para a mitad no se encuentra una fecha al 30 %.
 // El umbral de cada parte es su valor de FRASE o, si es más tarde, el momento en que ninguna
 // esquirla pisa su zona segura (se mide: ver `despeja`).
-const FRASE = [0.5, 0.62, 0.72];
+const FRASE = [0.62, 0.78, 0.9];
 const FRASE_PASO = 0.07; // lo mínimo que separa un golpe del siguiente, en apertura
 const FRASE_VUELTA = 0.05; // histéresis: no parpadea si el scroll se para en el umbral
 const ENTRA = 0.5;
@@ -59,26 +53,11 @@ const ZONA_DERIVA = 12;
 const ZONA_PUNTERO = 20;
 // A esta apertura la cifra tiene que estar ya despejada: si hace falta, la esquirla anda más.
 const O_DESPEJA = 0.62;
-// EL RELEVO, en progreso de la salida de la portada (0 arriba del todo, 1 cuando la portada ha
-// salido entera y empieza el pin). La isla de la portada y la del escenario son el mismo dibujo:
-// en cuanto la grande está descargada se pone encima de la pequeña, en su sitio, a su tamaño y con
-// su mismo vaivén, y la pequeña deja de pintarse. Desde ahí hay una sola isla:
-//   R_VIAJE  el cartel sube con la página y la isla no: se queda en la pantalla y viaja al centro
-//            del escenario creciendo hasta su tamaño (power2.out: crece desde el primer píxel de
-//            scroll y llega parada justo cuando la portada ha terminado de subir; con inOut, a un
-//            tercio del camino seguía pequeña en mitad de una pantalla vacía).
-//   R_CARTEL las fotos y sus cuatro nombres se van juntos: se apagan mientras suben, entre el 14 %
-//            y el 55 % del alto del cartel. Cuando la cabecera corta las caras ya no hay ni foto
-//            ni nombre (antes los nombres quedaban sobre una franja de retratos sin cabeza).
-//   R_SALE   el rótulo sube por detrás de la isla, que viene hacia delante, y se apaga mientras
-//            ella lo cruza: es letra grande y está pegado a la isla desde el reposo, así que el
-//            cruce se ve, como profundidad. La ficha y los créditos, que son letra pequeña, no
-//            van por tiempo sino por distancia: cada uno se ha apagado del todo antes de que el
-//            borde de abajo de la isla lo toque (SALE_MARGEN px antes) y empieza a hacerlo
-//            SALE_TRAMO de pantalla antes. No queda una línea a medio tapar. La compra no se apaga.
-const R_VIAJE = [0, 1];
-const R_SALE = [0.02, 0.15];
-const R_CARTEL = [0.14, 0.55];
+// La isla sube con la hoja mientras se apagan los textos contiguos. Después se
+// suelta, crece y llega al centro. La trayectoria vale tanto para la imagen del
+// cartel como para la del escenario, incluso si se interrumpe la entrada.
+const SOLTAR = 0.065;
+const R_CARTEL = [0.10, 0.53];
 const SALE_MARGEN = 10;
 const SALE_TRAMO = 0.11;
 // El vaivén de reposo de la isla, en px. En la portada (pequeña) es menos de la mitad.
@@ -151,14 +130,16 @@ export function startDeshielo() {
     const cifra = total.querySelector<HTMLElement>('.rota'); // la cifra, que se raja
     const partes = [total, texto.querySelector<HTMLElement>('.deshielo__lema')!, fecha]
       .map((el, i) => ({ el, desde: FRASE[i], a: 0, meta: -1, y: gsap.quickSetter(el, 'y', 'px'), visto: -1 }));
-    let rajada: boolean | null = null, sueltaVista = -1;
+    let rajada = false;
 
     const sigue = root.nextElementSibling as HTMLElement | null; // el line-up
     const hero = document.querySelector<HTMLElement>('[data-hero]');
     const chica = hero?.querySelector<HTMLElement>('[data-hero-isla]') ?? null; // la isla de la portada
-    const seVan = hero ? gsap.utils.toArray<HTMLElement>('.hero__titulo, .hero__ficha, .hero__elenco', hero) : [];
+    const seVan = hero ? gsap.utils.toArray<HTMLElement>('.hero__titulo, .hero__ficha, .hero__creditos', hero) : [];
     // Las fotos del cartel y sus nombres (la isla pequeña no: es la que viaja).
     const cartel = hero ? gsap.utils.toArray<HTMLElement>('.cartel__foto, .cartel__reparto, .cartel__edicion', hero) : [];
+    const nombres = hero ? gsap.utils.toArray<HTMLElement>('.cartel__nombre', hero) : [];
+    let cercanos: HTMLElement[] = [];
     let cartelAlto = 0, cartelVisto = -1;
     const els = gsap.utils.toArray<HTMLElement>('[data-esquirla]', root);
 
@@ -222,6 +203,12 @@ export function startDeshielo() {
     // De dónde sale la isla: lo que hay que moverla (x, y) y encogerla (s) desde su sitio en el
     // centro del escenario para que caiga encima de la isla de la portada.
     const desde = { x: 0, y: 0, s: 1 };
+    // La compra comparte con la isla el mismo borde de seguridad. Se calcula
+    // al medir, de modo que no hay lecturas de layout en el ticker.
+    const avance = (q: number) => viaja(clamp01((q - SOLTAR) / (1 - SOLTAR)));
+    const alza = (q: number, v: number) => Math.min(q, SOLTAR) * heroAlto * (1 - v);
+    const borde = (q: number, v: number) =>
+      islaCY + desde.y * (1 - v) - alza(q, v) + islaAlto * (desde.s + (1 - desde.s) * v) / 2;
     let T = ESCRITORIO;
     let sale = 0.6, fin = 0.9; // la salida de las esquirlas, en progreso (se mide)
 
@@ -261,6 +248,16 @@ export function startDeshielo() {
       // cuando el escenario se suelta, su rótulo va pegado a la fecha, a un padding de distancia.
       const aire = Math.max(0, H - (fecha.offsetTop + fecha.offsetHeight));
       document.documentElement.style.setProperty('--deshielo-aire', `${Math.round(aire)}px`);
+      const vertical = m || H > W;
+      cercanos = vertical ? nombres.slice(2) : nombres.slice(1, 3);
+      nombres.forEach((el) => el.style.removeProperty('opacity'));
+      let inicio = 0, finHoja = 1;
+      for (let i = 0; i < 12; i++) {
+        const q = (inicio + finHoja) / 2;
+        if (saleTop[2] - q * heroAlto - borde(q, avance(q)) > tramo + SALE_MARGEN) inicio = q;
+        else finHoja = q;
+      }
+      deshielo.compraHasta = vertical ? Infinity : Math.floor(inicio * heroAlto);
       cartelAlto = hero?.querySelector<HTMLElement>('[data-cartel]')?.offsetHeight ?? 0;
       for (const s of shards) {
         const reach = 0.75 + s.z * 0.5; // las de delante viajan más: capas
@@ -386,9 +383,9 @@ export function startDeshielo() {
       // El relevo. Mientras la isla grande no está, flota la pequeña en la portada; en cuanto
       // está, se pone encima (mismo sitio, mismo tamaño, mismo vaivén) y la pequeña no se pinta.
       const q = state.p > 0 ? 1 : state.llegada;
-      const v = viaja(clamp01((q - R_VIAJE[0]) / (R_VIAJE[1] - R_VIAJE[0])));
+      const v = avance(q);
       const vaiven = (VAIVEN_CHICA + (1 - VAIVEN_CHICA) * v) * (1 - open);
-      const fx = -idle.x * 14 * vaiven, fy = Math.sin(t * 0.7) * VAIVEN * vaiven;
+      const fx = -idle.x * 14 * vaiven, fy = Math.sin(t * 0.7) * VAIVEN * vaiven - alza(q, v);
       // La pequeña entra con su propia animación (CSS): el relevo espera a que termine.
       const puesta = lista && !(relevada !== true && chica?.getAnimations?.({ subtree: true }).some((a) => a.playState === 'running'));
       if (puesta !== relevada) {
@@ -410,17 +407,22 @@ export function startDeshielo() {
         islaS(talla);
       }
       // El borde de abajo de la isla en la pantalla y cuánto ha subido la página.
-      const bajo = islaCY + desde.y * (1 - v) + islaAlto * talla / 2;
+      const bajo = borde(q, v);
       const subida = state.llegada * heroAlto;
-      // Las fotos y sus nombres se apagan juntos mientras suben.
+      // La foto y los nombres exteriores se apagan mientras suben.
       const sinCartel = state.p > 0 ? 1 : cartelAlto ? suave(clamp01((subida / cartelAlto - R_CARTEL[0]) / (R_CARTEL[1] - R_CARTEL[0]))) : 0;
       if (sinCartel !== cartelVisto) { cartelVisto = sinCartel; for (const el of cartel) el.style.opacity = String(1 - sinCartel); }
+      // No esperar a la decodificación: la imagen pequeña ya ocupa el mismo espacio.
+      const salida = 1 - suave(clamp01(q / SOLTAR));
+      const op = String(salida);
+      for (const el of cercanos) if (el.style.opacity !== op) el.style.opacity = op;
       seVan.forEach((el, i) => {
-        let apaga = 0;
-        if (puesta && state.p > 0) apaga = 1;
-        else if (puesta && i === 0) apaga = suave(clamp01((q - R_SALE[0]) / (R_SALE[1] - R_SALE[0])));
-        else if (puesta && q > 0) apaga = 1 - suave(clamp01((saleTop[i] - subida - bajo - SALE_MARGEN) / tramo));
-        if (apaga !== saleVisto[i]) { saleVisto[i] = apaga; el.style.opacity = String(1 - apaga); }
+        const intensidad = i === 0 ? salida : suave(clamp01((saleTop[i] - subida - bajo - SALE_MARGEN) / tramo));
+        if (intensidad === saleVisto[i]) return;
+        saleVisto[i] = intensidad;
+        // La entrada CSS de la ficha no puede volver a encenderla debajo de la isla.
+        if (intensidad === 1) el.style.removeProperty('opacity');
+        else el.style.setProperty('opacity', String(intensidad), 'important');
       });
 
       // La luz de la fiesta recorre las grietas con el crujido y se apaga en cuanto se abren.
@@ -440,14 +442,9 @@ export function startDeshielo() {
         p.y((1 - p.a) * 24);
         if (p === partes[0]) texto.style.visibility = p.a ? 'visible' : 'hidden';
       }
-      // La cifra cruje (el golpe y la suelta lenta son de site.css, .rota) y su trozo sigue
-      // soltándose con el scroll hasta que el escenario se suelta.
-      if (cifra) {
-        const raja = rajada ? state.p >= T.raja - 0.03 : state.p >= T.raja;
-        if (raja !== rajada) { rajada = raja; cifra.classList.toggle('is-rota', raja); }
-        const sl = Math.round(clamp01((state.p - T.raja) / (1 - T.raja)) * 40) / 40;
-        if (sl !== sueltaVista) { sueltaVista = sl; cifra.style.setProperty('--suelta', String(sl)); }
-      }
+      // Un único golpe. A partir del 90 % la palabra se lee intacta.
+      const raja = state.p >= T.raja && state.p < 0.9;
+      if (raja !== rajada) { rajada = raja; cifra?.classList.toggle('is-rota', raja); }
       primera = false;
     };
 
@@ -517,7 +514,8 @@ export function startDeshielo() {
       partes.forEach(({ el }) => gsap.set(el, { clearProps: 'transform,opacity' }));
       cartel.forEach((el) => el.style.removeProperty('opacity'));
       cifra?.classList.remove('is-rota');
-      cifra?.style.removeProperty('--suelta');
+      nombres.forEach((el) => el.style.removeProperty('opacity'));
+      deshielo.compraHasta = Infinity;
       if (chica) { chica.style.removeProperty('visibility'); gsap.set(chica, { clearProps: 'transform' }); }
       seVan.forEach((el) => el.style.removeProperty('opacity'));
       deshielo.open = 0;

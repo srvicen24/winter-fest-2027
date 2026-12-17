@@ -5,7 +5,7 @@
 //   - la isla NO va impresa: en la página es un elemento aparte (flota en reposo y es la que viaja
 //     al deshielo), así que no puede quedar una copia pegada al cielo;
 //   - solo se compone la franja de fotos (el resto del cartel es noche lisa y va en CSS), y la de
-//     escritorio sale más ancha que la referencia (1680 de 1440, para pantallas apaisadas) y al doble de resolución.
+//     escritorio sale más ancha que la referencia (1980 de 1440, para pantallas apaisadas) y al doble de resolución.
 // Los retratos solo se escalan y se colocan: ninguna cara se genera, se rellena ni se retoca.
 //
 //   node scripts/compone-cartel.mjs            escribe src/assets/cartel/reparto-{ancho,alto}.webp
@@ -40,11 +40,11 @@ async function dentro(capa, W, H) {
 }
 const montar = async (base, capas, W, H) => sharp(base).composite(await Promise.all(capas.map((c) => dentro(c, W, H)))).png().toBuffer();
 
-// ESCRITORIO. Referencia 1440 × 900; el lienzo lleva 120 más por lado (1680: el cielo, un 5 % más grande)
+// ESCRITORIO. Referencia 1440 × 900; el lienzo lleva 270 más por lado (1980, para cubrir hasta 2,2:1)
 // y los 470 px de arriba. Posiciones de LEEME, "Escritorio · 1440 × 900".
 async function ancho() {
-  const S = 2, OX = 120, W = 1680 * S, H = 470 * S;
-  const cielo = await sharp(path.join(ORIGEN, 'entorno-horizontal.jpg')).resize(W, 945 * S, { fit: 'cover' }).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer();
+  const S = 2, OX = 270, W = 1980 * S, H = 470 * S;
+  const cielo = await sharp(path.join(ORIGEN, 'entorno-horizontal.jpg')).resize(W, 1114 * S, { fit: 'cover' }).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer();
   const capas = [
     { input: velo(W, H, 0, 170 * S, 0.94, 0, 'a'), left: 0, top: 0 },
     await retrato('javi-boss', 245, 119, 418, S, OX),

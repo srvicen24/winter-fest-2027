@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import { site } from '../data/site';
 import { isla, ogBase } from '../data/media';
 import { paso } from '../data/grieta';
+import BarraMovil from '../components/BarraMovil.astro';
 import IslaImg from '../components/IslaImg.astro';
 import '../styles/global.css';
 
@@ -58,13 +59,14 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
     <ClientRouter fallback="swap" />
   </head>
   <body>
-    <a class="skip-link" href="#main">{site.skip}</a>
+    <a class="skip-link" data-astro-reload href="#main">{site.skip}</a>
     <div id="gl" transition:persist="gl" aria-hidden="true"></div>
     <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <slot name="footer" />
+    <BarraMovil />
     {/* El cambio de página (src/motion/paso.ts): la página que se va se parte por una grieta en dos
         placas que se sueltan, y un trozo de la isla cruza de una página a otra. Persiste entre páginas.
         Va al final: las copias de la página que lleva dentro quedan detrás de la página de verdad
