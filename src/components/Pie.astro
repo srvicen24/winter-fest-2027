@@ -11,7 +11,7 @@ const { home = true } = Astro.props;
 const { footer, hero } = site;
 const dia = hero.when.split(' · ')[0];
 ---
-<footer class="pie">
+<footer class:list={['pie', home && 'pie--inicio']}>
   <Grieta variante="b" />
   <div class="pie__esquirla" aria-hidden="true">
     <Esquirla sizes="(max-width: 767px) 45vw, 20vw" />

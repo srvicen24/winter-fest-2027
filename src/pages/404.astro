@@ -7,6 +7,11 @@ import Pill from '../components/Pill.astro';
 import HeroPreload from '../components/HeroPreload.astro';
 import { site } from '../data/site';
 const { notFound } = site;
+// La última palabra del titular va partida por una grieta, como la hora de la fiesta, el precio
+// de la copa y la fecha del pie (.rota, site.css): la mitad izquierda es el texto real y la otra
+// es su copia, que da el golpe seco cuando el titular ha llegado.
+const palabras = notFound.title.split(' ');
+const ultima = palabras.pop()!;
 ---
 <Base title={notFound.metaTitle} description={notFound.description} noindex>
   <HeroPreload slot="head" soloIsla />
@@ -15,7 +20,7 @@ const { notFound } = site;
     <div class="derretida__esquirla">
       <Esquirla class="derretida__trozo" alt={notFound.shardAlt} eager />
     </div>
-    <h1 class="display derretida__titulo" data-split="lines" data-intro>{notFound.title}</h1>
+    <h1 class="display derretida__titulo" data-split="lines" data-intro>{palabras.join(' ')} <span class="rota rota--derretida" data-t={ultima} data-cruje><span class="rota__a">{ultima}</span></span></h1>
     <p class="derretida__texto">{notFound.text}</p>
     <div class="derretida__acciones">
       <Pill href="/" label={notFound.back} />

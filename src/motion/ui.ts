@@ -3,7 +3,7 @@
 // cifras, la pausa ambiental y la respuesta al toque corto.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { deshielo } from './deshielo';
+import { ARRIBA, deshielo } from './deshielo';
 import { idle } from './idle';
 import { countdown, site } from '../data/site';
 import { isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
@@ -42,21 +42,38 @@ function cuentaAtras() {
 // ScrollTrigger considera abiertos sus dos extremos. Contamos como entero
 // el primer y el último píxel completos, redondeando una sola vez (incluida
 // la banda, que a 1280 mide una fracción de píxel).
+const fondoBanda = (banda: HTMLElement | null) => banda?.getBoundingClientRect().bottom ?? 0;
 function intervaloCompra(el: HTMLElement, banda: HTMLElement | null) {
   return {
     trigger: el,
     start: () => Math.round(el.getBoundingClientRect().bottom + scrollY - innerHeight) - 1,
     end: () => {
-      const limite = Math.round(el.getBoundingClientRect().top + scrollY - (banda?.getBoundingClientRect().bottom ?? 0)) + 1;
+      const limite = Math.round(el.getBoundingClientRect().top + scrollY - fondoBanda(banda)) + 1;
       return el.closest('[data-hero]') ? Math.min(limite, deshielo.compraHasta) : limite;
     },
+  };
+}
+
+// A la vista: desde que asoma su primer píxel por abajo (en el teléfono, por encima de la barra
+// fija, que la tapa hasta ahí) hasta que el último pasa bajo la banda de la cabecera. Es lo que
+// manda para la píldora gigante de Entradas: mientras se vea un trozo, ni la cabecera ni la barra
+// llevan compra (ronda 11: nunca dos compras a la vista).
+function intervaloVista(el: HTMLElement, banda: HTMLElement | null) {
+  const barra = document.querySelector<HTMLElement>('.barra-movil__caja');
+  return {
+    trigger: el,
+    start: () => {
+      const tapa = barra && barra.offsetParent ? innerHeight - barra.getBoundingClientRect().top : 0;
+      return Math.round(el.getBoundingClientRect().top + scrollY - innerHeight + tapa);
+    },
+    end: () => Math.round(el.getBoundingClientRect().bottom + scrollY - fondoBanda(banda)),
   };
 }
 
 // La cabecera tiene dos estados (estilos en site.css): transparente arriba del todo y, en cuanto
 // la página se mueve, una barra con su banda de ground que ya no se va, ni al bajar ni al subir.
 // Va con el scroll del motor (Lenis, o el nativo con movimiento reducido), sin listener propio.
-const CABECERA_ARRIBA = 16; // px: la franja que la portada deja libre bajo la cabecera
+const CABECERA_ARRIBA = ARRIBA; // px: la franja que la portada deja libre bajo la cabecera
 function cabecera() {
   if (!document.querySelector('[data-cabecera]')) return;
   const root = document.documentElement.classList;
@@ -66,23 +83,28 @@ function cabecera() {
     const lejos = y > CABECERA_ARRIBA;
     if (lejos !== fondo) { fondo = lejos; root.toggle('cabecera-fondo', fondo); }
   });
-  // El escenario mide cuándo la isla alcanza la franja de créditos. En la
-  // versión estática solo intervienen los límites de la pantalla.
+  // La compra de la portada pasa a la cabecera en el píxel en que el cartel empieza a apagarse
+  // (lo mide el escenario: deshielo.compraHasta); sin escenario, cuando la banda la tapa. La
+  // gigante de Entradas manda en cuanto asoma: mientras se vea un trozo, la cabecera no lleva
+  // compra y la barra fija del teléfono se aparta (en-entradas).
   const fija = document.querySelector<HTMLElement>('.cabecera--inicio .cabecera__der');
   const banda = document.querySelector<HTMLElement>('.cabecera__izq');
   const enPagina = gsap.utils.toArray<HTMLElement>('[data-compra-en-pagina]');
   if (!fija || !enPagina.length) return () => { off(); root.remove('cabecera-fondo'); };
-  const sts: ScrollTrigger[] = [];
+  const sts: ScrollTrigger[] = []; // los que quitan la compra a la cabecera
+  let gigante: ScrollTrigger | null = null; // la de Entradas, a la vista
   const sync = () => {
     const cubierta = root.contains('placas-cerradas');
-    const gigante = sts.some((st) => st.isActive && st.trigger?.classList.contains('pill--giga'));
     const libre = cubierta || !sts.some((st) => st.isActive);
-    root.toggle('en-entradas', !cubierta && gigante);
+    root.toggle('en-entradas', !cubierta && Boolean(gigante?.isActive));
     root.toggle('compra-fija', libre);
     fija.inert = !libre;
   };
   for (const el of enPagina) {
-    sts.push(ScrollTrigger.create({ ...intervaloCompra(el, banda), onToggle: sync }));
+    const giga = el.classList.contains('pill--giga');
+    const st = ScrollTrigger.create({ ...(giga ? intervaloVista : intervaloCompra)(el, banda), onToggle: sync });
+    if (giga) gigante = st;
+    sts.push(st);
   }
   // Tras un refresh (cambio de tamaño, fuentes cargadas) se vuelve a mirar cuando todos los
   // triggers ya se han medido: a mitad de refresh su estado es el de la página en scroll 0.
@@ -103,10 +125,13 @@ function cabecera() {
 
 // Las grietas entre secciones y las cifras rotas crujen una vez, al entrar en pantalla: aquí solo
 // se pone la clase; el golpe seco y la suelta lenta son transiciones de site.css. Con movimiento
-// reducido no hay nada que poner: ya están rotas.
+// reducido no hay nada que poner: ya están rotas. Una cifra dentro de un texto partido en líneas
+// (el titular del 404) se rehace cada vez que SplitText vuelve a partir (al cargar la fuente, al
+// cambiar el ancho): la clase va entonces en el texto partido, que no se rehace, y site.css la
+// lee desde ahí (.is-rota .rota).
 function crujidos() {
   if (prefersReducedMotion()) return;
-  const els = gsap.utils.toArray<HTMLElement>('[data-cruje]');
+  const els = [...new Set(gsap.utils.toArray<HTMLElement>('[data-cruje]').map((el) => el.closest<HTMLElement>('[data-split]') ?? el))];
   if (!els.length) return;
   const sts = els.map((el) => ScrollTrigger.create({
     trigger: el,

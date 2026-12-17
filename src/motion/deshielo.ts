@@ -53,13 +53,18 @@ const ZONA_DERIVA = 12;
 const ZONA_PUNTERO = 20;
 // A esta apertura la cifra tiene que estar ya despejada: si hace falta, la esquirla anda más.
 const O_DESPEJA = 0.62;
-// La isla sube con la hoja mientras se apagan los textos contiguos. Después se
-// suelta, crece y llega al centro. La trayectoria vale tanto para la imagen del
-// cartel como para la del escenario, incluso si se interrumpe la entrada.
+// EL RELEVO DEL CARTEL (ronda 11). Toda la letra del cartel (rótulo, los cuatro nombres, «Primera
+// edición», la ficha y los créditos con la compra) se apaga en un solo tramo: empieza cuando la
+// página ha bajado ARRIBA px (el mismo píxel en que la cabecera se hace barra y recibe la compra) y
+// termina en SOLTAR, cuando la isla se suelta del papel y empieza a crecer. Ningún fotograma
+// enseña medio cartel (un nombre sin rótulo, la fecha sin título). Las fotos, que son la imagen
+// grande, tardan más: se apagan mientras suben, hasta R_FOTOS del alto del cartel.
+// La isla sube con la hoja hasta SOLTAR; después se suelta, crece y llega al centro. La
+// trayectoria vale tanto para la imagen del cartel como para la del escenario, incluso si se
+// interrumpe la entrada.
+export const ARRIBA = 16; // px: también lo usa la cabecera (src/motion/ui.ts)
 const SOLTAR = 0.065;
-const R_CARTEL = [0.10, 0.53];
-const SALE_MARGEN = 10;
-const SALE_TRAMO = 0.11;
+const R_FOTOS = 0.53;
 // El vaivén de reposo de la isla, en px. En la portada (pequeña) es menos de la mitad.
 const VAIVEN = 6;
 const VAIVEN_CHICA = 0.4;
@@ -135,12 +140,11 @@ export function startDeshielo() {
     const sigue = root.nextElementSibling as HTMLElement | null; // el line-up
     const hero = document.querySelector<HTMLElement>('[data-hero]');
     const chica = hero?.querySelector<HTMLElement>('[data-hero-isla]') ?? null; // la isla de la portada
-    const seVan = hero ? gsap.utils.toArray<HTMLElement>('.hero__titulo, .hero__ficha, .hero__creditos', hero) : [];
-    // Las fotos del cartel y sus nombres (la isla pequeña no: es la que viaja).
-    const cartel = hero ? gsap.utils.toArray<HTMLElement>('.cartel__foto, .cartel__reparto, .cartel__edicion', hero) : [];
-    const nombres = hero ? gsap.utils.toArray<HTMLElement>('.cartel__nombre', hero) : [];
-    let cercanos: HTMLElement[] = [];
-    let cartelAlto = 0, cartelVisto = -1;
+    // Toda la letra del cartel, junta (ver ARRIBA y SOLTAR), y las fotos aparte. La isla pequeña
+    // no: es la que viaja.
+    const letras = hero ? gsap.utils.toArray<HTMLElement>('.hero__titulo, .hero__ficha, .hero__creditos, .cartel__reparto, .cartel__edicion', hero) : [];
+    const fotos = hero ? gsap.utils.toArray<HTMLElement>('.cartel__foto', hero) : [];
+    let cartelAlto = 0, fotosVisto = -1, letrasVisto = -1;
     const els = gsap.utils.toArray<HTMLElement>('[data-esquirla]', root);
 
     const escala = (el: HTMLElement) => {
@@ -195,20 +199,13 @@ export function startDeshielo() {
     let lista = entera instanceof HTMLImageElement ? entera.complete && entera.naturalWidth > 0 : true;
     let rota: boolean | null = null; // la isla es una imagen entera hasta que cruje
     let relevada: boolean | null = null;
-    const saleVisto = seVan.map(() => -1);
-    // Dónde empieza cada uno en la página y dónde está el centro de la isla en el escenario.
-    let saleTop: number[] = [], islaCY = 0, islaAlto = 0, tramo = 80;
     let luzVista = -1; // lo último pintado: no se reescribe si no cambia
     let heroAlto = 0; // alto de la portada: lo que dura el relevo, en px de scroll
     // De dónde sale la isla: lo que hay que moverla (x, y) y encogerla (s) desde su sitio en el
     // centro del escenario para que caiga encima de la isla de la portada.
     const desde = { x: 0, y: 0, s: 1 };
-    // La compra comparte con la isla el mismo borde de seguridad. Se calcula
-    // al medir, de modo que no hay lecturas de layout en el ticker.
     const avance = (q: number) => viaja(clamp01((q - SOLTAR) / (1 - SOLTAR)));
     const alza = (q: number, v: number) => Math.min(q, SOLTAR) * heroAlto * (1 - v);
-    const borde = (q: number, v: number) =>
-      islaCY + desde.y * (1 - v) - alza(q, v) + islaAlto * (desde.s + (1 - desde.s) * v) / 2;
     let T = ESCRITORIO;
     let sale = 0.6, fin = 0.9; // la salida de las esquirlas, en progreso (se mide)
 
@@ -230,8 +227,6 @@ export function startDeshielo() {
       // La isla de la portada, en px de página (que arriba del todo son los de la pantalla): su
       // caja de maquetación, sin transformaciones. El escenario está fijo desde el primer píxel
       // de scroll, así que comparten coordenadas.
-      islaCY = iy + ih / 2; islaAlto = ih; tramo = H * SALE_TRAMO;
-      saleTop = seVan.map((el) => { let y = 0; for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop; return y; });
       if (chica && chica.offsetWidth) {
         let hx = 0, hy = 0;
         for (let e: HTMLElement | null = chica; e; e = e.offsetParent as HTMLElement | null) { hx += e.offsetLeft; hy += e.offsetTop; }
@@ -248,16 +243,11 @@ export function startDeshielo() {
       // cuando el escenario se suelta, su rótulo va pegado a la fecha, a un padding de distancia.
       const aire = Math.max(0, H - (fecha.offsetTop + fecha.offsetHeight));
       document.documentElement.style.setProperty('--deshielo-aire', `${Math.round(aire)}px`);
+      // La compra de la portada pasa a la cabecera en el píxel en que empieza a apagarse la letra
+      // (la misma cuenta que en `apply`): nunca se ve a medio apagar. En el teléfono y la tableta
+      // de pie la compra es la barra fija y no cambia.
       const vertical = m || H > W;
-      cercanos = vertical ? nombres.slice(2) : nombres.slice(1, 3);
-      nombres.forEach((el) => el.style.removeProperty('opacity'));
-      let inicio = 0, finHoja = 1;
-      for (let i = 0; i < 12; i++) {
-        const q = (inicio + finHoja) / 2;
-        if (saleTop[2] - q * heroAlto - borde(q, avance(q)) > tramo + SALE_MARGEN) inicio = q;
-        else finHoja = q;
-      }
-      deshielo.compraHasta = vertical ? Infinity : Math.floor(inicio * heroAlto);
+      deshielo.compraHasta = vertical ? Infinity : ARRIBA + 1;
       cartelAlto = hero?.querySelector<HTMLElement>('[data-cartel]')?.offsetHeight ?? 0;
       for (const s of shards) {
         const reach = 0.75 + s.z * 0.5; // las de delante viajan más: capas
@@ -406,24 +396,21 @@ export function startDeshielo() {
         islaY(desde.y * (1 - v) + fy);
         islaS(talla);
       }
-      // El borde de abajo de la isla en la pantalla y cuánto ha subido la página.
-      const bajo = borde(q, v);
-      const subida = state.llegada * heroAlto;
-      // La foto y los nombres exteriores se apagan mientras suben.
-      const sinCartel = state.p > 0 ? 1 : cartelAlto ? suave(clamp01((subida / cartelAlto - R_CARTEL[0]) / (R_CARTEL[1] - R_CARTEL[0]))) : 0;
-      if (sinCartel !== cartelVisto) { cartelVisto = sinCartel; for (const el of cartel) el.style.opacity = String(1 - sinCartel); }
-      // No esperar a la decodificación: la imagen pequeña ya ocupa el mismo espacio.
-      const salida = 1 - suave(clamp01(q / SOLTAR));
-      const op = String(salida);
-      for (const el of cercanos) if (el.style.opacity !== op) el.style.opacity = op;
-      seVan.forEach((el, i) => {
-        const intensidad = i === 0 ? salida : suave(clamp01((saleTop[i] - subida - bajo - SALE_MARGEN) / tramo));
-        if (intensidad === saleVisto[i]) return;
-        saleVisto[i] = intensidad;
-        // La entrada CSS de la ficha no puede volver a encenderla debajo de la isla.
-        if (intensidad === 1) el.style.removeProperty('opacity');
-        else el.style.setProperty('opacity', String(intensidad), 'important');
-      });
+      // Cuánto ha subido la página dentro de la portada (con el escenario ya fijo, toda).
+      const subida = state.p > 0 ? heroAlto : state.llegada * heroAlto;
+      // Toda la letra del cartel, en un solo tramo: de ARRIBA a SOLTAR.
+      const sinLetra = suave(clamp01((subida - ARRIBA) / Math.max(1, SOLTAR * heroAlto - ARRIBA)));
+      if (sinLetra !== letrasVisto) {
+        letrasVisto = sinLetra;
+        // !important: la entrada CSS de la ficha y la edición no puede volver a encenderlas.
+        for (const el of letras) {
+          if (sinLetra === 0) el.style.removeProperty('opacity');
+          else el.style.setProperty('opacity', String(1 - sinLetra), 'important');
+        }
+      }
+      // Las fotos, desde el mismo píxel y más despacio: son la imagen grande.
+      const sinFotos = cartelAlto ? suave(clamp01((subida - ARRIBA) / Math.max(1, R_FOTOS * cartelAlto - ARRIBA))) : 0;
+      if (sinFotos !== fotosVisto) { fotosVisto = sinFotos; for (const el of fotos) el.style.opacity = String(1 - sinFotos); }
 
       // La luz de la fiesta recorre las grietas con el crujido y se apaga en cuanto se abren.
       const l = c * (1 - clamp01(open / O_LUZ));
@@ -512,12 +499,11 @@ export function startDeshielo() {
       texto.style.removeProperty('visibility');
       gsap.killTweensOf(partes);
       partes.forEach(({ el }) => gsap.set(el, { clearProps: 'transform,opacity' }));
-      cartel.forEach((el) => el.style.removeProperty('opacity'));
+      fotos.forEach((el) => el.style.removeProperty('opacity'));
+      letras.forEach((el) => el.style.removeProperty('opacity'));
       cifra?.classList.remove('is-rota');
-      nombres.forEach((el) => el.style.removeProperty('opacity'));
       deshielo.compraHasta = Infinity;
       if (chica) { chica.style.removeProperty('visibility'); gsap.set(chica, { clearProps: 'transform' }); }
-      seVan.forEach((el) => el.style.removeProperty('opacity'));
       deshielo.open = 0;
       deshielo.crack = 0;
       shards.forEach((s) => s.el.style.removeProperty('visibility'));

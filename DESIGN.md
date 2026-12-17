@@ -725,3 +725,75 @@ Los tiempos de entrada se cuentan desde el intercambio de documento. La salida c
 
 El ticker de GSAP gobierna el movimiento programático. Sin escucha de scroll ni rAF nuevos en producción. Con reducción de movimiento se omiten viaje, pin animado y pausa ambiental. Toda la información permanece legible.
 
+
+## Ronda 11 · Una compra a la vista, el cartel en un tramo (2026-12-18)
+
+Ocho arreglos de la pasada 9. Las pruebas están en `.shots/pasada11-vuelta/` (lo de antes, en `antes/`).
+
+### La compra: una a la vista
+
+- **La gigante de Entradas manda en cuanto asoma.** Desde su primer píxel por encima del borde de abajo (en el teléfono, por encima de la barra fija) hasta que el último pasa bajo la banda de la cabecera: la cabecera no lleva compra y la barra del teléfono se aparta (`en-entradas`). Antes la cabecera solo se iba con la gigante entera y se veían las dos.
+- **El pie de la portada mide casi una pantalla en escritorio** (`.pie--inicio`, `min-height: calc(100svh - 120px)`). Con el scroll al tope, la gigante ya ha pasado entera bajo la cabecera y la compra está en la cabecera. Antes la última pantalla enseñaba la gigante cortada por la banda y ninguna compra entera. El aire va entre la grieta y los enlaces.
+- **Al terminar un cambio de página** la cabecera queda en el estado de su scroll: `sync` vuelve a mirar los triggers tras el refresh.
+- **Lo que queda:** mientras la gigante entra o sale por la banda (unos 220 px de scroll a cada lado) se ve un trozo de ella y ninguna otra compra. Es el precio de «nunca dos a la vista». La alternativa, un umbral único del 50 % visible, deja la cabecera con la compra mientras la gigante enseña menos de media altura.
+
+### La cuenta va con la compra
+
+En escritorio la cuenta atrás deja de flotar encima del botón. La caja de compra de la portada (`.hero__taquilla`) es una píldora con filo de hielo: «Faltan / 23 días» a 16 px en dos líneas cortas a la izquierda, el botón a la derecha, como la barra del teléfono. Cuando la compra pasa a la cabecera se va la caja entera, sin dejar un marco vacío. Los siete créditos parten en dos líneas repartidas (`text-wrap: balance`) cuando no caben en una; nunca queda un nombre solo. El cartel sigue midiendo una pantalla: los 10 px de la caja salen del margen de abajo.
+
+### La grieta del 404
+
+La última O de «DERRETIDO» va partida con la misma grieta de «EN|E», «19:3|0» y «4 €»: la mitad izquierda es el texto real, la otra es su copia desplazada 0,016 × 0,012 em y girada 0,5°. Los quiebros van por el 92 % al 96 % del ancho de la palabra, dentro de la O, medidos de 320 a 1440 px. El golpe llega a 0,62 s, cuando las líneas del titular han hecho casi todo su camino. SplitText rehace el titular al cargar la fuente: la clase `is-rota` va entonces en el titular, que no se rehace, y el CSS la lee como `.is-rota .rota`. Con movimiento reducido la O ya está partida.
+
+### Enlaces del pie y El día con foco
+
+Los enlaces del pie, «El día» y «Volver arriba» ya tenían la línea quebrada al pasar el puntero y con foco. Con foco visible ahora también cambian al color de acento, como la marca.
+
+### Contraste del nombre activo
+
+El 2,94:1 del nombre activo del line-up lo daba la grieta de su propia fila: se dibuja centrada en el borde de abajo y, al encenderse, entraba 2 px en la caja del nombre. El padding de abajo de cada fila es ahora al menos media grieta más 3 px. Sin la grieta el mismo nombre da 17,3:1.
+
+### Coreografía de la entrada de la portada
+
+Los tiempos van desde el primer pintado. Todo termina a 1,22 s (antes, 1,5 s).
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Rótulo WINTER FEST | Lead | 120 ms | 1,1 s | Golpe seco de las dos palabras por la raja (120 ms) y suelta lenta | — |
+| Raja del rótulo | Decoración | 120 ms | 1,1 s | Se enciende y se apaga | Junto con el rótulo |
+| Cuatro nombres | Support | 240 ms + 0 / 50 / 85 / 110 ms | 600 ms | Suben 0,45 em y aparecen | Con el impacto del rótulo; huecos que encogen |
+| Isla | Support | 240 ms | 950 ms | Crece hasta su tamaño y se queda flotando | Junto con el primer nombre |
+| «Primera edición» y NAVARES | Decoración | 240 ms | 450 ms | Solo opacidad | Junto con los nombres |
+
+**Qué no se mueve.** Las fotos (son el LCP). La ficha con fecha y lugar y los créditos: son la información, están desde el primer pintado (antes aparecían a 0,4 s). La compra y la cuenta: se pueden pulsar desde el principio. La cabecera.
+
+### Coreografía del relevo del cartel
+
+`y` es el scroll en px. A 1440 × 900 el tramo de la letra dura 42 px (de 16 a 58).
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Toda la letra del cartel: rótulo, cuatro nombres, edición, ficha, créditos y caja de compra | Despejar | y = 16 (el píxel en que la cabecera se hace barra) | Hasta 6,5 % del alto de la portada | Opacidad de 1 a 0, curva suave | Un solo tramo: ningún fotograma tiene un nombre sin rótulo |
+| Compra | Mantener una entera | y = 17 | Un cambio de estado | La cabecera la recibe, la caja de la portada se esconde | Pasa justo cuando la letra empieza a apagarse |
+| Fotos | Despedir el cartel | y = 16 | Hasta 53 % del alto del cartel | Opacidad de 1 a 0 | Más largas que la letra: son la imagen grande |
+| Isla | Lead | y = 0, se suelta a 6,5 % | Hasta el escenario | Sube con el papel, luego crece al centro | La letra se ha ido cuando la isla empieza a crecer |
+
+**Qué no se mueve.** La posición de cada letra (solo se apaga). La cabecera, salvo la píldora. En el teléfono la barra fija, que no cambia.
+
+### Feel check
+
+- **Entrada:** en una grabación, mira de 0,1 a 0,5 s. El golpe del rótulo y la suelta de los nombres tienen que leerse como un solo gesto, no como dos.
+- **Relevo:** baja la rueda despacio de y = 10 a y = 120. La letra entera tiene que irse a la vez y dejar las caras y la isla. Mira si el fotograma de y = 60 (caras, isla y la mitad de abajo vacía) se lee como el cartel sin letra o como un hueco.
+- **Compra:** baja de 4000 a 4400 a 1440. Comprueba que el trozo de gigante que asoma se lee como el botón llegando, aunque la cabecera ya no tenga compra.
+- **404:** mira de 0,5 a 1 s tras la carga. El golpe de la O tiene que caer cuando el titular ya está quieto, no a la vez que sube.
+
+### Técnico
+
+Un reloj (el ticker de GSAP) y un driver (deshielo) para el relevo. Solo se animan `transform`, `opacity` y `clip-path`. Con movimiento reducido todo está a la vista y las grietas ya están rotas. `ARRIBA` (16 px) vive en `src/motion/deshielo.ts` y lo comparte la cabecera.
+
+### Medido (después)
+
+- Entrada sin nieve: la última animación de la portada acaba 1,20 s después del primer pintado (antes, 1,50 s). Con nieve y flotación paradas, `settledMs` baja a 3,5 s y el resto es la ventana de shoot.mjs (tres capturas quietas cada 400 ms). Con nieve o con flotación, la portada nunca está quieta. Es una decisión: el concepto respira en reposo. El 6,3 s de shoot sale de ahí, no de la entrada.
+- Compra: cero fotogramas con dos compras a la vista a 1440, 1280 y 390, y cero con dos enteras. Quedan 17 pasos a 1440 y 17 a 1280 con solo un trozo de la gigante, de 7 a 215 px, al entrar y al salir por la banda. Con el scroll al tope, la compra está en la cabecera.
+- Relevo: ningún fotograma con medio cartel, de 1440 a 375.
+- Contraste del nombre activo: 17,30:1 en el peor píxel (antes, 2,94).
