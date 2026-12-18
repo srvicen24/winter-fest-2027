@@ -53,6 +53,12 @@ const ZONA_DERIVA = 12;
 const ZONA_PUNTERO = 20;
 // A esta apertura la cifra tiene que estar ya despejada: si hace falta, la esquirla anda más.
 const O_DESPEJA = 0.62;
+// En el teléfono la frase y la isla comparten el centro y la cifra ocupa casi todo el ancho: con el
+// umbral de la mesa, las esquirlas que tenían que apartarse a 0,62 acababan bajo la cabecera, y
+// quedaba cielo vacío entre ellas y la cifra. Allí la cifra espera a 0,75 de apertura y las
+// esquirlas de arriba se quedan más cerca, enmarcándola (ronda 13; con 0,85 el hueco era el mismo
+// y el centro se quedaba vacío más rato antes de la cifra).
+const O_DESPEJA_MOVIL = 0.75;
 // EL RELEVO DEL CARTEL (ronda 11). Toda la letra del cartel (rótulo, los cuatro nombres, «Primera
 // edición», la ficha y los créditos con la compra) se apaga en un solo tramo: empieza cuando la
 // página ha bajado ARRIBA px (el mismo píxel en que la cabecera se hace barra y recibe la compra) y
@@ -65,7 +71,17 @@ const O_DESPEJA = 0.62;
 // antes viajaba durante toda la portada y a y=120 aún estaba arriba y pequeña). La trayectoria
 // vale tanto para la imagen del cartel como para la del escenario, incluso si se interrumpe la
 // entrada.
+// En una pantalla baja (320 × 568, 375 × 667) los créditos del cartel («Y con» y los siete) quedan
+// bajo la barra de compra: antes del relevo la hoja sube entera, como papel, lo justo para que se
+// lean (como mucho LECTURA px), y desde ahí empieza el relevo de siempre (ronda 13; antes a 60 px
+// ya se había apagado todo sin que los créditos llegaran a verse).
 export const ARRIBA = 16; // px: también lo usa la cabecera (src/motion/ui.ts)
+const LECTURA = 140;
+// La isla no se suelta del papel con el primer píxel del apagado de la letra, sino cuando la letra
+// ya está a menos de un tercio (al 70 % del tramo): hasta ahí sube con la hoja, en su sitio entre
+// las fotos, y nunca crece por encima de un rótulo que aún se lee (ronda 13).
+const SUELTA_ISLA = 0.7;
+// (La letra: al 25 % cuando la isla se suelta; apagada del todo 1,1 tramos después, con la isla ya abajo.)
 const SOLTAR = 0.065;
 const TRAMO_ISLA = 1 / 3; // en el teléfono, tres cuartos de eso: la isla parte más pequeña y crece antes
 const R_FOTOS = 0.53;
@@ -205,8 +221,9 @@ export function startDeshielo() {
     let relevada: boolean | null = null;
     let luzVista = -1; // lo último pintado: no se reescribe si no cambia
     let heroAlto = 0; // alto de la portada
-    let soltada = 0; // px de scroll en que la isla se suelta del papel (SOLTAR de la portada)
+    let soltada = 0; // px de scroll en que la letra del cartel ya se ha apagado (SOLTAR de la portada)
     let relevo = 0; // px de scroll que dura el relevo: la isla ya está en el centro
+    let inicio = ARRIBA; // px de scroll en que empieza el relevo: ARRIBA más la lectura de los créditos
     // De dónde sale la isla: lo que hay que moverla (x, y) y encogerla (s) desde su sitio en el
     // centro del escenario para que caiga encima de la isla de la portada.
     const desde = { x: 0, y: 0, s: 1 };
@@ -222,14 +239,27 @@ export function startDeshielo() {
       const W = stage.offsetWidth, H = stage.offsetHeight;
       // La sección sube el alto de la portada (site.css): tiene que estar puesto antes de medir.
       heroAlto = hero ? hero.offsetHeight : 0;
-      soltada = SOLTAR * heroAlto;
+      // La lectura: lo que los créditos quedan por debajo del suelo (la barra del teléfono o el
+      // borde de la pantalla), con 12 px de aire. Medidas de maquetación: valen a mitad de scroll.
+      const creditos = hero?.querySelector<HTMLElement>('.hero__creditos');
+      let lectura = 0;
+      if (creditos && creditos.offsetParent) {
+        let cy = 0;
+        for (let e: HTMLElement | null = creditos; e; e = e.offsetParent as HTMLElement | null) cy += e.offsetTop;
+        const barra = document.querySelector<HTMLElement>('.barra-movil__caja');
+        const tapaBarra = barra && barra.offsetParent ? barra.offsetHeight + (parseFloat(getComputedStyle(barra.parentElement!).paddingBottom) || 0) : 0;
+        lectura = gsap.utils.clamp(0, LECTURA, Math.ceil(cy + creditos.offsetHeight + 12 - (H - tapaBarra)));
+      }
+      inicio = ARRIBA + lectura;
+      soltada = lectura + SOLTAR * heroAlto;
       relevo = Math.min(heroAlto, Math.round(soltada + H * TRAMO_ISLA * (m ? 0.75 : 1)));
       document.documentElement.style.setProperty('--hero-alto', `${heroAlto}px`);
       document.documentElement.style.setProperty('--relevo-alto', `${relevo}px`);
       const A = W * 0.36; // cuánto se abren en horizontal y en vertical, en px
-      const B = H * (m ? 0.29 : 0.31);
-      // En el móvil las esquirlas de los lados salen de la pantalla para dejar sitio al texto.
-      const lateral = m ? 2.2 : 1;
+      const B = H * (m ? 0.2 : 0.31);
+      // En el móvil se abren menos en vertical (la zona segura las aparta lo que haga falta), y
+      // las de los lados también menos (1,5 en vez de 2,2): asoman por los bordes junto a la frase.
+      const lateral = m ? 1.5 : 1;
       const ix = isla.offsetLeft, iy = isla.offsetTop, iw = isla.offsetWidth, ih = isla.offsetHeight;
       // La isla de la portada, en px de página (que arriba del todo son los de la pantalla): su
       // caja de maquetación, sin transformaciones. El escenario está fijo desde el primer píxel
@@ -248,13 +278,16 @@ export function startDeshielo() {
       }
       // El aire bajo la fecha. El line-up sube exactamente eso (site.css lee --deshielo-aire):
       // cuando el escenario se suelta, su rótulo va pegado a la fecha, a un padding de distancia.
-      const aire = Math.max(0, H - (fecha.offsetTop + fecha.offsetHeight));
+      // (La frase va en una caja que en el teléfono no empieza arriba del escenario: se suma.)
+      let fy0 = 0;
+      for (let e: HTMLElement | null = fecha; e && e !== stage; e = e.offsetParent as HTMLElement | null) fy0 += e.offsetTop;
+      const aire = Math.max(0, H - (fy0 + fecha.offsetHeight));
       document.documentElement.style.setProperty('--deshielo-aire', `${Math.round(aire)}px`);
       // La compra de la portada pasa a la cabecera en el píxel en que empieza a apagarse la letra
       // (la misma cuenta que en `apply`): nunca se ve a medio apagar. En el teléfono y la tableta
       // de pie la compra es la barra fija y no cambia.
       const vertical = m || H > W;
-      deshielo.compraHasta = vertical ? Infinity : ARRIBA + 1;
+      deshielo.compraHasta = vertical ? Infinity : inicio + 1;
       cartelAlto = hero?.querySelector<HTMLElement>('[data-cartel]')?.offsetHeight ?? 0;
       for (const s of shards) {
         const reach = 0.75 + s.z * 0.5; // las de delante viajan más: capas
@@ -299,6 +332,7 @@ export function startDeshielo() {
     // lados acaban fuera del encuadre); 2) cada parte de la frase entra cuando su zona está libre.
     const despeja = (ix: number, iy: number, iw: number, ih: number) => {
       const margen = ZONA + ZONA_DERIVA + (isTouch() ? 0 : ZONA_PUNTERO);
+      const oDespeja = isMobile() ? O_DESPEJA_MOVIL : O_DESPEJA;
       const cajas = partes.map(({ el }) => {
         let x = 0, y = 0;
         for (let e: HTMLElement | null = el; e && e !== stage; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
@@ -339,7 +373,7 @@ export function startDeshielo() {
       };
       for (const s of shards) {
         let f = 1;
-        while (f < 3 && (cajas.some((r) => pisa(s, 1, f, r)) || pisa(s, O_DESPEJA, f, cajas[0]))) f += 0.05;
+        while (f < 3 && (cajas.some((r) => pisa(s, 1, f, r)) || pisa(s, oDespeja, f, cajas[0]))) f += 0.05;
         s.vx *= f; s.vy *= f;
       }
       partes.forEach((p, i) => {
@@ -381,14 +415,17 @@ export function startDeshielo() {
       // está, se pone encima (mismo sitio, mismo tamaño, mismo vaivén) y la pequeña no se pinta.
       // Cuánto ha subido la página dentro del relevo, en px (con el escenario ya fijo, todo).
       const subida = state.p > 0 ? relevo : state.llegada * relevo;
-      // Dos tramos del mismo gesto, con la misma curva: la isla se suelta del papel en ARRIBA y
-      // llega a la altura del centro de la pantalla en SOLTAR (vy, a la vez que se apaga la letra),
-      // y crece hasta su tamaño del escenario a lo largo de todo el relevo (v). Así ningún
-      // fotograma la deja arriba con media pantalla vacía debajo (ronda 12).
-      const vy = viaja(clamp01((subida - ARRIBA) / Math.max(1, soltada - ARRIBA)));
-      const v = viaja(clamp01((subida - ARRIBA) / Math.max(1, relevo - ARRIBA)));
+      // Dos tramos del mismo gesto, con la misma curva: la isla se suelta del papel cuando la letra
+      // ya casi no se ve (SUELTA_ISLA del apagado) y en lo que dura el apagado llega a la altura
+      // del centro de la pantalla (vy), y crece hasta su tamaño del escenario a lo largo del resto
+      // del relevo (v). Así ningún fotograma la deja arriba con media pantalla vacía debajo
+      // (ronda 12) ni la hace crecer sobre el rótulo encendido (ronda 13).
+      const tramo = Math.max(1, soltada - inicio);
+      const sale0 = inicio + SUELTA_ISLA * tramo;
+      const vy = viaja(clamp01((subida - sale0) / tramo));
+      const v = viaja(clamp01((subida - sale0) / Math.max(1, relevo - sale0)));
       const vaiven = (VAIVEN_CHICA + (1 - VAIVEN_CHICA) * v) * (1 - open);
-      const fx = -idle.x * 14 * vaiven, fy = Math.sin(t * 0.7) * VAIVEN * vaiven - Math.min(subida, ARRIBA) * (1 - vy);
+      const fx = -idle.x * 14 * vaiven, fy = Math.sin(t * 0.7) * VAIVEN * vaiven - Math.min(subida, sale0) * (1 - vy);
       // La pequeña entra con su propia animación (CSS): el relevo espera a que termine.
       const puesta = lista && !(relevada !== true && chica?.getAnimations?.({ subtree: true }).some((a) => a.playState === 'running'));
       if (puesta !== relevada) {
@@ -409,8 +446,13 @@ export function startDeshielo() {
         islaY(desde.y * (1 - vy) + fy);
         islaS(talla);
       }
-      // Toda la letra del cartel, en un solo tramo: de ARRIBA a SOLTAR.
-      const sinLetra = suave(clamp01((subida - ARRIBA) / Math.max(1, soltada - ARRIBA)));
+      // Toda la letra del cartel, en un solo tramo que empieza en ARRIBA (más la lectura): hasta
+      // que la isla se suelta baja al 25 %, y el último cuarto se va mientras la isla baja (1,1
+      // tramos: lo que tarda en llegar al centro). La isla nunca pasa por encima de letra a más
+      // de un 25 %, y la letra no se ha ido del todo mientras la isla sigue arriba (ningún
+      // encuadre vacío).
+      const u = (subida - inicio) / tramo;
+      const sinLetra = u <= SUELTA_ISLA ? 0.75 * suave(clamp01(u / SUELTA_ISLA)) : 0.75 + 0.25 * clamp01((u - SUELTA_ISLA) / 1.1);
       if (sinLetra !== letrasVisto) {
         letrasVisto = sinLetra;
         // !important: la entrada CSS de la ficha y la edición no puede volver a encenderlas.
@@ -420,7 +462,7 @@ export function startDeshielo() {
         }
       }
       // Las fotos, desde el mismo píxel y más despacio: son la imagen grande.
-      const sinFotos = cartelAlto ? suave(clamp01((subida - ARRIBA) / Math.max(1, Math.min(R_FOTOS * cartelAlto, relevo) - ARRIBA))) : 0;
+      const sinFotos = cartelAlto ? suave(clamp01((subida - inicio) / Math.max(1, Math.min(inicio - ARRIBA + R_FOTOS * cartelAlto, relevo) - inicio))) : 0;
       if (sinFotos !== fotosVisto) { fotosVisto = sinFotos; for (const el of fotos) el.style.opacity = String(1 - sinFotos); }
 
       // La luz de la fiesta recorre las grietas con el crujido y se apaga en cuanto se abren.

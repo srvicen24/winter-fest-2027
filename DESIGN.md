@@ -876,3 +876,100 @@ Un reloj (el ticker de GSAP), y un driver para el relevo (deshielo) y otro para 
 - **Nieve:** se pide 0,4 s después del primer pintado (antes, a la vez que el `load`, a veces antes del FCP). FCP desde la segunda página: 0,32–0,48 s con nieve, 0,38 s sin ella.
 - **404:** 0 píxeles naranjas en las letras del titular (antes, 1622).
 - **shoot.mjs:** LCP móvil de 1,35 s en inicio y 1,11 s en el 404, CLS de 0 a 0,001, 57–60 fps, 0 violaciones de axe, `noHoverChange` 0 e `idleMotion` true. **audit.mjs:** 0 FAIL, 0 WARN.
+
+## Ronda 13 · Una compra entera, siempre; el telón de una pieza (2026-12-18)
+
+Ocho arreglos de la pasada 11 (las dos críticas a ciegas: `landing-critico` 7,65 y gpt-6.3-astra 7,6). Las pruebas están en `.shots/pasada13-vuelta/`, y lo de antes (el commit e53e29b) en `antes/`.
+
+### La compra: umbral del 100 %, en los dos sentidos
+
+Cambia la regla de la ronda 12. Ahora siempre hay una compra entera a la vista. La gigante de Entradas manda solo mientras está entera: desde que su borde de abajo sube por encima del suelo (el borde de la pantalla o, en el teléfono, la caja de la barra fija) hasta que su borde de arriba pasa bajo la banda de la cabecera. Fuera de ese tramo la compra la lleva la cabecera (o la barra). Mientras la gigante entra o sale se ven las dos: la cabecera entera y la gigante a medias. Al final de la página la gigante queda entera o fuera del todo, nunca cortada por la cabecera. `finDePagina` (en `ui.ts`) mide en cada refresh qué hace falta. Si basta con acortar el pie (el aire bajo la grieta y sobre la fecha, hasta un mínimo de 24 px), la gigante entra entera (`--pie-menos`). Si no, el pie crece lo justo para que salga (`--pie-extra`).
+
+### El cambio de página, de una pieza
+
+- **Sin View Transition nativa.** El router de Astro envolvía el cambio de DOM en `document.startViewTransition`. Durante el cambio, el navegador congelaba la pantalla en una foto de la página vieja, de 120 a 210 ms. No pintaba fotogramas del telón y la compra no se podía comprobar. Eso eran los «188 ms sin compra» y el fotograma de 250 ms que enseñaba la portada antes de tiempo: p7-paso hace una navegación por muestra, y la foto congelada caía en unas sí y en otras no. Un script en línea, antes del router, le oculta `startViewTransition`, y el router cambia el DOM a la vez (`fallback="swap"`). Es una desviación de `references/astro.md`, que solo pone `transition:animate="none"`: eso quita el fundido de Astro, pero no la foto congelada.
+- **El telón espera a la página.** En frío, el primer fotograma de la página nueva carga con su maquetación y sus medidas, hasta medio segundo. La entrada ya había empezado y GSAP se comía ese salto: la apertura de las placas no se veía. Ahora la entrada espera, con las placas cerradas y la compra a la vista, a dos fotogramas ligeros seguidos (como mucho 0,6 s), y después corre entera.
+- **La compra pasa de la cabecera al cartel en un fotograma.** La compra del cartel ya no se esconde bajo las placas cerradas: está en su sitio, tapada por ellas. En el fotograma en que la placa de abajo la deja entera a la vista (se mira su polígono, movido como lo mueve GSAP), la de la cabecera se va. Nunca hay dos compras enteras más de un fotograma y nunca ninguna.
+- **El icono de pausa.** No estaba a medio cambiar: su transformación es `none` en todos los fotogramas. Era un copo de nieve que se veía a través del marco vacío del botón. El marco es ahora una placa opaca de ground.
+
+### La raja del rótulo se queda
+
+La raja entre WINTER y FEST es un trazo fino y fijo de 1,5 px en accent, al 75 %. En la entrada se enciende con el crujido (al 100 %) y vuelve a ese reposo, no a cero. Sin movimiento, al llegar desde el 404 y en cualquier fotograma, está a la vista: el rótulo es como 19:3|0 y 20|27, una pieza que se ha partido y se queda partida.
+
+### Pantallas bajas: primero se leen los créditos
+
+A 320 × 568 y 375 × 667, «Y con» y los siete nombres quedaban bajo la barra de compra, y a 60 px de scroll ya se había apagado todo. Ahora el driver mide cuánto quedan los créditos por debajo del suelo (más 12 px de aire, como mucho 140 px). La hoja sube entera esa distancia, como papel, con la isla en su sitio entre las fotos. Después empieza el relevo de siempre. La lectura mide 106 px a 320 × 568 y a 375 × 667, 104 a 360 × 640 y 113 a 390 × 664. A 390 × 844 y en la mesa mide 0.
+
+Además, la isla no se suelta del papel con el primer píxel del apagado. Se suelta cuando la letra ya está al 25 % (al 70 % del tramo), y el último cuarto de la letra se va mientras la isla baja. Antes, a y = 30, la isla crecía sobre un rótulo al 46–75 % (lo pide la regla «la isla nunca sobre letra encendida», y ahora lo mide la prueba).
+
+### Teléfono: la frase en su hueco, los nombres en línea
+
+- **11 DJs.** La frase se centra en el hueco entre la cabecera y la barra, no en la pantalla entera. Las esquirlas se abren menos, en vertical (0,2 de la pantalla, antes 0,29) y hacia los lados (1,5 veces su recorrido, antes 2,2). La cifra espera a 0,75 de apertura (antes 0,62), así que las esquirlas de arriba no tienen que irse bajo la cabecera para dejarla libre. Se quedan encima de la cifra, y las de abajo enmarcan las esquinas. Con 0,85 el hueco quedaba igual y el centro pasaba más rato vacío: a 320, la cifra entraba en el 40 % del pin en vez del 33 %. Con 0,75 entra en el 36 %.
+- **«Y con» del line-up.** Los siete nombres van en línea, con la esquirla de la mesa entre ellos, en un cuerpo que deja dos por línea (`min(--t-l, 6,4vw)`). Antes iban en columna, uno por línea, con media pantalla vacía a la derecha.
+
+### El enlace del pie
+
+Cada enlace del pie va en una línea (`nowrap`), y su cuerpo cede lo justo para caber en el ancho de la pantalla. Partido en dos, la línea de debajo, que va a media altura de la caja, tachaba «Navares». A partir de 768 el segundo bloque ocupa de la columna 5 al final, no solo hasta la 10.
+
+### La rotura del centro
+
+Cada grieta de la isla va del centro al borde por cuatro quiebros que se tuercen unos grados a un lado y a otro, con tramos de largo distinto. Antes tenía un solo quiebro y las siete grietas eran casi radios. Cada una tiene su grueso en la luz (de 0,75 a 1,3), y cinco ramas cortas salen de los quiebros sin llegar a partir el hielo. El trazo de luz y el corte de las esquirlas salen de los mismos puntos: lo que se enciende es por donde se parte. Mismo encendido y mismo coste: 24 trazos en vez de 3, en la misma capa y con la misma opacidad.
+
+### Menores
+
+- El recorte del foco en `p11-hover` se mide otra vez después del foco, porque el navegador mueve la página al enfocar.
+- `.entradas__soporte` pasa del gris del pie (muted) a `#aec4dc`, muted con un 30 % de ink. Sobre el hielo de Entradas, el gris del pie daba un P5 de 6,62; ahora da 8,46.
+
+### Coreografía del cambio de página (ronda 13)
+
+Tiempos desde el clic, a 1440 × 900 con el navegador ya caliente. En frío el cambio de DOM y el primer fotograma de la página nueva tardan más, y la espera lo absorbe con las placas cerradas.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Placas (copia de la página que se va) | Lead | 0 ms | 140 ms | Golpe seco: se separan 5 px en vertical, `ease.crack` | La causa: el clic parte la página |
+| Luz de la grieta | Decoration | 0 ms | 140 ms | Opacidad de 0 a 1 | Junto con el golpe |
+| Cambio de DOM | Static | Tras el golpe (180 ms) y la carga de la página nueva | Un fotograma | Debajo de las placas, sin foto congelada | Tapado: no se ve |
+| Espera | — | Tras el cambio | De 1 a 3 fotogramas, como mucho 600 ms | Nada | Hasta dos fotogramas ligeros seguidos de la página nueva |
+| Lo que llevan las placas | Support | Al acabar la espera | 160 ms | Opacidad a 0 | Quedan de noche lisa antes de que cruce el trozo |
+| Trozo de isla | Lead | Al acabar la espera | 400 ms | Cruza y encoge un 30 % a mitad de camino, `power2.inOut` | Sobre las placas cerradas |
+| Placas | Lead | +380 ms | 400 ms (la de abajo empieza 50 ms después y acaba a la vez) | Se sueltan arriba y abajo, `power3.inOut` | Solapan con la llegada del trozo |
+| Luz | Decoration | +400 ms | 300 ms | Opacidad a 0 | Se apaga mientras se abren |
+| Compra de la cabecera → compra del cartel | Mantener una entera | Cuando la placa de abajo deja entera la del cartel | Un fotograma | La de la cabecera se va (`placas-cerradas` fuera) | Atada a la placa, no a un reloj |
+| Trozo sobre la isla del cartel | Support | +560 ms | 200 ms | Se funde sobre la isla de verdad | Aterriza en su sitio |
+
+**Qué no se mueve.** La cabecera (es la misma en las dos páginas y queda por encima de las placas). La nieve, que sigue cayendo delante de todo. La página nueva, que no repite su entrada. El icono de pausa, que ahora es una placa opaca. Y la compra: no se anima, pasa de una a otra en un fotograma.
+
+### Coreografía del relevo en pantallas bajas (320 × 568)
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Hoja entera del cartel, con la isla | Support | y = 0 | 122 px (lectura de 106 más los 16 de siempre) | Sube con el scroll, sin apagarse | Los créditos llegan a verse sobre la barra |
+| Letra del cartel | Despejar | y = 122 | Al 25 % en y ≈ 141, a 0 en y ≈ 172 | Opacidad, curva suave y después lineal | El último cuarto se va mientras baja la isla |
+| Isla: altura | Lead | y ≈ 141 | 28 px | Al centro de la pantalla, `power2.out` | Se suelta cuando la letra ya está al 25 % |
+| Isla: tamaño | Lead | y ≈ 141 | Hasta y = 292 | Crece hasta su tamaño del escenario | El mismo gesto, más largo |
+| Fotos | Despedir el cartel | y = 122 | Hasta el 53 % del alto del cartel | Opacidad | Detrás de la isla |
+| Escenario fijo | Static | y = 292 | — | Empieza el pin | Con la isla ya a su tamaño |
+
+**Qué no se mueve.** La barra fija, que lleva la compra todo el tiempo. La posición de cada letra: solo se apaga.
+
+### Feel check
+
+- **Cambio de página:** pasa fotograma a fotograma el tramo en que se abren las placas, que da cada línea de `paso-*-cont.txt`. En la captura guardada de `paso-d-ida-cont-*.png`, la primera navegación en frío, va de 1250 a 1550 ms; en `paso-m-ida-cont-*.png`, de 800 a 1050 ms. Las placas tienen que leerse como un solo gesto que se abre, no como un salto. Mira el fotograma en que la placa de abajo destapa «Comprar entradas» del cartel: la píldora de la cabecera tiene que irse en ese mismo fotograma, sin que el ojo vea dos botones ni ninguno.
+- **Pantallas bajas:** a 320 × 568, baja de y = 90 a y = 180. Comprueba si la hoja que sube y luego se apaga se lee como una sola página que deja paso a la isla, o como una pausa que se nota.
+- **Raja del rótulo:** recarga la portada y espera a 1,3 s. La raja tiene que leerse como parte del rótulo en reposo, no como un resto de la animación.
+
+### Técnico
+
+Un reloj (el ticker de GSAP). Hay un driver para el relevo y el escenario (deshielo), otro para la compra (`cabecera` en `ui.ts`) y otro para el cambio de página (`paso.ts`). La espera de la entrada es una función en ese mismo ticker que se quita sola, sin rAF propio. Solo se animan `transform`, `opacity` y `clip-path`. La espera y el paso de la compra son cambios de estado, no animaciones. Con movimiento reducido todo está a la vista, la raja del rótulo y las grietas ya están rotas y no hay nieve ni placas. `--relevo-alto`, `--pie-extra` y `--pie-menos` son medidas de maquetación que se escriben en el refresh, nunca durante el scroll. La View Transition nativa está apagada a propósito: es la desviación de `references/astro.md` explicada arriba.
+
+### Medido (antes → después)
+
+- **Compra (umbral del 100 %):** pasos sin ninguna compra entera, 10 → 0 a 1440 × 900, 9 → 0 a 1280 × 720 y 0 → 0 a 390 × 844. Pasos con dos enteras: 0 → 0. Pasos con dos a la vista, la gigante a medias: 6 → 18, 8 → 17 y 2 → 3. Es el precio de la regla: mientras la gigante entra o sale se ven las dos. **Final de página:** una sola compra entera en las 12 pantallas probadas, de 360 × 640 a 1920 × 1200.
+- **Cambio de página, serie continua (`paso-*-cont`, 3 navegaciones por serie, ida y vuelta, 1440 y 390; la ventana de la prueba pasó de 1,6 a 2,6 s entre antes y después, para que una primera navegación en frío lenta no cuente como apertura sin verse):** antes fallaban 3 de 3 en las cuatro series. La pantalla quedaba congelada en la View Transition 120–210 ms y en frío no se veía la apertura. Después pasan las 12: 0 ms congelados, 0 ms sin compra entera y un solo tramo de telón. Las placas se abren en 22–35 fotogramas pintados, con un hueco máximo de 11–54 ms. Dos compras enteras a la vez, como mucho 11 ms. El icono de pausa no se mueve en ningún fotograma. La primera navegación en frío abre las placas a 1,27–1,43 s del clic, según la carga de la máquina; en caliente, a 0,76–0,9 s. La primera tanda de después, corrida mientras otras pruebas cargaban la máquina, falló 1 de 3 en d-ida porque la apertura cayó fuera de la ventana de 1,6 s. Con la ventana de 2,6 s y la máquina libre, pasan las 12.
+- **Relevo:** antes había 12 fotogramas malos de 1440 a 375 y 11 en los tamaños bajos: la isla sobre el rótulo encendido en y = 20–30, y los créditos sin leerse a 320 × 568 y 375 × 667. Ahora hay 0, en los seis tamaños.
+- **11 DJs en el teléfono:** la frase queda centrada en el hueco entre la cabecera y la barra (0 px de desvío). Hueco de cielo entre la esquirla más baja de arriba y la cifra, a mitad del pin: 114 → 76 px a 320 × 568, 125 → 80 a 375 × 667 y 138 → 81 a 390 × 844. Se mide en las capturas `pin-*-0.5.png`: la fila más baja con 10 píxeles brillantes por encima de la cifra. Los tres golpes de la frase siguen separados: a 320 entran en el 36, el 40 y el 44 % del pin.
+- **«Y con» en el teléfono:** siete nombres en tres líneas (2, 2 y 3) a 320, 375 y 390. Antes iban en siete líneas.
+- **Enlace del pie:** en una línea de 320 a 1440, sin desbordar (a 768 mide 316 px y termina en x = 593).
+- **Contraste:** `.entradas__soporte`, P5 6,62 → 8,46.
+- **shoot.mjs:** LCP móvil de 1,36 s en inicio y 1,06 s en el 404. CLS 0,001. FPS de 54/60 en inicio y 60/60 en el 404. 0 violaciones de axe, `noHoverChange` 0, `colorOnly` 0 e `idleMotion` true. El único «error» del 404 es su propio estado 404, como en las pasadas 11 y 12. **audit.mjs:** 0 FAIL, 0 WARN.
+

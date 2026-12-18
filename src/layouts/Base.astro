@@ -55,6 +55,11 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
     <!-- La entrada CSS termina sola. Solo el motor puede ocultar contenido dependiente de JS. -->
     <script is:inline>
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-css');
+      // El cambio de página lo dibuja el telón (src/motion/paso.ts). Sin esto el router de Astro
+      // envuelve el cambio de DOM en la View Transition nativa, que congela la pantalla en una
+      // foto de la página vieja de 120 a 210 ms (sin fotogramas del telón, ni de la compra). Se le
+      // oculta antes de que cargue el router: entonces cambia el DOM a la vez (fallback="swap").
+      document.startViewTransition = undefined;
     </script>
     <ClientRouter fallback="swap" />
   </head>

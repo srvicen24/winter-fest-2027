@@ -10,6 +10,9 @@
 //     0,00–0,14  crujido: las placas se separan 5 px y se enciende la luz de la grieta
 //     0,14–0,18  quietas, con la grieta encendida
 //   (cambio de DOM, por debajo de las placas; el scroll vuelve aquí, sin esperar a la entrada)
+//   (la entrada espera, con las placas cerradas, al primer fotograma ligero de la página nueva:
+//    su primer fotograma carga con la maquetación y las medidas, en frío hasta medio segundo, y
+//    la apertura empezada antes se saltaba entera; como mucho ESPERA)
 //   ENTRADA (0,78 s)
 //     0,00–0,16  lo que llevan las placas (fotos, titular, párrafo, botones) se apaga: quedan de
 //                noche lisa, con la grieta encendida
@@ -22,6 +25,8 @@
 //                abajo (power3.inOut; la de abajo, 50 ms después), y descubren la página nueva:
 //                los nombres del cartel, o el titular del 404, aparecen con la isla ya puesta
 //     0,40–0,70  la luz se apaga: la grieta ya no es una línea
+//     (en cuanto la placa de abajo deja entera a la vista la compra de la página nueva, la de la
+//      cabecera se va, en ese fotograma: siempre hay una compra entera y nunca dos)
 //     0,56–0,76  en la portada, el trozo se funde sobre la isla del cartel, que está debajo
 // (Ronda 9. Antes la entrada duraba de 1,2 a 1,6 s, las placas se abrían primero y la isla cruzaba
 // a su tamaño por encima de la página nueva: tapaba caras, nombres y titulares a mitad de camino.)
@@ -44,6 +49,7 @@ const ABRE = 0.38; // cuándo empiezan a soltarse las placas: con la isla ya lle
 const PLACAS = 0.4; // lo que tardan las placas en salir
 const TEXTO = 0.16; // lo que tarda en apagarse lo que llevan las placas
 const ENCOGE = 0.3; // cuánto encoge la isla a mitad del cruce
+const ESPERA = 0.6; // s: lo más que la entrada espera al primer fotograma ligero de la página nueva
 const VIGIA = 1.9; // s: si la página nueva no ha llegado, el telón se quita (el adaptador, a los 2 s, devuelve el scroll)
 // Lo que llevan las placas de la página que se va: las fotos y el texto.
 const TEXTOS = '.cartel__foto, .hero__bloque, .cartel__reparto, .cartel__edicion, .derretida__titulo, .derretida__texto, .derretida__acciones';
@@ -62,6 +68,7 @@ let trozoOculto: HTMLElement | null = null;
 let vigia: gsap.core.Tween | null = null;
 let soltar: (() => void) | null = null;
 let mira: (() => void) | null = null; // vigila el scroll durante la entrada
+let arranque: (() => void) | null = null; // espera a que la página nueva pinte ligera
 
 const html = () => document.documentElement;
 /** Con las placas cerradas sobre la página nueva, la compra de la página está tapada: la cabecera
@@ -70,6 +77,35 @@ function tapada(si: boolean) {
   if (html().classList.contains('placas-cerradas') === si) return;
   html().classList.toggle('placas-cerradas', si);
   window.dispatchEvent(new Event('placas'));
+}
+/** ¿La placa tapa el punto (x, y) de la pantalla? Su forma es el polígono de su clip-path, movido
+ *  como lo mueve GSAP: x, y y giro sobre el centro de la pantalla (la placa la ocupa entera). */
+function tapa(pl: HTMLElement, x: number, y: number) {
+  if (pl.style.visibility === 'hidden') return false;
+  const W = window.innerWidth, H = window.innerHeight;
+  const g = -(gsap.getProperty(pl, 'rotation') as number) * Math.PI / 180;
+  const dx = x - W / 2 - (gsap.getProperty(pl, 'x') as number), dy = y - H / 2 - (gsap.getProperty(pl, 'y') as number);
+  const lx = W / 2 + dx * Math.cos(g) - dy * Math.sin(g), ly = H / 2 + dx * Math.sin(g) + dy * Math.cos(g);
+  const n = (pl.style.clipPath.match(/-?[\d.]+(?=%)/g) ?? []).map(Number);
+  let dentro = false;
+  for (let i = 0, j = n.length - 2; i < n.length; j = i, i += 2) {
+    const xi = n[i] / 100 * W, yi = n[i + 1] / 100 * H, xj = n[j] / 100 * W, yj = n[j + 1] / 100 * H;
+    if ((yi > ly) !== (yj > ly) && lx < (xj - xi) * (ly - yi) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+/** La compra de la página nueva que se ve en la pantalla (la del cartel), si las placas ya la han
+ *  dejado entera a la vista. */
+function compraDescubierta(c: HTMLElement) {
+  const placas = [...c.querySelectorAll<HTMLElement>('[data-placa]')];
+  for (const caja of document.querySelectorAll<HTMLElement>('[data-compra-en-pagina]')) {
+    const el = caja.querySelector<HTMLElement>('.pill') ?? caja;
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.top < 0 || r.bottom > window.innerHeight || getComputedStyle(el).visibility !== 'visible') continue;
+    const puntos = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [r.left + r.width / 2, r.top + r.height / 2]];
+    return !puntos.some(([x, y]) => placas.some((pl) => tapa(pl, x, y)));
+  }
+  return false;
 }
 const partes = (c: HTMLElement) => ({
   a: c.querySelector<HTMLElement>('[data-placa="a"]')!,
@@ -153,6 +189,7 @@ function recoge(c: HTMLElement) {
   vigia?.kill();
   vigia = null;
   if (mira) { gsap.ticker.remove(mira); mira = null; }
+  if (arranque) { gsap.ticker.remove(arranque); arranque = null; }
   gsap.killTweensOf([p.a, p.b, p.luz, p.isla]);
   c.querySelectorAll('.paso__copia').forEach((el) => el.remove());
   gsap.set([p.a, p.b], { x: 0, y: 0, rotation: 0, visibility: 'hidden' });
@@ -277,9 +314,12 @@ export function startPaso() {
       const abre = cruza ? ABRE : 0;
       html().classList.add('entrando');
       tapada(true);
-      tl = gsap.timeline({ onComplete: () => recoge(c) });
-      // La compra de la cabecera se va cuando la placa de abajo ya ha descubierto la del cartel.
-      // La compra persistente queda fuera de las placas hasta recoge().
+      // La compra de la cabecera se va en el fotograma en que la placa de abajo deja entera a la
+      // vista la de la página (la del cartel, que está debajo desde el cambio de DOM): siempre
+      // hay una compra entera, y nunca dos. Sin compra en la pantalla (el 404, o un ancla), la
+      // cabecera la lleva hasta recoge().
+      const libera = () => { if (html().classList.contains('placas-cerradas') && compraDescubierta(c)) tapada(false); };
+      tl = gsap.timeline({ paused: true, onComplete: () => recoge(c), onUpdate: libera });
       tl.to(p.luz, { opacity: 0, duration: 0.3, ease: ease.soft }, abre + 0.02)
         .to(p.a, { ...f.a, duration: PLACAS, ease: 'power3.inOut' }, abre)
         .to(p.b, { ...f.b, duration: PLACAS - 0.05, ease: 'power3.inOut' }, abre + 0.05);
@@ -309,6 +349,22 @@ export function startPaso() {
         if (cruza.tipo === 'inicio') tl.call(() => html().classList.remove('isla-en-camino'), [], VIAJE).to(p.isla, { opacity: 0, duration: 0.2, ease: ease.soft }, ABRE + 0.18);
         else tl.to({}, { duration: abre + PLACAS - VIAJE, onUpdate: coloca }, VIAJE);
       }
+      // La entrada no arranca hasta que la página nueva pinta un fotograma ligero (dos seguidos de
+      // menos de 50 ms): el primero carga con su maquetación y sus medidas, y un salto de medio
+      // segundo se comía la apertura entera. Mientras, todo sigue tapado y la compra, a la vista.
+      const desde = performance.now();
+      let antes = desde, ligeros = 0;
+      const arranca = () => {
+        const ahora = performance.now();
+        ligeros = ahora - antes < 50 ? ligeros + 1 : 0;
+        antes = ahora;
+        if (ligeros < 2 && ahora - desde < ESPERA * 1000) return;
+        gsap.ticker.remove(arranca);
+        if (arranque === arranca) arranque = null;
+        tl?.play();
+      };
+      arranque = arranca;
+      gsap.ticker.add(arranca);
       // El scroll ya es de quien mira (el motor lo devuelve al llegar el DOM, sin esperar a esta
       // entrada). Si mueve la página, el destino de la isla ya no está donde se midió: el trozo
       // se apaga, la isla de la página aparece y las placas acaban al triple de velocidad.

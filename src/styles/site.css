@@ -351,10 +351,8 @@ html.js .cabecera__der { position: fixed; }
 html:not(.compra-fija):not(.placas-cerradas) .cabecera--inicio .cabecera__der { display: none; }
 /* El hueco permanece para que la medida de la franja nunca dependa del relevo. La caja de la
    compra (con la cuenta) se va entera: no queda un marco vacío. */
-html.compra-fija .hero__taquilla,
-html.placas-cerradas .hero__taquilla { visibility: hidden; }
-html.compra-fija .hero__compra .pill,
-html.placas-cerradas .hero__compra .pill {
+html.compra-fija .hero__taquilla { visibility: hidden; }
+html.compra-fija .hero__compra .pill {
   visibility: hidden;
   translate: 0 -200vh;
 }
@@ -424,6 +422,9 @@ html.intro-css:not(.js) .cabecera__izq::after { content: ''; flex: 0 0 44px; }
   transition: transform var(--crack) var(--ease-crack);
 }
 .ambiente[aria-pressed="true"], .ambiente:is(:focus-visible, :active) { color: var(--c-accent); }
+/* La placa del botón es opaca (ground): la nieve no se ve a través del marco, donde un copo
+   junto a las barras se leía como un icono a medio cambiar. */
+.ambiente svg path:first-child { fill: var(--c-bg); }
 .ambiente svg path:not(:first-child) {
   transform-origin: 16px 16px;
   transition: transform 0.36s var(--ease-out);
@@ -548,7 +549,10 @@ html.motion .ambiente:active { transform: scale(0.9); }
 .hero__titulo { display: grid; justify-items: center; }
 /* El rótulo del cartel. En el teléfono se estira un poco a lo alto (348 × 65 de la mesa). */
 .hero__rotulo { display: block; width: calc(352 * var(--k)); height: calc(65 * var(--k)); overflow: visible; }
-.hero__raja { fill: none; stroke: var(--c-accent); stroke-width: 2.5; stroke-linejoin: miter; opacity: 0; }
+/* La raja entre WINTER y FEST se queda: un trazo fino y fijo, como el corte de 19:3|0 y de 20|27.
+   En la entrada se enciende con el crujido y vuelve a su reposo; sin movimiento, o al llegar
+   desde el 404, está en reposo desde el principio. */
+.hero__raja { fill: none; stroke: var(--c-accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: miter; opacity: 0.75; }
 .hero__navares {
   display: inline-flex;
   align-items: center;
@@ -758,6 +762,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
    lugar), los créditos y la compra no se mueven: son la información y están desde el principio.
      0,12 s  el rótulo cruje: sus dos palabras dan el golpe seco (0,12 s) por la raja que las
              separa, que se enciende, y se sueltan despacio de vuelta a su sitio (hasta 1,22 s).
+             La raja no se va: vuelve a su trazo fino de reposo (ronda 13).
      0,24 s  con el impacto se sueltan los cuatro nombres (suben 0,45 em, cada uno un poco después
              del anterior y cada vez menos: 0, 50, 85 y 110 ms; el último está a 0,95 s) y la isla,
              que crece hasta su tamaño (1,19 s) y se queda flotando; la edición y NAVARES, que
@@ -776,9 +781,9 @@ html.intro-css .hero__palabra { animation: hero-cruje 1.1s 0.12s backwards; }
 }
 html.intro-css .hero__raja { animation: hero-raja 1.1s 0.12s backwards; }
 @keyframes hero-raja {
-  0% { opacity: 0; animation-timing-function: var(--ease-crack); }
+  0% { opacity: 0.75; animation-timing-function: var(--ease-crack); }
   11.2% { opacity: 1; animation-timing-function: var(--ease-soft); }
-  100% { opacity: 0; }
+  100% { opacity: 0.75; }
 }
 html.intro-css .cartel__nombre > span { animation: hero-suelta 0.6s var(--ease-out) calc(0.24s + var(--d, 0s)) backwards; }
 .cartel__nombre:nth-child(2) { --d: 0.05s; }
@@ -816,10 +821,12 @@ html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__i
 /* La luz de la fiesta: el trazo de las grietas, encendido. Tres pasadas del mismo trazo (halo,
    brillo y filo), sin relleno y sin desenfoque. La enciende y la apaga el driver (opacity). */
 .deshielo__luz { position: absolute; inset: 0; width: 100%; height: 100%; display: none; opacity: 0; pointer-events: none; }
-.deshielo__luz path { fill: none; stroke: var(--c-accent); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
-.deshielo__halo { stroke-width: 22px; opacity: 0.22; }
-.deshielo__brillo { stroke-width: 7px; opacity: 0.7; }
-.deshielo__luz .deshielo__filo { stroke: var(--c-fg); stroke-width: 2px; }
+.deshielo__luz path { fill: none; stroke: var(--c-accent); stroke-linejoin: miter; vector-effect: non-scaling-stroke; stroke-width: calc(var(--ancho) * var(--g, 1)); }
+/* Cada grieta lleva su grueso (--g, en Deshielo.astro): unas se abren más que otras. */
+.deshielo__halo { --ancho: 22px; opacity: 0.22; }
+.deshielo__brillo { --ancho: 7px; opacity: 0.7; }
+.deshielo__luz .deshielo__filo { --ancho: 2px; }
+.deshielo__luz .deshielo__filo path { stroke: var(--c-fg); }
 .deshielo__texto { display: grid; justify-items: center; gap: calc(var(--u) * 2.5); text-align: center; }
 .deshielo__frase { display: grid; justify-items: center; line-height: 1; }
 .deshielo__total { font-size: min(14vw, 18svh, 12rem); }
@@ -881,6 +888,11 @@ html.motion .deshielo__texto {
   inset: 0;
   align-content: center;
   padding-inline: var(--gutter);
+}
+/* En el teléfono la frase se centra en el hueco que queda entre la cabecera (44 px más su aire) y
+   la barra de compra, no en la pantalla entera (ronda 13). */
+@media (max-width: 767px) {
+  html.motion .deshielo__texto { top: 60px; bottom: calc(var(--barra-caja) + var(--barra-bajo) + env(safe-area-inset-bottom, 0px)); }
 }
 @media (min-width: 768px) {
   html.motion .deshielo__isla { --w: min(86vw, (100svh - 9rem) / var(--arh)); }
@@ -1039,11 +1051,12 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   clip-path: polygon(40% 0, 100% 30%, 70% 100%, 0 62%);
 }
 
-/* En el teléfono caben uno o dos nombres por línea y quedaban mezclados: tres sueltos y dos pares
-   con esquirla. Ahí la lista es una columna, un nombre por línea y sin esquirlas. */
+/* En el teléfono la lista sigue en línea, con la esquirla de la mesa, y con el cuerpo justo para
+   que quepan dos nombres por línea (el más largo, «Sergio Sánchez · Gaby Reales», en 320 px):
+   text-wrap: balance reparte el resto. Antes iba en columna, un nombre por línea, y dejaba media
+   pantalla vacía a la derecha (ronda 13). */
 @media (max-width: 559px) {
-  .lineup__mas { display: grid; gap: 0.2em; margin-left: 0; clip-path: none; line-height: 1.05; }
-  .lineup__mas li::before { content: none; }
+  .lineup__mas { font-size: min(var(--t-l), 6.4vw); line-height: 1.3; }
 }
 
 @media (min-width: 900px) {
@@ -1247,7 +1260,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 .entradas__venta { grid-column: 1 / -1; color: var(--c-accent); font-weight: 700; margin-block: var(--u) calc(var(--u) * 3); }
 .entradas__boton { grid-column: 1 / -1; container-type: inline-size; }
 .entradas__datos { grid-column: 1 / -1; margin-top: calc(var(--u) * 3.5); font-weight: 600; }
-.entradas__soporte { grid-column: 1 / -1; margin-top: calc(var(--u) * 2); color: var(--c-muted); max-width: 30em; }
+/* Sobre el hielo de Entradas el gris del pie pierde contraste (P5 6,6): un punto más claro, para
+   leerse como el pie sobre la noche (8,2). Es muted con un 30 % de ink, en hexadecimal. */
+.entradas__soporte { grid-column: 1 / -1; margin-top: calc(var(--u) * 2); color: #aec4dc; max-width: 30em; }
 @media (min-width: 768px) {
   .entradas__datos { grid-column: 1 / 6; }
   .entradas__soporte { grid-column: 7 / 13; margin-top: calc(var(--u) * 3.5); }
@@ -1296,18 +1311,25 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   --mitad-b: polygon(82.9% -30%, 120% -30%, 120% 130%, 78.6% 130%, 82% 52%, 81.1% 24%);
 }
 /* El pie mide lo que su contenido. Solo si, con el scroll al tope, la gigante de Entradas se
-   quedaría con media píldora o más a la vista y cortada por la cabecera, crece lo justo por abajo
+   quedaría cortada por la cabecera, crece lo justo por abajo
    (--pie-extra, lo mide src/motion/ui.ts; casi siempre 0), y lo hace por arriba: el aire queda
    entre la sección de Entradas y la grieta, nunca bajo la última línea. Ronda 12: en la 11 medía
    casi una pantalla y dejaba un hueco muerto que crecía con el alto de la ventana. */
 html.js .pie--inicio { margin-top: var(--pie-extra, 0px); }
+/* O se aprieta (--pie-menos): primero el hueco bajo la grieta y luego el de encima de la fecha,
+   hasta 24 px cada uno (ronda 13: con el scroll al tope, la gigante entera o fuera). */
+html.js .pie--inicio > .grieta { margin-bottom: min(calc(var(--u) * 4), max(24px, calc(var(--u) * 4 - var(--pie-menos, 0px)))); }
+html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px, calc(var(--u) * 3 - max(0px, var(--pie-menos, 0px) - (var(--u) * 4 - 24px))))); }
 .pie__bloque { grid-column: 1 / -1; display: grid; justify-items: start; margin-bottom: calc(var(--u) * 2.5); }
-.pie__enlace { font-size: var(--t-m); }
+/* Cada enlace del pie en una línea: partido en dos, la línea de debajo (a media altura de la
+   caja) tachaba la primera. El cuerpo cede lo justo para que «Fiesta de la Tapa de Navares ↗»
+   quepa en el ancho de la pantalla. */
+.pie__enlace { font-size: min(var(--t-m), calc((100vw - 2 * var(--gutter)) / 16)); white-space: nowrap; }
 .pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: calc(var(--u) * 1.5); color: var(--c-muted); font-size: var(--t-s); }
 @media (min-width: 768px) {
   .pie { padding-bottom: var(--gutter); }
   .pie__bloque { grid-column: span 4; }
-  .pie__bloque + .pie__bloque { grid-column: 5 / 10; }
+  .pie__bloque + .pie__bloque { grid-column: 5 / -1; }
 }
 
 /* ---------- Barra fija del móvil ----------

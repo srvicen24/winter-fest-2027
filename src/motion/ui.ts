@@ -54,38 +54,51 @@ function intervaloCompra(el: HTMLElement, banda: HTMLElement | null) {
   };
 }
 
-// La píldora gigante de Entradas manda mientras se ve al menos la mitad de su alto: desde que su
-// centro sube por encima del borde de abajo (en el teléfono, de la barra fija, que la tapa hasta
-// ahí) hasta que pasa bajo la banda de la cabecera. El mismo umbral al entrar y al salir. Con
-// menos de media píldora a la vista, la compra entera es la de la cabecera (o la barra); con más,
-// la gigante. Nunca dos enteras y nunca ninguna; dos a la vista, como mucho media gigante
-// (ronda 12; en la ronda 11 la gigante mandaba desde su primer píxel y quedaban tramos sin
-// ninguna compra entera).
+// La píldora gigante de Entradas manda solo mientras está entera: desde que su último píxel sube
+// por encima del borde de abajo (en el teléfono, de la caja de la barra fija, que la tapa hasta
+// ahí) hasta que el primero pasa bajo la banda de la cabecera. Mientras entra o sale, la cabecera
+// (o la barra) sigue llevando la suya: se ven dos, pero siempre hay una entera (ronda 13; en la
+// 12 el umbral era el 50 % y quedaban tramos con la gigante a medias y ninguna entera).
 const suelo = () => {
   const barra = document.querySelector<HTMLElement>('.barra-movil__caja');
   return barra && barra.offsetParent ? barra.getBoundingClientRect().top : innerHeight;
 };
-const centro = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 + scrollY; };
-function intervaloMitad(el: HTMLElement, banda: HTMLElement | null) {
+function intervaloEntera(el: HTMLElement, banda: HTMLElement | null) {
   return {
     trigger: el,
-    start: () => Math.round(centro(el) - suelo()),
-    end: () => Math.round(centro(el) - fondoBanda(banda)),
+    start: () => Math.round(el.getBoundingClientRect().bottom + scrollY - suelo()) - 1,
+    end: () => Math.round(el.getBoundingClientRect().top + scrollY - fondoBanda(banda)) + 1,
   };
 }
 
-// El final de la página. Con el scroll al tope, la gigante no puede quedarse con media píldora o
-// más a la vista y cortada por la banda (no habría ninguna compra entera): el pie crece lo justo
-// (--pie-extra, por arriba) para que se vea menos de la mitad. Se mide antes que los
-// triggers, en cada refresh; en la mayoría de pantallas es 0.
+// El final de la página. Con el scroll al tope, la gigante queda entera o fuera del todo, nunca
+// cortada por la banda de la cabecera. Se mide en cada refresh, antes que los triggers, con el
+// pie a su medida, y se elige el cambio más pequeño de los dos posibles:
+//   - que se vea entera: el pie se aprieta (--pie-menos) quitando aire entre la grieta y los
+//     enlaces y sobre la fecha, hasta un mínimo de 24 px cada hueco;
+//   - que salga entera por arriba: el pie gana aire encima (--pie-extra), entre Entradas y la
+//     grieta.
+// En la mayoría de pantallas no hace falta ninguno de los dos.
 function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
   const html = document.documentElement;
-  const antes = parseFloat(html.style.getPropertyValue('--pie-extra')) || 0;
+  html.style.setProperty('--pie-extra', '0px');
+  html.style.setProperty('--pie-menos', '0px');
+  const pie = document.querySelector<HTMLElement>('.pie--inicio');
+  if (!pie) return;
   const r = giga.getBoundingClientRect();
-  const debajo = html.scrollHeight - antes - (r.bottom + scrollY); // de la gigante al final
-  const visible = innerHeight - debajo - fondoBanda(banda); // lo que se ve de ella al final
-  const extra = visible >= r.height / 2 && visible < r.height ? Math.ceil(visible - r.height / 2 + 2) : 0;
-  html.style.setProperty('--pie-extra', `${extra}px`);
+  const tope = html.scrollHeight - innerHeight; // el scroll al final
+  const arriba = r.top + scrollY - tope, abajo = r.bottom + scrollY - tope; // la gigante, en pantalla
+  const techo = fondoBanda(banda), piso = suelo();
+  if (abajo <= techo || (arriba >= techo && abajo <= piso)) return; // fuera o entera
+  const sale = Math.ceil(abajo - techo) + 1; // aire que la saca por arriba
+  const entra = Math.ceil(techo - arriba) + 1; // lo que hay que apretar para que entre
+  // Cuánto se puede apretar: los dos huecos del pie, hasta 24 px cada uno.
+  const grieta = pie.querySelector<HTMLElement>(':scope > .grieta');
+  const fecha = pie.querySelector<HTMLElement>('.pie__fecha');
+  const holgura = (e: HTMLElement | null, lado: 'marginBottom' | 'marginTop') => (e ? Math.max(0, parseFloat(getComputedStyle(e)[lado]) - 24) : 0);
+  const cabe = holgura(grieta, 'marginBottom') + holgura(fecha, 'marginTop');
+  if (entra <= cabe && abajo + entra <= piso && entra <= sale) html.style.setProperty('--pie-menos', `${entra}px`);
+  else html.style.setProperty('--pie-extra', `${sale}px`);
 }
 
 // La cabecera tiene dos estados (estilos en site.css): transparente arriba del todo y, en cuanto
@@ -103,27 +116,30 @@ function cabecera() {
   });
   // La compra de la portada pasa a la cabecera en el píxel en que el cartel empieza a apagarse
   // (lo mide el escenario: deshielo.compraHasta); sin escenario, cuando la banda la tapa. La
-  // gigante de Entradas manda mientras se ve al menos media (intervaloMitad): entonces la
-  // cabecera no lleva compra y la barra fija del teléfono se aparta (en-entradas).
+  // gigante de Entradas manda mientras está entera (intervaloEntera): entonces la cabecera no
+  // lleva compra y la barra fija del teléfono se aparta (en-entradas).
   const fija = document.querySelector<HTMLElement>('.cabecera--inicio .cabecera__der');
   const banda = document.querySelector<HTMLElement>('.cabecera__izq');
   const enPagina = gsap.utils.toArray<HTMLElement>('[data-compra-en-pagina]');
   if (!fija || !enPagina.length) return () => { off(); root.remove('cabecera-fondo'); };
   const sts: ScrollTrigger[] = []; // los que quitan la compra a la cabecera
   let gigante: ScrollTrigger | null = null; // la de Entradas, a la vista
+  // Con las placas del cambio de página cerradas, la cabecera lleva la compra (site.css la enseña
+  // con placas-cerradas) y la de la página sigue en su sitio, debajo: el cambio (src/motion/paso.ts)
+  // quita las placas-cerradas en el fotograma en que la placa la deja entera a la vista.
   const sync = () => {
     const cubierta = root.contains('placas-cerradas');
-    const libre = cubierta || !sts.some((st) => st.isActive);
+    const libre = !sts.some((st) => st.isActive);
     root.toggle('en-entradas', !cubierta && Boolean(gigante?.isActive));
     root.toggle('compra-fija', libre);
-    fija.inert = !libre;
+    fija.inert = !(libre || cubierta);
   };
   const giga = enPagina.find((el) => el.classList.contains('pill--giga'));
   const mideFin = () => { if (giga) finDePagina(giga, banda); };
   mideFin();
   ScrollTrigger.addEventListener('refreshInit', mideFin);
   for (const el of enPagina) {
-    const st = ScrollTrigger.create({ ...(el === giga ? intervaloMitad : intervaloCompra)(el, banda), onToggle: sync });
+    const st = ScrollTrigger.create({ ...(el === giga ? intervaloEntera : intervaloCompra)(el, banda), onToggle: sync });
     if (el === giga) gigante = st;
     sts.push(st);
   }
@@ -138,6 +154,7 @@ function cabecera() {
     ScrollTrigger.removeEventListener('refresh', trasRefresh);
     ScrollTrigger.removeEventListener('refreshInit', mideFin);
     document.documentElement.style.removeProperty('--pie-extra');
+    document.documentElement.style.removeProperty('--pie-menos');
     window.removeEventListener('placas', sync);
     gsap.killTweensOf(sync);
     sts.forEach((st) => st.kill());
