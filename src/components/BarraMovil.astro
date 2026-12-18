@@ -1,12 +1,13 @@
 ---
 // Barra fija del móvil: cuenta atrás y compra, siempre a mano. Se aparta cuando la sección
-// de entradas está en pantalla (ahí ya está la píldora gigante).
+// de entradas está en pantalla (ahí ya está la píldora gigante). Va dentro de main (Base.astro):
+// un div sin región, porque un aside dentro de main es una región complementaria anidada.
 import { site, cuentaEstatica } from '../data/site';
 import Pill from './Pill.astro';
 ---
-<aside transition:persist="compra-movil" class="barra-movil" aria-label="Entradas" data-barra-movil>
+<div transition:persist="compra-movil" class="barra-movil" data-barra-movil>
   <div class="barra-movil__caja">
     <p class="barra-movil__cuenta" data-cuenta>{cuentaEstatica}</p>
     <Pill href={site.buy.href} label={site.mobileBar.label} />
   </div>
-</aside>
+</div>

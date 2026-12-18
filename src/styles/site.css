@@ -650,10 +650,23 @@ html.motion .ambiente:active { transform: scale(0.9); }
   }
   .cartel { --k: var(--kc); }
   /* El plano vertical llega de borde a borde en el teléfono; aquí queda en el centro y se deshace
-     en la noche por los lados. */
+     por los lados en su propio velo: el mismo montaje, diminuto y desenfocado, a sangre (--velo,
+     Portada.astro). Antes se deshacía en noche plana en 60 px y se leía como una caja con dos
+     bandas oscuras (ronda 15). */
   .cartel__foto img {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+  }
+  .cartel::before {
+    content: '';
+    position: absolute;
+    inset: 0 -48px;
+    background: var(--velo, none) center 35% / cover no-repeat;
+    filter: blur(22px);
+    opacity: 0.8;
+    -webkit-mask-image: linear-gradient(#000 55%, transparent 98%);
+    mask-image: linear-gradient(#000 55%, transparent 98%);
+    pointer-events: none;
   }
   .hero__bloque { padding-inline: max(var(--gutter), calc(50% - 195 * var(--kc))); margin-top: calc(10 * var(--k)); }
   .hero__navares { margin-top: calc(12 * var(--k)); }
@@ -1142,7 +1155,17 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
      derecha vacía. */
   .barra .rejilla { align-items: flex-start; }
   .barra__texto { flex: 0 1 12.5em; margin: calc(var(--t-l) + 17px - 0.37em) 0 0; font-size: clamp(1.5rem, 0.2rem + 3.4vw, 4rem); line-height: 1.1; text-wrap: balance; }
+  /* Ronda 15: colgada arriba dejaba 400 px vacíos debajo (1280 × 720). Ahora la frase se apoya en
+     la línea de base del «4 €» (last baseline: su última línea y la base de la cifra, a la misma
+     altura) y crece hasta llenar la columna; el aire queda arriba, junto a «Copas a», y la
+     sección se lee en diagonal: rótulo arriba a la izquierda, frase abajo a la derecha. */
+  .barra .rejilla { align-items: last baseline; }
+  .barra__texto { flex: 1 1 0; max-width: 11em; margin: 0; font-size: clamp(1.5rem, min(4.4vw, 8svh), 5rem); text-wrap: balance; }
 }
+/* El «4» y el «€» van juntos: el espacio duro entre los dos medía 0,23 em, 100 px a este cuerpo
+   (ronda 15). Se estrecha solo esa separación, hasta unos 0,1 em; la copia rota (data-t) lleva
+   el mismo estilo. */
+.barra__precio { word-spacing: -0.11em; }
 /* El fondo de hielo llega hasta la grieta: sube o baja el alto del corte (--sube, --baja) y su
    borde es el trazo mismo de la grieta (clip-path en línea, de src/data/grieta.ts). Cada sección
    es una placa y la grieta, la rotura entre dos; antes el fondo acababa en recto y la grieta
@@ -1182,16 +1205,22 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 .pie { position: relative; z-index: var(--z-content); padding-block: 0 calc(var(--fin) + 1rem); overflow-x: clip; }
 /* En pantallas altas el botón grande permanece entero al llegar al pie.
    No ligar este relleno al scroll: el final de página no puede moverse al leerlo. */
-@media (max-width: 767px) and (min-height: 800px) {
+/* Ronda 15: también de 560 a 800 px de alto. Ahí, al final de la página, la gigante está entera y
+   la barra se aparta, así que el hueco de la barra quedaba en negro bajo el pie (100 px a
+   375 × 667). La página acaba en la fecha y su línea legal. Por debajo (el teléfono tumbado,
+   667 × 375) la gigante sale por arriba, la barra vuelve y el pie sí necesita su hueco. */
+@media (max-width: 767px) and (min-height: 560px) {
   html.js .pie { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
 }
 .pie > .grieta { margin-bottom: calc(var(--u) * 4); }
+/* Sube 60 vh por encima del pie (la esquirla asoma sobre la sección anterior) y acaba en su borde
+   de abajo: overflow-y: clip no crea caja de scroll y deja suelto el eje x. */
+.pie__marco { position: absolute; z-index: -1; inset: -60vh 0 0; overflow-y: clip; pointer-events: none; }
 .pie__esquirla {
   position: absolute;
-  z-index: -1;
   /* El marco es el de la isla entera y el trozo ocupa su cuarto de arriba a la derecha: se coloca
      el marco para que el trozo caiga en la esquina del pie, con la punta por encima de la grieta. */
-  top: calc(var(--grieta) * -0.9);
+  top: calc(60vh + var(--grieta) * -0.9);
   right: calc(var(--gutter) * -0.4);
   width: clamp(230px, 40vw, 620px);
   rotate: 9deg;
@@ -1214,6 +1243,12 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   --mitad-a: polygon(-10% -30%, 82.9% -30%, 81.1% 24%, 82% 52%, 78.6% 130%, -10% 130%);
   --mitad-b: polygon(82.9% -30%, 120% -30%, 120% 130%, 78.6% 130%, 82% 52%, 81.1% 24%);
 }
+/* Ronda 15: en la mesa baja la píldora, sus dos líneas y el pie no cabían juntos bajo la cabecera
+   y el pie crecía en negro (154 px a 1280 × 720, 182 a 1366 × 768) para sacar la gigante por
+   arriba. Ahora finDePagina (src/motion/ui.ts) baja el cuerpo de las dos letras grandes lo justo
+   (--fin-k, medido en el refresh) y la píldora se ciñe a su etiqueta. */
+html.js .pie--inicio .pie__fecha { font-size: calc(clamp(2.6rem, 14.2vw, 16rem) * var(--fin-k, 1)); }
+html.fin-justo .pill--giga { width: auto; font-size: calc(clamp(1.9rem, 11cqi, 13rem) * var(--fin-k, 1)); }
 /* La holgura del final queda dentro del pie, entre Instagram y la fecha. */
 html.js .pie--inicio .pie__bloque { padding-bottom: var(--pie-extra, 0px); }
 /* O se aprieta (--pie-menos): primero el hueco bajo la grieta y luego el de encima de la fecha,

@@ -1,9 +1,11 @@
 ---
-import { getImage, Picture } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import horizontal from '../assets/lona/horizontal.webp';
 import vertical from '../assets/lona/vertical.webp';
-import izq from '../assets/lona/izq.webp';
-import der from '../assets/lona/der.webp';
+import telaIzqD from '../assets/lona/tela-izq-d.webp';
+import telaDerD from '../assets/lona/tela-der-d.webp';
+import telaIzqM from '../assets/lona/tela-izq-m.webp';
+import telaDerM from '../assets/lona/tela-der-m.webp';
 import { site } from '../data/site';
 import Haces from './Haces.astro';
 
@@ -14,6 +16,13 @@ const [ancho, alto] = await Promise.all([horizontal, vertical].map(async (src) =
   // AVIF a 72 pesaba más que el WebP a 72 (218 KB frente a 136 en el ancho): cada formato con su calidad.
   Promise.all(([['avif', 50], ['webp', 70]] as const).map(([format, quality]) => getImage({src, format, quality})))));
 const movil = '(max-width: 767px), (orientation: portrait)';
+// Los paños (ronda 15): tela calculada pliegue a pliegue por scripts/tela-lona.mjs, a más del doble
+// de lo que se ve (1920 px para un paño de unos 940 en la mesa), una para la mesa y otra alta para el
+// teléfono: no se estira, se recorta (object-fit). Pesan de 12 a 35 KB.
+const telas = await Promise.all([[telaIzqD, telaIzqM], [telaDerD, telaDerM]].map(([d, m]) => Promise.all([
+  getImage({ src: m, format: 'avif', quality: 62 }), getImage({ src: m, format: 'webp', quality: 76 }),
+  getImage({ src: d, format: 'avif', quality: 62 }), getImage({ src: d, format: 'webp', quality: 76 }),
+])));
 // Centros de las bombillas del techo sobre las dos mesas, medidos en los originales.
 const puntos = [
   [[453,32],[545,30],[413,59],[594,60],[364,83],[644,84],[313,105],[696,105],[252,125],[755,124],[193,140],[811,140]],
@@ -42,15 +51,25 @@ const puntos = [
       </div>
       <div class="lona__cartel">
         <time datetime={event.start}>
-          <span class="lona__dia">{dia}</span>
-          <span class="display nums lona__hora">{hora}</span>
+          <span class="fecha lona__dia">{dia}</span>
+          <span class="display nums lona__hora"><span class="rota rota--hora" data-t={hora}><span class="rota__a">{hora}</span></span></span>
         </time>
         <p class="lona__lugar">{event.venue}</p>
         <h2 id="noche"><strong>{total} DJs</strong> <span>{thaw.statement}</span></h2>
       </div>
     </div>
     <div class="lona__panos" aria-hidden="true">
-      {[izq,der].map(src => <div class="lona__pano"><Picture src={src} formats={['avif']} fallbackFormat="webp" alt="" loading="lazy" fetchpriority="low" quality={52}/></div>)}
+      {telas.map(([mA, mW, dA, dW]) => (
+        <div class="lona__pano">
+          <picture>
+            <source media={movil} srcset={mA.src} type="image/avif"/>
+            <source media={movil} srcset={mW.src} type="image/webp"/>
+            <source srcset={dA.src} type="image/avif"/>
+            <img src={dW.src} alt="" width="1920" height="1680" loading="lazy" decoding="async" fetchpriority="low"/>
+          </picture>
+          <div class="lona__cordon"></div>
+        </div>
+      ))}
       <div class="lona__filo"></div>
     </div>
   </div>

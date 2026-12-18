@@ -77,27 +77,44 @@ function intervaloEntera(el: HTMLElement, banda: HTMLElement | null) {
 //   - que se vea entera: el pie se aprieta (--pie-menos) quitando aire entre la grieta y los
 //     enlaces y sobre la fecha, hasta un mínimo de 24 px cada hueco;
 //   - que salga entera por arriba: el pie gana aire entre Instagram y la fecha.
+//   - ronda 15: si apretar no basta, antes de añadir aire la gigante y la fecha bajan de cuerpo
+//     lo justo (--fin-k): la página acaba en la fecha, no en un hueco negro.
 // En la mayoría de pantallas no hace falta ninguno de los dos.
 function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
   const html = document.documentElement;
   html.style.setProperty('--pie-extra', '0px');
   html.style.setProperty('--pie-menos', '0px');
+  html.style.removeProperty('--fin-k');
+  html.classList.remove('fin-justo');
   const pie = document.querySelector<HTMLElement>('.pie--inicio');
   if (!pie) return;
-  const r = giga.getBoundingClientRect();
-  const tope = html.scrollHeight - innerHeight; // el scroll al final
-  const arriba = r.top + scrollY - tope, abajo = r.bottom + scrollY - tope; // la gigante, en pantalla
-  const techo = fondoBanda(banda), piso = suelo();
-  if (abajo <= techo || (arriba >= techo && abajo <= piso)) return; // fuera o entera
-  const sale = Math.ceil(abajo - techo) + 1; // aire que la saca por arriba
-  const entra = Math.ceil(techo - arriba) + 1; // lo que hay que apretar para que entre
-  // Cuánto se puede apretar: los dos huecos del pie, hasta 24 px cada uno.
   const grieta = pie.querySelector<HTMLElement>(':scope > .grieta');
   const fecha = pie.querySelector<HTMLElement>('.pie__fecha');
+  const pildora = giga.querySelector<HTMLElement>('.pill--giga') ?? giga;
   const holgura = (e: HTMLElement | null, lado: 'marginBottom' | 'marginTop') => (e ? Math.max(0, parseFloat(getComputedStyle(e)[lado]) - 24) : 0);
-  const cabe = holgura(grieta, 'marginBottom') + holgura(fecha, 'marginTop');
-  if (entra <= cabe && abajo + entra <= piso && entra <= sale) html.style.setProperty('--pie-menos', `${entra}px`);
-  else html.style.setProperty('--pie-extra', `${sale}px`);
+  // Dos vueltas: si apretar el aire no basta, la gigante y la fecha bajan de cuerpo (--fin-k, en
+  // la mesa baja: 1280 × 720, 1366 × 768, 1536 × 864) y se vuelve a medir para el aire que falte.
+  for (let vuelta = 0; vuelta < 2; vuelta++) {
+    const r = giga.getBoundingClientRect();
+    const tope = html.scrollHeight - innerHeight; // el scroll al final
+    const arriba = r.top + scrollY - tope, abajo = r.bottom + scrollY - tope; // la gigante, en pantalla
+    const techo = fondoBanda(banda), piso = suelo();
+    if (abajo <= techo || (arriba >= techo && abajo <= piso)) return; // fuera o entera
+    const sale = Math.ceil(abajo - techo) + 1; // aire que la saca por arriba
+    const entra = Math.ceil(techo - arriba) + 1; // lo que hay que apretar para que entre
+    const cabe = holgura(grieta, 'marginBottom') + holgura(fecha, 'marginTop');
+    if (entra <= cabe && abajo + entra <= piso) { html.style.setProperty('--pie-menos', `${entra}px`); return; }
+    if (vuelta === 0 && innerWidth >= 768) {
+      // Lo que falta, repartido entre los dos cuerpos grandes (su alto va con su letra).
+      const grandes = pildora.offsetHeight + (fecha?.offsetHeight ?? 0);
+      const k = 1 - (entra - cabe + 4) / grandes;
+      if (k >= 0.6) { html.style.setProperty('--fin-k', k.toFixed(4)); html.classList.add('fin-justo'); continue; }
+    }
+    html.style.removeProperty('--fin-k');
+    html.classList.remove('fin-justo');
+    html.style.setProperty('--pie-extra', `${vuelta ? Math.ceil(giga.getBoundingClientRect().bottom + scrollY - (html.scrollHeight - innerHeight) - techo) + 1 : sale}px`);
+    return;
+  }
 }
 
 // La cabecera tiene dos estados (estilos en site.css): transparente arriba del todo y, en cuanto
@@ -156,6 +173,8 @@ function cabecera() {
     ScrollTrigger.removeEventListener('refreshInit', mideFin);
     document.documentElement.style.removeProperty('--pie-extra');
     document.documentElement.style.removeProperty('--pie-menos');
+    document.documentElement.style.removeProperty('--fin-k');
+    document.documentElement.classList.remove('fin-justo');
     window.removeEventListener('placas', sync);
     gsap.killTweensOf(sync);
     sts.forEach((st) => st.kill());

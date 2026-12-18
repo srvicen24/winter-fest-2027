@@ -13,7 +13,8 @@ import HeroPreload from '../components/HeroPreload.astro';
 import { site } from '../data/site';
 
 const { event, lineup } = site;
-// Evento para buscadores. Sin endDate, price ni organizer: no están entre los datos publicables.
+// Evento para buscadores. Sin endDate, price ni organizer: ni la hora de fin, ni el precio de la
+// entrada, ni quién organiza están entre los datos publicables (ronda 15: pendiente de confirmar).
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'MusicEvent',

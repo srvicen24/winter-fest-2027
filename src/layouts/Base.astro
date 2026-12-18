@@ -30,10 +30,13 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {/* La 404 no tiene dirección propia que señalar: sin canonical (ronda 15). */}
+    {!noindex && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content={site.themeColor} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -68,11 +71,18 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
     <a class="skip-link" data-astro-reload href="#main">{site.skip}</a>
     <div id="gl" transition:persist="gl" aria-hidden="true"></div>
     <slot name="header" />
+    {/* La barra de compra del teléfono va la primera dentro de main (ronda 15): tras el salto, el
+        siguiente Tab es la compra y no el primer enlace del contenido. Es fija, así que su sitio en
+        el documento no la mueve en pantalla. main no hace de capa (z-index): si la hiciera, la
+        barra quedaría atrapada bajo el pie y bajo el telón del cambio de página; la capa del
+        contenido la lleva el envoltorio de dentro. */}
     <main id="main" tabindex="-1">
-      <slot />
+      <BarraMovil />
+      <div class="main__capa" data-layer="content">
+        <slot />
+      </div>
     </main>
     <slot name="footer" />
-    <BarraMovil />
     {/* El cambio de página (src/motion/paso.ts): la página que se va se parte por una grieta en dos
         placas que se sueltan, y un trozo de la isla cruza de una página a otra. Persiste entre páginas.
         Va al final: las copias de la página que lleva dentro quedan detrás de la página de verdad

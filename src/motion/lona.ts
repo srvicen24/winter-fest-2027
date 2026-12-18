@@ -24,11 +24,12 @@ function cuando(v: number, a: number, b: number) {
 }
 // Tramos del progreso. La tela cierra del todo en CIERRA: la portada sigue entera hasta ese
 // fotograma y la sala aparece en él, bajo tela opaca. Abre de ABRE a ABIERTA.
-// En el teléfono la tela abre antes (ABIERTA_MOVIL): la abertura tarda más en dejar sitio a
-// «19:30» y, con .77, pasaban 400 px de sala sin mensaje.
-const CIERRA = .18, ABRE = .2, ABIERTA = .77, ABIERTA_MOVIL = .62;
-const BASE = [.35, .38, .45, .51]; // lo antes que entra cada rótulo: día, hora, lugar, frase
-const ENTRA = .13; // lo que tarda cada rótulo en aparecer
+// Ronda 15: el tramo es más corto (185 svh en la mesa, 175 en el teléfono) y la tela abre antes,
+// para que no haya más de unos 0,4 pantallas de scroll con solo tela. En el teléfono «19:30» ocupa
+// casi todo el ancho y solo cabe con la tela abierta del todo: allí abre en menos recorrido.
+const CIERRA = .16, ABRE = .18, ABIERTA = .58, ABIERTA_MOVIL = .5;
+const BASE = [.26, .29, .34, .39]; // lo antes que entra cada rótulo: día, hora, lugar, frase
+const ENTRA = .12; // lo que tarda cada rótulo en aparecer
 
 function flota() {
   if (prefersReducedMotion()) return;
@@ -89,6 +90,7 @@ export function startLona() {
     const panos = Array.from(root.querySelectorAll<HTMLElement>('.lona__pano'));
     const fila = root.querySelectorAll<HTMLElement>('.lona__fila');
     const rotulos = Array.from(root.querySelectorAll<HTMLElement>('.lona__dia, .lona__hora, .lona__lugar, h2'));
+    const grieta = root.querySelector<HTMLElement>('.lona__hora .rota');
     const luces = (host: Element) => Array.from(host.querySelectorAll<HTMLElement>('[data-angulo]'), el => ({el, base:Number(el.dataset.angulo)}));
     const cielo = luces(hero), cabina = luces(root);
     const apagar = luzCartel(hero.querySelector<HTMLImageElement>('.cartel__foto img')!);
@@ -145,7 +147,7 @@ export function startLona() {
       const cerrada = p >= CIERRA;
       hero.style.opacity = cerrada ? '0' : '1';
       sala.style.opacity = cerrada ? '1' : '0';
-      filo.style.opacity = String(tramo(p,.153,ABRE)*(1-tramo(p,ABRE,.31)));
+      filo.style.opacity = String(tramo(p,CIERRA-.025,ABRE)*(1-tramo(p,ABRE,ABRE+.1)));
       const extremo = extremoDe();
       const sesgo = abrir * sesgoDe() * ancho / alto;
       panos.forEach((el,i) => {
@@ -155,10 +157,12 @@ export function startLona() {
       });
       fondo.style.transform = `scale(${1.09+.085*(1-abrir)},${1+.11*(1-abrir)})`;
       techo.style.transform = `scale(${1.09+.23*(1-abrir)},${1+.21*(1-abrir)})`;
-      techo.style.opacity = String(.20+.80*tramo(p,.24,.68));
+      techo.style.opacity = String(.20+.80*tramo(p,ABRE+.04,abierta));
+      // Las bombillas se encienden por pares, del centro a los lados, mientras la tela abre.
+      const pares = Math.ceil(bombillas.length/2), paso = (abierta-(ABRE+.08))/pares;
       bombillas.forEach((bulb,i) => {
-        const paso = .30 + Math.floor(i/2)*.054 + i%2*.014;
-        bulb.style.opacity=String(tramo(p,paso,paso+.054));
+        const t = ABRE+.08 + Math.floor(i/2)*paso + i%2*paso*.26;
+        bulb.style.opacity=String(tramo(p,t,t+paso));
       });
       rotulos.forEach((el,i) => {
         const t = entradas[i];
@@ -166,6 +170,8 @@ export function startLona() {
         el.style.opacity=String(visible);
         el.style.transform=`translateY(${(1-visible)*(i===1?24:13)}px)`;
       });
+      // La hora se parte (como la de El día) cuando ya se lee entera, y se queda partida.
+      if (rotulos[1].style.opacity === '1') grieta?.classList.add('is-rota');
     }
     mide();
     ScrollTrigger.addEventListener('refreshInit',mide);
@@ -196,6 +202,7 @@ export function startLona() {
       hero.style.removeProperty('opacity');
       isla.style.removeProperty('transform');
       lona.open=0; lona.compraHasta=Infinity;
+      grieta?.classList.remove('is-rota');
     };
   });
 }

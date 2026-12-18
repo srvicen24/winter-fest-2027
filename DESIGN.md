@@ -1091,3 +1091,86 @@ Un reloj (el ticker de GSAP). Un driver para la lona y la portada (`lona.ts`), o
 - **Contraste:** las 90 filas pasan. Nombres del cartel con las luces encendidas: Rosee M a 1440, peor píxel 9,38 → 9,41 y P5 11,75 → 11,75 (antes, sin haces). «Ya a la venta en Fourvenues», P5 10,95 → 11,18 a 1440. Cuenta atrás de la mesa, 14,95.
 - **Tinta:** 0 colisiones en el inicio y el 404 (antes del arreglo de «19:30», 12).
 - **Ancho y teléfono:** sin desbordes de 320 a 1280, en el inicio, el 404 y tras el cambio de página. En el teléfono, los nombres del cartel dentro y la barra entera de 320 × 568 a 430 × 932.
+
+## Ronda 15 · Arreglos de la crítica a ciegas de la pasada 13 (2026-12-18)
+
+Parte de 08325d2. La crítica dio 7,65; estos son sus diez arreglos, en el orden en que más nota mueven.
+
+### 1. La lona deja de pixelarse
+Los paños eran fotos de 700 a 940 px estiradas a pantalla completa: bloques de 8 a 16 px en los bordes. Ahora la tela sale de `scripts/tela-lona.mjs`, que calcula los pliegues como una superficie con altura y la sombrea con la luz que entra por el cierre. Hay dos versiones: una de 1920 × 1680 para la mesa (más del doble de lo que se ve) y una alta de 640 × 1720 para el teléfono, para no estirarla en vertical. Se sirven con `object-fit: cover`, en AVIF a 33–35 KB y en WebP como respaldo. El borde del cierre es vectorial (`cordon.svg`: dobladillo, pespunte, ojales de latón y el cordón en zigzag) y se repite en vertical, así que queda nítido a cualquier escala. Encima va un grano muy suave (`grano.svg`) y la sombra del mástil arriba.
+
+### 2. Una sola voz para las cifras
+La hora de la sala va en la condensada de «14:00» y «19:30» de El día, en cian y con el 0 partido como allí: la grieta se abre cuando el rótulo termina de entrar. La fecha de la sala va en la cursiva de la marca (`.fecha`), la misma de la portada y el pie.
+
+### 3. El tramo fijo, más corto
+La lona mide 185svh en la mesa (antes 217) y 175svh en el teléfono (antes 203). Recorrido: 749 px a 1440 × 900 (antes 1037) y 617 a 390 × 844 (antes 853). La tela se cierra en p .16 y se abre desde .18. Los rótulos entran en cuanto caben en la abertura, hacia p .40 en la mesa y .45 en el teléfono, no en .30. Lo que se cumple es la alternativa: el tramo de tela sola baja a unos 300 px a 1440 (0,33 H; antes unos 590) y a unos 290 a 390. Ningún rótulo queda bajo la tela.
+
+### 4. La página acaba en la fecha
+- **Mesa baja (1280 × 720, 1366 × 768, 1536 × 864):** la gigante, sus dos líneas y el pie no cabían juntos bajo la cabecera, y el pie crecía en negro (154 y 182 px) para sacarla por arriba. Ahora `finDePagina` (ui.ts) prueba antes otra cosa: baja el cuerpo de la gigante y de la fecha lo justo (`--fin-k`, con un mínimo de 0,6) y la píldora se ciñe a su etiqueta.
+- **Teléfono (de 560 a 800 px de alto):** el pie ya no deja el hueco de la barra, que al final está apartada.
+- **Teléfono tumbado (667 × 375):** la gigante sale por arriba, la barra vuelve y el pie mantiene su hueco.
+- **Esquirla del pie:** la recorta un marco al borde del pie. Girada, bajaba de 14 a 20 px más que la página.
+
+### 5. Teclado en el teléfono
+La barra de compra va la primera dentro de `main`: tras el salto, el siguiente Tab es «Comprar entradas» a 390 como a 1440. `main` deja de ser capa (sin z-index); la capa del contenido la lleva un envoltorio interior (`data-layer="content"`). Por eso la barra sigue por encima del pie y del telón del cambio de página. Es un `div` sin región, porque un `aside` dentro de `main` sería una región anidada.
+
+### 6. Tableta de pie a sangre
+Detrás del montaje vertical va su propio velo: la misma imagen a 64 px, estirada y desenfocada de borde a borde. Pesa 0,9 KB y solo la pide esa consulta. La foto se funde con él en el 22 % de cada lado. Ya no quedan las dos bandas de noche plana con corte duro.
+
+### 7. Dos compras a 1280
+No hay regla nueva en `cabecera()`: es la de 1440. Las 18 posiciones con dos a la vista bajan a 6. Las 9 del final (de y = 3828 a 4028) venían del aire del pie (arreglo 4), que sacaba la gigante por arriba, y desaparecen. Las de la entrada bajan de 9 a 6, probablemente porque la gigante es más baja (166 px de alto frente a 219), aunque no está medido. Lo que queda es el relevo al entrar la gigante, igual que las 10 de 1440. Nunca hay dos enteras ni ninguna. Al volver de la 404 (`d-91-after-nav`) se ve una sola compra, igual que en 08325d2: esa captura ya estaba bien en la ronda 14.
+
+### 8. Copas
+El «4» y el «€» van juntos (`word-spacing: -0,11em` sobre el espacio duro, que medía 0,23 em). La frase se apoya en la línea de base de la cifra (`align-items: last baseline`) y crece hasta llenar la columna. El aire queda arriba, junto a «Copas a», y la sección se lee en diagonal.
+
+### 9. Metas
+- **Iconos:** `apple-touch-icon.png` (180 px, con aire) y `favicon-32.png`, sacados de `favicon.svg` con `scripts/iconos.mjs`.
+- **404:** sin canonical.
+- **JSON-LD:** sin `endDate`, `price` ni `organizer`. Los datos publicables no dan hora de fin, precio ni quién organiza; queda pendiente de confirmar.
+
+### 10. `skipLinkFirst: false`
+Es un falso negativo. `shoot.mjs` busca `skip|#main|#content` en el texto visible del primer foco, y el texto va antes que el `href`. El primer Tab es el salto, «Saltar al contenido» → `#main` (`salto.txt`). Hacerlo pasar exigiría un texto en inglés, oculto o no, y eso empeora la accesibilidad.
+
+### Coreografía de la lona (por progreso del tramo fijo)
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Paños | Lead | p 0 | Hasta .16 | Cierran desde los lados sobre el cartel encendido | La causa: el scroll corre la lona |
+| Portada → sala | Static | p .16 | Un fotograma | Cambio de opacidad bajo la tela cerrada | No se ve |
+| Filo de luz entre paños | Decoration | p .135 | Hasta .28 | Opacidad, sube y baja | Anuncia la apertura |
+| Paños | Lead | p .18 | Hasta .58 (.5 en el teléfono) | Se abren con sesgo, más abajo que arriba | El gesto principal |
+| Fondo y techo | Support | p .18 | Con los paños | Escala, como en la ronda 14 | Juntos: la sala se asienta al abrir |
+| Techo | Support | p .22 | Hasta .58 | Opacidad de .2 a 1 | Se enciende mientras abre |
+| Bombillas | Decoration | p .26 | Por pares hasta .58 | Opacidad | Cadena que corre por la guirnalda |
+| Rótulos: día, hora, lugar, frase | Support | Cuando caben (mínimos .26, .29, .34 y .39; medido a 1440: hacia .40, .42, .44 y .47) | .12 cada uno | Opacidad y subida | Nunca bajo la tela; desfase de .03 como mínimo |
+| Grieta del 0 de la hora | Decoration | Al llegar la hora a opacidad 1 | La transición de `.rota` | Golpe seco y suelta lenta | Cae con la cifra; se quita al volver atrás |
+| Focos de la cabina | Decoration | En la sala | Continuo | Giro y opacidad | En el ticker; quietos con la pausa |
+
+### Coreografía del final de página
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Gigante, aforo y soporte | Lead | Con el scroll | Hasta el tope | Sin animar: la página acaba con la pieza entera | Manda en cuanto está entera |
+| Cabecera y barra | Support | Al quedar entera la gigante | Un fotograma | La píldora de la cabecera se va y la barra se aparta | Una sola compra entera |
+| Fecha del pie | Static | Al entrar | La transición de `.rota` | Cruje una vez | Lo último que se lee |
+
+**Qué no se mueve.** El cuerpo de la gigante y de la fecha: `--fin-k` se mide en el refresh y nunca durante el scroll. La tela: no anima nada al cambiar de pantalla. El velo de la tableta. La barra del teléfono, que solo cambió de sitio en el documento. La transición de la 404, que no se tocó.
+
+### Feel check
+- **La tela, de cerca:** a 1440 × 900, de y = 60 a y = 300. Los pliegues tienen que leerse como tela colgada, sin bloques ni bandas, y el cordón como cuerda que pasa por los ojales.
+- **Cuándo entra el texto:** a 1440 × 900, de y = 250 a y = 450. «Sáb 9 ene 2027» tiene que asomar con la tela todavía abriéndose y «19:30» llegar sin una sala vacía antes.
+- **El final a 1280 × 720:** baja hasta el tope. La página tiene que acabar en la fecha y «Volver arriba», con la gigante entera bajo la cabecera, sin franja negra.
+
+### Técnico
+Un reloj (el ticker de GSAP). Solo se animan `transform`, `opacity` y `clip-path`. `--fin-k` y las entradas de los rótulos se miden en `refreshInit`. La tela son dos imágenes por paño elegidas con `<picture>` y una consulta; el cordón y el grano son SVG. Con movimiento reducido la sala se ve abierta, con todos los rótulos a la vista.
+
+### Medido (antes → después)
+`antes` es 08325d2 compilado (copias en `.shots/pasada15-vuelta/antes/`); `después`, esta ronda.
+
+- **shoot.mjs:** LCP móvil 1,39 → 1,42 s en el inicio y 1,15 → 1,21 s en el 404, con una pasada de cada uno. El 404 no lleva lona y sube más que el inicio, así que la diferencia parece ruido entre pasadas; el elemento LCP sigue siendo la foto del cartel. CLS 0 y 0,001. FPS 60/60 en las dos páginas. axe 0. `noHoverChange` 0, `colorOnly` 0, `idleMotion` true, sin desbordes ni texto oculto con movimiento reducido. **audit.mjs:** 0 FAIL, 0 WARN; la página pesa de 1599 a 1643 KB.
+- **Lona (`lona.txt`):** ningún rótulo bajo la tela; la portada se ve entera o apagada, nunca a la vez que la sala. Recorrido de 1037 a 749 px a 1440 y de 853 a 617 a 390.
+- **Compra:** 0 pasos sin una compra entera y 0 con dos enteras. Dos a la vista: 10 → 10 a 1440, 18 → 6 a 1280 y 2 → 2 a 390.
+- **Final de página (18 tamaños):** pie extra de 154 → 0 a 1280 × 720 y de 182 → 0 a 1366 × 768. Bajo el pie quedan 100 → 24 px a 375 × 667 y 360 × 640. Siguen 100 a 667 × 375, que es el hueco de la barra.
+- **Salto:** a 390, el Tab tras el salto va a «Ir a la web de la Tapa» → «Comprar entradas».
+- **Contraste:** 92 filas, todas pasan. La frase de las copas se mide con la sección centrada: 11,94 de peor píxel a 1440 y 11,58 a 1280.
+- **Tinta:** 0 colisiones en el inicio y en el 404. **Cambio de página:** pasan las 12 navegaciones.

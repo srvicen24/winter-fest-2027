@@ -5,7 +5,8 @@
 // el rótulo, la ficha, los créditos («Y con» y los siete) y la compra.
 import Haces from './Haces.astro';
 import { site, cuentaEstatica } from '../data/site';
-import { isla } from '../data/media';
+import { isla, reparto } from '../data/media';
+import { getImage } from 'astro:assets';
 import { islaChicaSources, repartoSources, ISLA_CHICA_SIZES, REPARTO_MEDIA, REPARTO_SIZES } from '../data/hero-img';
 import rotulo from '../assets/cartel/winter-fest.svg?raw';
 import Pill from './Pill.astro';
@@ -14,6 +15,10 @@ const { hero, lineup, event } = site;
 const r = (await repartoSources())!;
 const chica = await islaChicaSources();
 const [dia, hora] = hero.when.split(' · ');
+// El velo de la tableta de pie (ronda 15): el mismo montaje vertical a 64 px, que el navegador
+// estira y site.css desenfoca de borde a borde detrás del cartel. Así las bandas de los lados ya no
+// son noche plana con un corte duro donde acaba la foto. Solo lo pide esa consulta (site.css).
+const velo = reparto.alto ? await getImage({ src: reparto.alto, width: 64, format: 'webp', quality: 70 }) : null;
 // Dónde cae cada nombre sobre el reparto: centro (x) y borde de arriba de las mayúsculas (y), en
 // px de la referencia de cada composición (1440 × 900 en ancho; 390 × 844 en el teléfono).
 const sitios: Record<string, number[]> = {
@@ -29,7 +34,7 @@ const corte = trazo.indexOf('M447');
 const forma = rotulo.match(/transform="([^"]+)"/)![1];
 ---
 <section class="hero" id="inicio" data-hero>
-  <div class="cartel" data-cartel>
+  <div class="cartel" data-cartel style={velo ? `--velo: url(${velo.src})` : undefined}>
     <picture class="cartel__foto">
       <source media={REPARTO_MEDIA.alto} type="image/avif" srcset={r.alto.srcset} sizes={REPARTO_SIZES.alto} width={r.alto.width} height={r.alto.height} />
       <source type="image/avif" srcset={r.ancho.srcset} sizes={REPARTO_SIZES.ancho} width={r.ancho.width} height={r.ancho.height} />

@@ -59,7 +59,8 @@ html.lenis, html.lenis body { height: auto; }
    se esconde, así que el lienzo no se rehace a mitad de scroll. */
 #gl { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: var(--z-gl); pointer-events: none; }
 .gl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#main, [data-layer='content'] { position: relative; z-index: var(--z-content); }
+#main { position: relative; }
+[data-layer='content'] { position: relative; z-index: var(--z-content); }
 /* El cambio de página: por encima de todo, sin recibir el puntero, y oculto salvo durante el
    cambio (lo enseña y lo esconde src/motion/paso.ts). Sin transform en CSS: lo pone GSAP. */
 #curtain { position: fixed; inset: 0; z-index: var(--z-curtain); pointer-events: none; visibility: hidden; overflow: clip; }

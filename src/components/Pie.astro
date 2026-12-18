@@ -13,8 +13,12 @@ const dia = hero.when.split(' · ')[0];
 ---
 <footer class:list={['pie', home && 'pie--inicio']}>
   <Grieta variante="b" />
-  <div class="pie__esquirla" aria-hidden="true">
-    <Esquirla sizes="(max-width: 767px) 45vw, 20vw" />
+  {/* El marco recorta la esquirla por abajo, al borde del pie: girada, su caja bajaba más que el
+      pie y la página acababa en una franja negra de 14 a 20 px bajo la línea legal (ronda 15). */}
+  <div class="pie__marco" aria-hidden="true">
+    <div class="pie__esquirla">
+      <Esquirla sizes="(max-width: 767px) 45vw, 20vw" />
+    </div>
   </div>
   <div class="rejilla">
     <p class="pie__bloque">
