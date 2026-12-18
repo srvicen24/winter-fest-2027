@@ -797,3 +797,82 @@ Un reloj (el ticker de GSAP) y un driver (deshielo) para el relevo. Solo se anim
 - Compra: cero fotogramas con dos compras a la vista a 1440, 1280 y 390, y cero con dos enteras. Quedan 17 pasos a 1440 y 17 a 1280 con solo un trozo de la gigante, de 7 a 215 px, al entrar y al salir por la banda. Con el scroll al tope, la compra está en la cabecera.
 - Relevo: ningún fotograma con medio cartel, de 1440 a 375.
 - Contraste del nombre activo: 17,30:1 en el peor píxel (antes, 2,94).
+
+## Ronda 12 · La isla al centro, el pie a su medida (2026-12-18)
+
+Ocho arreglos de la pasada 10. Las pruebas están en `.shots/pasada12-vuelta/`, y lo de antes (el commit 1053089) en `antes/`.
+
+### El relevo: la isla baja al centro enseguida
+
+La isla ya no sube con el papel hasta el 6,5 % de la portada para luego viajar durante toda la portada. Se suelta en y = 16, a la vez que empieza a apagarse la letra. Llega a la altura del centro de la pantalla cuando la letra ya se ha ido (y = 58 a 1440 × 900) y crece hasta su tamaño del escenario en un tercio de pantalla más (tres cuartos de eso en el teléfono). Entonces empieza el tramo fijo. El relevo dura ahora 358 px a 1440 × 900 (antes, la portada entera: 900). Ningún fotograma deja la isla arriba y pequeña con media pantalla vacía debajo. El escenario mide lo mismo de tramo fijo; lo que se acorta es la entrada (`--relevo-alto`).
+
+### La compra: la regla del 50 %
+
+La gigante de Entradas manda mientras se ve al menos la mitad de su alto: desde que su centro sube por encima del borde de abajo (en el teléfono, de la barra fija) hasta que pasa bajo la banda de la cabecera. El umbral es el mismo al entrar y al salir. Con menos de media gigante a la vista, la compra entera es la de la cabecera (o la de la barra). Siempre manda una, nunca dos, y si se ven dos, una es como mucho media gigante. El precio es este: mientras la gigante entra o sale con el 50–99 % a la vista, la que manda no está entera. Son 10 pasos de 25 px a 1440 y 9 a 1280, unos 125 px de scroll a cada lado. Con un umbral único eso no se puede quitar. Para que siempre hubiera una compra entera, la cabecera tendría que llevarla hasta que la gigante estuviera entera (umbral del 100 %), y entonces se verían dos compras con la gigante hasta al 99 %.
+
+### El pie, a la medida de lo que lleva
+
+Fuera el `min-height` de casi una pantalla. El pie mide lo que su contenido, y la esquirla queda a la altura de la fila de enlaces. Solo hay un caso en el que crece: con el scroll al tope, la gigante no puede quedarse con media píldora o más a la vista, cortada por la cabecera. `src/motion/ui.ts` mide en cada refresh lo justo para que se vea menos de la mitad (`--pie-extra`) y lo pone como margen encima del pie, entre Entradas y la grieta, nunca bajo la última línea. Vale 0 a 1440 × 900, 1280 × 720, 1366 × 768 y 1024 × 768, 8 px a 1920 × 1080 y 128 px a 1920 × 1200.
+
+### Portada de 1024 a 1280
+
+- En pantallas más altas que 1440 × 900 el ancho mandaba y sobraba alto, que se repartía en huecos (90 px muertos entre NAVARES y la fecha a 1024). Ahora ese alto lo toma el cartel, que crece (`--kc`) hasta llenar la pantalla sin que Rosee M se salga por la derecha. El resto del bloque mantiene su escala.
+- Hasta una proporción de 3:2 (1024 × 768, 1180 × 820, 1152 × 864), «Y con» y los siete nombres van en su propia fila, a todo el ancho y en una línea. Debajo, al centro, va la caja de la cuenta y la compra. A 1280 × 720 y 1366 × 768 la fila de créditos ocupa el 87,5 % del ancho de la pantalla, así que «Y con» cabe en una línea al lado de la compra.
+
+### Copas a 4 €
+
+El precio también mira el alto: `min(42vw, 62svh)`. La sección entera (rótulo, cifra y frase) cabe bajo la cabecera a 1280 × 720 (574 px de 645). Antes medía 652 px y nunca salía entera.
+
+### La nieve, después del primer pintado
+
+La nieve espera al evento `load` y a la entrada `first-contentful-paint`. Después espera 0,4 s más en el reloj de GSAP (`gsap.delayedCall`) y el primer hueco libre del hilo, y solo entonces se baja OGL y se compila el shader. No hay rAF propio. Medido en la ronda 12, el FCP de 1,9 s de la pasada 10 no venía de la nieve. La primera página de este sitio en un Chrome recién abierto pinta tarde: de 1,3 s a 1,7 s. Pasa con nieve y sin ella (módulo bloqueado), sin JS, sin imágenes y sin fuentes, y en la build de antes igual. Abrir antes una página de prueba (`data:`) no lo quita. Desde la segunda página del sitio, el FCP es de unos 0,35 s con nieve y sin ella. La medida de la pasada 10 era esa primera página. Las fotos de la portada ya eran AVIF (`<source type="image/avif">`, el WebP queda de respaldo en el `<img>`).
+
+### Grietas
+
+- **La fecha del pie** se parte por el 0 de 2027 (del 79 % al 83 % del ancho, con la inclinación de la cursiva), no por la N de ENE. Un cero partido se sigue leyendo como cero. A 390 ya no se lee «EN/E».
+- **El titular del 404** salía con suavizado de subpíxel en Chrome de Windows: un filo naranja de 1 px a la derecha de cada letra. Ahora tiene su propia capa (`will-change: transform`) y se pinta en escala de grises. Los píxeles naranjas que quedan en su caja son todos de la flor de la esquirla.
+
+### Coreografía del relevo del cartel (ronda 12)
+
+`y` es el scroll en px, a 1440 × 900. En el teléfono (390 × 844) el tramo de la letra va de 16 a 55 y la isla crece hasta y = 266.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Toda la letra del cartel: rótulo, cuatro nombres, edición, ficha, créditos y caja de compra | Despejar | y = 16 | 42 px (hasta y = 58) | Opacidad de 1 a 0, curva suave | Un solo tramo, como en la ronda 11 |
+| Compra | Mantener una entera | y = 17 | Un cambio de estado | La cabecera la recibe y la caja de la portada se esconde | Justo cuando la letra empieza a apagarse |
+| Isla: altura | Lead | y = 16 | 42 px (hasta y = 58) | Baja del sitio del cartel al centro de la pantalla, `power2.out` | Junto con la letra: cuando la letra se ha ido, la isla ya está en el centro |
+| Isla: tamaño | Lead | y = 16 | 342 px (hasta y = 358) | Crece de 235 a 975 px de ancho, `power2.out` (a y = 60 ya mide 485) | Mismo gesto y misma curva que la altura, más largo: lo grande se mueve más despacio |
+| Fotos | Despedir el cartel | y = 16 | Hasta el 53 % del alto del cartel (y ≈ 240) | Opacidad de 1 a 0 | Se apagan detrás de la isla, que ya está en el centro |
+| Escenario fijo | Static | y = 358 | — | Empieza el pin | Llega cuando la isla ya tiene su tamaño |
+
+**Qué no se mueve.** La posición de cada letra: solo se apaga. La cabecera, salvo la píldora. En el teléfono, la barra fija. Las fotos no suben más que el papel: no se mueven aparte, solo se apagan. El vaivén de la isla sigue en el mismo reloj y no se añade ningún otro movimiento en reposo.
+
+### Coreografía de la compra al final de la página
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Gigante de Entradas | Lead | Su centro cruza el borde de abajo | Hasta que su centro cruza la banda | Sube con la página | Manda en ese tramo |
+| Píldora de la cabecera | Support | Cuando la gigante pierde la mitad | Un cambio de estado | Aparece o se va (la transición de siempre) | Relevo en el umbral del 50 %, en los dos sentidos |
+| Barra fija del teléfono | Support | Igual que la cabecera | Un cambio de estado | Se aparta (`en-entradas`) | Igual que la cabecera |
+
+**Qué no se mueve.** El pie: no se anima nada para hacer sitio; el margen se mide en el refresh.
+
+### Feel check
+
+- **Relevo:** baja la rueda despacio de y = 10 a y = 120 a 1440. Entre y = 16 y y = 58 la isla baja al centro mientras la letra se apaga. Mira el fotograma de y = 30: la isla está a medio camino sobre un rótulo al 75 %. Tiene que leerse como la isla saliendo del cartel, no como dos capas que se pisan.
+- **Compra:** baja de 3600 a 3750 y sube de 4450 a 4300 a 1440. En el umbral, la píldora de la cabecera tiene que entrar justo cuando la gigante queda por debajo de la mitad. Mira si el tramo con la gigante al 50–99 % y la cabecera vacía se lee como «el botón está aquí».
+- **Final:** a 1920 × 1200, con el scroll al tope. Comprueba si los 128 px de margen sobre la grieta se leen como aire entre secciones y no como un hueco.
+
+### Técnico
+
+Un reloj (el ticker de GSAP), y un driver para el relevo (deshielo) y otro para la compra (`cabecera` en `ui.ts`). Solo se animan `transform`, `opacity` y `clip-path`. Con movimiento reducido todo está a la vista, las grietas ya están rotas y no hay nieve. `--relevo-alto` y `--pie-extra` son medidas de maquetación que se escriben en el refresh, nunca durante el scroll.
+
+### Medido (antes → después)
+
+- **Relevo:** ningún fotograma con medio cartel ni con encuadre vacío, de 1440 × 900 a 375 × 667. Antes eran 50. A 1440 × 900, en y = 120 la isla está centrada en 447 px y mide 725 de ancho (antes, centro en 341 y 386 de ancho). Llega a su ancho final, 975, en y ≈ 360 (antes, en y ≈ 840). Una sola isla en todo el relevo, de 1440 a 320.
+- **Compra (regla del 50 %):** 0 pasos sin ninguna que mande y 0 con dos que manden, a 1440, 1280 y 390 (antes, 7 y 8 pasos sin ninguna). Con dos a la vista, la gigante enseña como mucho el 49 %. Contada como «entera» en sentido estricto: 10 pasos sin ninguna entera a 1440 y 9 a 1280 (antes, 17 y 17), y 0 con dos enteras.
+- **Final de página:** una compra entera en las 12 pantallas probadas, de 360 × 640 a 1920 × 1200. Entre la grieta del pie y los enlaces hay ahora de 47 a 64 px (antes, de 128 a 493).
+- **Copas:** la sección entera bajo la cabecera a 1440 × 900, 1280 × 720, 390 × 844 y 375 × 667 (antes, no a 1280 × 720).
+- **Nieve:** se pide 0,4 s después del primer pintado (antes, a la vez que el `load`, a veces antes del FCP). FCP desde la segunda página: 0,32–0,48 s con nieve, 0,38 s sin ella.
+- **404:** 0 píxeles naranjas en las letras del titular (antes, 1622).
+- **shoot.mjs:** LCP móvil de 1,35 s en inicio y 1,11 s en el 404, CLS de 0 a 0,001, 57–60 fps, 0 violaciones de axe, `noHoverChange` 0 e `idleMotion` true. **audit.mjs:** 0 FAIL, 0 WARN.

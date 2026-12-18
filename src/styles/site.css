@@ -659,8 +659,15 @@ html.motion .ambiente:active { transform: scale(0.9); }
     /* Los 10 px de la caja de la compra (5 arriba y 5 abajo, ver .hero__taquilla) salen de aquí:
        el cartel sigue midiendo una pantalla. */
     padding-bottom: max(6px, calc(38 * var(--k) - 10px));
+    /* En una pantalla más alta que 1440 × 900 (1024 × 768, 1180 × 820) el ancho manda y sobraba
+       alto: se repartía entre rótulo, ficha y créditos (90 px muertos a 1024). Ahora lo toma el
+       cartel, que crece (--kc) hasta llenar la pantalla con el resto a su escala de siempre, sin
+       que Rosee M se salga por la derecha ((50vw - 24px) / 575). Los 10 px son lo que suman los
+       mínimos de letra del bloque de abajo a esas escalas; --fila, la fila de la compra cuando va
+       debajo de los créditos, y --kmin, cuánto puede encoger el cartel para dejarle sitio. */
+    --kc: clamp(var(--k) * var(--kmin, 1), (100svh - 450 * var(--k) - 10px - var(--fila, 0px)) / 450, (50vw - 24px) / 575);
   }
-  .cartel { height: calc(450 * var(--k)); }
+  .cartel { --k: var(--kc); height: calc(450 * var(--k)); }
   /* 270 px más de cielo por lado sin ensanchar las caras. */
   .cartel__foto img {
     left: calc(50% - 990 * var(--k));
@@ -687,7 +694,9 @@ html.motion .ambiente:active { transform: scale(0.9); }
     align-items: center;
     justify-content: space-between;
     gap: calc(24 * var(--k));
-    width: min(100%, calc(1260 * var(--k)));
+    /* El ancho de la pantalla, no el de la escala: si sobra ancho (1280 × 720), la fila lo usa y
+       los siete caben en una línea. */
+    width: min(100%, 87.5vw);
     margin-top: calc(24 * var(--k));
     padding-top: calc(16 * var(--k));
     border-top: 1px solid rgb(158 223 255 / 0.28);
@@ -703,7 +712,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
      queda fuera. Como texto (los nombres son cajas en línea), el navegador reparte las líneas
      (text-wrap: balance) cuando no caben en una: nunca queda un nombre solo abajo. */
   .hero__mas {
-    --hueco: max(1rem, calc(21 * var(--k)));
+    --hueco: max(0.875rem, calc(19 * var(--k)));
     flex: 1;
     min-width: 0;
     display: block;
@@ -733,6 +742,15 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__taquilla:has(.hero__cuenta:empty) { padding-left: 5px; }
   .hero__cuenta { font-size: 1rem; line-height: 1.15; white-space: normal; max-width: 4.3em; text-wrap: balance; }
   .pill--hero { min-height: max(48px, calc(62 * var(--k))); font-size: max(1.15rem, calc(27 * var(--k))); }
+}
+/* Donde sobra alto y falta ancho (1024 × 768, 1180 × 820), «Y con» y los siete van en su propia
+   fila, a todo el ancho y en una línea, y la caja de la cuenta y la compra debajo, al centro. */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  /* --fila: lo que añade la fila de los créditos (una línea de nombres y el hueco). */
+  .hero { --fila: calc(max(22px, 24 * var(--k)) + 14 * var(--k)); --kmin: 0.9; }
+  .hero__creditos { flex-wrap: wrap; justify-content: center; row-gap: calc(14 * var(--k)); }
+  .hero__elenco { flex: 1 0 100%; justify-content: center; }
+  .hero__mas { flex: 0 1 auto; }
 }
 
 /* ENTRADA DE LA PORTADA, en el verbo del concepto: crujir y soltarse. Va en CSS para que todo se
@@ -821,8 +839,8 @@ html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__i
 html.intro-css:not(.motion) .deshielo { margin-top: -100svh; pointer-events: none; }
 html.intro-css:not(.motion) .deshielo__escenario { padding-top: calc(100svh + var(--u) * 6); }
 html.intro-css:not(.motion) .deshielo__texto { pointer-events: auto; }
-html.motion .deshielo { height: calc(195svh + var(--hero-alto, 100svh)); }
-@media (max-width: 767px) { html.motion .deshielo { height: calc(185svh + var(--hero-alto, 100svh)); } }
+html.motion .deshielo { height: calc(195svh + var(--relevo-alto, var(--hero-alto, 100svh))); }
+@media (max-width: 767px) { html.motion .deshielo { height: calc(185svh + var(--relevo-alto, var(--hero-alto, 100svh))); } }
 /* El relevo. La sección empieza arriba del todo, por delante de la portada (sube el alto de la
    portada, que mide el driver: --hero-alto), así que el escenario está fijo desde el primer píxel
    de scroll y la isla del escenario se puede poner justo encima de la isla de la portada, en su
@@ -1194,8 +1212,10 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 @media (min-width: 768px) {
   .barra { padding-block: calc(var(--u) * 3.5) calc(var(--u) * 5.5); }
   .barra .rejilla { display: flex; align-items: flex-end; align-items: last baseline; }
-  .barra__titulo { flex: none; row-gap: calc(0.036 * clamp(12rem, 42vw, 52rem) + 17px); }
-  .barra__precio { font-size: clamp(12rem, 42vw, 52rem); }
+  .barra__titulo { flex: none; row-gap: calc(0.036 * clamp(12rem, min(42vw, 62svh), 52rem) + 17px); }
+  /* El precio también mira el alto: la sección entera (rótulo, cifra y frase) cabe bajo la
+     cabecera a 1280 × 720 (ronda 12; antes le sobraban 7 px y nunca salía entera). */
+  .barra__precio { font-size: clamp(12rem, min(42vw, 62svh), 52rem); }
   /* Junto a una cifra de ese tamaño la frase sube de cuerpo: es el segundo dato de la sección. */
   .barra__texto { flex: 0 1 15em; margin: 0; font-size: clamp(1.375rem, 0.6rem + 1.8vw, 2.4rem); line-height: 1.2; text-wrap: balance; }
   /* Sin "last baseline", la frase se alinea al borde de la caja: se sube lo que la línea base
@@ -1269,17 +1289,18 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 .rota--pie {
   --salto: 0.02em 0.012em;
   --giro: 0.7deg;
-  --mitad-a: polygon(-10% -30%, 60% -30%, 57% 24%, 59.5% 52%, 55% 130%, -10% 130%);
-  --mitad-b: polygon(60% -30%, 120% -30%, 120% 130%, 55% 130%, 59.5% 52%, 57% 24%);
+  /* Parte el 0 de 2027 (del 75 % al 83 % del ancho, medido de 320 a 1920), con los quiebros de
+     la hora y la inclinación de la cursiva: un cero cortado se sigue leyendo cero. Antes caía en
+     la N de ENE y a 390 se leía «EN/E». */
+  --mitad-a: polygon(-10% -30%, 82.9% -30%, 81.1% 24%, 82% 52%, 78.6% 130%, -10% 130%);
+  --mitad-b: polygon(82.9% -30%, 120% -30%, 120% 130%, 78.6% 130%, 82% 52%, 81.1% 24%);
 }
-/* Al final de la portada en escritorio, el pie ocupa casi una pantalla: con el scroll al tope, la
-   píldora gigante de Entradas ya ha pasado entera bajo la cabecera y la compra está en la cabecera,
-   entera. Sin esto, la última pantalla enseñaba la gigante cortada por la banda y ninguna compra
-   entera (ronda 11). El aire va entre la grieta y los enlaces. */
-@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
-  html.js .pie--inicio { display: flex; flex-direction: column; min-height: calc(100svh - 120px); }
-  html.js .pie--inicio > .rejilla { margin-top: auto; width: 100%; }
-}
+/* El pie mide lo que su contenido. Solo si, con el scroll al tope, la gigante de Entradas se
+   quedaría con media píldora o más a la vista y cortada por la cabecera, crece lo justo por abajo
+   (--pie-extra, lo mide src/motion/ui.ts; casi siempre 0), y lo hace por arriba: el aire queda
+   entre la sección de Entradas y la grieta, nunca bajo la última línea. Ronda 12: en la 11 medía
+   casi una pantalla y dejaba un hueco muerto que crecía con el alto de la ventana. */
+html.js .pie--inicio { margin-top: var(--pie-extra, 0px); }
 .pie__bloque { grid-column: 1 / -1; display: grid; justify-items: start; margin-bottom: calc(var(--u) * 2.5); }
 .pie__enlace { font-size: var(--t-m); }
 .pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: calc(var(--u) * 1.5); color: var(--c-muted); font-size: var(--t-s); }
@@ -1443,6 +1464,10 @@ html.motion .is-rota .rota--derretida::after { transition-delay: 0.62s, calc(0.6
 .trozo img { width: 100%; height: 100%; }
 .trozo__recorte { position: absolute; display: block; }
 .derretida__titulo { font-size: clamp(3.2rem, 13vw, 11rem); max-width: 8em; }
+/* En Chrome de Windows el titular salía con suavizado de subpíxel: un filo naranja de 1 px a la
+   derecha de cada letra y otro azul a la izquierda. En su propia capa se pinta en escala de
+   grises, con la tinta de la paleta y nada más. */
+html.js .derretida__titulo { will-change: transform; }
 /* Por debajo de 360 px el titular parte en tres líneas y «PÁGINA» baja a la segunda: su tilde
    necesita el interlineado abierto (ver .display--tildes). En dos líneas la tilde va arriba y el
    titular sigue prieto. */

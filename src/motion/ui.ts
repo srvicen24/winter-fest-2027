@@ -54,20 +54,38 @@ function intervaloCompra(el: HTMLElement, banda: HTMLElement | null) {
   };
 }
 
-// A la vista: desde que asoma su primer píxel por abajo (en el teléfono, por encima de la barra
-// fija, que la tapa hasta ahí) hasta que el último pasa bajo la banda de la cabecera. Es lo que
-// manda para la píldora gigante de Entradas: mientras se vea un trozo, ni la cabecera ni la barra
-// llevan compra (ronda 11: nunca dos compras a la vista).
-function intervaloVista(el: HTMLElement, banda: HTMLElement | null) {
+// La píldora gigante de Entradas manda mientras se ve al menos la mitad de su alto: desde que su
+// centro sube por encima del borde de abajo (en el teléfono, de la barra fija, que la tapa hasta
+// ahí) hasta que pasa bajo la banda de la cabecera. El mismo umbral al entrar y al salir. Con
+// menos de media píldora a la vista, la compra entera es la de la cabecera (o la barra); con más,
+// la gigante. Nunca dos enteras y nunca ninguna; dos a la vista, como mucho media gigante
+// (ronda 12; en la ronda 11 la gigante mandaba desde su primer píxel y quedaban tramos sin
+// ninguna compra entera).
+const suelo = () => {
   const barra = document.querySelector<HTMLElement>('.barra-movil__caja');
+  return barra && barra.offsetParent ? barra.getBoundingClientRect().top : innerHeight;
+};
+const centro = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 + scrollY; };
+function intervaloMitad(el: HTMLElement, banda: HTMLElement | null) {
   return {
     trigger: el,
-    start: () => {
-      const tapa = barra && barra.offsetParent ? innerHeight - barra.getBoundingClientRect().top : 0;
-      return Math.round(el.getBoundingClientRect().top + scrollY - innerHeight + tapa);
-    },
-    end: () => Math.round(el.getBoundingClientRect().bottom + scrollY - fondoBanda(banda)),
+    start: () => Math.round(centro(el) - suelo()),
+    end: () => Math.round(centro(el) - fondoBanda(banda)),
   };
+}
+
+// El final de la página. Con el scroll al tope, la gigante no puede quedarse con media píldora o
+// más a la vista y cortada por la banda (no habría ninguna compra entera): el pie crece lo justo
+// (--pie-extra, por arriba) para que se vea menos de la mitad. Se mide antes que los
+// triggers, en cada refresh; en la mayoría de pantallas es 0.
+function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
+  const html = document.documentElement;
+  const antes = parseFloat(html.style.getPropertyValue('--pie-extra')) || 0;
+  const r = giga.getBoundingClientRect();
+  const debajo = html.scrollHeight - antes - (r.bottom + scrollY); // de la gigante al final
+  const visible = innerHeight - debajo - fondoBanda(banda); // lo que se ve de ella al final
+  const extra = visible >= r.height / 2 && visible < r.height ? Math.ceil(visible - r.height / 2 + 2) : 0;
+  html.style.setProperty('--pie-extra', `${extra}px`);
 }
 
 // La cabecera tiene dos estados (estilos en site.css): transparente arriba del todo y, en cuanto
@@ -85,8 +103,8 @@ function cabecera() {
   });
   // La compra de la portada pasa a la cabecera en el píxel en que el cartel empieza a apagarse
   // (lo mide el escenario: deshielo.compraHasta); sin escenario, cuando la banda la tapa. La
-  // gigante de Entradas manda en cuanto asoma: mientras se vea un trozo, la cabecera no lleva
-  // compra y la barra fija del teléfono se aparta (en-entradas).
+  // gigante de Entradas manda mientras se ve al menos media (intervaloMitad): entonces la
+  // cabecera no lleva compra y la barra fija del teléfono se aparta (en-entradas).
   const fija = document.querySelector<HTMLElement>('.cabecera--inicio .cabecera__der');
   const banda = document.querySelector<HTMLElement>('.cabecera__izq');
   const enPagina = gsap.utils.toArray<HTMLElement>('[data-compra-en-pagina]');
@@ -100,10 +118,13 @@ function cabecera() {
     root.toggle('compra-fija', libre);
     fija.inert = !libre;
   };
+  const giga = enPagina.find((el) => el.classList.contains('pill--giga'));
+  const mideFin = () => { if (giga) finDePagina(giga, banda); };
+  mideFin();
+  ScrollTrigger.addEventListener('refreshInit', mideFin);
   for (const el of enPagina) {
-    const giga = el.classList.contains('pill--giga');
-    const st = ScrollTrigger.create({ ...(giga ? intervaloVista : intervaloCompra)(el, banda), onToggle: sync });
-    if (giga) gigante = st;
+    const st = ScrollTrigger.create({ ...(el === giga ? intervaloMitad : intervaloCompra)(el, banda), onToggle: sync });
+    if (el === giga) gigante = st;
     sts.push(st);
   }
   // Tras un refresh (cambio de tamaño, fuentes cargadas) se vuelve a mirar cuando todos los
@@ -115,6 +136,8 @@ function cabecera() {
   return () => {
     off();
     ScrollTrigger.removeEventListener('refresh', trasRefresh);
+    ScrollTrigger.removeEventListener('refreshInit', mideFin);
+    document.documentElement.style.removeProperty('--pie-extra');
     window.removeEventListener('placas', sync);
     gsap.killTweensOf(sync);
     sts.forEach((st) => st.kill());

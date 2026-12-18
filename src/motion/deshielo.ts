@@ -59,11 +59,15 @@ const O_DESPEJA = 0.62;
 // termina en SOLTAR, cuando la isla se suelta del papel y empieza a crecer. Ningún fotograma
 // enseña medio cartel (un nombre sin rótulo, la fecha sin título). Las fotos, que son la imagen
 // grande, tardan más: se apagan mientras suben, hasta R_FOTOS del alto del cartel.
-// La isla sube con la hoja hasta SOLTAR; después se suelta, crece y llega al centro. La
-// trayectoria vale tanto para la imagen del cartel como para la del escenario, incluso si se
-// interrumpe la entrada.
+// La isla sube con la hoja hasta SOLTAR; después se suelta y en TRAMO_ISLA de scroll (un tercio
+// de la pantalla) llega al centro con su tamaño del escenario. Ahí acaba el relevo y empieza el
+// tramo fijo: ningún fotograma enseña la isla a medio camino con media pantalla vacía (ronda 12;
+// antes viajaba durante toda la portada y a y=120 aún estaba arriba y pequeña). La trayectoria
+// vale tanto para la imagen del cartel como para la del escenario, incluso si se interrumpe la
+// entrada.
 export const ARRIBA = 16; // px: también lo usa la cabecera (src/motion/ui.ts)
 const SOLTAR = 0.065;
+const TRAMO_ISLA = 1 / 3; // en el teléfono, tres cuartos de eso: la isla parte más pequeña y crece antes
 const R_FOTOS = 0.53;
 // El vaivén de reposo de la isla, en px. En la portada (pequeña) es menos de la mitad.
 const VAIVEN = 6;
@@ -200,12 +204,12 @@ export function startDeshielo() {
     let rota: boolean | null = null; // la isla es una imagen entera hasta que cruje
     let relevada: boolean | null = null;
     let luzVista = -1; // lo último pintado: no se reescribe si no cambia
-    let heroAlto = 0; // alto de la portada: lo que dura el relevo, en px de scroll
+    let heroAlto = 0; // alto de la portada
+    let soltada = 0; // px de scroll en que la isla se suelta del papel (SOLTAR de la portada)
+    let relevo = 0; // px de scroll que dura el relevo: la isla ya está en el centro
     // De dónde sale la isla: lo que hay que moverla (x, y) y encogerla (s) desde su sitio en el
     // centro del escenario para que caiga encima de la isla de la portada.
     const desde = { x: 0, y: 0, s: 1 };
-    const avance = (q: number) => viaja(clamp01((q - SOLTAR) / (1 - SOLTAR)));
-    const alza = (q: number, v: number) => Math.min(q, SOLTAR) * heroAlto * (1 - v);
     let T = ESCRITORIO;
     let sale = 0.6, fin = 0.9; // la salida de las esquirlas, en progreso (se mide)
 
@@ -218,7 +222,10 @@ export function startDeshielo() {
       const W = stage.offsetWidth, H = stage.offsetHeight;
       // La sección sube el alto de la portada (site.css): tiene que estar puesto antes de medir.
       heroAlto = hero ? hero.offsetHeight : 0;
+      soltada = SOLTAR * heroAlto;
+      relevo = Math.min(heroAlto, Math.round(soltada + H * TRAMO_ISLA * (m ? 0.75 : 1)));
       document.documentElement.style.setProperty('--hero-alto', `${heroAlto}px`);
+      document.documentElement.style.setProperty('--relevo-alto', `${relevo}px`);
       const A = W * 0.36; // cuánto se abren en horizontal y en vertical, en px
       const B = H * (m ? 0.29 : 0.31);
       // En el móvil las esquirlas de los lados salen de la pantalla para dejar sitio al texto.
@@ -274,7 +281,7 @@ export function startDeshielo() {
       }
       // La caída termina cuando el rótulo del line-up asoma por el borde de abajo, todavía con el
       // escenario fijo: las esquirlas de abajo le dejan el sitio, no se cruzan con él.
-      const pin = Math.max(1, root.offsetHeight - heroAlto - H);
+      const pin = Math.max(1, root.offsetHeight - relevo - H);
       const entrada = sigue ? parseFloat(getComputedStyle(sigue).paddingTop) || 0 : 0;
       // En el teléfono el borde de abajo es el de la barra de compra: el rótulo no se ve hasta que
       // la pasa, y hasta entonces siguen cayendo esquirlas por ahí.
@@ -372,10 +379,16 @@ export function startDeshielo() {
       }
       // El relevo. Mientras la isla grande no está, flota la pequeña en la portada; en cuanto
       // está, se pone encima (mismo sitio, mismo tamaño, mismo vaivén) y la pequeña no se pinta.
-      const q = state.p > 0 ? 1 : state.llegada;
-      const v = avance(q);
+      // Cuánto ha subido la página dentro del relevo, en px (con el escenario ya fijo, todo).
+      const subida = state.p > 0 ? relevo : state.llegada * relevo;
+      // Dos tramos del mismo gesto, con la misma curva: la isla se suelta del papel en ARRIBA y
+      // llega a la altura del centro de la pantalla en SOLTAR (vy, a la vez que se apaga la letra),
+      // y crece hasta su tamaño del escenario a lo largo de todo el relevo (v). Así ningún
+      // fotograma la deja arriba con media pantalla vacía debajo (ronda 12).
+      const vy = viaja(clamp01((subida - ARRIBA) / Math.max(1, soltada - ARRIBA)));
+      const v = viaja(clamp01((subida - ARRIBA) / Math.max(1, relevo - ARRIBA)));
       const vaiven = (VAIVEN_CHICA + (1 - VAIVEN_CHICA) * v) * (1 - open);
-      const fx = -idle.x * 14 * vaiven, fy = Math.sin(t * 0.7) * VAIVEN * vaiven - alza(q, v);
+      const fx = -idle.x * 14 * vaiven, fy = Math.sin(t * 0.7) * VAIVEN * vaiven - Math.min(subida, ARRIBA) * (1 - vy);
       // La pequeña entra con su propia animación (CSS): el relevo espera a que termine.
       const puesta = lista && !(relevada !== true && chica?.getAnimations?.({ subtree: true }).some((a) => a.playState === 'running'));
       if (puesta !== relevada) {
@@ -388,18 +401,16 @@ export function startDeshielo() {
       // la pequeña hace el mismo viaje: se queda en la pantalla y crece. Así el relevo, cuando
       // llega, sigue siendo en el mismo sitio y al mismo tamaño, sin salto.
       if (!puesta) {
-        chicaX?.(fx - desde.x * v);
-        chicaY?.(fy - desde.y * v + state.llegada * heroAlto);
+        chicaX?.(fx - desde.x * vy);
+        chicaY?.(fy - desde.y * vy + subida);
         chicaS?.(talla / desde.s);
       } else {
-        islaX(desde.x * (1 - v) + fx);
-        islaY(desde.y * (1 - v) + fy);
+        islaX(desde.x * (1 - vy) + fx);
+        islaY(desde.y * (1 - vy) + fy);
         islaS(talla);
       }
-      // Cuánto ha subido la página dentro de la portada (con el escenario ya fijo, toda).
-      const subida = state.p > 0 ? heroAlto : state.llegada * heroAlto;
       // Toda la letra del cartel, en un solo tramo: de ARRIBA a SOLTAR.
-      const sinLetra = suave(clamp01((subida - ARRIBA) / Math.max(1, SOLTAR * heroAlto - ARRIBA)));
+      const sinLetra = suave(clamp01((subida - ARRIBA) / Math.max(1, soltada - ARRIBA)));
       if (sinLetra !== letrasVisto) {
         letrasVisto = sinLetra;
         // !important: la entrada CSS de la ficha y la edición no puede volver a encenderlas.
@@ -409,7 +420,7 @@ export function startDeshielo() {
         }
       }
       // Las fotos, desde el mismo píxel y más despacio: son la imagen grande.
-      const sinFotos = cartelAlto ? suave(clamp01((subida - ARRIBA) / Math.max(1, R_FOTOS * cartelAlto - ARRIBA))) : 0;
+      const sinFotos = cartelAlto ? suave(clamp01((subida - ARRIBA) / Math.max(1, Math.min(R_FOTOS * cartelAlto, relevo) - ARRIBA))) : 0;
       if (sinFotos !== fotosVisto) { fotosVisto = sinFotos; for (const el of fotos) el.style.opacity = String(1 - sinFotos); }
 
       // La luz de la fiesta recorre las grietas con el crujido y se apaga en cuanto se abren.
@@ -452,7 +463,7 @@ export function startDeshielo() {
     // La sección empieza arriba del todo: primero la portada sale (el relevo) y luego el pin.
     const st = ScrollTrigger.create({
       trigger: root,
-      start: () => `top+=${heroAlto} top`,
+      start: () => `top+=${relevo} top`,
       end: 'bottom bottom',
       invalidateOnRefresh: true,
       onUpdate: (self) => { state.p = self.progress; checkCrack(); },
@@ -461,7 +472,7 @@ export function startDeshielo() {
     const llega = ScrollTrigger.create({
       trigger: root,
       start: 'top top',
-      end: () => `top+=${heroAlto} top`,
+      end: () => `top+=${relevo} top`,
       invalidateOnRefresh: true,
       onUpdate: (self) => { state.llegada = self.progress; },
     });

@@ -1,4 +1,5 @@
 // Movimiento global: corre una vez en el cliente, antes de iniciar la página.
+import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../engine';
 import { startIdle } from './idle';
 import { startDeshielo } from './deshielo';
@@ -10,12 +11,23 @@ export function setupMotion() {
   startDeshielo();
   startUI();
   startPaso();
-  // La nieve llega cuando la portada ya ha cargado (evento load) y el hilo está libre: OGL se
-  // baja aparte y no le quita ancho de banda a la imagen de la portada, que es el LCP.
+  // La nieve llega cuando la portada ya ha cargado (evento load), después del primer pintado y
+  // con el hilo libre: OGL se baja aparte y no le quita ancho de banda a la imagen de la portada,
+  // que es el LCP, ni retrasa el primer pintado con la compilación del shader. La espera va en
+  // el reloj de GSAP (delayedCall), sin rAF propio.
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (prefersReducedMotion() || connection?.saveData) return;
-  const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
-  const nieve = () => idle(() => { import('./nieve').then((m) => m.startNieve()); });
-  if (document.readyState === 'complete') nieve();
-  else addEventListener('load', nieve, { once: true });
+  const libre = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
+  const nieve = () => libre(() => { import('./nieve').then((m) => m.startNieve()); });
+  const trasPintar = (fn: () => void) => {
+    if (performance.getEntriesByName('first-contentful-paint').length || !('PerformanceObserver' in window)) { fn(); return; }
+    const po = new PerformanceObserver((lista) => {
+      if (!lista.getEntriesByName('first-contentful-paint').length) return;
+      po.disconnect(); fn();
+    });
+    try { po.observe({ type: 'paint', buffered: true }); } catch { fn(); }
+  };
+  const arranca = () => trasPintar(() => gsap.delayedCall(0.4, nieve));
+  if (document.readyState === 'complete') arranca();
+  else addEventListener('load', arranca, { once: true });
 }
