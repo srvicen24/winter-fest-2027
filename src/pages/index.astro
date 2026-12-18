@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Cabecera from '../components/Cabecera.astro';
 import Portada from '../components/Portada.astro';
-import Deshielo from '../components/Deshielo.astro';
+import Lona from '../components/Lona.astro';
 import Lineup from '../components/Lineup.astro';
 import Dia from '../components/Dia.astro';
 import Barra from '../components/Barra.astro';
@@ -46,8 +46,10 @@ const jsonLd = {
 <Base jsonLd={jsonLd}>
   <HeroPreload slot="head" />
   <Cabecera slot="header" />
-  <Portada />
-  <Deshielo />
+  <div class="umbral">
+    <Portada />
+    <Lona />
+  </div>
   <Lineup />
   <Grieta />
   <Dia />

@@ -114,6 +114,7 @@ revisan para que el conjunto sea espectacular. El trabajo creativo se reparte en
 GPT gpt-6.3-astra (Codex). Vicente elige el 2026-12-16 la dirección A de Astra, «La corona de
 hielo» (`.shots/codex/cartel/CARTEL.md`): los cuatro retratos reales alrededor de la isla, nombres
 bajo cada cara, WINTER FEST debajo, «Y con» y la compra.
+Momento de scroll y portada viva (Vicente, 2026-12-18): la isla que se agrieta y estalla le parece «muy cutre» y se sustituye. Elige la propuesta «La lona» de Astra (`.shots/codex/scroll/maqueta-scroll-01-lona*.png`): al bajar, las lonas de la carpa se abren como un telón y dejan ver el interior de una carpa de noche con guirnaldas, cabina y la hora. La carpa es una imagen generada (no hay fotos de la Carpa Festera): se presenta como ambiente, sin decir que es la carpa real. Para la portada elige «haces de luz» de escenario detrás de los retratos (`maqueta-portada-01-luces*.png`), sin vídeo pesado y sin tocar el LCP. Referencias de apoyo en `.landing/referencias/2026-12-18-momento-scroll/` y `-portada-viva/` (WHOLE para los haces).
 Pantalla de carga: no. Transición entre páginas: sí, entre la 404 y el inicio (Vicente, 2026-12-14, tras seis revisiones a ciegas que la pedían; antes era "no")
 
 ## Media a producir

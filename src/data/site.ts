@@ -45,9 +45,8 @@ export const site = {
   },
 
   thaw: {
-    statement: 'Para romper el hielo',
-    date: 'Sáb 9 ene',
     time: '19:30',
+    statement: 'Para romper el hielo',
   },
 
   lineup: {
@@ -94,13 +93,12 @@ export const site = {
 
   footer: {
     instagram: { label: '@fiestasnavares', href: 'https://www.instagram.com/fiestasnavares/', prefix: 'Instagram' },
-    tapa: { label: 'Fiesta de la Tapa de Navares', href: TAPA_URL, prefix: 'Ese mismo día, antes' },
     small: 'Navares Winter Fest 2027. Primera edición.',
     top: 'Volver arriba',
   },
 
   mobileBar: { label: 'Comprar entradas' },
-  ambient: { label: 'Pausa de nieve y flotación', pause: 'Pausar nieve y flotación', resume: 'Reanudar nieve y flotación' },
+  ambient: { label: 'Pausa de nieve y flotación', pause: 'Pausar nieve y luces', resume: 'Reanudar nieve y luces' },
 
   notFound: {
     title: 'Esta página se ha derretido',

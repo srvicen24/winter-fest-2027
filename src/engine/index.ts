@@ -56,7 +56,7 @@ function initPage() {
   });
   ready = true;
   pageFns.forEach(runPageFn);
-  requestAnimationFrame(() => ScrollTrigger.refresh());
+  if (!paso) gsap.delayedCall(0, () => ScrollTrigger.refresh());
 }
 
 /** First load. `setup` runs once on the client after scroll init and before the page:

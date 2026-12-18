@@ -27,7 +27,7 @@
 //     0,40–0,70  la luz se apaga: la grieta ya no es una línea
 //     (en cuanto la placa de abajo deja entera a la vista la compra de la página nueva, la de la
 //      cabecera se va, en ese fotograma: siempre hay una compra entera y nunca dos)
-//     0,56–0,76  en la portada, el trozo se funde sobre la isla del cartel, que está debajo
+//     0,78  el recorte persistente cede el sitio al original en el mismo fotograma
 // (Ronda 9. Antes la entrada duraba de 1,2 a 1,6 s, las placas se abrían primero y la isla cruzaba
 // a su tamaño por encima de la página nueva: tapaba caras, nombres y titulares a mitad de camino.)
 //
@@ -41,7 +41,7 @@
 // Con movimiento reducido no hay nada de esto (src/engine/transition.ts): el cambio es inmediato.
 import { gsap } from 'gsap';
 import { CRACK, ease, onPage, setTransition } from '../engine';
-import { islaEnPortada } from './deshielo';
+import { islaEnPortada } from './lona';
 
 const SALIDA = 0.18;
 const VIAJE = 0.4; // lo que tarda el trozo de isla en cruzar
@@ -52,7 +52,7 @@ const ENCOGE = 0.3; // cuánto encoge la isla a mitad del cruce
 const ESPERA = 0.6; // s: lo más que la entrada espera al primer fotograma ligero de la página nueva
 const VIGIA = 1.9; // s: si la página nueva no ha llegado, el telón se quita (el adaptador, a los 2 s, devuelve el scroll)
 // Lo que llevan las placas de la página que se va: las fotos y el texto.
-const TEXTOS = '.cartel__foto, .hero__bloque, .cartel__reparto, .cartel__edicion, .derretida__titulo, .derretida__texto, .derretida__acciones';
+const TEXTOS = '.haces--cielo, .cartel__foto, .hero__bloque, .cartel__reparto, .cartel__edicion, .derretida__titulo, .derretida__texto, .derretida__acciones';
 const GOLPE = 5; // px que se separa cada placa en el crujido
 const ARRIBA = 8; // px de scroll hasta los que la portada cuenta como "arriba del todo"
 
@@ -141,15 +141,14 @@ function sitio(): (Origen & { el?: HTMLElement }) | null {
  *  data-* que el CSS pinta como texto (la etiqueta de la píldora y la del rótulo partido). La
  *  cabecera no va: la de verdad pasa por encima de las placas. */
 const SE_QUEDAN = new Set(['data-label', 'data-t']);
-function copia(): HTMLElement {
+function copia(id: string): HTMLElement {
   const caja = document.createElement('div');
   caja.className = 'paso__copia';
   caja.style.top = `${-window.scrollY}px`;
-  for (const el of Array.from(document.body.children)) {
-    if (el.id === 'gl' || el.id === 'curtain' || el.tagName === 'SCRIPT' || el.matches('.skip-link, .cabecera, .barra-movil')) continue;
-    caja.append(el.cloneNode(true));
-  }
-  caja.querySelectorAll('script').forEach((s) => s.remove());
+  // Solo la primera vista. Duplicar el escenario y los retratos del line-up
+  // añadía trabajo de maquetación y descargas durante el intercambio.
+  const plano = document.querySelector('main .hero, main .derretida');
+  if (plano) caja.append(plano.cloneNode(true));
   const limpia = (el: Element) => {
     const esMain = el.id === 'main';
     for (const a of Array.from(el.attributes)) if (a.name === 'id' || (a.name.startsWith('data-') && !SE_QUEDAN.has(a.name))) el.removeAttribute(a.name);
@@ -157,28 +156,25 @@ function copia(): HTMLElement {
     el.removeAttribute('tabindex');
   };
   caja.querySelectorAll('*').forEach(limpia);
+  // El SVG usa una referencia local: no puede depender del #nwf del DOM que se retira.
+  const tinta = caja.querySelector('linearGradient');
+  if (tinta) {
+    tinta.id = 'nwf-' + id;
+    caja.querySelectorAll('[fill="url(#nwf)"]').forEach(path => path.setAttribute('fill', 'url(#' + tinta.id + ')'));
+  }
   caja.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
   return caja;
 }
 
-// Una capa conserva el recorte real del 404. La otra conserva todo el alfa
-// del dibujo: no se interpola un rectángulo a través de las flores.
-function preparaRecorte(isla: HTMLElement, puntos: number[][]) {
-  const copia = isla.querySelector('picture')!.cloneNode(true) as HTMLElement;
-  copia.querySelector('img')!.removeAttribute('data-paso-img');
-  copia.style.clipPath = 'polygon(' + puntos.map(([x, y]) => x + '% ' + y + '%').join(',') + ')';
-  copia.className = 'paso__recorte';
-  isla.append(copia);
-}
-
+// Una sola imagen ya decodificada en el telón persistente. El contorno de
+// la esquirla se dilata desde un punto interior hasta rebasar el alfa.
+let corte: number[][] = [];
 /** Pone el trozo de isla que cruza en un marco: centro, tamaño, giro y cuánta isla se ve. */
 function pinta(isla: HTMLElement, m: Marco, base: number) {
   gsap.set(isla, { x: m.cx, y: m.cy, xPercent: -50, yPercent: -50, scale: m.w / base, rotation: m.giro });
-  const dibujo = isla.firstElementChild as HTMLElement;
-  const recorte = isla.querySelector<HTMLElement>('.paso__recorte');
-  // La silueta se completa lejos del borde del móvil.
-  dibujo.style.opacity = String(gsap.utils.clamp(0, 1, (m.entera - 0.28) / 0.36));
-  if (recorte) recorte.style.opacity = String(gsap.utils.clamp(0, 1, (0.78 - m.entera) / 0.14));
+  const k = 1 + 6 * gsap.utils.clamp(0, 1, (m.entera - .28) / .48);
+  isla.style.clipPath = !corte.length || m.entera >= .76 ? 'none' :
+    'polygon(' + corte.map(([x, y]) => (72 + (x-72)*k) + '% ' + (18 + (y-18)*k) + '%').join(',') + ')';
 }
 
 /** Deja el telón como si no hubiera pasado nada. */
@@ -195,7 +191,8 @@ function recoge(c: HTMLElement) {
   gsap.set([p.a, p.b], { x: 0, y: 0, rotation: 0, visibility: 'hidden' });
   gsap.set(p.luz, { opacity: 0 });
   gsap.set(p.isla, { display: 'none', opacity: 1 });
-  p.isla.querySelector('.paso__recorte')?.remove();
+  corte = [];
+  p.isla.style.removeProperty('clip-path');
   c.style.visibility = 'hidden';
   c.classList.remove('paso--trozo', 'paso--isla');
   html().classList.remove('pasando', 'isla-en-camino', 'entrando');
@@ -221,13 +218,11 @@ export function startPaso() {
   // hilo libre, para que el trozo que cruza la tenga lista cuando haga falta.
   onPage(() => {
     const img = document.querySelector<HTMLImageElement>('[data-paso-img]');
-    if (!img || img.complete) return;
-    const pide = () => { img.loading = 'eager'; };
-    let id = 0;
-    const alCargar = () => { id = window.setTimeout(pide, 1200); };
-    if (document.readyState === 'complete') alCargar();
-    else window.addEventListener('load', alCargar, { once: true });
-    return () => { window.clearTimeout(id); window.removeEventListener('load', alCargar); };
+    if (!img) return;
+    const pide = () => { img.loading = 'eager'; void img.decode().catch(() => {}); };
+    if (document.readyState === 'complete') pide();
+    else window.addEventListener('load', pide, { once: true });
+    return () => window.removeEventListener('load', pide);
   });
 
   // La página nueva nace ya con las dos marcas de la entrada (`placas-cerradas`, `entrando`): la
@@ -255,8 +250,8 @@ export function startPaso() {
       c.style.visibility = 'visible';
       gsap.set([p.a, p.b], { visibility: 'visible' });
       if (conCopia) {
-        p.a.append(copia());
-        p.b.append(copia());
+        p.a.append(copia("arriba"));
+        p.b.append(copia("abajo"));
       } else {
         gsap.set(p.a, f.a);
         gsap.set(p.b, f.b);
@@ -267,7 +262,7 @@ export function startPaso() {
         p.isla.style.width = `${base}px`;
         p.isla.dataset.base = String(base);
         gsap.set(p.isla, { display: 'block', opacity: 1 });
-        if (origen.tipo === '404') preparaRecorte(p.isla, origen.poligono);
+        corte = origen.poligono;
         pinta(p.isla, origen.marco, base);
         // El trozo es el mismo dibujo que hay en la página, en el mismo sitio: el de la copia no se pinta.
         c.classList.add(origen.tipo === '404' ? 'paso--trozo' : 'paso--isla');
@@ -303,7 +298,7 @@ export function startPaso() {
       const a = de ? sitio() : null;
       const cruza = de && a && a.tipo !== de.tipo ? a : null;
       const base = parseFloat(p.isla.dataset.base || '1');
-      if (cruza?.tipo === '404') preparaRecorte(p.isla, cruza.poligono);
+      if (cruza?.tipo === '404') corte = cruza.poligono;
       if (de && !cruza) gsap.set(p.isla, { display: 'none' });
       if (cruza?.el) { trozoOculto = cruza.el; cruza.el.style.visibility = 'hidden'; }
       if (!cruza) c.classList.remove('paso--trozo', 'paso--isla');
@@ -330,7 +325,7 @@ export function startPaso() {
         const viaje = { u: 0 };
         const coloca = () => {
           // El destino se lee en cada fotograma: la esquirla del 404 flota.
-          const fin = cruza.el ? marcoDe(cruza.el) : cruza.marco;
+          const fin = cruza.el ? marcoDe(cruza.el) : sitio()?.marco ?? cruza.marco;
           const u = viaje.u, m = de.marco;
           pinta(p.isla, {
             cx: m.cx + (fin.cx - m.cx) * u,
@@ -343,22 +338,23 @@ export function startPaso() {
         };
         viajeTween = gsap.to(viaje, { u: 1, duration: VIAJE, ease: 'power2.inOut', onUpdate: coloca });
         tl.add(viajeTween, 0);
-        // En la portada el trozo aterriza sobre la isla de verdad, que aparece debajo en ese
-        // fotograma (mismo dibujo, mismo sitio), y se funde encima. En el 404 se queda puesto, y
-        // sigue a la esquirla de la página (que flota) hasta que el telón se recoge.
-        if (cruza.tipo === 'inicio') tl.call(() => html().classList.remove('isla-en-camino'), [], VIAJE).to(p.isla, { opacity: 0, duration: 0.2, ease: ease.soft }, ABRE + 0.18);
-        else tl.to({}, { duration: abre + PLACAS - VIAJE, onUpdate: coloca }, VIAJE);
+        // La entrega es atómica en recoge(). El trozo sigue el vaivén del destino.
+        tl.to({}, { duration: abre + PLACAS - VIAJE, onUpdate: coloca }, VIAJE);
       }
       // La entrada no arranca hasta que la página nueva pinta un fotograma ligero (dos seguidos de
       // menos de 50 ms): el primero carga con su maquetación y sus medidas, y un salto de medio
       // segundo se comía la apertura entera. Mientras, todo sigue tapado y la compra, a la vista.
+      const destino = Array.from(document.querySelectorAll<HTMLImageElement>(
+        'main .cartel__foto img, main .cartel__isla img, main .derretida__trozo img'));
+      let listas = false;
+      void Promise.allSettled(destino.map(img => img.decode())).then(() => { listas = true; });
       const desde = performance.now();
       let antes = desde, ligeros = 0;
       const arranca = () => {
         const ahora = performance.now();
         ligeros = ahora - antes < 50 ? ligeros + 1 : 0;
         antes = ahora;
-        if (ligeros < 2 && ahora - desde < ESPERA * 1000) return;
+        if ((!listas || ligeros < 2) && ahora - desde < ESPERA * 1000) return;
         gsap.ticker.remove(arranca);
         if (arranque === arranca) arranque = null;
         tl?.play();

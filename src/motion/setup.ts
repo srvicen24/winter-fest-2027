@@ -2,13 +2,13 @@
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../engine';
 import { startIdle } from './idle';
-import { startDeshielo } from './deshielo';
+import { startLona } from './lona';
 import { startUI } from './ui';
 import { startPaso } from './paso';
 
 export function setupMotion() {
   startIdle();
-  startDeshielo();
+  startLona();
   startUI();
   startPaso();
   // La nieve llega cuando la portada ya ha cargado (evento load), después del primer pintado y

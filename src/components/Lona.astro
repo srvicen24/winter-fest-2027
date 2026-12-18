@@ -1,0 +1,56 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import horizontal from '../assets/lona/horizontal.webp';
+import vertical from '../assets/lona/vertical.webp';
+import izq from '../assets/lona/izq.webp';
+import der from '../assets/lona/der.webp';
+import { site } from '../data/site';
+import Haces from './Haces.astro';
+
+const { event, hero, lineup, thaw } = site;
+const [dia, hora] = hero.when.split(' · ');
+const total = lineup.headliners.length + lineup.more.length;
+const [ancho, alto] = await Promise.all([horizontal, vertical].map(async (src) =>
+  Promise.all((['avif','webp'] as const).map(format => getImage({src, format, quality: 72})))));
+const movil = '(max-width: 767px), (orientation: portrait)';
+// Centros de las bombillas del techo sobre las dos mesas, medidos en los originales.
+const puntos = [
+  [[453,32],[545,30],[413,59],[594,60],[364,83],[644,84],[313,105],[696,105],[252,125],[755,124],[193,140],[811,140]],
+  [[181,32],[220,32],[155,51],[249,51],[125,68],[281,69],[94,84],[311,84],[58,101],[345,100]],
+];
+---
+<section class="lona" data-lona aria-labelledby="noche">
+  <div class="lona__escenario">
+    <div class="lona__sala">
+      <div class="lona__interior" aria-hidden="true">
+        {['fondo', 'techo'].map((plano) => (
+          <div class={'lona__'+plano}>
+            <picture>
+              <source media={movil} srcset={alto[0].src} type="image/avif"/>
+              <source media={movil} srcset={alto[1].src} type="image/webp"/>
+              <source srcset={ancho[0].src} type="image/avif"/>
+              <img src={ancho[1].src} alt="" width={horizontal.width} height={horizontal.height} loading="lazy" decoding="async" fetchpriority="low"/>
+            </picture>
+            {plano === 'techo' ? puntos.map((bombillas, i) => (
+              <div class={'lona__fila lona__fila--'+i}>
+                {bombillas.map(([x,y]) => <i style={{left:x/(i?4:10)+'%',top:y/(i?8.66:6.25)+'%'}}></i>)}
+              </div>
+            )) : <Haces cabina />}
+          </div>
+        ))}
+      </div>
+      <div class="lona__cartel">
+        <time datetime={event.start}>
+          <span class="lona__dia">{dia}</span>
+          <span class="display nums lona__hora">{hora}</span>
+        </time>
+        <p class="lona__lugar">{event.venue}</p>
+        <h2 id="noche"><strong>{total} DJs</strong> <span>{thaw.statement}</span></h2>
+      </div>
+    </div>
+    <div class="lona__panos" aria-hidden="true">
+      {[izq,der].map(src => <div class="lona__pano"><Picture src={src} formats={['avif']} fallbackFormat="webp" alt="" loading="lazy" fetchpriority="low" quality={72}/></div>)}
+      <div class="lona__filo"></div>
+    </div>
+  </div>
+</section>

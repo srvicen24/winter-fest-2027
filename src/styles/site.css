@@ -411,6 +411,15 @@ html.compra-fija .hero__compra .pill {
 .marca.is-pulsada span { transition-delay: 0s; }
 .marca.is-pulsada::after { transition: scale 0s, clip-path 0s; }
 html.intro-css:not(.js) .cabecera__izq::after { content: ''; flex: 0 0 44px; }
+.ambiente { position:relative; }
+.ambiente::after {
+  content:attr(data-ayuda); position:absolute; top:100%; right:0; z-index:1;
+  background:var(--c-bg); border:1px solid var(--c-accent);
+  color:var(--c-fg); padding:.38rem .75rem; white-space:nowrap; pointer-events:none;
+  font-size:var(--t-s); opacity:0;
+}
+.ambiente:focus-visible::after { opacity:1; }
+@media (hover:hover) { .ambiente:hover::after { opacity:1; } }
 .ambiente:not([hidden]) {
   display: grid;
   place-items: center;
@@ -798,106 +807,6 @@ html.intro-css :is(.cartel__edicion, .hero__navares) { animation: hero-aparece 0
 html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__isla picture, .cartel__edicion, .hero__navares) { animation: none; }
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) { .hero__palabra { --golpe: 8px; } }
 
-/* ---------- 2 Deshielo (escenario fijo) ----------
-   Por defecto (sin JS o con movimiento reducido): la isla entera y el texto debajo.
-   Con movimiento: escenario pegado durante algo menos de pantalla y media (una en el teléfono);
-   las esquirlas las mueve src/motion/deshielo.ts. Entre la portada y el escenario no hay nada:
-   la isla sube sola sobre ground. */
-.deshielo { position: relative; }
-.deshielo__escenario {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--u) * 4);
-  padding: calc(var(--u) * 6) var(--gutter) calc(var(--u) * 3);
-  overflow: clip;
-}
-/* Sin movimiento la isla y la frase caben juntas en una pantalla: el tope de alto (44svh) evita
-   que la isla ocupe la pantalla entera y deje la frase suelta debajo. */
-.deshielo__isla { position: relative; width: min(100%, 1100px, 44svh / var(--arh, 0.775)); aspect-ratio: var(--ar); }
-.deshielo__entera,
-.esquirla img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.esquirla { position: absolute; inset: 0; display: none; will-change: transform; }
-/* La luz de la fiesta: el trazo de las grietas, encendido. Tres pasadas del mismo trazo (halo,
-   brillo y filo), sin relleno y sin desenfoque. La enciende y la apaga el driver (opacity). */
-.deshielo__luz { position: absolute; inset: 0; width: 100%; height: 100%; display: none; opacity: 0; pointer-events: none; }
-.deshielo__luz path { fill: none; stroke: var(--c-accent); stroke-linejoin: miter; vector-effect: non-scaling-stroke; stroke-width: calc(var(--ancho) * var(--g, 1)); }
-/* Cada grieta lleva su grueso (--g, en Deshielo.astro): unas se abren más que otras. */
-.deshielo__halo { --ancho: 22px; opacity: 0.22; }
-.deshielo__brillo { --ancho: 7px; opacity: 0.7; }
-.deshielo__luz .deshielo__filo { --ancho: 2px; }
-.deshielo__luz .deshielo__filo path { stroke: var(--c-fg); }
-.deshielo__texto { display: grid; justify-items: center; gap: calc(var(--u) * 2.5); text-align: center; }
-.deshielo__frase { display: grid; justify-items: center; line-height: 1; }
-.deshielo__total { font-size: min(14vw, 18svh, 12rem); }
-.deshielo__lema { font-size: min(3.2vw, 5.4svh, 3.25rem); margin-top: 0.5em; }
-@media (max-width: 767px) {
-  .deshielo__total { font-size: min(28vw, 16svh); }
-  .deshielo__lema { font-size: min(7vw, 5svh); }
-}
-.deshielo__fecha { font-size: clamp(1.35rem, 3vw, 2.8rem); line-height: 1; text-shadow: 0 0 1.2em rgb(98 229 255 / 0.55); }
-
-/* El pin: 0,95 pantallas en escritorio (unos 1035 px a 900 de alto) y 0,85 en el teléfono. La isla
-   cruje nada más quedar fija y, con la frase entera, las esquirlas de abajo caen, la cifra se raja
-   y el line-up sube por abajo: el scroll siempre cambia algo (los tiempos, en
-   src/motion/deshielo.ts). El corte de 768 px es el de isMobile() del driver. */
-/* Antes de que llegue el motor, el marco ya empieza sobre el cartel. El relleno mantiene
-   la isla y el texto en el flujo, debajo de él, aunque falle la descarga de JavaScript. */
-html.intro-css:not(.motion) .deshielo { margin-top: -100svh; pointer-events: none; }
-html.intro-css:not(.motion) .deshielo__escenario { padding-top: calc(100svh + var(--u) * 6); }
-html.intro-css:not(.motion) .deshielo__texto { pointer-events: auto; }
-html.motion .deshielo { height: calc(195svh + var(--relevo-alto, var(--hero-alto, 100svh))); }
-@media (max-width: 767px) { html.motion .deshielo { height: calc(185svh + var(--relevo-alto, var(--hero-alto, 100svh))); } }
-/* El relevo. La sección empieza arriba del todo, por delante de la portada (sube el alto de la
-   portada, que mide el driver: --hero-alto), así que el escenario está fijo desde el primer píxel
-   de scroll y la isla del escenario se puede poner justo encima de la isla de la portada, en su
-   sitio y a su tamaño. Cuando el cartel sube con la página, la isla se queda en la pantalla y
-   viaja al centro creciendo; el rótulo y la ficha pasan por detrás (los tiempos, en
-   src/motion/deshielo.ts). Hasta que el driver las enseña, la isla y la frase no se pintan. La
-   sección no recibe el puntero: debajo está la portada, con su compra. */
-html.motion .deshielo { margin-top: calc(-1 * var(--hero-alto, 100svh)); pointer-events: none; }
-html.motion .deshielo__isla,
-html.motion .deshielo__texto { visibility: hidden; }
-/* El escenario no recibe el puntero: el line-up sube por encima de su parte baja cuando aún está
-   fijo y sus filas tienen que responder. La frase y la fecha sí: son texto que se puede copiar. */
-html.motion .deshielo__escenario { position: sticky; top: 0; height: 100svh; display: block; padding: 0; pointer-events: none; }
-html.motion .deshielo__frase,
-html.motion .deshielo__fecha { pointer-events: auto; }
-/* Centrada con left y top calculados, sin translate: GSAP mueve este elemento (x, y) y fundiría
-   el translate en su transform, con lo que el centrado dependería de un redondeo. */
-html.motion .deshielo__isla {
-  /* El segundo tope cuenta con la proporción de la imagen (--arh): una isla alta no se sale. */
-  --w: min(176vw, 46svh / var(--arh));
-  position: absolute;
-  z-index: 2;
-  left: calc(50% - var(--w) / 2);
-  top: calc(50% - var(--w) * var(--arh) / 2);
-  width: var(--w);
-}
-html.motion .esquirla,
-html.motion .deshielo__luz { display: block; }
-/* El line-up llega cuando se va la fecha. Sube exactamente el aire que queda entre la fecha y el
-   final del escenario (--deshielo-aire, que mide el driver; 16svh mientras no hay medida): su
-   rótulo entra por abajo con el escenario todavía fijo, cuando las esquirlas de abajo ya han caído
-   (las de arriba siguen enmarcando la frase), y al soltarse se van juntos, la fecha y el rótulo a
-   un padding de distancia. */
-html.motion .deshielo + .lineup { margin-top: calc(-1 * var(--deshielo-aire, 16svh)); }
-html.motion .deshielo__texto {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  align-content: center;
-  padding-inline: var(--gutter);
-}
-/* En el teléfono la frase se centra en el hueco que queda entre la cabecera (44 px más su aire) y
-   la barra de compra, no en la pantalla entera (ronda 13). */
-@media (max-width: 767px) {
-  html.motion .deshielo__texto { top: 60px; bottom: calc(var(--barra-caja) + var(--barra-bajo) + env(safe-area-inset-bottom, 0px)); }
-}
-@media (min-width: 768px) {
-  html.motion .deshielo__isla { --w: min(86vw, (100svh - 9rem) / var(--arh)); }
-}
-
 /* ---------- Frío: un solo tratamiento para todas las fotos ----------
    El del cartel: la foto conserva un tercio de su color bajo una curva de azul noche a plata. */
 .duotono {
@@ -964,12 +873,12 @@ html.motion .deshielo__texto {
   position: relative;
   z-index: 1;
   margin-top: -0.62em;
-  font-size: clamp(3.6rem, 21vw, 8.5rem);
+  font-size: clamp(3.5rem, 18vw, 8.5rem);
   line-height: 0.9;
   white-space: nowrap;
   text-shadow: 0 0.03em 0.4em rgb(3 17 39 / 0.75);
 }
-.dj__mini { order: -1; width: min(80%, 26rem); aspect-ratio: 4 / 5; }
+.dj__mini { order: -1; width: min(59vw, 26rem); aspect-ratio: 4 / 5; }
 /* El nombre monta sobre el pie de la foto. Ahí la foto se deshace en su placa de hielo en sombra
    (el fondo negro de .duotono bajo sus dos capas): el nombre, que es claro, no cae nunca sobre una
    chaqueta blanca (medido: sobre la foto de Javi Boss y la de Di Carlo el contraste bajaba a 1,2:1). */
@@ -1218,24 +1127,16 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
    margen de la rejilla. Con -0,05 em invadía el medianil. */
 .barra__precio { font-size: clamp(9rem, 50vw, 17rem); line-height: 0.8; letter-spacing: -0.05em; margin-left: -0.016em; white-space: nowrap; }
 .barra__texto { grid-column: 1 / -1; margin-top: calc(var(--u) * 3); font-size: var(--t-m); line-height: 1.3; max-width: 22em; }
-/* Escritorio: el precio es el cartel de la sección y la frase de la comida cuelga de su línea
-   base, pegada a la cifra, a un medianil. Antes iba en la columna 9 y entre los dos quedaba un
-   tercio de pantalla vacío. Una fila flexible, no la rejilla: el ancho del precio lo pone el
-   glifo, y la frase empieza donde acaba. */
+/* El texto de comida ocupa el centro óptico del 4. */
 @media (min-width: 768px) {
   .barra { padding-block: calc(var(--u) * 3.5) calc(var(--u) * 5.5); }
-  .barra .rejilla { display: flex; align-items: flex-end; align-items: last baseline; }
+  .barra .rejilla { display: flex; align-items: center; column-gap: clamp(24px, 5vw, 100px); }
   .barra__titulo { flex: none; row-gap: calc(0.036 * clamp(12rem, min(42vw, 62svh), 52rem) + 17px); }
   /* El precio también mira el alto: la sección entera (rótulo, cifra y frase) cabe bajo la
      cabecera a 1280 × 720 (ronda 12; antes le sobraban 7 px y nunca salía entera). */
   .barra__precio { font-size: clamp(12rem, min(42vw, 62svh), 52rem); }
   /* Junto a una cifra de ese tamaño la frase sube de cuerpo: es el segundo dato de la sección. */
   .barra__texto { flex: 0 1 15em; margin: 0; font-size: clamp(1.375rem, 0.6rem + 1.8vw, 2.4rem); line-height: 1.2; text-wrap: balance; }
-  /* Sin "last baseline", la frase se alinea al borde de la caja: se sube lo que la línea base
-     del precio queda por encima (medido). */
-  @supports not (align-items: last baseline) {
-    .barra__texto { margin-bottom: clamp(0.8rem, 2.3vw, 2.5rem); }
-  }
 }
 /* El fondo de hielo llega hasta la grieta: sube o baja el alto del corte (--sube, --baja) y su
    borde es el trazo mismo de la grieta (clip-path en línea, de src/data/grieta.ts). Cada sección
@@ -1255,23 +1156,19 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 
 /* ---------- 6 Entradas y pie (final) ---------- */
 /* La placa de Entradas llega hasta el filete del pie: entre los dos no queda una franja lisa. */
-.entradas { padding-block: calc(var(--u) * 6) calc(var(--u) * 6); }
+.entradas { padding-block: calc(var(--u) * 6) 1.5rem; }
 .entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; }
 .entradas__venta { grid-column: 1 / -1; color: var(--c-accent); font-weight: 700; margin-block: var(--u) calc(var(--u) * 3); }
 .entradas__boton { grid-column: 1 / -1; container-type: inline-size; }
-.entradas__datos { grid-column: 1 / -1; margin-top: calc(var(--u) * 3.5); font-weight: 600; }
+.entradas__datos { grid-column: 1 / -1; margin-top: 1rem; font-weight: 600; }
 /* Sobre el hielo de Entradas el gris del pie pierde contraste (P5 6,6): un punto más claro, para
    leerse como el pie sobre la noche (8,2). Es muted con un 30 % de ink, en hexadecimal. */
-.entradas__soporte { grid-column: 1 / -1; margin-top: calc(var(--u) * 2); color: #aec4dc; max-width: 30em; }
-@media (min-width: 768px) {
-  .entradas__datos { grid-column: 1 / 6; }
-  .entradas__soporte { grid-column: 7 / 13; margin-top: calc(var(--u) * 3.5); }
-}
+.entradas__soporte { grid-column: 1 / -1; margin-top: .2rem; color: #aec4dc; max-width: 32em; }
 
 /* En el móvil la barra de compra vuelve cuando la píldora gigante de Entradas deja de verse
    entera (y sin JS no se va nunca): el pie le deja su hueco. */
 /* El pie se abre con una grieta (no con un filete) y de ella cuelga la última esquirla de la isla,
-   arriba a la derecha, girada, a medias sobre el corte. Debajo de los dos enlaces, la fecha de la
+   arriba a la derecha, girada, a medias sobre el corte. Debajo de Instagram, la fecha de la
    fiesta de lado a lado, partida como la hora de "El día": es lo último que se lee. */
 /* La esquirla asoma por arriba (sobre la sección anterior) pero no por el lado: girada, su caja
    se sale del borde derecho y ensanchaba la página. */
@@ -1310,26 +1207,18 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   --mitad-a: polygon(-10% -30%, 82.9% -30%, 81.1% 24%, 82% 52%, 78.6% 130%, -10% 130%);
   --mitad-b: polygon(82.9% -30%, 120% -30%, 120% 130%, 78.6% 130%, 82% 52%, 81.1% 24%);
 }
-/* El pie mide lo que su contenido. Solo si, con el scroll al tope, la gigante de Entradas se
-   quedaría cortada por la cabecera, crece lo justo por abajo
-   (--pie-extra, lo mide src/motion/ui.ts; casi siempre 0), y lo hace por arriba: el aire queda
-   entre la sección de Entradas y la grieta, nunca bajo la última línea. Ronda 12: en la 11 medía
-   casi una pantalla y dejaba un hueco muerto que crecía con el alto de la ventana. */
-html.js .pie--inicio { margin-top: var(--pie-extra, 0px); }
+/* La holgura del final queda dentro del pie, entre Instagram y la fecha. */
+html.js .pie--inicio .pie__bloque { padding-bottom: var(--pie-extra, 0px); }
 /* O se aprieta (--pie-menos): primero el hueco bajo la grieta y luego el de encima de la fecha,
    hasta 24 px cada uno (ronda 13: con el scroll al tope, la gigante entera o fuera). */
 html.js .pie--inicio > .grieta { margin-bottom: min(calc(var(--u) * 4), max(24px, calc(var(--u) * 4 - var(--pie-menos, 0px)))); }
 html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px, calc(var(--u) * 3 - max(0px, var(--pie-menos, 0px) - (var(--u) * 4 - 24px))))); }
-.pie__bloque { grid-column: 1 / -1; display: grid; justify-items: start; margin-bottom: calc(var(--u) * 2.5); }
-/* Cada enlace del pie en una línea: partido en dos, la línea de debajo (a media altura de la
-   caja) tachaba la primera. El cuerpo cede lo justo para que «Fiesta de la Tapa de Navares ↗»
-   quepa en el ancho de la pantalla. */
-.pie__enlace { font-size: min(var(--t-m), calc((100vw - 2 * var(--gutter)) / 16)); white-space: nowrap; }
+.pie__bloque { grid-column: 1 / -1; display: grid; justify-items: start; }
+.pie__enlace { font-size: var(--t-m); white-space: nowrap; }
 .pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: calc(var(--u) * 1.5); color: var(--c-muted); font-size: var(--t-s); }
 @media (min-width: 768px) {
-  .pie { padding-bottom: var(--gutter); }
+  .pie { padding-bottom: min(var(--gutter), 1.5rem); }
   .pie__bloque { grid-column: span 4; }
-  .pie__bloque + .pie__bloque { grid-column: 5 / -1; }
 }
 
 /* ---------- Barra fija del móvil ----------
@@ -1421,24 +1310,6 @@ html.motion .rota:not(.is-rota, .is-rota .rota)::after { translate: 0 0; rotate:
   --mitad-a: polygon(-10% -30%, 91.5% -30%, 86.5% 24%, 89.5% 52%, 83.5% 130%, -10% 130%);
   --mitad-b: polygon(91.5% -30%, 120% -30%, 120% 130%, 83.5% 130%, 89.5% 52%, 86.5% 24%);
 }
-/* La cifra del deshielo («11 DJs») se raja en diagonal, como la grieta de los cortes: la raja
-   nace en el hueco entre «11» y «DJs», por abajo, y sube hacia la derecha cruzando las tres
-   letras a media altura. «11» queda entero y cada letra se corta una sola vez, de lado a lado:
-   se sigue leyendo. Se probaron tres rajas de arriba abajo dentro de una letra y las tres
-   cambiaban la palabra: por la S se leía «DJ$» y por la D, «I)» (el palo se separaba del arco).
-   La raja la pone el driver al cruzar su punto del pin (golpe seco) y, desde ahí, el trozo de
-   abajo se separa un instante y vuelve a su sitio antes de soltar el pin. */
-.rota--total {
-  --salto: 1px 2px;
-  --giro: 0deg;
-  --mitad-a: polygon(-10% -30%, 120% -30%, 120% 24%, 66% 62%, 51% 57%, 35% 86%, 31% 130%, -10% 130%);
-  --mitad-b: polygon(31% 130%, 35% 86%, 51% 57%, 66% 62%, 120% 24%, 120% 130%);
-}
-.rota--total::after { transition: translate var(--crack) var(--ease-crack); }
-html.motion .rota--total:not(.is-rota) .rota__a { clip-path: none; }
-html.motion .rota--total:not(.is-rota)::after { opacity: 0; }
-html:not(.motion) .rota--total .rota__a { clip-path: none; }
-html:not(.motion) .rota--total::after { content: none; }
 /* En el precio la grieta suelta solo la punta del euro: la cifra y el cuerpo del símbolo quedan
    enteros y el precio se lee igual. */
 .rota--precio {
@@ -1514,10 +1385,9 @@ html.js .derretida__titulo { will-change: transform; }
 .paso__copia { position: absolute; left: 0; right: 0; top: 0; }
 /* El trozo que cruza sale del sitio de la esquirla del 404: la de la copia no se pinta dos veces. */
 .paso--trozo .paso__copia .derretida__trozo { visibility: hidden; }
-.paso--isla .paso__copia :is(.cartel__isla, .deshielo__isla) { visibility: hidden !important; }
+.paso--isla .paso__copia .cartel__isla { visibility: hidden !important; }
 /* Al volver a la portada, su isla no se pinta hasta que el trozo que cruza llega a su sitio. */
-html.isla-en-camino [data-hero] .cartel__isla,
-html.isla-en-camino .deshielo__isla { visibility: hidden !important; }
+html.isla-en-camino [data-hero] .cartel__isla { visibility: hidden !important; }
 .paso__luz { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .paso__luz path { fill: none; stroke: var(--c-accent); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
 .paso__halo { stroke-width: 26px; opacity: 0.22; }
@@ -1535,5 +1405,5 @@ html.pasando .cabecera__der { z-index: calc(var(--z-curtain) + 2); }
 /* Ambas compras persisten en Astro, por encima de las dos placas. */
 html.pasando .barra-movil { visibility: visible; z-index: calc(var(--z-curtain) + 2); }
 html.pasando .pill--giga { visibility: hidden; }
-.paso__isla .paso__recorte { position: absolute; inset: 0; }
+
 

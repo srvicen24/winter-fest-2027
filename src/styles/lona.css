@@ -1,0 +1,96 @@
+/* La luz vive en el plano del cielo. El negativo de los cuatro recortes
+   coincide con .cartel__ref, incluso cuando la mesa encoge por el alto. */
+.haces, .haces__fila { position:absolute; inset:0; pointer-events:none; }
+.haces { mix-blend-mode:screen; overflow:clip; display:none; }
+html.motion .haces { display:block; }
+.haces--cielo { opacity:0; }
+html.luces .haces--cielo {
+  mask: url('../assets/lona/sombra-m.png') center / 100% 100% no-repeat luminance;
+}
+.haces__fila { height:50%; top:auto; bottom:50%; }
+.haces__fila + .haces__fila { bottom:7%; }
+.haces i {
+  position:absolute; bottom:0; left:50%; width:45%; height:114%;
+  margin-left:-22.5%; transform-origin:50% 100%;
+  --luz: 88 224 255;
+  background: conic-gradient(from -11deg at 50% 100%, transparent, rgb(var(--luz) / .16) 6deg,
+    rgb(var(--luz) / .58) 9.4deg, rgb(235 252 255 / .94) 11deg,
+    rgb(var(--luz) / .64) 12.6deg, rgb(var(--luz) / .16) 16deg, transparent 22deg);
+  mask-image:linear-gradient(transparent, black 62%, black 97%,transparent);
+}
+.haces i.ambar { --luz: 255 136 53; }
+@media (min-width:768px) and (min-aspect-ratio:1/1) {
+  html.luces .haces--cielo { mask-image:url('../assets/lona/sombra-d.png'); }
+  .haces--cielo .haces__fila { height:100%; bottom:21%; }
+  .haces--cielo .haces__fila + .haces__fila { display:none; }
+  .haces--cielo i { height:152%; width:24%; margin-left:-12%; }
+}
+
+/* 2 · La lona. Sin JS y con movimiento reducido queda una lámina abierta. */
+.lona { --techo:clamp(60px, 44px + 2.4vw, 76px); --suelo:0px; position:relative; }
+.lona__escenario { position:relative; height:100svh; overflow:clip; isolation:isolate; }
+.lona__sala { position:absolute; inset:var(--techo) 0 var(--suelo); overflow:hidden; background:#051831; }
+.lona__interior,.lona__fondo,.lona__techo,.lona__fila,.lona__panos,.lona__filo { position:absolute; inset:0; }
+.lona__interior { background:radial-gradient(ellipse at center bottom,#11508d, #031127 70%); }
+.lona picture,.lona img { display:block; width:100%; height:100%; }
+.lona__techo { mask-image:linear-gradient(black 44%,transparent 51%); transform-origin:50% 0; }
+.lona__fondo { transform-origin:50% 80%; }
+.lona__fila i {
+  position:absolute; width:7.6%; aspect-ratio:1; translate:-50% -50%;
+  background:radial-gradient(closest-side,#fff 0%,#fffad1 6%,#ffb34e99 15%,#ff923f40 42%,transparent);
+  mix-blend-mode:screen;
+}
+.lona__fila--1 { display:none; }
+.lona__panos { display:none; }
+.lona__pano {
+  position:absolute; top:var(--techo); bottom:0; width:65%; overflow:clip;
+  transform-origin:50% 0; background:linear-gradient(90deg,#031127,#163257 70%,#072241);
+  box-shadow:0 0 36px #010817d9;
+}
+.lona__pano:first-child { left:0; translate:-100% 0; }
+.lona__pano:nth-child(2) { right:0; translate:100% 0; }
+.lona__filo { top:var(--techo); width:15%; margin:auto; opacity:0;
+  background:radial-gradient(ellipse closest-side,#fff1ce 0%,#ffad62 1%,#ff934122 11%,transparent 95%); }
+.haces--cabina .haces__fila { height:42%; bottom:19.5%; }
+.haces--cabina i { --luz: 31 130 255; width:19%; margin-left:-9.5%; }
+.haces--cabina i:nth-child(-n+2) { left:46%; }
+.haces--cabina i:nth-child(n+3) { left:54%; }
+.lona__cartel {
+  position:absolute; top:52%; left:0; right:0; translate:0 -50%;
+  text-align:center; color:var(--c-fg); text-shadow:0 2px 6px #031127,0 0 25px #031127b3;
+}
+.lona__dia,.lona__lugar { font-weight:700; font-size:clamp(.875rem,1.4vw,1.65rem); text-transform:uppercase; letter-spacing:.11em; }
+.lona__dia { display:flex; align-items:center; justify-content:center; gap:1.35em; }
+.lona__dia::before,.lona__dia::after { content:''; width:2.55em; height:1px; background:var(--c-accent); }
+.lona__hora { display:block; font-size:min(17vw,24svh); line-height:1.04; letter-spacing:-.025em; margin:.075em 0; }
+.lona__lugar { color:var(--c-accent); }
+.lona h2 { font-size:clamp(1rem,1.6vw,1.75rem); margin-top:min(2.2svh,1em); font-weight:600; }
+.lona h2 span::before { content:'/'; color:var(--c-accent); margin:0 .55em 0 .35em; }
+html:is(.motion,.intro-css) .umbral { display:grid; grid-template-columns:100%; }
+html:is(.motion,.intro-css) .umbral > * { grid-area:1/1; }
+html:is(.motion,.intro-css) .umbral .hero { position:sticky; top:calc(-1 * var(--lectura,0px)); align-self:start; }
+html:is(.motion,.intro-css) .lona { height:calc(217svh + var(--lectura,0px)); pointer-events:none; }
+html:is(.motion,.intro-css) .lona__escenario { position:sticky; top:0; }
+html:is(.motion,.intro-css) .lona__sala { opacity:0; }
+html.motion .lona__panos { display:block; }
+html.motion .lona__escenario::after {
+  content:''; position:absolute; inset:auto 0 0; height:15%;
+  background:linear-gradient(transparent,var(--c-bg));
+}
+html.motion .umbral + .lineup { margin-top:-5svh; padding-top:clamp(30px,5svh,60px); }
+@media (max-width:767px),(orientation:portrait) {
+  .lona { --suelo:calc(var(--barra-caja) + var(--barra-bajo) + env(safe-area-inset-bottom,0px)); }
+  html:is(.motion,.intro-css) .lona { height:calc(203svh + var(--lectura,0px)); }
+  .lona__fila--0 { display:none; }
+  .lona__fila--1 { display:block; }
+  .lona__fila i { width:17%; }
+  .lona__pano { bottom:var(--suelo); }
+  .lona__cartel { top:49%; }
+  .lona__dia,.lona__lugar { font-size:clamp(.75rem,3.55vw,1.35rem); letter-spacing:.075em; }
+  .lona__hora { font-size:min(32vw,20svh); margin:.13em 0; }
+  .lona h2 { font-size:clamp(.9375rem,4vw,1.3rem); }
+  .haces--cabina .haces__fila { bottom:21.6%; height:26%; }
+  .haces--cabina i { width:29%; margin-left:-14.5%; }
+  html.motion .lona__escenario::after { height:calc(var(--suelo) + 10%); background:linear-gradient(transparent,var(--c-bg) calc(100% - var(--suelo))); }
+  html.motion .umbral + .lineup { margin-top:calc(-1 * var(--barra-caja)); }
+}

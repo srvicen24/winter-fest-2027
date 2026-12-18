@@ -1,0 +1,15 @@
+---
+import ancho from '../assets/lona/sombra-d.png';
+import alto from '../assets/lona/sombra-m.png';
+interface Props { cabina?: boolean }
+const { cabina = false } = Astro.props;
+---
+<div data-ancho={cabina ? undefined : ancho.src} data-alto={cabina ? undefined : alto.src} class:list={['haces', cabina ? 'haces--cabina' : 'haces--cielo']} aria-hidden="true">
+  {(cabina ? [0] : [0,1]).map(() => (
+    <div class="haces__fila">
+      {[-1,1].map(lado => (cabina ? [18,42] : [24,48,66]).map((angulo,i) =>
+        <i data-angulo={lado * angulo} class:list={{'ambar': !cabina && i === 1}}></i>
+      ))}
+    </div>
+  ))}
+</div>

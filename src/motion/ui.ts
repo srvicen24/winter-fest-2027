@@ -1,9 +1,9 @@
-// Comportamiento de la página fuera del escenario del deshielo: cuenta atrás, cabecera, barra
+// Comportamiento de la página fuera del escenario de la lona: cuenta atrás, cabecera, barra
 // del móvil, la foto activa del line-up, el estirado de los nombres, el crujido de grietas y
 // cifras, la pausa ambiental y la respuesta al toque corto.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ARRIBA, deshielo } from './deshielo';
+import { ARRIBA, lona } from './lona';
 import { idle } from './idle';
 import { countdown, site } from '../data/site';
 import { isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
@@ -49,7 +49,7 @@ function intervaloCompra(el: HTMLElement, banda: HTMLElement | null) {
     start: () => Math.round(el.getBoundingClientRect().bottom + scrollY - innerHeight) - 1,
     end: () => {
       const limite = Math.round(el.getBoundingClientRect().top + scrollY - fondoBanda(banda)) + 1;
-      return el.closest('[data-hero]') ? Math.min(limite, deshielo.compraHasta) : limite;
+      return el.closest('[data-hero]') ? Math.min(limite, lona.compraHasta) : limite;
     },
   };
 }
@@ -76,8 +76,7 @@ function intervaloEntera(el: HTMLElement, banda: HTMLElement | null) {
 // pie a su medida, y se elige el cambio más pequeño de los dos posibles:
 //   - que se vea entera: el pie se aprieta (--pie-menos) quitando aire entre la grieta y los
 //     enlaces y sobre la fecha, hasta un mínimo de 24 px cada hueco;
-//   - que salga entera por arriba: el pie gana aire encima (--pie-extra), entre Entradas y la
-//     grieta.
+//   - que salga entera por arriba: el pie gana aire entre Instagram y la fecha.
 // En la mayoría de pantallas no hace falta ninguno de los dos.
 function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
   const html = document.documentElement;
@@ -115,7 +114,7 @@ function cabecera() {
     if (lejos !== fondo) { fondo = lejos; root.toggle('cabecera-fondo', fondo); }
   });
   // La compra de la portada pasa a la cabecera en el píxel en que el cartel empieza a apagarse
-  // (lo mide el escenario: deshielo.compraHasta); sin escenario, cuando la banda la tapa. La
+  // (lo mide el escenario: lona.compraHasta); sin escenario, cuando la banda la tapa. La
   // gigante de Entradas manda mientras está entera (intervaloEntera): entonces la cabecera no
   // lleva compra y la barra fija del teléfono se aparta (en-entradas).
   const fija = document.querySelector<HTMLElement>('.cabecera--inicio .cabecera__der');
@@ -301,7 +300,7 @@ function pausaAmbiente() {
   if (!boton || prefersReducedMotion()) return;
   const pinta = () => {
     boton.setAttribute('aria-pressed', String(idle.paused));
-    boton.title = idle.paused ? site.ambient.resume : site.ambient.pause;
+    boton.dataset.ayuda = idle.paused ? site.ambient.resume : site.ambient.pause;
   };
   const alterna = () => { idle.paused = !idle.paused; pinta(); };
   pinta();

@@ -3,7 +3,7 @@
 // imagen con los cuatro retratos reales sobre el cielo (el LCP), la isla flotando entre ellos y
 // los cuatro nombres, que son texto colocado sobre la imagen en unidades del cartel (--k). Debajo,
 // el rótulo, la ficha, los créditos («Y con» y los siete) y la compra.
-// La isla va aparte de la imagen: flota en reposo y es la que viaja al deshielo (deshielo.ts).
+import Haces from './Haces.astro';
 import { site, cuentaEstatica } from '../data/site';
 import { isla } from '../data/media';
 import { islaChicaSources, repartoSources, ISLA_CHICA_SIZES, REPARTO_MEDIA, REPARTO_SIZES } from '../data/hero-img';
@@ -36,6 +36,7 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
       <img src={r.src} width={r.ancho.width} height={r.ancho.height} alt={hero.castAlt} loading="eager" fetchpriority="high" decoding="async" draggable="false" />
     </picture>
     <div class="cartel__ref">
+      <Haces />
       <p class="meta cartel__edicion">{hero.edition}</p>
       <div class="cartel__isla" data-hero-isla style={`--arh: ${(isla.height / isla.width).toFixed(5)}`}>
         <picture>
