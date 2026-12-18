@@ -98,7 +98,7 @@ export const site = {
   },
 
   mobileBar: { label: 'Comprar entradas' },
-  ambient: { label: 'Pausa de nieve y flotación', pause: 'Pausar nieve y luces', resume: 'Reanudar nieve y luces' },
+  ambient: { label: 'Pausar nieve y luces', pause: 'Pausar nieve y luces', resume: 'Reanudar nieve y luces' },
 
   notFound: {
     title: 'Esta página se ha derretido',

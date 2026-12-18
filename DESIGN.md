@@ -35,6 +35,27 @@ ejemplo "Brasa" de concepts.md y se descarta como estructura; C es portable a cu
 carpa. De B se roba un detalle: la sección "El día entero" pone las dos horas reales una sobre otra.
 
 ### Concept Card
+Ronda 14 (2026-12-18): Vicente cambia el momento estrella. La isla que se agrietaba y estallaba sale
+del scroll («muy cutre»); entra la lona de la carpa. El hielo sigue siendo la identidad (el cartel, la
+isla de la portada, las grietas entre secciones, las cifras partidas, la esquirla del pie y del 404) y
+la lona es el sitio al que lleva. La tarjeta de antes queda debajo, como historia.
+```
+Idea:        Bajas del cartel de cine y la lona de la carpa se cierra como un telón; al abrirse estás
+             dentro, de noche, con la hora en grande.
+Metaphor:    El telón de una carpa de fiesta: la tela cierra la calle y, al descorrerse, enseña la
+             sala con las bombillas encendiéndose y los focos de la cabina barriendo.
+Signature:   Tramo fijo (patterns.md "sticky stage") con un solo driver (src/motion/lona.ts): un
+             progreso del scroll mueve los dos paños, la profundidad de techo y fondo, las
+             bombillas en cadena y los cuatro rótulos; los haces de la portada y los focos de la
+             cabina son el mismo sistema de luz, en el mismo reloj.
+Emotion:     Primeros 3 s: el cartel quieto, la nieve y los haces barriendo detrás de las caras.
+             Luego la expectación del telón y la sala que se enciende.
+Motion verb: descorrer: la tela entra pesada y despacio; la luz llega después, en cadena.
+             En el resto de la página sigue el de siempre, crujir y soltarse (grietas y cifras).
+Screenshot:  Los dos paños recogidos a los lados, las guirnaldas encendidas, los focos azules de la
+             cabina y «19:30» en grande en el centro.
+```
+Tarjeta de las rondas 1 a 13:
 ```
 Idea:        La isla helada del cartel se agrieta al bajar y, en cada grieta, aparece un dato de la noche.
 Metaphor:    El deshielo: un bloque de hielo que cruje, se parte en esquirlas y deja salir la fiesta.
@@ -973,3 +994,100 @@ Un reloj (el ticker de GSAP). Hay un driver para el relevo y el escenario (deshi
 - **Contraste:** `.entradas__soporte`, P5 6,62 → 8,46.
 - **shoot.mjs:** LCP móvil de 1,36 s en inicio y 1,06 s en el 404. CLS 0,001. FPS de 54/60 en inicio y 60/60 en el 404. 0 violaciones de axe, `noHoverChange` 0, `colorOnly` 0 e `idleMotion` true. El único «error» del 404 es su propio estado 404, como en las pasadas 11 y 12. **audit.mjs:** 0 FAIL, 0 WARN.
 
+
+## Ronda 14 · La lona (2026-12-18)
+
+Vicente cambia el momento estrella (ver la Concept Card de arriba). gpt-6.3-astra dejó hechas la lona, los haces de la portada y tres arreglos menores (commit c8ba836). Esta ronda los revisa, termina lo que faltaba y lo comprueba todo. Las pruebas están en `.shots/pasada14-vuelta/`, y el código de la ronda 13 compilado, en `antes/`.
+
+### La lona (A)
+
+Un solo driver, `src/motion/lona.ts`, lleva el tramo fijo de la carpa. El progreso p del ScrollTrigger (`start: 'top top'`, `end: 'bottom bottom'`, `invalidateOnRefresh`) mueve los dos paños, el techo, el fondo, las bombillas y los cuatro rótulos de la sala, así que nunca se contradicen. Los paños se deforman con `matrix(1,0,c,1,x,0)` y origen arriba: al abrir, la tela se recoge más abajo que arriba, como una lona atada a los mástiles.
+
+Lo que cambia sobre lo de astra:
+
+- **La portada no se apaga detrás de la rendija.** Antes la portada se fundía de p .01 a .17 y, mientras la tela cerraba, se veía un cartel fantasma entre los paños. Ahora la portada sigue entera hasta p = .18 (la tela cerrada del todo) y en ese fotograma se cambia por la sala, bajo tela opaca. Nadie ve el cambio.
+- **Los rótulos entran cuando caben.** Cada rótulo mide su ancho y su altura en el paño, y el driver calcula en qué p la abertura, a esa altura, le deja 16 px de aire por cada lado. Su entrada empieza ahí (o en su base de .35, .38, .45 y .51, lo que llegue después) y dura .13. En el teléfono, «19:30» quedaba tapado por la tela de y = 360 a 480; ya no.
+- **En el teléfono la tela abre antes.** La abertura acaba en p = .62 en vez de .77. Con .77 pasaban unos 400 px de sala sin mensaje en la serie de 390 × 844. Ahora «19:30» está entero en y ≈ 600.
+- **El degradado del suelo va con la sala.** Estaba en el escenario y, a y = 0, oscurecía los créditos y la píldora de compra de la portada.
+- **Imágenes más ligeras.** Calidad por formato (AVIF 50, WebP 70; los paños, 52). La sala horizontal pasa de 218 a 102,5 KB y la vertical de 154 a 75,5 KB; los paños, de 42 y 27,5 KB a 20,4 y 14 KB. Sin cambio visible en la serie.
+- **«19:30» de la sala con aire entre cifras.** Tenía `letter-spacing: -0.025em` y el 3 tocaba el 0 (p9-tinta: 12 colisiones). Ahora lleva el 0,02 em de `.dia__hora`, y la tinta da 0.
+
+### Los haces de la portada (B)
+
+Cuatro conos de luz en `mix-blend-mode: screen`, detrás de los DJs. Una máscara de luminancia (`sombra-d.png`, 47 KB; `sombra-m.png`, 15,8 KB) los deja a cero sobre las caras y las bandas de los nombres. Se encienden 0,42 s después de que la foto del cartel esté decodificada, con un fundido de 0,75 s, y nunca antes del LCP. En reposo se balancean unos grados en el ticker. El botón de pausa los para, con la nieve; con movimiento reducido no existen.
+
+### Entradas, copas, foto, pausa y pie (C1 a C5)
+
+- **C1. La franja de aforo y soporte, al pie de la gigante.** La píldora y sus dos líneas van en un bloque (`data-fin-compra`) alineado al borde izquierdo de la píldora. `finDePagina` mide ese bloque, no solo la píldora: al final de la página, la franja sale entera con la gigante o queda fuera, nunca suelta bajo la cabecera. El texto no cambia.
+- **C2. «Copas a 4 €» equilibrado.** En la mesa, el texto de la derecha cuelga de la altura de mayúscula del «4» (`margin-top` calculado sobre `--t-l`) y crece con la pantalla, hasta 4 rem. A 1440 empiezan los dos en y = 272.
+- **C3. La foto del line-up en el teléfono** mide 226 × 284 a 390 (217 a 375, 185 a 320). No hacía falta tocarla.
+- **C4. Pausa.** El botón lleva `data-ayuda` y su nombre accesible es ahora el mismo que el texto visible: «Pausar nieve y luces» / «Reanudar nieve y luces».
+- **C5. El pie** ya no repite el enlace a la Tapa: está en El día.
+
+### 404 ↔ inicio: se queda el hielo
+
+El cambio de página sigue siendo el crujido de placas con el trozo de isla que cruza (ronda 13). El hielo es la identidad de la página entera: el cartel, la isla, las cifras rotas, la raja del rótulo y las esquirlas del pie y del 404. La lona es el momento estrella y pasa una vez, dentro del inicio. Un telón también al cambiar de página repetiría la firma hasta gastarla, y obligaría a copiar la lona y los retratos en cada salida. Astra añadió los haces del cielo a lo que copian las placas arriba del todo; a media página las placas son noche lisa, como desde la ronda 9.
+
+### Metas y contraste (C6)
+
+`metas.txt` recoge title, description, canonical, robots, JSON-LD, Open Graph, Twitter, favicon, sitemap y robots.txt del inicio y del 404. `contraste.txt` mide ahora los nombres del cartel con las luces encendidas (también 2 s después, con los haces en otro punto del balanceo), el cian de «Ya a la venta en Fourvenues» y la cuenta atrás de la mesa.
+
+### Coreografía de la portada (al cargar)
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Cartel (fotos, rótulo, isla) | Lead | Como en la ronda 13 | Como en la ronda 13 | Entrada y crujido de siempre | Sin cambios |
+| Haces del cielo | Decoration | 0,42 s tras decodificar la foto | 0,75 s | Opacidad de 0 a 1, `power2.out` | Después del LCP; detrás de las caras por la máscara |
+| Haces en reposo | Decoration | Al encenderse | Continuo | Giro de ±11° y opacidad .69 a .97, onda lenta | En el ticker; quietos con la pausa |
+| Isla en reposo | Decoration | Al cargar | Continuo | 2,5 px de vaivén y el puntero | Solo mientras se ve la portada |
+
+### Coreografía de la lona (por progreso del tramo fijo)
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Paños | Lead | p 0 | Hasta .18 | Cierran desde los lados sobre el cartel encendido | La causa: el scroll corre la lona |
+| Portada → sala | Static | p .18 | Un fotograma | Cambio de opacidad bajo la tela cerrada | No se ve |
+| Filo de luz entre paños | Decoration | p .153 | Hasta .31 | Opacidad, sube y baja | Anuncia la apertura |
+| Paños | Lead | p .2 | Hasta .77 (.62 en el teléfono) | Se abren con sesgo, más abajo que arriba | El gesto principal |
+| Fondo y techo | Support | p .2 | Con los paños | Escala de 1,175 a 1,09 (fondo) y de 1,32 a 1,09 (techo) | Juntos: la sala se asienta al abrir |
+| Techo | Support | p .24 | Hasta .68 | Opacidad de .2 a 1 | Se enciende mientras abre |
+| Bombillas | Decoration | p .30 | Por pares, cada .054 (la segunda del par, +.014) | Opacidad | Cadena que corre por la guirnalda |
+| Rótulos: día, hora, lugar, frase | Support | Cuando caben (base .35, .38, .45, .51) | .13 cada uno | Opacidad y 13 px de subida (24 la hora) | Nunca bajo la tela; desfase de .03 como mínimo |
+| Focos de la cabina | Decoration | En la sala | Continuo | Giro de ±19° y opacidad | En el ticker; quietos con la pausa |
+
+### Coreografía del paso al line-up
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Sala | Support | p = 1 | Hasta salir | Sube con el scroll, sin animar | Se suelta el pin |
+| Line-up | Lead | Al soltar el pin | Con el scroll | Entra desde abajo con su reveal de siempre | El título asoma bajo la sala |
+
+### Coreografía de la transición entre páginas
+
+Igual que en la ronda 13 (ver su tabla): golpe de placas, cambio de DOM tapado, espera, trozo de isla, apertura y compra que pasa en un fotograma.
+
+**Qué no se mueve.** Los rótulos de la sala no cambian de sitio con la tela: solo aparecen cuando ya caben. La cabecera y la barra de compra. La portada mientras la tela la tapa: no se apaga a medias. Las caras de los DJs, que la máscara protege de los haces.
+
+### Feel check
+
+- **El cierre:** a 1440 × 900, baja de y = 0 a y = 240 (`lona-d-y0000` a `lona-d-y0240`). La tela tiene que leerse como una lona que se corre sobre el cartel encendido, sin ver el cartel apagarse detrás.
+- **La apertura en el teléfono:** a 390 × 844, de y = 240 a y = 660 (`lona-m-y0240` a `lona-m-y0660`). Comprueba que «19:30» llega con la tela todavía abriéndose y no después de una sala vacía.
+- **Los haces:** recarga la portada y espera 1,5 s. El encendido tiene que sentirse como luces de la carpa que se prenden detrás de los DJs, no como un filtro.
+
+### Técnico
+
+Un reloj (el ticker de GSAP). Un driver para la lona y la portada (`lona.ts`), otro para la compra (`ui.ts`) y otro para el cambio de página (`paso.ts`). Solo se animan `transform` y `opacity`. Las medidas (inicio, recorrido, entradas de los rótulos) se toman en `refreshInit`, nunca durante el scroll. Con movimiento reducido no hay haces ni tela: la sala se ve abierta con sus rótulos, y todo el texto está a la vista. Las imágenes del tramo van por `astro:assets` en AVIF y WebP, con carga diferida; no hay vídeo.
+
+### Medido (antes → después)
+
+`antes` es el código de la ronda 13 compilado; `después`, esta ronda.
+
+- **shoot.mjs:** LCP móvil 1,30 → 1,39 s en inicio y 1,07 → 1,15 s en el 404. CLS 0,001 → 0 en inicio (0,001 en el 404). FPS de 60/59 (mesa/teléfono) en inicio y 60/60 en el 404. `settledMs` es null, como en la ronda 13: la nieve y los haces siguen moviéndose en reposo. 0 violaciones de axe; `noHoverChange` 0, `colorOnly` 0, `idleMotion` true. **audit.mjs:** 0 FAIL, 0 WARN; página más pesada, 1443 → 1599 KB (las imágenes de la sala y las sombras de los haces).
+- **Lona (`lona.txt`, cada 60 px a 1440 × 900 y 390 × 844, cada 300 px a 320, 768 y 1366):** ningún rótulo bajo la tela, la portada entera o apagada, nunca a la vez que la sala. La pausa para los haces y los reanuda en los cinco tamaños.
+- **Relevo (seis tamaños más 320 × 568 y 375 × 667):** ningún fotograma con medio cartel ni rótulos bajo la tela; una sola compra entera en cada uno; los créditos se leen enteros.
+- **Compra:** 0 pasos sin una compra entera y 0 con dos enteras, a 1440, 1280 y 390. Dos a la vista (la gigante a medias): 18 → 10, 17 → 18 y 3 → 2.
+- **Final de página:** a 1440 × 900 la franja de aforo quedaba sola bajo la cabecera (pie extra de 199 px); ahora sale entera con la gigante. En las demás pantallas, entera o fuera.
+- **Cambio de página (`paso-*-cont`):** pasan las 12 navegaciones (ida y vuelta, 1440 y 390): un solo tramo de telón, 0 ms sin compra entera, dos compras a la vez 8 ms como mucho.
+- **Contraste:** las 90 filas pasan. Nombres del cartel con las luces encendidas: Rosee M a 1440, peor píxel 9,38 → 9,41 y P5 11,75 → 11,75 (antes, sin haces). «Ya a la venta en Fourvenues», P5 10,95 → 11,18 a 1440. Cuenta atrás de la mesa, 14,95.
+- **Tinta:** 0 colisiones en el inicio y el 404 (antes del arreglo de «19:30», 12).
+- **Ancho y teléfono:** sin desbordes de 320 a 1280, en el inicio, el 404 y tras el cambio de página. En el teléfono, los nombres del cartel dentro y la barra entera de 320 × 568 a 430 × 932.

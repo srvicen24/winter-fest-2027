@@ -134,7 +134,9 @@ function cabecera() {
     fija.inert = !(libre || cubierta);
   };
   const giga = enPagina.find((el) => el.classList.contains('pill--giga'));
-  const mideFin = () => { if (giga) finDePagina(giga, banda); };
+  // Al final de la página se mide la pieza entera (la píldora y las dos líneas que cuelgan de
+  // ella): o se ve entera o no se ve, nunca la franja sola bajo la cabecera.
+  const mideFin = () => { if (giga) finDePagina(giga.closest<HTMLElement>('[data-fin-compra]') ?? giga, banda); };
   mideFin();
   ScrollTrigger.addEventListener('refreshInit', mideFin);
   for (const el of enPagina) {

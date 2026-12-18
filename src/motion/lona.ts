@@ -16,6 +16,19 @@ function tramo(y: number, a: number, b: number) {
   const p = Math.min(1, Math.max(0, (y - a) / (b - a)));
   return p * p * (3 - 2 * p);
 }
+// El progreso p en que tramo(p, a, b) vale v (la curva es monótona: bisección).
+function cuando(v: number, a: number, b: number) {
+  let lo = a, hi = b;
+  for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (tramo(m, a, b) < v) lo = m; else hi = m; }
+  return hi;
+}
+// Tramos del progreso. La tela cierra del todo en CIERRA: la portada sigue entera hasta ese
+// fotograma y la sala aparece en él, bajo tela opaca. Abre de ABRE a ABIERTA.
+// En el teléfono la tela abre antes (ABIERTA_MOVIL): la abertura tarda más en dejar sitio a
+// «19:30» y, con .77, pasaban 400 px de sala sin mensaje.
+const CIERRA = .18, ABRE = .2, ABIERTA = .77, ABIERTA_MOVIL = .62;
+const BASE = [.35, .38, .45, .51]; // lo antes que entra cada rótulo: día, hora, lugar, frase
+const ENTRA = .13; // lo que tarda cada rótulo en aparecer
 
 function flota() {
   if (prefersReducedMotion()) return;
@@ -82,6 +95,28 @@ export function startLona() {
     const html = document.documentElement;
     let inicio=0, ancho=0, alto=0, movil=false, recorrido=0, anterior=-1;
     let bombillas: HTMLElement[] = [];
+    let entradas = BASE.slice(); // p en que empieza a aparecer cada rótulo
+    let abierta = ABIERTA;
+    const extremoDe = () => movil ? .105 : .239;
+    const sesgoDe = () => movil ? .069 : .155;
+    // Cada rótulo entra cuando cabe en la abertura a su altura, con 16 px de tela a cada lado.
+    // La abertura, medida desde el centro, es ancho · abrir · ((.504 − extremo) + sesgo · h) − .004 · ancho,
+    // con h la altura relativa en el paño (el sesgo abre más la tela abajo, como un telón recogido).
+    function caben() {
+      const arriba = panos[0].getBoundingClientRect().top;
+      let antes = 0;
+      entradas = rotulos.map((el, i) => {
+        const display = el.style.display;
+        el.style.display = i === 0 ? 'inline-flex' : 'inline-block';
+        const r = el.getBoundingClientRect();
+        el.style.display = display;
+        const h = Math.max(0, Math.min(1, (r.top + r.height / 2 - arriba) / alto));
+        const pide = (r.width / 2 + 16 + .004 * ancho) / (ancho * ((.504 - extremoDe()) + sesgoDe() * h));
+        const t = Math.max(BASE[i], pide >= 1 ? abierta : cuando(pide, ABRE, abierta), antes + .03);
+        antes = Math.min(t, 1 - ENTRA);
+        return antes;
+      });
+    }
     function mide() {
       ancho = etapa.offsetWidth;
       movil = matchMedia('(max-width:767px),(orientation:portrait)').matches;
@@ -94,21 +129,25 @@ export function startLona() {
       html.style.setProperty('--lectura', lectura+'px');
       recorrido = root!.offsetHeight - etapa.offsetHeight - inicio;
       bombillas = Array.from(fila[movil?1:0].querySelectorAll('i'));
+      abierta = movil ? ABIERTA_MOVIL : ABIERTA;
+      caben();
       anterior = -1;
     }
     function aplica(scroll: number) {
       const p = Math.max(0,Math.min(1,(scroll-inicio)/recorrido));
       if (p === anterior) return;
       anterior=p;
-      const cerrar = tramo(p,0,.2);
-      const abrir = tramo(p,.2,.77);
+      const cerrar = tramo(p,0,CIERRA);
+      const abrir = tramo(p,ABRE,abierta);
       lona.open = abrir;
-      // El intercambio ocurre bajo tela opaca. Nunca cruzan dos fondos.
-      hero.style.opacity = String(1-tramo(p,.01,.17));
-      sala.style.opacity = p >= .2 ? '1' : '0';
-      filo.style.opacity = String(tramo(p,.153,.2)*(1-tramo(p,.2,.31)));
-      const extremo = movil ? .105 : .239;
-      const sesgo = abrir * (movil ? .069 : .155) * ancho / alto;
+      // La portada sigue entera mientras la tela la va tapando: no se apaga a medias detrás de
+      // la rendija. El intercambio ocurre en el fotograma en que la tela cierra, bajo tela opaca.
+      const cerrada = p >= CIERRA;
+      hero.style.opacity = cerrada ? '0' : '1';
+      sala.style.opacity = cerrada ? '1' : '0';
+      filo.style.opacity = String(tramo(p,.153,ABRE)*(1-tramo(p,ABRE,.31)));
+      const extremo = extremoDe();
+      const sesgo = abrir * sesgoDe() * ancho / alto;
       panos.forEach((el,i) => {
         const lado = i ? -1 : 1;
         const x = lado * ancho * (.504 * cerrar - (.504-extremo)*abrir);
@@ -122,8 +161,8 @@ export function startLona() {
         bulb.style.opacity=String(tramo(p,paso,paso+.054));
       });
       rotulos.forEach((el,i) => {
-        const t = [.35,.38,.45,.51][i];
-        const visible = tramo(p,t,t+.13);
+        const t = entradas[i];
+        const visible = tramo(p,t,t+ENTRA);
         el.style.opacity=String(visible);
         el.style.transform=`translateY(${(1-visible)*(i===1?24:13)}px)`;
       });
@@ -138,7 +177,7 @@ export function startLona() {
     aplica(window.scrollY);
     const tick = () => {
       if (idle.paused || document.hidden || !st.isActive && st.progress === 1 && window.scrollY > st.end+alto) return;
-      const portada = anterior < .18;
+      const portada = anterior < CIERRA;
       if (portada) isla.style.transform = `translate3d(${-idle.x*5}px,${Math.sin(idle.t*.75)*2.5}px,0)`;
       if (portada && !html.classList.contains('luces')) return;
       (portada ? cielo : cabina).forEach(({el,base},i) => {

@@ -62,7 +62,7 @@ html.luces .haces--cielo {
 .lona__dia,.lona__lugar { font-weight:700; font-size:clamp(.875rem,1.4vw,1.65rem); text-transform:uppercase; letter-spacing:.11em; }
 .lona__dia { display:flex; align-items:center; justify-content:center; gap:1.35em; }
 .lona__dia::before,.lona__dia::after { content:''; width:2.55em; height:1px; background:var(--c-accent); }
-.lona__hora { display:block; font-size:min(17vw,24svh); line-height:1.04; letter-spacing:-.025em; margin:.075em 0; }
+.lona__hora { display:block; font-size:min(17vw,24svh); line-height:1.04; letter-spacing:.02em; margin:.075em 0; } /* como .dia__hora: con -0,025 em el 3 y el 0 se tocaban (tinta) */
 .lona__lugar { color:var(--c-accent); }
 .lona h2 { font-size:clamp(1rem,1.6vw,1.75rem); margin-top:min(2.2svh,1em); font-weight:600; }
 .lona h2 span::before { content:'/'; color:var(--c-accent); margin:0 .55em 0 .35em; }
@@ -73,7 +73,9 @@ html:is(.motion,.intro-css) .lona { height:calc(217svh + var(--lectura,0px)); po
 html:is(.motion,.intro-css) .lona__escenario { position:sticky; top:0; }
 html:is(.motion,.intro-css) .lona__sala { opacity:0; }
 html.motion .lona__panos { display:block; }
-html.motion .lona__escenario::after {
+/* El suelo de la sala se funde con la página para el paso al line-up. Va en la sala, no en el
+   escenario: mientras se ve la portada (sala apagada) no oscurece los créditos ni la compra. */
+html.motion .lona__sala::after {
   content:''; position:absolute; inset:auto 0 0; height:15%;
   background:linear-gradient(transparent,var(--c-bg));
 }
@@ -91,6 +93,6 @@ html.motion .umbral + .lineup { margin-top:-5svh; padding-top:clamp(30px,5svh,60
   .lona h2 { font-size:clamp(.9375rem,4vw,1.3rem); }
   .haces--cabina .haces__fila { bottom:21.6%; height:26%; }
   .haces--cabina i { width:29%; margin-left:-14.5%; }
-  html.motion .lona__escenario::after { height:calc(var(--suelo) + 10%); background:linear-gradient(transparent,var(--c-bg) calc(100% - var(--suelo))); }
+  html.motion .lona__sala::after { height:10%; }
   html.motion .umbral + .lineup { margin-top:calc(-1 * var(--barra-caja)); }
 }

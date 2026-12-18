@@ -11,7 +11,8 @@ const { event, hero, lineup, thaw } = site;
 const [dia, hora] = hero.when.split(' · ');
 const total = lineup.headliners.length + lineup.more.length;
 const [ancho, alto] = await Promise.all([horizontal, vertical].map(async (src) =>
-  Promise.all((['avif','webp'] as const).map(format => getImage({src, format, quality: 72})))));
+  // AVIF a 72 pesaba más que el WebP a 72 (218 KB frente a 136 en el ancho): cada formato con su calidad.
+  Promise.all(([['avif', 50], ['webp', 70]] as const).map(([format, quality]) => getImage({src, format, quality})))));
 const movil = '(max-width: 767px), (orientation: portrait)';
 // Centros de las bombillas del techo sobre las dos mesas, medidos en los originales.
 const puntos = [
@@ -49,7 +50,7 @@ const puntos = [
       </div>
     </div>
     <div class="lona__panos" aria-hidden="true">
-      {[izq,der].map(src => <div class="lona__pano"><Picture src={src} formats={['avif']} fallbackFormat="webp" alt="" loading="lazy" fetchpriority="low" quality={72}/></div>)}
+      {[izq,der].map(src => <div class="lona__pano"><Picture src={src} formats={['avif']} fallbackFormat="webp" alt="" loading="lazy" fetchpriority="low" quality={52}/></div>)}
       <div class="lona__filo"></div>
     </div>
   </div>

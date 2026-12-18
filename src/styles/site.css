@@ -1135,8 +1135,13 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   /* El precio también mira el alto: la sección entera (rótulo, cifra y frase) cabe bajo la
      cabecera a 1280 × 720 (ronda 12; antes le sobraban 7 px y nunca salía entera). */
   .barra__precio { font-size: clamp(12rem, min(42vw, 62svh), 52rem); }
-  /* Junto a una cifra de ese tamaño la frase sube de cuerpo: es el segundo dato de la sección. */
-  .barra__texto { flex: 0 1 15em; margin: 0; font-size: clamp(1.375rem, 0.6rem + 1.8vw, 2.4rem); line-height: 1.2; text-wrap: balance; }
+  /* Junto a una cifra de ese tamaño la frase sube de cuerpo: es el segundo dato de la sección.
+     Ronda 14: cuelga de la altura de mayúscula del «4» (el alto de «Copas a» más los 17 px de
+     aire; el 0,37 em es lo que va de la caja de la línea a la mayúscula de esta letra) y crece
+     hasta llenar la columna de la derecha. Antes iba centrada en el alto y dejaba la mitad
+     derecha vacía. */
+  .barra .rejilla { align-items: flex-start; }
+  .barra__texto { flex: 0 1 12.5em; margin: calc(var(--t-l) + 17px - 0.37em) 0 0; font-size: clamp(1.5rem, 0.2rem + 3.4vw, 4rem); line-height: 1.1; text-wrap: balance; }
 }
 /* El fondo de hielo llega hasta la grieta: sube o baja el alto del corte (--sube, --baja) y su
    borde es el trazo mismo de la grieta (clip-path en línea, de src/data/grieta.ts). Cada sección
@@ -1159,11 +1164,13 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 .entradas { padding-block: calc(var(--u) * 6) 1.5rem; }
 .entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; }
 .entradas__venta { grid-column: 1 / -1; color: var(--c-accent); font-weight: 700; margin-block: var(--u) calc(var(--u) * 3); }
-.entradas__boton { grid-column: 1 / -1; container-type: inline-size; }
-.entradas__datos { grid-column: 1 / -1; margin-top: 1rem; font-weight: 600; }
+.entradas__compra { grid-column: 1 / -1; }
+.entradas__boton { container-type: inline-size; }
+/* Las dos líneas cuelgan del pie de la píldora, a su borde izquierdo: son su letra pequeña. */
+.entradas__datos { margin-top: .75rem; font-weight: 600; }
 /* Sobre el hielo de Entradas el gris del pie pierde contraste (P5 6,6): un punto más claro, para
    leerse como el pie sobre la noche (8,2). Es muted con un 30 % de ink, en hexadecimal. */
-.entradas__soporte { grid-column: 1 / -1; margin-top: .2rem; color: #aec4dc; max-width: 32em; }
+.entradas__soporte { margin-top: .2rem; color: #aec4dc; max-width: 32em; }
 
 /* En el móvil la barra de compra vuelve cuando la píldora gigante de Entradas deja de verse
    entera (y sin JS no se va nunca): el pie le deja su hueco. */

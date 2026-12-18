@@ -145,8 +145,8 @@ function copia(id: string): HTMLElement {
   const caja = document.createElement('div');
   caja.className = 'paso__copia';
   caja.style.top = `${-window.scrollY}px`;
-  // Solo la primera vista. Duplicar el escenario y los retratos del line-up
-  // añadía trabajo de maquetación y descargas durante el intercambio.
+  // Solo la primera vista: la copia solo se hace arriba del todo (conCopia) o en el 404. Duplicar
+  // el escenario de la lona y los retratos del line-up añadía maquetación y descargas al cambio.
   const plano = document.querySelector('main .hero, main .derretida');
   if (plano) caja.append(plano.cloneNode(true));
   const limpia = (el: Element) => {
