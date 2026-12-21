@@ -19,7 +19,7 @@ html.luces .haces--cielo {
   mask-image:linear-gradient(transparent, black 62%, black 97%,transparent);
 }
 .haces i.ambar { --luz: 255 136 53; }
-@media (min-width:768px) and (min-aspect-ratio:1/1) {
+@media (min-width:768px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:500px) {
   html.luces .haces--cielo { mask-image:url('../assets/lona/sombra-d.png'); }
   .haces--cielo .haces__fila { height:100%; bottom:21%; }
   .haces--cielo .haces__fila + .haces__fila { display:none; }
@@ -58,7 +58,10 @@ html.luces .haces--cielo {
 }
 .lona__pano:first-child { left:0; translate:-100% 0; }
 .lona__pano:nth-child(2) { right:0; translate:100% 0; }
-.lona__filo { top:var(--techo); width:15%; margin:auto; opacity:0;
+/* Ronda 22: en su propia capa (will-change): la opacidad la pone el compositor y el degradado se pinta
+   entero. Con la opacidad dentro del pintado la GPU compilaba otro programa (el degradado por un alfa
+   parcial): ~120 ms la primera vez, con la página quieta o en plena bajada. */
+.lona__filo { top:var(--techo); width:15%; margin:auto; opacity:0; will-change:opacity;
   background:radial-gradient(ellipse closest-side,#fff1ce 0%,#ffad62 1%,#ff934122 11%,transparent 95%); }
 .haces--cabina .haces__fila { height:42%; bottom:19.5%; }
 .haces--cabina i { --luz: 31 130 255; width:19%; margin-left:-9.5%; }
@@ -88,30 +91,60 @@ html.luces .haces--cielo {
 html:is(.motion,.intro-css) .umbral { display:grid; grid-template-columns:100%; }
 html:is(.motion,.intro-css) .umbral > * { grid-area:1/1; }
 html:is(.motion,.intro-css) .umbral .hero { position:sticky; top:calc(-1 * var(--lectura,0px)); align-self:start; }
-html:is(.motion,.intro-css) .lona { height:calc(185svh + var(--lectura,0px)); pointer-events:none; }
+html:is(.motion,.intro-css) .lona { height:calc(150svh + var(--lectura,0px)); pointer-events:none; } /* ronda 18: 185 → 150 (recorrido de 0,5 H) */
 html:is(.motion,.intro-css) .lona__escenario { position:sticky; top:0; }
 html:is(.motion,.intro-css) .lona__sala { opacity:0; }
 html.motion .lona__panos { display:block; }
+/* Ronda 21: el precalentado de la GPU (src/motion/lona.ts): medio segundo, con la portada quieta,
+   la sala con sus bombillas encendidas, los paños en su sitio y el filo se pintan al 0,4 %. */
+/* Las fotos, en una tira de 4 px: la GPU compila lo mismo, pero no cuentan como el elemento más grande
+   (LCP; enteras lo pasaban de ~1,4 a ~4,4 s en el teléfono). */
+html.motion .lona.is-calienta img { clip-path:inset(0 calc(50% - 2px)); }
+html.motion .lona.is-calienta .lona__sala { opacity:.004 !important; }
+html.motion .lona.is-calienta .lona__fila i { opacity:1 !important; }
+html.motion .lona.is-calienta .lona__panos { opacity:.004; }
+html.motion .lona.is-calienta .lona__pano { translate:0 0; }
+/* Ronda 23: y los rótulos de la sala, que siguen dentro de ella (al 0,4 %). Sus placas de noche (una sombra
+   desenfocada sobre una píldora) y su sombra de texto son máscaras desenfocadas: la GPU compilaba sus
+   programas (~35-43 ms cada uno) en la primera bajada del teléfono, al aparecer la fecha (60-72 ms). */
+html.motion .lona.is-calienta :is(.lona__dia, .lona__hora, .lona__lugar, h2) { opacity:1 !important; }
+/* El filo de luz entre los paños: su degradado también se precalienta. Ronda 22: va en su capa (ver
+   .lona__filo) y su opacidad la pone el compositor; antes era otro programa de la GPU (~125 ms) y el
+   precalentado daba un fotograma de ~130 ms a los 1,4 s de llegar a la portada. */
+html.motion .lona.is-calienta .lona__filo { opacity:.5 !important; }
 /* El suelo de la sala se funde con la página para el paso al line-up. Va en la sala, no en el
    escenario: mientras se ve la portada (sala apagada) no oscurece los créditos ni la compra. */
 html.motion .lona__sala::after {
   content:''; position:absolute; inset:auto 0 0; height:15%;
   background:linear-gradient(transparent,var(--c-bg));
 }
+/* Ronda 18: el borde de abajo del escenario. La foto acababa en recto contra el line-up (d-03), cuando
+   las demás secciones se separan con la grieta. Los últimos 120 px (foto y tela) se funden con la
+   noche y la grieta de los cortes queda en el borde. Con movimiento, solo se enciende cuando el
+   escenario empieza a subir (src/motion/lona.ts): durante el tramo fijo no oscurece la sala. */
+.lona__borde {
+  position:absolute; left:0; right:0; bottom:var(--suelo); height:120px; pointer-events:none;
+  display:flex; align-items:flex-end; background:linear-gradient(transparent, var(--c-bg));
+}
+.lona__borde .grieta { flex:none; width:100%; }
+html.motion .lona__borde { opacity:0; }
 /* Ronda 16: el titular y el primer retrato del line-up arrancaban pegados al borde de la lona.
    Quedan 56 px por debajo del suelo de la sala. */
 html.motion .umbral + .lineup { margin-top:-5svh; padding-top:calc(clamp(30px,5svh,60px) + 56px); }
-@media (max-width:767px),(orientation:portrait) {
+@media (orientation:portrait),(max-width:767px) and (min-height:501px) {
   .lona { --suelo:calc(var(--barra-caja) + var(--barra-bajo) + env(safe-area-inset-bottom,0px)); }
-  html:is(.motion,.intro-css) .lona { height:calc(175svh + var(--lectura,0px)); }
+  html:is(.motion,.intro-css) .lona { height:calc(150svh + var(--lectura,0px)); }
   .lona__fila--0 { display:none; }
   .lona__fila--1 { display:block; }
   .lona__fila i { width:17%; }
   .lona__pano { bottom:var(--suelo); }
   .lona__cartel { top:49%; }
   .lona__lugar { font-size:clamp(.75rem,3.55vw,1.35rem); letter-spacing:.075em; }
-  .lona__dia { font-size:clamp(1.25rem,6.4vw,2rem); }
-  .lona__hora { font-size:min(32vw,20svh); margin:.13em 0; }
+  /* Ronda 18: más estrechas (líneas de 0,7 em; la hora a 26vw, antes 32), para que entren con la
+     apertura de la tela y no cuando ya está abierta del todo. */
+  .lona__dia { font-size:clamp(1.25rem,6.4vw,2rem); gap:.4em; }
+  .lona__dia::before,.lona__dia::after { width:.7em; }
+  .lona__hora { font-size:min(26vw,17svh); margin:.13em 0; }
   .lona h2 { font-size:clamp(.9375rem,4vw,1.3rem); }
   .haces--cabina .haces__fila { bottom:21.6%; height:26%; }
   .haces--cabina i { width:29%; margin-left:-14.5%; }

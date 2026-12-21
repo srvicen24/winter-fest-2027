@@ -32,7 +32,10 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
     <meta name="description" content={description} />
     {/* La 404 no tiene dirección propia que señalar: sin canonical (ronda 15). */}
     {!noindex && <link rel="canonical" href={canonical} />}
-    {noindex && <meta name="robots" content="noindex" />}
+    {/* Ronda 23: una sola lengua; hreflang la declara junto al canonical. */}
+    {!noindex && <link rel="alternate" hreflang={site.lang} href={canonical} />}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={canonical} />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content={site.themeColor} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
@@ -43,7 +46,8 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
     <meta property="og:locale" content="es_ES" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {/* Ronda 19: como el canonical, la 404 tampoco declara og:url (apuntaba a «/404/»). */}
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:image:width" content="1200" />
@@ -91,6 +95,7 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
       <div class="paso__placa" data-placa="a" style={`clip-path: ${paso.arriba}`}></div>
       <div class="paso__placa" data-placa="b" style={`clip-path: ${paso.abajo}`}></div>
       <svg class="paso__luz" data-paso-luz viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+        <path class="paso__junta" d={`${paso.linea} ${paso.ramas}`} />
         <path class="paso__halo" d={`${paso.linea} ${paso.ramas}`} />
         <path class="paso__brillo" d={`${paso.linea} ${paso.ramas}`} />
         <path class="paso__filo" d={`${paso.linea} ${paso.ramas}`} />

@@ -79,8 +79,17 @@ export function start(setup?: () => void) {
     // placas cerradas no se ve la diferencia, y así el cambio (DOM y maquetación) y el arranque
     // (medidas, ScrollTrigger, el driver de la lona) no caen en un mismo fotograma: en frío
     // sumaban de 100 a 150 ms seguidos sin pintar. Si llega otra navegación antes, no arranca.
+    // Ronda 17: dos vueltas del reloj, no una. Con delayedCall(0) el arranque caía en el fotograma
+    // pegado al del cambio y el hueco entre dos fotogramas pintados sumaba los dos (de 106 a 138 ms en
+    // la mesa). Con un fotograma pintado en medio, cada hueco es el de uno solo.
     const esta = ++turno;
-    gsap.delayedCall(0, () => { if (esta === turno && !navigating) void enter({ coloca }); });
+    let vueltas = 0;
+    const arranca = () => {
+      if (++vueltas < 2) return;
+      gsap.ticker.remove(arranca);
+      if (esta === turno && !navigating) void enter({ coloca });
+    };
+    gsap.ticker.add(arranca);
   });
   // Los scripts de módulo corren después de analizar el HTML: arranca ya, sin esperar al primer
   // astro:page-load.

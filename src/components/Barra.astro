@@ -14,7 +14,7 @@ const precio = bar.price.replace(' ', '\u00a0'); // espacio duro entre la cifra 
   <div class="rejilla">
     <h2 class="barra__titulo" id="barra-titulo">
       <span class="display barra__rotulo">{bar.label}</span>
-      <span class="display nums barra__precio"><span class="rota rota--precio" data-t={precio} data-cruje><span class="rota__a">{precio}</span></span></span>
+      <span class="display nums barra__precio">{precio}</span>
     </h2>
     <p class="barra__texto">{bar.text}</p>
   </div>

@@ -6,7 +6,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ARRIBA, lona } from './lona';
 import { idle } from './idle';
 import { countdown, site } from '../data/site';
-import { isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
+import { crestas } from '../data/grieta';
+import { ease, isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,10 +83,13 @@ function intervaloEntera(el: HTMLElement, banda: HTMLElement | null) {
 // En la mayoría de pantallas no hace falta ninguno de los dos.
 function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
   const html = document.documentElement;
-  html.style.setProperty('--pie-extra', '0px');
-  html.style.setProperty('--pie-menos', '0px');
-  html.style.removeProperty('--fin-k');
-  html.classList.remove('fin-justo');
+  // Ronda 19: se escribe solo lo que cambia. Cada escritura en <html> invalida el estilo de toda la
+  // página y la medida siguiente lo recalcula entero (en el cambio de página, 4-8 ms cada vez).
+  const pon = (n: string, v: string) => { if (html.style.getPropertyValue(n) !== v) html.style.setProperty(n, v); };
+  pon('--pie-extra', '0px');
+  pon('--pie-menos', '0px');
+  if (html.style.getPropertyValue('--fin-k')) html.style.removeProperty('--fin-k');
+  if (html.classList.contains('fin-justo')) html.classList.remove('fin-justo');
   const pie = document.querySelector<HTMLElement>('.pie--inicio');
   if (!pie) return;
   const grieta = pie.querySelector<HTMLElement>(':scope > .grieta');
@@ -166,12 +170,100 @@ function cabecera() {
   // Con las placas del cambio de página cerradas, la cabecera lleva la compra (site.css la enseña
   // con placas-cerradas) y la de la página sigue en su sitio, debajo: el cambio (src/motion/paso.ts)
   // quita las placas-cerradas en el fotograma en que la placa la deja entera a la vista.
+  // Ronda 20: el relevo entre la compra del cartel y la de la cabecera ya no es un salto: la compra
+  // recorre el camino entre los dos sitios (0,55 s, power2.inOut, solo transform), siempre por
+  // encima de la banda de la cabecera, y sigue habiendo una sola, entera.
+  //   sube: en el fotograma del cambio la de la cabecera aparece en el sitio y al tamaño de la del
+  //         cartel y sube hasta el suyo.
+  //   baja: la de la cabecera baja hasta el sitio de la del cartel y, al llegar, se cambian (la del
+  //         cartel, que va bajo la banda, no puede salir de ella). Mientras baja la cabecera sigue
+  //         llevando la compra; si a medio camino se vuelve a subir, regresa desde donde va.
+  // Sin vuelo con movimiento reducido, con las placas del cambio de página o en el arranque.
+  const enCartel = document.querySelector<HTMLElement>('[data-hero] [data-compra-en-pagina] .pill');
+  const enCabecera = fija.querySelector<HTMLElement>('.pill') ?? fija;
+  let antes: boolean | null = null;
+  let vuelo: gsap.core.Tween | null = null;
+  let bajando: gsap.core.Tween | null = null;
+  const centro = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; };
+  const aLaVista = (r: { y: number; h: number }) => r.h > 0 && r.y + r.h / 2 > 0 && r.y - r.h / 2 < innerHeight;
+  const suelta = () => gsap.set(fija, { clearProps: 'transform' });
   const sync = () => {
     const cubierta = root.contains('placas-cerradas');
     const libre = !sts.some((st) => st.isActive);
     root.toggle('en-entradas', !cubierta && Boolean(gigante?.isActive));
+    const puede = Boolean(enCartel) && antes !== null && !cubierta && !gigante?.isActive && !prefersReducedMotion();
+    if (bajando) {
+      if (!libre && !cubierta) return; // sigue bajando
+      bajando.kill();
+      bajando = null;
+      if (libre && !cubierta) {
+        // Se vuelve a subir a medio camino: regresa desde donde va.
+        vuelo = gsap.to(fija, { x: 0, y: 0, scale: 1, duration: 0.35, ease: ease.inOut, onComplete: () => { suelta(); vuelo = null; } });
+        antes = true;
+        return;
+      }
+      suelta();
+    }
+    const cambia = antes !== null && libre !== antes;
+    // Solo un cambio de verdad toca el vuelo anterior: sync también corre tras cada refresh. Si la
+    // compra subía y se vuelve a bajar, baja desde donde va (sin terminar la subida de golpe).
+    if (cambia && vuelo) {
+      vuelo.kill();
+      vuelo = null;
+      if (libre || !puede) suelta();
+    }
+    if (cambia && !libre && puede) {
+      // El centro de la de la cabecera sin el vuelo en curso (la escala va sobre su centro).
+      const ahora = centro(enCabecera);
+      const de = { x: ahora.x - (gsap.getProperty(fija, 'x') as number), y: ahora.y - (gsap.getProperty(fija, 'y') as number), h: enCabecera.offsetHeight };
+      const a = centro(enCartel!.parentElement!); // la caja de la del cartel (la píldora está apartada)
+      if (aLaVista(ahora) && aLaVista(a) && de.h) {
+        antes = false;
+        // Ronda 22: el destino sigue a la del cartel. Si la página sigue bajando durante los 0,55 s,
+        // la portada sube con ella mientras dura su lectura (es sticky con top: -lectura) y la del
+        // cartel con la portada; con el destino del primer fotograma la compra llegaba a donde estaba
+        // el cartel y saltaba al cambiarse (74-75 px a 667 × 375). El desplazamiento sale del scroll.
+        // force3D: en su capa mientras vuela, como con gsap.to (con gsap.set y transform 2D se repintaba
+        // la cabecera en cada fotograma: ~100 ms a 667 × 375).
+        const x0 = gsap.getProperty(fija, 'x') as number, y0 = gsap.getProperty(fija, 'y') as number;
+        const s0 = gsap.getProperty(fija, 'scale') as number, s1 = enCartel!.offsetHeight / de.h;
+        const lectura = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lectura')) || 0;
+        const sube = (y: number) => Math.min(Math.max(y, 0), lectura);
+        const desde = sube(window.scrollY);
+        const k = { p: 0 };
+        bajando = gsap.to(k, {
+          p: 1, duration: 0.55, ease: ease.inOut,
+          onUpdate: () => {
+            // Ronda 23: la compra sigue al cartel con peso p (el desplazamiento · p², no · p): llega al
+            // mismo sitio (sin salto) y en la primera mitad del vuelo va casi por su camino fijo. Siguiéndolo
+            // desde el principio, a 667 × 375 el scroll adelanta al vuelo, la compra vuelve a la cabecera a
+            // medio camino y ese giro daba fotogramas de 100-114 ms en 5 de 5 bajadas (GPU real); con p²,
+            // ninguno de más de 50 ms en 5 de 5 (.shots/pasada23-vuelta/p21-loaf.mjs, p23-vuelo667.mjs).
+            const dy = (sube(window.scrollY) - desde) * k.p;
+            gsap.set(fija, { x: x0 + (a.x - de.x - x0) * k.p, y: y0 + (a.y - dy - de.y - y0) * k.p, scale: s0 + (s1 - s0) * k.p, force3D: true });
+          },
+          onComplete: () => {
+            bajando = null;
+            root.toggle('compra-fija', false);
+            fija.inert = !root.contains('placas-cerradas');
+            suelta();
+          },
+        });
+        return;
+      }
+      suelta();
+    }
+    const de = cambia && libre && puede ? centro(enCartel!) : null;
     root.toggle('compra-fija', libre);
     fija.inert = !(libre || cubierta);
+    antes = libre;
+    if (!de || !aLaVista(de)) return;
+    const a = centro(enCabecera);
+    if (!aLaVista(a) || !a.h) return;
+    vuelo = gsap.fromTo(fija, { x: de.x - a.x, y: de.y - a.y, scale: de.h / a.h }, {
+      x: 0, y: 0, scale: 1, duration: 0.55, ease: ease.inOut,
+      onComplete: () => { suelta(); vuelo = null; },
+    });
   };
   const giga = enPagina.find((el) => el.classList.contains('pill--giga'));
   // Al final de la página se mide la pieza entera (la píldora y las dos líneas que cuelgan de
@@ -183,7 +275,8 @@ function cabecera() {
     const seccion = pieza.closest('section');
     if (seccion) finSinCortes([...seccion.querySelectorAll<HTMLElement>('.entradas__titulo, .entradas__venta')], pieza, banda);
   };
-  mideFin();
+  // Ronda 19: sin la medida de arranque. El motor hace siempre un refresh justo después de montar la
+  // página (al cargar y en cada cambio) y su refreshInit ya mide: antes se medía dos veces.
   ScrollTrigger.addEventListener('refreshInit', mideFin);
   for (const el of enPagina) {
     const st = ScrollTrigger.create({ ...(el === giga ? intervaloEntera : intervaloCompra)(el, banda), onToggle: sync });
@@ -206,6 +299,9 @@ function cabecera() {
     document.documentElement.classList.remove('fin-justo');
     window.removeEventListener('placas', sync);
     gsap.killTweensOf(sync);
+    if (vuelo) vuelo.progress(1);
+    bajando?.kill();
+    suelta();
     sts.forEach((st) => st.kill());
     fija.inert = false;
     root.remove('cabecera-fondo', 'compra-fija', 'en-entradas');
@@ -224,7 +320,9 @@ function crujidos() {
   if (!els.length) return;
   const sts = els.map((el) => ScrollTrigger.create({
     trigger: el,
-    start: 'top 82%',
+    // clamp(): si la página acaba antes de que la cifra llegue al 82 % (2027 en el pie a 390 × 844,
+    // que se queda justo en esa línea), el disparo se pone al final del scroll y la cifra se parte igual.
+    start: 'clamp(top 82%)',
     once: true,
     onEnter: () => el.classList.add('is-rota'),
   }));
@@ -242,12 +340,71 @@ function lineup() {
   // varios nombres, cada foto tapa a la que había, nunca reaparece una más vieja.
   let z = 1;
   const botones: (HTMLButtonElement | null)[] = rows.map(() => null);
+  // Ronda 23: con movimiento, el cambio de retrato pasa por la grieta del nombre que se pone. La grieta
+  // de la fila cruza el retrato a su misma altura (acotada al 15-85 % del marco), con la forma y el
+  // espejo de la de esa fila: el retrato que se va se parte por ella en dos mitades (copias suyas, solo
+  // recortadas y desplazadas: la cara no se deforma) y el nuevo entra por la grieta como una franja que
+  // se abre hasta cubrirlo todo. Un solo valor (u, lo que se ha abierto la franja) en el reloj de GSAP,
+  // expo.out en 0,9 s (el --cortina de antes): el primer golpe lleva casi toda la apertura. Las mitades
+  // se apartan al 35 % de u, siempre por detrás de la franja: entre ellas nunca asoma el fondo.
+  // Si llega otro cambio a medio camino, el anterior se corta: se quitan las mitades y el retrato que
+  // entraba queda entero, y el nuevo cambio parte de él.
+  const marco = caras[0]?.parentElement ?? null;
+  let corte: gsap.core.Tween | null = null;
+  let mitades: HTMLElement[] = [];
+  const cierra = () => {
+    corte?.kill(); corte = null;
+    mitades.forEach((m) => m.remove()); mitades = [];
+    caras.forEach((cara) => cara.style.removeProperty('clip-path'));
+  };
+  const parte = (de: HTMLElement, a: HTMLElement, i: number) => {
+    const fila = rows[i].querySelector<HTMLElement>('.dj__grieta');
+    const m = marco!.getBoundingClientRect();
+    const g = fila?.getBoundingClientRect();
+    const yc = g && m.height ? gsap.utils.clamp(15, 85, ((g.top + g.height / 2 - m.top) / m.height) * 100) : 50;
+    const espejo = i % 3; // como .dj__grieta--a, --b (de lado) y --c (boca abajo)
+    const pts = crestas.map(([px, d]): [number, number] => [espejo === 1 ? 100 - px : px, yc + (espejo === 2 ? -d : d) * 25]).sort((p, q) => p[0] - q[0]);
+    const linea = (dy: number) => pts.map(([px, py]) => `${px}% ${py + dy}%`);
+    // Cada mitad se recorta por la grieta y por el borde del marco: lo que se aparta se esconde tras el
+    // borde, no se sale de él (el recorte va en sus coordenadas: compensa su propio desplazamiento).
+    const arriba = (d: number) => `polygon(-5% ${d - 5}%, 105% ${d - 5}%, ${linea(0).reverse().join(', ')})`;
+    const abajo = (d: number) => `polygon(${linea(0).join(', ')}, 105% ${105 - d}%, -5% ${105 - d}%)`;
+    const zMitad = ++z;
+    mitades = [0, 1].map(() => {
+      const copia = de.cloneNode(true) as HTMLElement;
+      copia.removeAttribute('data-cara');
+      copia.setAttribute('aria-hidden', 'true');
+      copia.style.zIndex = String(zMitad);
+      de.after(copia);
+      return copia;
+    });
+    a.style.zIndex = String(++z);
+    const fin = Math.max(yc, 100 - yc) + 6; // el borde de la franja pasa los dos lados del marco
+    const k = { u: 0 };
+    const pinta = () => {
+      a.style.clipPath = `polygon(${[...linea(-k.u), ...linea(k.u).reverse()].join(', ')})`;
+      // Las mitades se apagan mientras la franja se abre: fuera de la esquirla nueva (cada DJ tiene la
+      // suya) el canto de la vieja no se queda hasta el final para irse de golpe.
+      const d = 0.35 * k.u, apaga = gsap.utils.clamp(0, 1, 1.6 * (1 - k.u / fin));
+      mitades[0].style.clipPath = arriba(d);
+      mitades[1].style.clipPath = abajo(d);
+      gsap.set(mitades[0], { yPercent: -d, opacity: apaga, force3D: true });
+      gsap.set(mitades[1], { yPercent: d, opacity: apaga, force3D: true });
+    };
+    pinta();
+    corte = gsap.to(k, { u: fin, duration: 0.9, ease: ease.out, onUpdate: pinta, onComplete: cierra });
+  };
   const activate = (i: number) => {
+    const de = caras.find((cara) => cara.classList.contains('is-activa'));
+    const a = caras[i];
+    cierra();
+    const corta = Boolean(de && a && de !== a && marco && document.documentElement.classList.contains('motion') && matchMedia('(min-width: 768px)').matches);
     rows.forEach((row, n) => row.classList.toggle('is-activo', n === i));
     botones.forEach((boton, n) => boton?.setAttribute('aria-pressed', String(n === i)));
+    if (corta) parte(de!, a!, i);
     caras.forEach((cara, n) => {
       const on = n === i;
-      if (on && !cara.classList.contains('is-activa')) cara.style.zIndex = String(++z);
+      if (on && !corta && !cara.classList.contains('is-activa')) cara.style.zIndex = String(++z);
       cara.classList.toggle('is-activa', on);
       cara.setAttribute('aria-hidden', String(!on));
     });
@@ -283,7 +440,7 @@ function lineup() {
     start: 'top 200%',
     once: true,
     onEnter: () => {
-      if (!matchMedia('(min-width: 900px)').matches) return;
+      if (!matchMedia('(min-width: 768px)').matches) return;
       caras.forEach((cara) => cara.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; }));
     },
   });
@@ -294,12 +451,12 @@ function lineup() {
     row.addEventListener('pointerenter', enter);
     off.push(() => row.removeEventListener('pointerenter', enter));
   });
-  // Donde hay marco (desde 900 px), cada nombre es un botón de verdad, dentro de su h3: pone su
+  // Donde hay marco (desde 768 px; ronda 23, antes 900), cada nombre es un botón de verdad, dentro de su h3: pone su
   // retrato y aria-pressed dice cuál está puesto. Se monta aquí y no en el HTML porque sin JS o en
   // el móvil no hay marco (la foto va junto al nombre) y sería un control que no hace nada. Con el
   // teclado, el foco ya pone el retrato, igual que señalar la fila con el puntero; pulsarlo
   // (Intro, espacio o clic) lo deja puesto.
-  const conMarco = matchMedia('(min-width: 900px)');
+  const conMarco = matchMedia('(min-width: 768px)');
   const monta = () => rows.forEach((row, i) => {
     const nombre = row.querySelector<HTMLElement>('.dj__nombre');
     const boton = botones[i];
@@ -341,7 +498,7 @@ function lineup() {
   monta();
   conMarco.addEventListener('change', monta);
   off.push(() => { conMarco.removeEventListener('change', monta); desmonta(); });
-  return () => { triggers.forEach((t) => t.kill()); off.forEach((fn) => fn()); caras.forEach((cara) => cara.style.removeProperty('z-index')); };
+  return () => { cierra(); triggers.forEach((t) => t.kill()); off.forEach((fn) => fn()); caras.forEach((cara) => cara.style.removeProperty('z-index')); };
 }
 
 // La preferencia vive con el reloj de reposo y persiste al cambiar de página.

@@ -5,12 +5,14 @@ import { startIdle } from './idle';
 import { startLona } from './lona';
 import { startUI } from './ui';
 import { startPaso } from './paso';
+import { startCalienta } from './calienta';
 
 export function setupMotion() {
   startIdle();
   startLona();
   startUI();
   startPaso();
+  startCalienta();
   // La nieve llega cuando la portada ya ha cargado (evento load), después del primer pintado y
   // con el hilo libre: OGL se baja aparte y no le quita ancho de banda a la imagen de la portada,
   // que es el LCP, ni retrasa el primer pintado con la compilación del shader. La espera va en
@@ -27,7 +29,11 @@ export function setupMotion() {
     });
     try { po.observe({ type: 'paint', buffered: true }); } catch { fn(); }
   };
-  const arranca = () => trasPintar(() => gsap.delayedCall(0.4, nieve));
+  // Ronda 23: 1,2 s tras el primer pintado, no 0,4. En un navegador recién abierto la GPU pasa los
+  // dos primeros segundos compilando sus programas (el primer pintado y el precalentado de la lona o
+  // del 404), y crear el contexto WebGL es una llamada que espera a la GPU: costaba 89-197 ms en una
+  // sola tarea; a partir de 1,2 s, 11-14 ms (GPU real, en frío).
+  const arranca = () => trasPintar(() => gsap.delayedCall(1.2, nieve));
   if (document.readyState === 'complete') arranca();
   else addEventListener('load', arranca, { once: true });
 }

@@ -2,8 +2,9 @@
 // Los barridos y el vaivén leen la misma fase de reposo que la nieve.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { onPage, prefersReducedMotion } from '../engine';
+import { enLibre, onPage, prefersReducedMotion } from '../engine';
 import { idle } from './idle';
+import { calientaMuestras } from './calienta';
 
 export const ARRIBA = 16;
 export const lona = { open: 0, compraHasta: Infinity };
@@ -16,10 +17,16 @@ function tramo(y: number, a: number, b: number) {
   const p = Math.min(1, Math.max(0, (y - a) / (b - a)));
   return p * p * (3 - 2 * p);
 }
-// El progreso p en que tramo(p, a, b) vale v (la curva es monótona: bisección).
+// Ronda 17: la tela cerrada del todo (la pantalla solo tela) duraba unos 60 px de scroll en la mesa y
+// 50 en el teléfono: la curva suave se demoraba al final del cierre y al principio de la apertura.
+// Ahora cierra acelerando (llega de golpe, como un telón del que se tira) y abre de un tirón que se
+// frena después. Solo tela queda unos 20 px.
+function cierra(y: number, b: number) { const x = Math.min(1, Math.max(0, y / b)); return x * x; }
+function abre(y: number, a: number, b: number) { const x = Math.min(1, Math.max(0, (y - a) / (b - a))); return 1 - (1 - x) * (1 - x); }
+// El progreso p en que abre(p, a, b) vale v (la curva es monótona: bisección).
 function cuando(v: number, a: number, b: number) {
   let lo = a, hi = b;
-  for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (tramo(m, a, b) < v) lo = m; else hi = m; }
+  for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (abre(m, a, b) < v) lo = m; else hi = m; }
   return hi;
 }
 // Tramos del progreso. La tela cierra del todo en CIERRA: la portada sigue entera hasta ese
@@ -27,9 +34,22 @@ function cuando(v: number, a: number, b: number) {
 // Ronda 15: el tramo es más corto (185 svh en la mesa, 175 en el teléfono) y la tela abre antes,
 // para que no haya más de unos 0,4 pantallas de scroll con solo tela. En el teléfono «19:30» ocupa
 // casi todo el ancho y solo cabe con la tela abierta del todo: allí abre en menos recorrido.
-const CIERRA = .16, ABRE = .18, ABIERTA = .58, ABIERTA_MOVIL = .5;
-const BASE = [.26, .29, .34, .39]; // lo antes que entra cada rótulo: día, hora, lugar, frase
-const ENTRA = .12; // lo que tarda cada rótulo en aparecer
+// Ronda 18: el tramo es de media pantalla (150 svh: 0,5 H de recorrido) y no tiene trozos muertos.
+// Cada tramo de scroll trae algo: la tela cierra (0 a 0,18), abre (0,2 a 0,68; 0,4 en el teléfono)
+// y con ella entran el día y la hora; el lugar y la frase llegan después (0,46 y 0,6, o cuando
+// caben) y las bombillas se encienden hasta el 0,92. Antes la escena estaba completa en el 0,45 y
+// no cambiaba hasta el 1: unos 410 px quietos en la mesa y 280 en el teléfono.
+const CIERRA = .18, ABRE = .2, ABIERTA = .68, ABIERTA_MOVIL = .4, LUCES = .92;
+const BASE = [.24, .27, .46, .6]; // lo antes que entra cada rótulo: día, hora, lugar, frase
+// Ronda 17: lo que tarda cada rótulo en aparecer, en píxeles de scroll. Corto, para que un scroll
+// que se para no deje un rótulo a medias. La salida, igual.
+const ENTRA_PX = 70, SALE_PX = 70;
+// Ronda 19: lo que la portada sigue subiendo en el teléfono una vez que los créditos han salido
+// enteros de detrás de la barra, antes de que empiece a cerrarse la tela.
+const LEE = 80;
+// Solo donde los créditos empiezan tapados de verdad (más de 40 px bajo la barra: 320 × 568, 375 × 667).
+// A 390 × 844 asoman enteros en reposo (les faltan 3 px) y el tramo no cambia.
+const TAPADOS = 40;
 
 function flota() {
   if (prefersReducedMotion()) return;
@@ -51,7 +71,7 @@ function flota() {
 function luzCartel(img: HTMLImageElement) {
   let cancelada = false;
   const el = document.querySelector<HTMLElement>('.haces--cielo')!;
-  const mq = matchMedia('(min-width:768px) and (min-aspect-ratio:1/1)');
+  const mq = matchMedia('(min-width:768px) and (min-aspect-ratio:1/1),(orientation:landscape) and (max-height:500px)');
   let encendido: gsap.core.Tween | undefined;
   const encender = () => {
     const mask = new Image();
@@ -62,13 +82,17 @@ function luzCartel(img: HTMLImageElement) {
       encendido = gsap.to(el, {opacity:1, duration:.75, ease:'power2.out',overwrite:true});
     }).catch(() => {});
   };
-  const espera = gsap.delayedCall(.42, encender).pause();
+  // Ronda 20: los haces se encienden en el primer momento libre tras pintar el reparto (con un tope
+  // de 1 s), no en mitad de la entrada: su primer pintado coincidía con ella en frío.
+  let suelta: (() => void) | undefined;
+  const espera = gsap.delayedCall(.42, () => { suelta = enLibre(encender); }).pause();
   img.decode().then(() => { if (!cancelada) espera.restart(true); }).catch(() => {});
   mq.addEventListener('change', encender);
   return () => {
     cancelada = true;
     mq.removeEventListener('change', encender);
     espera.kill();
+    suelta?.();
     encendido?.kill();
     document.documentElement.classList.remove('luces');
   };
@@ -99,7 +123,10 @@ export function startLona() {
     let bombillas: HTMLElement[] = [];
     let entradas = BASE.slice(); // p en que empieza a aparecer cada rótulo
     let abierta = ABIERTA;
-    const extremoDe = () => movil ? .105 : .239;
+    let entra = .1; // ENTRA_PX en progreso del tramo
+    // Ronda 18: en el teléfono la tela se recoge más (deja 7 % de cada lado, antes 10,5 %): con la
+    // fecha y la hora más estrechas, entran con la apertura y no al final.
+    const extremoDe = () => movil ? .07 : .239;
     const sesgoDe = () => movil ? .069 : .155;
     // Cada rótulo entra cuando cabe en la abertura a su altura, con 16 px de tela a cada lado.
     // La abertura, medida desde el centro, es ancho · abrir · ((.504 − extremo) + sesgo · h) − .004 · ancho,
@@ -107,40 +134,90 @@ export function startLona() {
     function caben() {
       const arriba = panos[0].getBoundingClientRect().top;
       let antes = 0;
+      // Ronda 19: las cuatro cajas se ciñen a la vez y se leen después (antes, escribir y leer
+      // alternados: una maquetación forzada por rótulo).
+      const displays = rotulos.map((el, i) => { const d = el.style.display; el.style.display = i === 0 ? 'inline-flex' : 'inline-block'; return d; });
+      const rects = rotulos.map((el) => el.getBoundingClientRect());
+      rotulos.forEach((el, i) => { el.style.display = displays[i]; });
       entradas = rotulos.map((el, i) => {
-        const display = el.style.display;
-        el.style.display = i === 0 ? 'inline-flex' : 'inline-block';
-        const r = el.getBoundingClientRect();
-        el.style.display = display;
+        const r = rects[i];
         const h = Math.max(0, Math.min(1, (r.top + r.height / 2 - arriba) / alto));
         const pide = (r.width / 2 + 16 + .004 * ancho) / (ancho * ((.504 - extremoDe()) + sesgoDe() * h));
         const t = Math.max(BASE[i], pide >= 1 ? abierta : cuando(pide, ABRE, abierta), antes + .03);
-        antes = Math.min(t, 1 - ENTRA);
+        antes = Math.min(t, 1 - entra);
         return antes;
       });
     }
+    // Ronda 19: los rótulos del cartel (la edición y los nombres) que la lectura lleva hasta la
+    // cabecera se apagan antes de pasar bajo ella: ninguno queda cortado por su borde (pin-320-0).
+    let lectura = 0, cab = 0;
+    let rotulosCartel: { el: HTMLElement; y: number; v: number }[] = [];
+    // Ronda 21: los créditos de la portada («Y con», los siete nombres y las partes del lugar) se
+    // apagan cuando el canto de la tela se les acerca (de 48 a 8 px): la tela tapa un texto que ya
+    // no está, en vez de cortarlo a media palabra. Solo opacidad; atrás vuelven a encenderse.
+    let antesDeTela: { el: HTMLElement; l: number; r: number; v: number }[] = [];
+    function bajoCabecera(scroll: number) {
+      if (!lectura) return;
+      const sube = Math.min(Math.max(0, scroll), lectura);
+      for (const r of rotulosCartel) {
+        const v = Math.round(tramo(r.y - sube - cab, 2, 26) * 100) / 100;
+        if (v !== r.v) { r.v = v; r.el.style.opacity = String(v); }
+      }
+    }
     function mide() {
+      // Primero todas las lecturas; las escrituras (--lectura, la altura de la lona) van al final.
       ancho = etapa.offsetWidth;
-      movil = matchMedia('(max-width:767px),(orientation:portrait)').matches;
+      movil = matchMedia('(orientation:portrait),(max-width:767px) and (min-height:501px)').matches;
       alto = Math.max(1,panos[0].offsetHeight);
-      const barra = document.querySelector<HTMLElement>('.barra-movil__caja');
-      const limite = barra?.offsetHeight ? barra.getBoundingClientRect().top : etapa.offsetHeight;
-      const lectura = Math.max(0,Math.min(140,Math.ceil(creditos.getBoundingClientRect().bottom - hero.getBoundingClientRect().top + 12 - limite)));
+      const caja = document.querySelector<HTMLElement>('.barra-movil__caja');
+      // Ronda 19: el límite es donde empieza el velo de la barra, no su caja: la última fila de los
+      // créditos se metía en el degradado (pin-375-0).
+      const limite = caja?.offsetHeight ? caja.closest<HTMLElement>('.barra-movil')!.getBoundingClientRect().top : etapa.offsetHeight;
+      const heroTop = hero.getBoundingClientRect().top;
+      const necesita = Math.ceil(creditos.getBoundingClientRect().bottom - heroTop + 12 - limite);
+      // Ronda 19: donde los créditos empiezan tapados por la barra (los teléfonos), la portada sigue
+      // subiendo LEE px más una vez que han salido enteros: se leían 30 px antes de que llegara la
+      // tela. Siguen subiendo, no se quedan quietos.
+      // Ronda 20: en el teléfono apaisado (500 px de alto o menos) la fila de créditos asoma por debajo
+      // en reposo aunque le falte poco: también ahí se le da el tramo de lectura entero.
+      const corto = innerHeight <= 500 && innerWidth > innerHeight;
+      lectura = necesita > TAPADOS || (corto && necesita > 0) ? Math.min(260, necesita + LEE) : Math.max(0, necesita);
+      cab = document.querySelector<HTMLElement>('.cabecera__izq')?.getBoundingClientRect().bottom ?? 0;
+      const viejos = rotulosCartel;
+      rotulosCartel = lectura ? Array.from(hero.querySelectorAll<HTMLElement>('.cartel__edicion, .cartel__nombre'), (el) => ({ el, y: el.getBoundingClientRect().top - heroTop, v: -1 })) : [];
       inicio = lectura + ARRIBA;
-      lona.compraHasta = movil ? Infinity : inicio + 1;
-      html.style.setProperty('--lectura', lectura+'px');
-      recorrido = root!.offsetHeight - etapa.offsetHeight - inicio;
+      // Ronda 19: en la mesa la compra de la portada pasa a la cabecera cuando el paño de la derecha
+      // llega a su caja (antes, a los 20 px, con el cartel aún entero y la cuenta atrás a la vista).
+      // El paño entra desde el borde derecho: su canto está a .504 · cerrar · ancho del borde.
+      const taquilla = hero.querySelector<HTMLElement>('.hero__taquilla');
+      const hueco = !movil && taquilla?.offsetWidth ? Math.max(0, etapa.getBoundingClientRect().right - taquilla.getBoundingClientRect().right) : 0;
+      const antes = parseFloat(html.style.getPropertyValue('--lectura')) || 0;
+      recorrido = root!.offsetHeight - antes + lectura - etapa.offsetHeight - inicio;
+      // Ronda 21: sale 96 px antes de que llegue el canto, para no volar por encima de la cuerda.
+      lona.compraHasta = movil ? Infinity : inicio + Math.max(1, Math.floor(recorrido * CIERRA * Math.sqrt(Math.min(1, Math.max(0, hueco - 96) / (.504 * ancho)))));
       bombillas = Array.from(fila[movil?1:0].querySelectorAll('i'));
       abierta = movil ? ABIERTA_MOVIL : ABIERTA;
+      entra = Math.min(.25, ENTRA_PX / Math.max(1, recorrido));
+      const izq = etapa.getBoundingClientRect().left;
+      // Ronda 22: también el rótulo, NAVARES, la fecha, la edición y los nombres del cartel: por la
+      // rendija se veían «ER», «AVARE», «IE 2027» (relevo-d-y0090). Los que ya apaga la cabecera
+      // (rotulosCartel, en el teléfono) se quedan con ella.
+      const delCartel = new Set(rotulosCartel.map((r) => r.el));
+      const nuevos = Array.from(hero.querySelectorAll<HTMLElement>('.hero__ycon, .hero__mas li, .hero__donde > span:not(.hero__punto), .hero__rotulo, .hero__navares, .hero__cuando, .cartel__edicion, .cartel__nombre'), (el) => { const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); return { el, l: r.left - izq, r: r.right - izq, v: 1 }; }).filter((c) => !delCartel.has(c.el) && c.r > c.l);
       caben();
+      // Las escrituras, después de todas las medidas.
+      antesDeTela.forEach((c) => c.el.style.removeProperty('opacity'));
+      antesDeTela = nuevos;
+      if (antes !== lectura) html.style.setProperty('--lectura', lectura+'px');
+      viejos.forEach((r) => { if (!rotulosCartel.some((n) => n.el === r.el)) r.el.style.removeProperty('opacity'); });
       anterior = -1;
     }
     function aplica(scroll: number) {
       const p = Math.max(0,Math.min(1,(scroll-inicio)/recorrido));
       if (p === anterior) return;
       anterior=p;
-      const cerrar = tramo(p,0,CIERRA);
-      const abrir = tramo(p,ABRE,abierta);
+      const cerrar = cierra(p,CIERRA);
+      const abrir = abre(p,ABRE,abierta);
       lona.open = abrir;
       // La portada sigue entera mientras la tela la va tapando: no se apaga a medias detrás de
       // la rendija. El intercambio ocurre en el fotograma en que la tela cierra, bajo tela opaca.
@@ -148,6 +225,19 @@ export function startLona() {
       hero.style.opacity = cerrada ? '0' : '1';
       sala.style.opacity = cerrada ? '1' : '0';
       filo.style.opacity = String(tramo(p,CIERRA-.025,ABRE)*(1-tramo(p,ABRE,ABRE+.1)));
+      // El canto de cada paño está a .504 · cerrar · ancho de su lado mientras la tela cierra.
+      if (!cerrada) {
+        const canto = .504 * cerrar * ancho;
+        for (const c of antesDeTela) {
+          // Lo que le falta al canto para llegar al texto (del lado más cercano). Un texto pegado al borde
+          // (a menos de 48 px) no se apaga en reposo: empieza a apagarse con el primer px de tela.
+          const lejos = Math.min(c.l, ancho - c.r);
+          const v = Math.round((1 - tramo(canto, Math.max(0, lejos - 48), Math.max(1, lejos - 8))) * 100) / 100;
+          if (v === c.v) continue;
+          c.v = v;
+          if (v === 1) c.el.style.removeProperty('opacity'); else c.el.style.opacity = String(v);
+        }
+      }
       const extremo = extremoDe();
       const sesgo = abrir * sesgoDe() * ancho / alto;
       panos.forEach((el,i) => {
@@ -159,37 +249,84 @@ export function startLona() {
       techo.style.transform = `scale(${1.09+.23*(1-abrir)},${1+.21*(1-abrir)})`;
       techo.style.opacity = String(.20+.80*tramo(p,ABRE+.04,abierta));
       // Las bombillas se encienden por pares, del centro a los lados, mientras la tela abre.
-      const pares = Math.ceil(bombillas.length/2), paso = (abierta-(ABRE+.08))/pares;
+      const pares = Math.ceil(bombillas.length/2), paso = (LUCES-(ABRE+.02))/pares;
       bombillas.forEach((bulb,i) => {
-        const t = ABRE+.08 + Math.floor(i/2)*paso + i%2*paso*.26;
+        const t = ABRE+.02 + Math.floor(i/2)*paso + i%2*paso*.26;
         bulb.style.opacity=String(tramo(p,t,t+paso));
       });
       rotulos.forEach((el,i) => {
         const t = entradas[i];
-        const visible = tramo(p,t,t+ENTRA);
+        let visible = tramo(p,t,t+entra);
+        // Un rótulo que el scroll dejó a medias y asienta() completó se queda entero hasta que el
+        // scroll vuelve a dejarlo fuera.
+        if (p <= t) llenos.delete(i); else if (llenos.has(i)) visible = 1;
         el.style.opacity=String(visible);
         el.style.transform=`translateY(${(1-visible)*(i===1?24:13)}px)`;
       });
       // La hora se parte (como la de El día) cuando ya se lee entera, y se queda partida.
       if (rotulos[1].style.opacity === '1') grieta?.classList.add('is-rota');
     }
+    // Ronda 17: si el scroll se para con un rótulo a medias (dentro de sus 70 px), se completa solo:
+    // 0,3 s hasta entero, en su sitio. Así ningún rótulo se queda a media luz en reposo.
+    const llenos = new Set<number>();
+    const asienta = () => {
+      rotulos.forEach((el, i) => {
+        const v = Number(el.style.opacity);
+        if (!(v > 0 && v < 1)) return;
+        llenos.add(i);
+        const sube = i === 1 ? 24 : 13, prox = { v };
+        gsap.to(prox, { v: 1, duration: .3, ease: 'power2.out', overwrite: true, onUpdate: () => {
+          if (!llenos.has(i)) return;
+          el.style.opacity = String(prox.v);
+          el.style.transform = `translateY(${(1 - prox.v) * sube}px)`;
+          if (i === 1 && prox.v === 1) grieta?.classList.add('is-rota');
+        } });
+      });
+    };
     mide();
     ScrollTrigger.addEventListener('refreshInit',mide);
+    ScrollTrigger.addEventListener('scrollEnd',asienta);
+    // Ronda 21: la primera bajada daba un fotograma de 220 a 250 ms (con GPU y sin ella) en pleno
+    // vuelo de la compra. La traza lo pone en la GPU, no en el hilo: la primera vez que se dibujan
+    // las bombillas del techo (degradado radial en modo screen) y el filo de luz entre los paños (el
+    // mismo tipo de degradado, con opacidad parcial) se compilan sus programas: ~220 y ~125 ms. Con la
+    // portada quieta y en el primer momento libre, la sala, los paños y el filo se pintan una vez con un
+    // 0,4 % de opacidad (lona.css, .is-calienta) y se quitan: los programas quedan compilados antes
+    // de que haga falta. Si llega el scroll antes, se quita en ese mismo fotograma.
+    // Ronda 22: antes del ScrollTrigger: al cargar a media página (atrás desde el 404) su onUpdate corre al crearse.
+    let calentando = false, sueltaCalor: (() => void) | undefined;
+    const enfria = () => { if (calentando) { calentando = false; root.classList.remove('is-calienta'); } };
     const st = ScrollTrigger.create({
       trigger:root, start:'top top', end:'bottom bottom', invalidateOnRefresh:true,
-      onUpdate:self => aplica(self.progress * (self.end-self.start)),
-      onRefresh:self => aplica(self.progress * (self.end-self.start)),
+      onUpdate:self => { enfria(); bajoCabecera(self.progress * (self.end-self.start)); aplica(self.progress * (self.end-self.start)); },
+      onRefresh:self => { bajoCabecera(self.progress * (self.end-self.start)); aplica(self.progress * (self.end-self.start)); },
     });
+    bajoCabecera(window.scrollY);
     aplica(window.scrollY);
+    // Ronda 23: también con la página algo bajada (recargar a 120 px en el teléfono), mientras la lona no
+    // haya empezado (anterior = 0): al 0,4 % la sala no se ve. Antes no corría con scrollY > 0 y esa
+    // primera bajada pagaba los programas (84-253 ms a 360 × 640).
+    // Ronda 23: si la sala ya se ve (0 < anterior < 1), no se toca: se pintan las muestras sueltas de
+    // calienta.ts. Pasada la lona (anterior = 1, recargar en el line-up o más abajo) no se pinta nada: las
+    // muestras costaban un fotograma de ~250 ms a 1,1 s de la carga y la lona ya no se va a abrir bajando.
+    let quitaMuestras: (() => void) | undefined;
+    const calienta = () => { if (anterior > 0) { if (anterior < 1) quitaMuestras = calientaMuestras(); return; } calentando = true; root.classList.add('is-calienta'); gsap.delayedCall(.5, enfria); };
+    const esperaCalor = gsap.delayedCall(1.2, () => { sueltaCalor = enLibre(calienta); });
     // Ronda 16: la salida. Pasado el tramo, el escenario sube con la página y los créditos de la
     // sala («11 DJs / Para romper el hielo») se quedaban sueltos en la franja de suelo que aún se
-    // ve. Se apagan con el scroll en el primer 30 % de la subida (solo opacidad, en el mismo
-    // gesto: atrás vuelven a encenderse), antes de que el line-up entre por abajo.
-    const cartel = root.querySelector<HTMLElement>('.lona__cartel')!;
+    // ve. Se apagan con el scroll al empezar la subida (solo opacidad, en el mismo gesto: atrás
+    // vuelven a encenderse), antes de que el line-up entre por abajo. Ronda 17: en SALE_PX, no en
+    // el 30 % de la subida (270 px), para que ningún rótulo se quede a media luz si el scroll para.
+    // Ronda 18: los rótulos ya no se apagan al subir (m-02 quedaba con 535 px de foto sin texto): suben
+    // con la sala y salen por arriba, como cualquier texto de la página. Lo que se enciende en esos
+    // SALE_PX es el borde de abajo (el fundido con la noche y la grieta), que cose la sala con el
+    // line-up.
+    const borde = root.querySelector<HTMLElement>('.lona__borde')!;
+    const apaga = (self: ScrollTrigger) => { borde.style.opacity = String(tramo(self.progress * (self.end - self.start), 0, SALE_PX)); };
     const sale = ScrollTrigger.create({
       trigger:root, start:'bottom bottom', end:'bottom top', invalidateOnRefresh:true,
-      onUpdate:self => { cartel.style.opacity = String(1 - tramo(self.progress, 0, .3)); },
-      onRefresh:self => { cartel.style.opacity = String(1 - tramo(self.progress, 0, .3)); },
+      onUpdate:self => apaga(self),
+      onRefresh:self => apaga(self),
     });
     const tick = () => {
       if (idle.paused || document.hidden || !st.isActive && st.progress === 1 && window.scrollY > st.end+alto) return;
@@ -206,9 +343,13 @@ export function startLona() {
     gsap.ticker.add(tick);
     return () => {
       gsap.ticker.remove(tick);
+      esperaCalor.kill(); sueltaCalor?.(); quitaMuestras?.(); enfria();
       ScrollTrigger.removeEventListener('refreshInit',mide);
+      ScrollTrigger.removeEventListener('scrollEnd',asienta);
       st.kill(); sale.kill(); apagar();
-      cartel.style.removeProperty('opacity');
+      borde.style.removeProperty('opacity');
+      rotulosCartel.forEach((r) => r.el.style.removeProperty('opacity'));
+      antesDeTela.forEach((c) => c.el.style.removeProperty('opacity'));
       html.style.removeProperty('--lectura');
       hero.style.removeProperty('opacity');
       isla.style.removeProperty('transform');

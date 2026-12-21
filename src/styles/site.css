@@ -36,6 +36,9 @@
   color: var(--c-muted);
 }
 
+/* Texto solo para lectores de pantalla (ronda 23: «se abre en otra pestaña»). */
+.solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
 /* ---------- Rejilla ---------- */
 .rejilla {
   display: grid;
@@ -62,15 +65,20 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0.72em 1.5em;
+  padding: 0.72em var(--pad-d) 0.72em var(--pad-i);
   border-radius: 999px;
   background: var(--c-frost);
   color: var(--c-bg);
-  font-family: var(--f-body);
-  font-size: var(--t-s);
-  font-weight: 700;
+  /* Ronda 21: una sola voz para la compra. La de la cabecera y la de la barra del teléfono iban en
+     la sans a 14 px y las de la portada y el cierre en la condensada en mayúsculas: ahora todas
+     van en la condensada, en mayúsculas y con el mismo peso; solo cambia el tamaño. */
+  font-family: var(--f-display);
+  font-size: 1.125rem;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: 0.01em;
+  word-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: clip;
   box-shadow: 0 0 0 1px rgb(3 17 39 / 0.22);
@@ -89,8 +97,8 @@
 }
 /* La grieta de la píldora: una cuña de noche (ground), con dos quiebros como las grietas de los
    cortes, más ancha arriba que abajo. Cae en el extremo derecho, pasada la última letra (la
-   etiqueta acaba hacia el 87 % del ancho en todas las píldoras): corta la punta redonda como una
-   esquirla y no toca el texto. En reposo está recogida en el borde de arriba (los mismos ocho
+   etiqueta deja su hueco: ver --raja-hueco): corta la punta redonda como una esquirla y no toca
+   el texto. En reposo está recogida en el borde de arriba (los mismos ocho
    vértices, todos en un punto); al señalar baja en el golpe seco (0,14 s) y al irse se recoge
    despacio. */
 .pill::after {
@@ -138,9 +146,15 @@
   --raja-a: max(3px, 0.06em);
   /* Dónde cae (--raja-x, arriba) y cuánto se tumba hacia la izquierda al bajar (--raja-d).
      Ronda 16: a 94 % caía en la punta redonda y la curva le comía los dos extremos. Ahora entra
-     hasta donde acaba la etiqueta (el relleno de 1,5 em) y baja casi de pie: se ve entera. */
-  --raja-x: calc(100% - 1.45em);
-  --raja-d: 3%;
+     hasta donde acaba la etiqueta (el relleno de 1,5 em) y baja casi de pie: se ve entera.
+     Ronda 17: así cruzaba la última letra. La raja tiene su sitio reservado: el relleno de la
+     derecha (--pad-d) es el de la izquierda más el hueco de la raja, y la raja baja a --raja-hueco
+     (12 px como mínimo) de donde acaba la etiqueta, sin tocarla nunca. */
+  --pad-i: 1.5em;
+  --raja-hueco: max(12px, 0.5em);
+  --pad-d: calc(var(--pad-i) + var(--raja-hueco) - 0.4em);
+  --raja-d: 0.24em;
+  --raja-x: calc(100% - var(--pad-d) + var(--raja-hueco) + var(--raja-d));
   --rajada: polygon(var(--raja-x) 0, calc(var(--raja-x) - var(--raja-d) * 0.64) 36%, calc(var(--raja-x) - var(--raja-d) * 0.27) 54%, calc(var(--raja-x) - var(--raja-d)) 100%, calc(var(--raja-x) - var(--raja-d) + var(--raja-g)) 100%, calc(var(--raja-x) - var(--raja-d) * 0.27 + var(--raja-g) * 1.6) 54%, calc(var(--raja-x) - var(--raja-d) * 0.64 + var(--raja-a) * 0.8) 36%, calc(var(--raja-x) + var(--raja-a)) 0);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -214,7 +228,8 @@
   padding: 0.3em 0.5em 0.26em;
   font-family: var(--f-display);
   font-weight: 400;
-  font-size: clamp(1.9rem, 11cqi, 13rem);
+  --giga-fs: clamp(1.9rem, 11cqi, 13rem);
+  font-size: var(--giga-fs);
   letter-spacing: 0.005em;
   word-spacing: 0.04em;
   text-transform: uppercase;
@@ -224,7 +239,8 @@
    de datos. Es lo más grande de esa columna después de la fecha. */
 .pill--hero {
   min-height: 56px;
-  padding: 0.6em 1.3em 0.54em;
+  --pad-i: 1.3em;
+  padding: 0.6em var(--pad-d) 0.54em var(--pad-i);
   font-family: var(--f-display);
   font-weight: 400;
   font-size: clamp(1.2rem, 2.05vw, 2.15rem);
@@ -279,6 +295,7 @@
   .enlace:hover .enlace__flecha { transition-duration: var(--crack); transition-timing-function: var(--ease-crack); }
   .enlace:hover .enlace__flecha--abajo { translate: 0 5px; }
   .enlace:hover .enlace__flecha--fuera { translate: 4px -4px; }
+  .enlace:hover .enlace__flecha--atras { translate: -0.45em 0; }
 }
 .enlace:focus-visible { color: var(--c-accent); }
 .enlace:focus-visible::after { --g: 2px; scale: 1 1; clip-path: var(--quebrada); transition-duration: 0s; }
@@ -294,6 +311,13 @@
 .enlace.is-pulsada .enlace__flecha--abajo { translate: 0 5px; }
 .enlace:active .enlace__flecha--fuera,
 .enlace.is-pulsada .enlace__flecha--fuera { translate: 4px -4px; }
+/* Ronda 21: «Volver al inicio» (el 404) lleva su flecha delante, hacia atrás. Al señalarlo, con el
+   teclado o al pulsar, la flecha salta 0,45 em hacia la izquierda con el crujido: el camino de vuelta. */
+.enlace__flecha--atras { margin-right: 0.2em; }
+.enlace:focus-visible .enlace__flecha { transition-duration: var(--crack); transition-timing-function: var(--ease-crack); }
+.enlace:focus-visible .enlace__flecha--atras,
+.enlace:active .enlace__flecha--atras,
+.enlace.is-pulsada .enlace__flecha--atras { translate: -0.45em 0; }
 /* Con el dedo, la misma espera que en la píldora: empezar un scroll sobre un enlace no lo enciende. */
 @media (pointer: coarse) {
   .enlace:active { transition: color 0s linear var(--toque); }
@@ -349,7 +373,7 @@ html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
 html.js .cabecera__der { position: fixed; }
 /* En una pantalla más alta que ancha (tableta de pie) la compra es la barra fija, como en el
    teléfono: ver "1 Portada". */
-@media (min-width: 768px) and (min-aspect-ratio: 1/1) { .cabecera__der { display: block; } }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .cabecera__der { display: block; } }
 /* Mostrar la fija solo si se le ha cedido la compra, también durante el telón. */
 html:not(.compra-fija):not(.placas-cerradas) .cabecera--inicio .cabecera__der { display: none; }
 /* El hueco permanece para que la medida de la franja nunca dependa del relevo. La caja de la
@@ -468,7 +492,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
 }
 .cabecera__nav { display: flex; gap: clamp(0.9rem, 1.8vw, 1.8rem); }
 .cabecera__nav a { font-size: var(--t-s); font-weight: 600; }
-@media (max-width: 767px) {
+@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px) {
   .cabecera__izq { right: 0; gap: 0.5rem; }
   .cabecera__nav { margin-left: auto; }
 }
@@ -600,6 +624,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
 .hero__donde .hero__punto { display: none; }
 /* Los créditos: un filete con «Y con» en el centro y los siete debajo, 2 + 2 + 3. */
 .hero__creditos { width: 100%; margin-top: calc(17 * var(--k)); }
+.hero__grieta { display: none; }
 .hero__ycon { display: flex; align-items: center; gap: 1em; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--c-accent); }
 .hero__ycon::before,
 .hero__ycon::after { content: ''; flex: 1; height: 1px; background: rgb(158 223 255 / 0.4); }
@@ -628,7 +653,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
    escala, entre 0,85 y 1 veces la del teléfono), y los espacios entre rótulo, fecha y lugar se
    cierran: la fecha y las tres líneas del lugar quedan por encima del velo de la barra. Las fotos,
    al no llegar ya a los bordes, se deshacen en la noche por los lados (--orilla). */
-@media (max-width: 767px) and (min-aspect-ratio: 1/2) {
+@media (max-width: 767px) and (min-aspect-ratio: 1/2) and (orientation: portrait), (max-width: 767px) and (min-aspect-ratio: 1/2) and (min-height: 501px) {
   .hero { --kc: clamp(100vw / 390 * 0.85, (100svh - 10.5rem - 152 * var(--k)) / 400, 100vw / 390); }
   .cartel { --k: var(--kc); }
   .cartel__foto img {
@@ -640,6 +665,9 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__navares { margin-top: calc(10 * var(--k)); }
   .hero__ficha { margin-top: calc(15 * var(--k)); }
   .hero__donde { margin-top: calc(9 * var(--k)); }
+  /* Ronda 23: un punto menos (y el interlineado 1,3): a 320 × 568 y 390 × 664 la última línea del lugar
+     acababa 1 px dentro de la barra. */
+  .hero__donde { font-size: max(0.875rem, calc(15 * var(--k))); line-height: 1.3; }
   /* «Y con» empieza ya detrás de la barra (el alto de su velo más abajo): no queda una etiqueta a
      medio apagar entre el lugar y la barra. */
   .hero__creditos { margin-top: calc(12 * var(--k) + var(--barra-velo)); }
@@ -684,7 +712,9 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__mas li:nth-child(2)::after { content: none; }
   .hero__mas li:nth-child(3)::before { content: '·'; margin-inline: 0.7em; color: var(--c-accent); }
 }
-@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+/* Ronda 20: el teléfono apaisado (alto de 500 px o menos) lleva la composición de la mesa: los
+   cuatro retratos en fila, la compra en la cabecera y la lona de la mesa (ver más abajo). */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) {
   .hero {
     --k: max(0.5px, min(100vw / 1440, 100svh / 900));
     /* Los 10 px de la caja de la compra (5 arriba y 5 abajo, ver .hero__taquilla) salen de aquí:
@@ -719,6 +749,13 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__donde .hero__coma { display: inline; }
   .hero__donde .hero__punto { display: inline; margin-inline: 0.9em; color: var(--c-accent); }
   .hero__carpa { font-size: 1em; }
+  /* Ronda 20: bajo los retratos había cuatro pisos de texto del mismo peso (rótulo, NAVARES, fecha,
+     lugar) y ninguno mandaba. Ahora son dos grupos: el rótulo con NAVARES pegado debajo, y la fecha,
+     más grande, con el lugar en una línea más pequeña y más apagada justo debajo. Entre los dos, aire. */
+  .hero__navares { margin-top: calc(14 * var(--k)); }
+  .hero__ficha { margin-top: calc(36 * var(--k)); }
+  .hero__cuando { font-size: calc(46 * var(--k)); }
+  .hero__donde { margin-top: calc(8 * var(--k)); font-size: max(0.875rem, calc(15 * var(--k))); }
   /* El filete y, debajo, una sola fila: «Y con» y los siete a la izquierda, la compra a la derecha. */
   .hero__creditos {
     display: flex;
@@ -730,8 +767,19 @@ html.motion .ambiente:active { transform: scale(0.9); }
     width: min(100%, 87.5vw);
     margin-top: calc(24 * var(--k));
     padding-top: calc(16 * var(--k));
-    border-top: 1px solid rgb(158 223 255 / 0.28);
+    position: relative;
   }
+  /* Ronda 19: el filete de 1 px es la grieta de las secciones (Grieta.astro, el mismo trazo), a la
+     altura de la fila, como la línea de cada nombre del line-up. Va centrada sobre donde estaba el
+     filete y en su tinta. */
+  .hero__grieta { display: block; position: absolute; left: 0; right: 0; top: 0; height: var(--grieta); translate: 0 -50%; overflow: clip; pointer-events: none; will-change: transform; }
+  /* will-change: su propia capa, pequeña (ancho × 56 px). Sin ella, con el rasterizador Ganesh el primer
+     pintado de la portada tardaba ~90 ms más (hueco en el cambio desde el 404: 155-165 ms frente a 70). */
+  /* Las ramas se cortan cortas: enteras rozaban «Caravaca de la Cruz» (a 5 px) y el contorno de la
+     taquilla a 1440, y cruzaban los nombres de la fila de créditos por debajo de 1280. */
+  .hero__grieta { clip-path: inset(24% 0 26% 0); }
+  .hero__grieta svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .hero__grieta path { fill: none; stroke: rgb(158 223 255 / 0.42); stroke-width: 1px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
   /* Si no caben en una línea, los siete parten en dos dentro de su columna, repartidos (4 + 3, no
      6 + 1): la compra no baja. */
   .hero__elenco { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: calc(22 * var(--k)); text-align: left; }
@@ -774,6 +822,58 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__cuenta { font-size: 1rem; line-height: 1.15; white-space: normal; max-width: 4.3em; text-wrap: balance; }
   .pill--hero { min-height: max(48px, calc(62 * var(--k))); font-size: max(1.15rem, calc(27 * var(--k))); }
 }
+/* Ronda 20: en el teléfono apaisado los retratos van en una fila de un 40 % del alto (no el 60 % de la
+   mesa a su escala mínima): el rótulo, la fecha y el lugar caben en la primera pantalla. */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Ronda 21: arriba queda una franja de 56 px para la navegación (la pausa tocaba la cabeza de Di
+     Carlo y la compra el pelo de Rosee M), y el cartel encoge lo que haga falta para que el rótulo, la
+     fecha y el lugar sigan en la primera pantalla: 40 % del alto como mucho, y nunca más que lo que
+     dejan la franja y el bloque de abajo (~175 px), con un 30 % como suelo (568 × 320). La franja mide
+     lo que la compra de la cabecera (8 + 50 px) y 6 px de aire. */
+  .hero { --kc: calc(min(40svh, max(100svh - 239px, 30svh)) / 450); }
+  .cartel { margin-top: 64px; }
+  /* A esta escala el montaje (1980 unidades) es más estrecho que la pantalla y la franja lo deja
+     con un canto recto arriba: se deshace en la noche por los lados y por arriba. */
+  .cartel__foto img {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 18%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 18%);
+    mask-composite: intersect;
+  }
+  /* Las dos partes del lugar no se parten por dentro: si no caben en una línea, la segunda baja entera. */
+  .hero__donde :is(.hero__carpa, .hero__lugar, .hero__tras) { white-space: nowrap; }
+  /* Ronda 21: «Y con» y los siete asomaban cortados por abajo. Ahora la fila de créditos empieza justo
+     después de la primera pantalla: el rótulo y la ficha van arriba, y la portada mide una pantalla más
+     lo que ocupa esa fila, que se lee con el scroll antes de que llegue la tela (lona.ts, «corto»). */
+  .hero { min-height: calc(100svh + var(--cred, 6rem)); }
+  .hero__bloque { justify-content: flex-start; }
+  .hero__creditos { margin-top: auto; }
+  /* Ronda 22: los rótulos del cartel no bajan de 12 px (a 568 × 320 los nombres quedaban en ~10). */
+  .cartel__nombre { font-size: max(12px, calc(46.5 * var(--k))); }
+  .cartel__edicion { font-size: max(12px, calc(13 * var(--k))); }
+}
+/* Ronda 22: con 360 px de alto o menos (568 × 320) la pausa y la compra de la cabecera se tocaban: la
+   cabecera deja «Line-up» y «El día» (los dos están a un scroll) y la pausa va junto a la marca. */
+@media (orientation: landscape) and (max-height: 360px) {
+  .cabecera__nav { display: none; }
+}
+/* Por debajo de 700 px de ancho (568 × 320) los siete se apilaban en una columna estrecha junto a la
+   compra: van en su fila, a todo el ancho, y la compra debajo, al centro, como en 1024 × 768. */
+/* Ronda 21: a 340 px de alto o menos (568 × 320) el lugar ocupa dos líneas y la segunda se cortaba en el
+   borde: baja con los créditos, después de la primera pantalla (rótulo y fecha arriba). */
+@media (orientation: landscape) and (max-height: 340px) {
+  .hero { --cred: 14rem; }
+  .hero__ficha { display: contents; }
+  .hero__cuando { margin-top: calc(36 * var(--k)); }
+  .hero__donde { margin-top: auto; }
+  .hero__creditos { margin-top: calc(24 * var(--k)); }
+}
+@media (max-width: 699px) and (orientation: landscape) and (max-height: 500px) {
+  .hero { --cred: 11rem; }
+  .hero__creditos { flex-wrap: wrap; justify-content: center; row-gap: calc(14 * var(--k)); }
+  .hero__elenco { flex: 1 0 100%; justify-content: center; }
+  .hero__mas { flex: 0 1 auto; }
+}
 /* Donde sobra alto y falta ancho (1024 × 768, 1180 × 820), «Y con» y los siete van en su propia
    fila, a todo el ancho y en una línea, y la caja de la cuenta y la compra debajo, al centro. */
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
@@ -804,7 +904,33 @@ html.motion .ambiente:active { transform: scale(0.9); }
 .hero__palabra { transform-box: fill-box; transform-origin: 50% 240%; --golpe: 12px; --rx: 0px; --ry: 0px; --rr: 0deg; translate: var(--rx) var(--ry); rotate: var(--rr); }
 html.intro-css .hero__palabra { animation: hero-cruje 1.1s 0.12s backwards; }
 .hero__palabra--a { --lado: -1; }
-.hero__palabra--b { --lado: 1; --rx: 2.2px; --ry: 1.6px; --rr: 0.5deg; }
+.hero__palabra--b { --lado: 1; }
+/* Ronda 17: en reposo, FEST entero quedaba a 2 px de WINTER y nadie veía la grieta. Ahora la grieta parte
+   la T (su caja va del 75 % al 100 % de FEST), por el palo, con los quiebros del cero de 19:30: la
+   mitad derecha del palo y el brazo derecho saltan 0,018 de la altura y giran medio grado. Una T
+   partida se sigue leyendo T. Está así también sin JS y con movimiento reducido. */
+/* El recorte va en cada trazo (en su caja, antes de la inclinación); el salto, en el grupo de la copia:
+   un translate en el propio trazo anularía su atributo transform. */
+.hero__trozo--a { clip-path: polygon(-1% -10%, 94% -10%, 89.2% 24%, 91.6% 52%, 87.4% 110%, -1% 110%); }
+.hero__trozo--corte { clip-path: polygon(94% -10%, 101% -10%, 101% 110%, 87.4% 110%, 91.6% 52%, 89.2% 24%); }
+.hero__trozo--b {
+  transform-box: fill-box;
+  translate: 2.6px 1.8px;
+  rotate: 0.5deg;
+  transform-origin: 50% 240%;
+}
+/* Ronda 20: todos los cortes con el mismo gesto. El trozo se aparta en horizontal (4 a 6 px en
+   pantalla) y se levanta un poco desde el pie de la grieta: nunca baja de la línea de base, que es
+   lo que lo hacía parecer un fallo de pintado. En el rótulo las unidades son las del dibujo
+   (894 de ancho): 12 en el teléfono (unos 4,7 px), 5,5 en la mesa (de 4,4 a 7 px). */
+.hero__trozo--b { translate: 12px 0; rotate: -0.4deg; transform-origin: 87.4% 100%; }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) {
+  .hero__trozo--b { translate: 5.5px 0; }
+}
+/* En el teléfono apaisado el rótulo se pinta a media escala (0,5): 9 unidades son 4,5 px. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero__trozo--b { translate: 9px 0; }
+}
 @keyframes hero-cruje {
   0% { translate: 0 0; rotate: 0deg; animation-timing-function: var(--ease-crack); }
   11.2% { translate: calc(var(--golpe) * var(--lado)) 0; rotate: calc(0.6deg * var(--lado)); animation-timing-function: var(--ease-soft); }
@@ -821,7 +947,7 @@ html.intro-css .cartel__isla picture { animation: hero-isla 0.95s var(--ease-out
 html.intro-css :is(.cartel__edicion, .hero__navares) { animation: hero-aparece 0.45s var(--ease-soft) 0.24s backwards; }
 @keyframes hero-aparece { from { opacity: 0; } }
 html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, .cartel__edicion, .hero__navares) { animation: none; }
-@media (min-width: 768px) and (min-aspect-ratio: 1/1) { .hero__palabra { --golpe: 8px; } }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .hero__palabra { --golpe: 8px; } }
 
 /* ---------- Frío: un solo tratamiento para todas las fotos ----------
    El del cartel: la foto conserva un tercio de su color bajo una curva de azul noche a plata. */
@@ -847,14 +973,19 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
    frost, que tiñe las luces de hielo; y sobre eso un azul de hielo en sombra, en modo screen, un
    paso por encima de ground: la esquirla es una placa que se distingue de la noche de la página
    también donde la foto es negra, y no se funde con el fondo. El reflejo frío entra por arriba a
-   la derecha y se apaga hacia abajo, sin velar la cara. */
-.duotono img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.68) brightness(1.22) contrast(1.3); }
+   la derecha y se apaga hacia abajo, sin velar la cara. (Hasta la ronda 18.) */
+/* Ronda 19: un solo grado para las cuatro. Con un tercio de color propio cada foto conservaba la luz
+   de su sesión (Dany BPM violeta, Javi Boss gris frío, Di Carlo turquesa). Ahora la foto va en grises
+   del todo y la pintan dos tintas planas, iguales en toda la foto: las luces, hielo (multiply) y las
+   sombras, marino un paso por encima de ground (screen), para que la placa se distinga de la noche
+   también donde la foto es negra. Es solo color: la forma de cada cara no cambia (caras.txt). */
+.duotono img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(1.12) contrast(1.22); }
 .duotono::before,
 .duotono::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
-.duotono::before { z-index: 1; background: var(--c-frost); mix-blend-mode: multiply; }
+.duotono::before { z-index: 1; background: #e4f2ff; mix-blend-mode: multiply; }
 .duotono::after {
   z-index: 2;
-  background: linear-gradient(200deg, color-mix(in oklab, var(--c-bg) 72%, var(--c-accent)) 0%, color-mix(in oklab, var(--c-bg) 88%, var(--c-frost)) 70%);
+  background: color-mix(in oklab, var(--c-bg) 90%, var(--c-frost));
   mix-blend-mode: screen;
 }
 /* El filo de luz de la esquirla: la misma forma, 2 px más grande, por detrás de la foto. La luz
@@ -924,14 +1055,24 @@ html.js .dj::after {
 }
 /* El alto de la grieta de cada fila: va centrada en el borde de abajo de la fila. */
 html.js .dj { --gh: clamp(16px, 1.9vw, 28px); }
+/* Ronda 23: se descubre desde la izquierda con dos translate, no con un recorte clip-path. La caja
+   (overflow: clip, un recorte recto) entra desde la izquierda y la grieta, dentro, sale hacia la derecha
+   lo mismo: la grieta no se mueve y la ventana que la deja ver avanza. Con clip-path la GPU compilaba
+   sus programas de máscara la primera vez que la página llegaba al line-up en el teléfono (~85 ms).
+   Los 8 px de arriba y abajo dejan sitio al halo. */
 html.js .dj__grieta {
   display: block;
   position: absolute;
-  inset: auto 0 calc(var(--gh) / -2);
-  height: var(--gh);
+  inset: auto 0 calc(var(--gh) / -2 - 8px);
+  height: calc(var(--gh) + 16px);
+  padding-block: 8px;
+  box-sizing: border-box;
   pointer-events: none;
-  clip-path: inset(-8px 100% -8px 0);
+  overflow: clip;
+  translate: calc(-100% - 24px) 0;
 }
+/* (24 px de más: el trazo asoma un poco por la izquierda de su caja y no debe verse en reposo) */
+html.js .dj__grieta svg { translate: calc(100% + 24px) 0; }
 .dj__grieta svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dj__grieta--b svg { scale: -1 1; }
 .dj__grieta--c svg { scale: 1 -1; }
@@ -940,9 +1081,11 @@ html.js .dj__grieta {
 .dj__halo { stroke: var(--c-accent); stroke-width: 7px; opacity: 0; transition: opacity 0.6s var(--ease-soft); }
 .dj__luz { stroke: var(--c-accent); stroke-width: 1.5px; opacity: 0; }
 html.js .dj.is-activo::after { clip-path: inset(0 0 0 100%); }
-html.js .dj.is-activo .dj__grieta { clip-path: inset(-8px 0 -8px 0); }
-html.motion .dj.is-activo::after,
-html.motion .dj.is-activo .dj__grieta { transition: clip-path 0.5s var(--ease-crack); }
+html.js .dj.is-activo .dj__grieta,
+html.js .dj.is-activo .dj__grieta svg { translate: 0 0; }
+html.motion .dj.is-activo::after { transition: clip-path 0.5s var(--ease-crack); }
+html.motion .dj.is-activo .dj__grieta,
+html.motion .dj.is-activo .dj__grieta svg { transition: translate 0.5s var(--ease-crack); }
 html.motion .dj:not(.is-activo) .dj__luz { opacity: 1; }
 html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0.3s; }
 .lineup__marco { display: none; }
@@ -984,7 +1127,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   .lineup__mas { font-size: min(var(--t-l), 6.4vw); line-height: 1.3; }
 }
 
-@media (min-width: 900px) {
+/* Ronda 23: desde 768 px, no desde 900: a 768 × 1024 la ficha del teléfono dejaba el retrato (~410 px)
+   a la izquierda, la mitad derecha vacía y la barra de compra encima del nombre. */
+@media (min-width: 768px) {
   .lineup { padding-block: calc(var(--u) * 7) calc(var(--u) * 3); }
   /* Sin JS, las cuatro fichas en dos columnas. */
   .lineup__lista { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
@@ -1030,7 +1175,7 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
     html.js .dj.is-activo:hover .dj__halo { opacity: 0.24; transition: none; }
     html.js .dj.is-activo:hover .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); }
   }
-  /* Con marco, cada nombre es un botón (lo monta src/motion/ui.ts dentro del h3, solo desde 900 px
+  /* Con marco, cada nombre es un botón (lo monta src/motion/ui.ts dentro del h3, solo desde 768 px
      y con JS: en el móvil la foto va junto al nombre y un botón ahí no haría nada). Pone su
      retrato en el marco, y aria-pressed dice cuál está puesto. No es un enlace y no lo parece:
      sin línea, sin flecha y sin cursor de mano. Al señalarlo o enfocarlo, el nombre da el golpe
@@ -1080,6 +1225,10 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
     transition: clip-path 0s linear var(--cortina), opacity 0s linear var(--cortina);
   }
   .lineup__cara .filo { width: 100%; height: 100%; }
+  /* Ronda 23: con movimiento, el cambio lo lleva src/motion/ui.ts (por la grieta, en el reloj de GSAP);
+     sin él, la cortinilla de CSS de abajo. */
+  html.motion .lineup__cara,
+  html.motion .lineup__cara.is-activa { transition: none; }
   .lineup__cara.is-activa {
     z-index: 1;
     opacity: 1;
@@ -1131,6 +1280,30 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   .dia__que { grid-column: 4 / 8; padding: 0; }
   .dia__nombre { font-size: clamp(1.25rem, 1.72vw, 2rem); }
 }
+/* Ronda 21: en la mesa las dos horas se leían como una tabla de dos filas (un filete encima de cada
+   una). Sin filetes: las une la grieta, que baja desde debajo de «14:00» y entra en el cero de las
+   19:30, justo donde se parte (el corte de la hora empieza arriba en el 91,5 % de su ancho). Con
+   movimiento se abre de arriba abajo cuando la hora entra en pantalla y, al llegar, el cero se parte:
+   primero la Tapa, después la carpa. En el teléfono las horas no van una sobre otra (el texto de la
+   Tapa va en medio) y no se pinta. */
+.dia__enlaza { display: none; }
+@media (min-width: 768px) {
+  .dia__fila { border-top: 0; }
+  .dia__enlaza {
+    display: block;
+    position: absolute;
+    left: calc(91.5% - 28px);
+    bottom: calc(100% - 0.06em);
+    width: 56px;
+    height: calc(var(--u) * 5 + 0.1em);
+    pointer-events: none;
+  }
+  .dia__enlaza svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .dia__enlaza path { fill: none; stroke: rgb(98 229 255 / 0.7); stroke-width: 1.5px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+  html.motion .dia__enlaza { clip-path: inset(0 -50% 100% -50%); transition: clip-path 0.36s var(--ease-crack); }
+  html.motion .rota.is-rota .dia__enlaza { clip-path: inset(0 -50% 0 -50%); }
+  html.motion .dia .rota--hora::after { transition-delay: 0.3s, calc(0.3s + var(--crack)); }
+}
 
 /* ---------- 5 La barra (par asimétrico) ---------- */
 .barra { padding-block: calc(var(--u) * 6) var(--fin); overflow-x: clip; }
@@ -1151,14 +1324,24 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
    margen de la rejilla. Con -0,05 em invadía el medianil. */
 .barra__precio { font-size: clamp(9rem, 50vw, 17rem); line-height: 0.8; letter-spacing: -0.05em; margin-left: -0.016em; white-space: nowrap; }
 .barra__texto { grid-column: 1 / -1; margin-top: calc(var(--u) * 3); font-size: var(--t-m); line-height: 1.3; max-width: 22em; }
+/* Ronda 20: también en el teléfono la frase va en la voz de «Copas a», condensada y en mayúsculas,
+   como en la mesa. */
+/* Ronda 21: interlineado 1,08 → 1,18. A 375 la coma de «BOCADILLOS,» quedaba a 0,8 px de la U de abajo. */
+@media (max-width: 767px) {
+  .barra__texto { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; word-spacing: 0.04em; font-size: clamp(1.625rem, 7.6vw, 2.25rem); line-height: 1.18; max-width: 14em; text-wrap: balance; }
+}
 /* El texto de comida ocupa el centro óptico del 4. */
 @media (min-width: 768px) {
   .barra { padding-block: calc(var(--u) * 3.5) calc(var(--u) * 5.5); }
   .barra .rejilla { display: flex; align-items: center; column-gap: clamp(24px, 5vw, 100px); }
-  .barra__titulo { flex: none; row-gap: calc(0.036 * clamp(12rem, min(42vw, 62svh), 52rem) + 17px); }
+  .barra__titulo { flex: none; row-gap: calc(0.036 * clamp(9rem, min(31.5vw, 46.4svh), 38.75rem) + 17px); }
   /* El precio también mira el alto: la sección entera (rótulo, cifra y frase) cabe bajo la
      cabecera a 1280 × 720 (ronda 12; antes le sobraban 7 px y nunca salía entera). */
-  .barra__precio { font-size: clamp(12rem, min(42vw, 62svh), 52rem); }
+  /* Ronda 19: un 17 % más bajo (antes clamp(12rem, min(42vw, 62svh), 52rem)): al final de la página el
+     4 €, la gigante y la fecha eran tres máximos seguidos. La mayor escala del final es la fecha. */
+  .barra__precio { font-size: clamp(10rem, min(35vw, 51.5svh), 43rem); }
+  /* Ronda 20: otro 10 % menos (31,5 vw / 46,4 svh). */
+  .barra__precio { font-size: clamp(9rem, min(31.5vw, 46.4svh), 38.75rem); }
   /* Junto a una cifra de ese tamaño la frase sube de cuerpo: es el segundo dato de la sección.
      Ronda 14: cuelga de la altura de mayúscula del «4» (el alto de «Copas a» más los 17 px de
      aire; el 0,37 em es lo que va de la caja de la línea a la mayúscula de esta letra) y crece
@@ -1172,6 +1355,28 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
      sección se lee en diagonal: rótulo arriba a la izquierda, frase abajo a la derecha. */
   .barra .rejilla { align-items: last baseline; }
   .barra__texto { flex: 1 1 0; max-width: 11em; margin: 0; font-size: clamp(1.5rem, min(4.4vw, 8svh), 5rem); text-wrap: balance; }
+  /* Ronda 19: a 63 px en la grotesca regular la frase era una cuarta voz (ni rótulo, ni cifra, ni
+     texto). Va en la voz de «Copas a»: la condensada en mayúsculas, a su mismo cuerpo. Con la coma
+     del final de línea, el interlineado de rótulo abierto (.display--tildes). */
+  .barra__texto { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; word-spacing: 0.04em; font-size: var(--t-l); line-height: 1.2; max-width: 13em; }
+  /* Ronda 20: apoyada en la base dejaba vacía la mitad derecha y quedaba pegada abajo. Ahora cuelga
+     de la altura de mayúscula de «Copas a» (las dos cajas recortadas a la mayúscula: text-box) y
+     llena la columna de la derecha, en cuatro líneas cortas a un cuerpo entre el rótulo y la cifra. */
+  .barra .rejilla { align-items: flex-start; }
+  .barra__rotulo, .barra__texto { text-box: trim-start cap alphabetic; }
+  .barra__texto { flex: 1 1 0; max-width: none; font-size: clamp(2rem, min(6.6vw, 10.4svh), 7rem); line-height: 1.04; }
+  /* Sin text-box (Firefox): la misma altura de mayúscula a mano, con las medidas de Anton (ascendente
+     1,18, descendente 0,33 y mayúscula 0,86 em): la mayúscula de «Copas a» (interlineado 1) cae a
+     0,065 em de su caja y la de la frase (1,04), a 0,085 em. */
+  @supports not (text-box: trim-start cap alphabetic) {
+    .barra__texto { margin-top: calc(var(--t-l) * 0.065 - 0.085em); }
+  }
+  /* Ronda 22: la frase de la comida (94 px a 1440 × 900) gritaba más que el titular de Entradas (48):
+     baja a ~58 px y el titular sube a ~64. La escala sube hacia la compra. */
+  .barra__texto { font-size: clamp(1.75rem, min(4vw, 6.4svh), 4.5rem); }
+  /* Ronda 23: colgada arriba dejaba la columna vacía hasta el pie del «4 €» (de y ≈ 380 a 780 a 1440).
+     Se apoya abajo: su última línea comparte línea de base con la cifra. */
+  .barra .rejilla { align-items: last baseline; }
 }
 /* El «4» y el «€» van juntos: el espacio duro entre los dos medía 0,23 em, 100 px a este cuerpo
    (ronda 15). Se estrecha solo esa separación, hasta unos 0,1 em; la copia rota (data-t) lleva
@@ -1197,6 +1402,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 /* La placa de Entradas llega hasta el filete del pie: entre los dos no queda una franja lisa. */
 .entradas { padding-block: calc(var(--u) * 6) 1.5rem; }
 .entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; }
+@media (min-width: 768px) {
+  .entradas__titulo { font-size: clamp(2.25rem, 1.3rem + 3vw, 4.5rem); }
+}
 .entradas__venta { grid-column: 1 / -1; color: var(--c-accent); font-weight: 700; margin-block: var(--u) calc(var(--u) * 3); }
 .entradas__compra { grid-column: 1 / -1; }
 .entradas__boton { container-type: inline-size; }
@@ -1208,11 +1416,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 
 /* En el móvil la barra de compra vuelve cuando la píldora gigante de Entradas deja de verse
    entera (y sin JS no se va nunca): el pie le deja su hueco. */
-/* El pie se abre con una grieta (no con un filete) y de ella cuelga la última esquirla de la isla,
-   arriba a la derecha, girada, a medias sobre el corte. Debajo de Instagram, la fecha de la
-   fiesta de lado a lado, partida como la hora de "El día": es lo último que se lee. */
-/* La esquirla asoma por arriba (sobre la sección anterior) pero no por el lado: girada, su caja
-   se sale del borde derecho y ensanchaba la página. */
+/* El pie se abre con una grieta (no con un filete). Debajo de Instagram, la fecha de la fiesta de
+   lado a lado, partida como la hora de "El día": es lo último que se lee. Ronda 17: sin la
+   esquirla que colgaba arriba a la derecha (flotaba suelta, sin anclarse a la grieta). */
 .pie { position: relative; z-index: var(--z-content); padding-block: 0 calc(var(--fin) + 1rem); overflow-x: clip; }
 /* En pantallas altas el botón grande permanece entero al llegar al pie.
    No ligar este relleno al scroll: el final de página no puede moverse al leerlo. */
@@ -1220,34 +1426,32 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
    la barra se aparta, así que el hueco de la barra quedaba en negro bajo el pie (100 px a
    375 × 667). La página acaba en la fecha y su línea legal. Por debajo (el teléfono tumbado,
    667 × 375) la gigante sale por arriba, la barra vuelve y el pie sí necesita su hueco. */
-@media (max-width: 767px) and (min-height: 560px) {
+/* Ronda 23: desde 600 px, no 560. A 320 × 568 la gigante queda por encima al llegar al final, la barra
+   no se aparta y tapaba la última línea del pie («Volver arriba»); ahí el pie conserva el hueco de la barra. */
+@media (max-width: 767px) and (min-height: 600px) {
   html.js .pie { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
 }
 .pie > .grieta { margin-bottom: calc(var(--u) * 4); }
-/* Sube 60 vh por encima del pie (la esquirla asoma sobre la sección anterior) y acaba en su borde
-   de abajo: overflow-y: clip no crea caja de scroll y deja suelto el eje x. */
-.pie__marco { position: absolute; z-index: -1; inset: -60vh 0 0; overflow-y: clip; pointer-events: none; }
-.pie__esquirla {
-  position: absolute;
-  /* El marco es el de la isla entera y el trozo ocupa su cuarto de arriba a la derecha: se coloca
-     el marco para que el trozo caiga en la esquina del pie, con la punta por encima de la grieta. */
-  top: calc(60vh + var(--grieta) * -0.9);
-  right: calc(var(--gutter) * -0.4);
-  width: clamp(230px, 40vw, 620px);
-  rotate: 9deg;
-  pointer-events: none;
-}
 .pie__fecha {
   grid-column: 1 / -1;
   margin-top: calc(var(--u) * 3);
   /* De lado a lado en una línea: el cuerpo sale del ancho de la pantalla. */
-  font-size: clamp(2.6rem, 14.2vw, 16rem);
+  /* Ronda 20: un 10 % menos (antes 14,2 vw y 16 rem): más aire para Instagram. Sigue siendo lo
+     último de la página. */
+  font-size: clamp(2.6rem, 12.8vw, 14.4rem);
+  /* Ronda 22: por encima de 1440 crece hasta llenar la columna, como la gigante (a 1920 acababa en
+     x ≈ 1490 y dejaba 430 px vacíos bajo una píldora de lado a lado), con tope en 19 rem. El texto
+     mide 6,09 em de ancho; 100cqi es el ancho de la columna (.pie .rejilla). */
+  /* Ronda 23: / 6,34, no / 6,12: la cursiva sale de su caja (empieza 0,067 em dentro y acaba 0,067 em
+     fuera); así la tinta deja el mismo margen a los dos lados (a 1920, ~67 px; antes 68 y 2). */
+  --pie-fs: min(100cqi / 6.34, clamp(2.6rem, 12.8vw + max(0px, (100vw - 1440px) * 0.25), 19rem));
+  font-size: var(--pie-fs);
   line-height: 0.95;
   color: var(--c-accent);
 }
+.pie .rejilla { container-type: inline-size; }
 .rota--pie {
-  --salto: 0.02em 0.012em;
-  --giro: 0.7deg;
+  --pie: 78.6%;
   /* Parte el 0 de 2027 (del 75 % al 83 % del ancho, medido de 320 a 1920), con los quiebros de
      la hora y la inclinación de la cursiva: un cero cortado se sigue leyendo cero. Antes caía en
      la N de ENE y a 390 se leía «EN/E». */
@@ -1258,20 +1462,39 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
    y el pie crecía en negro (154 px a 1280 × 720, 182 a 1366 × 768) para sacar la gigante por
    arriba. Ahora finDePagina (src/motion/ui.ts) baja el cuerpo de las dos letras grandes lo justo
    (--fin-k, medido en el refresh) y la píldora se ciñe a su etiqueta. */
-html.js .pie--inicio .pie__fecha { font-size: calc(clamp(2.6rem, 14.2vw, 16rem) * var(--fin-k, 1)); }
-html.fin-justo .pill--giga { width: auto; font-size: calc(clamp(1.9rem, 11cqi, 13rem) * var(--fin-k, 1)); }
-/* La holgura del final queda dentro del pie, entre Instagram y la fecha. */
-html.js .pie--inicio .pie__bloque { padding-bottom: var(--pie-extra, 0px); }
+html.js .pie--inicio .pie__fecha { font-size: calc(var(--pie-fs) * var(--fin-k, 1)); }
+/* Ronda 18: la píldora sigue ocupando todo el ancho de la columna (antes se ceñía a su etiqueta y en
+   el portátil se quedaba en 784 y 896 px de 1184 y 1270). Lo que baja es solo la letra, y con ella
+   el alto; la raja sigue a la etiqueta, que va centrada (a k = 1 cae en el 95 %, como siempre). */
+html.fin-justo .pill--giga { font-size: calc(var(--giga-fs) * var(--fin-k, 1)); --raja-x: calc(52% + 43% * var(--fin-k, 1)); }
+/* Ronda 19: en la mesa la gigante mide como mucho unos 195 px de alto (a 1440, antes 248): la
+   mayor escala del final es la fecha. La letra se queda en 7,25 rem y la píldora sigue ocupando la
+   columna; la raja va tras la etiqueta, que va centrada: la mitad de su ancho (7,36 em, medido en
+   Anton) más el hueco de la raja, desde el centro. */
+@media (min-width: 1100px) {
+  .pill--giga { --giga-fs: min(11cqi, 7.25rem); --raja-x: min(95%, calc(50% + 3.68em + var(--raja-hueco) + var(--raja-d))); --raja-d: 0.24em; }
+  html.fin-justo .pill--giga { --raja-x: min(95%, calc(50% + 3.68em + var(--raja-hueco) + var(--raja-d))); }
+}
+/* La holgura del final queda dentro del pie, entre las redes y la fecha. */
+html.js .pie--inicio .pie__redes { padding-bottom: var(--pie-extra, 0px); }
 /* O se aprieta (--pie-menos): primero el hueco bajo la grieta y luego el de encima de la fecha,
    hasta 24 px cada uno (ronda 13: con el scroll al tope, la gigante entera o fuera). */
 html.js .pie--inicio > .grieta { margin-bottom: min(calc(var(--u) * 4), max(24px, calc(var(--u) * 4 - var(--pie-menos, 0px)))); }
 html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px, calc(var(--u) * 3 - max(0px, var(--pie-menos, 0px) - (var(--u) * 4 - 24px))))); }
-.pie__bloque { grid-column: 1 / -1; display: grid; justify-items: start; }
+/* Ronda 23: Instagram y Facebook, uno junto a otro (en el teléfono estrecho, uno bajo otro). */
+.pie__redes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: start; gap: calc(var(--u) * 1) calc(var(--u) * 4); }
+.pie__bloque { display: grid; justify-items: start; }
+.pie__credito { white-space: nowrap; }
 .pie__enlace { font-size: var(--t-m); white-space: nowrap; }
-.pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: calc(var(--u) * 1.5); color: var(--c-muted); font-size: var(--t-s); }
+/* Ronda 23: con el crédito son tres piezas. El hueco entre ellas baja a 1 rem en el teléfono estrecho para
+   que el crédito y «Volver arriba» compartan línea a 320 (si no, «Volver arriba» caía bajo la barra a 320 × 568). */
+.pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem clamp(1rem, 4vw, 2rem); margin-top: calc(var(--u) * 1.5); color: var(--c-muted); font-size: var(--t-s); }
 @media (min-width: 768px) {
   .pie { padding-bottom: min(var(--gutter), 1.5rem); }
-  .pie__bloque { grid-column: span 4; }
+  /* Ronda 17: la tilde de SÁB sube por encima de la caja de la línea (interlineado 0,95) y en la
+     mesa tocaba el subrayado de Instagram. Su hueco va dentro de la fecha: 16 px de aire o más,
+     medidos de 1280 a 1920 (p17-pie.mjs). El final de página lo mide finDePagina con este relleno. */
+  .pie__fecha { padding-top: 0.2em; }
 }
 
 /* ---------- Barra fija del móvil ----------
@@ -1306,7 +1529,7 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
 @media (max-width: 359px) {
   .cuenta__larga { display: none; }
   .barra-movil__caja { gap: 0.5rem; padding-left: 16px; }
-  .barra-movil .pill { padding-inline: 1.2em; }
+  .barra-movil .pill { --pad-i: 1.2em; }
 }
 /* Después de la fiesta no hay cuenta: la caja no deja su hueco y la píldora la ocupa entera. */
 .barra-movil__cuenta:empty { display: none; }
@@ -1314,7 +1537,7 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
 .barra-movil__caja:has(.barra-movil__cuenta:empty) { padding-left: 6px; }
 /* Relevo en el mismo fotograma: a medio salir taparía la gigante por abajo. */
 html.en-entradas .barra-movil { visibility: hidden; }
-@media (min-width: 768px) and (min-aspect-ratio: 1/1) { .barra-movil { display: none; } }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .barra-movil { display: none; } }
 /* Ronda 16: en el teléfono apaisado (667 × 375) la barra entera, con su velo, ocupaba el 17 % del
    alto. Ahí se queda solo la píldora, en la esquina de abajo a la derecha, sin caja, sin cuenta y
    sin velo; las secciones reservan su alto, no el de la caja. */
@@ -1324,6 +1547,15 @@ html.en-entradas .barra-movil { visibility: hidden; }
   .barra-movil__caja { min-height: 0; padding: 0; background: none; box-shadow: none; }
   .barra-movil__cuenta { display: none; }
   .barra-movil .pill:not(:focus-visible, :active, .is-pulsada) { box-shadow: 0 0 0 1px rgb(3 17 39 / 0.22), 0 0.4rem 1.4rem rgb(3 17 39 / 0.7); }
+  /* Ronda 19: el pie reservaba 100 px bajo la línea legal y al final de la página Instagram quedaba
+     pegado a la cabecera. Aquí la barra es solo la píldora (52 px con su margen): basta con 72 px,
+     y la línea legal queda 20 px por encima de ella. */
+  .pie { padding-bottom: calc(var(--fin) - 12px); }
+}
+/* Ronda 20: con 500 px de alto o menos ya no hay barra fija (la compra va en la cabecera): el pie
+   acaba como en la mesa, sin el hueco de la barra debajo de la línea legal. */
+@media (max-width: 767px) and (orientation: landscape) and (max-height: 500px) {
+  .pie { padding-bottom: min(var(--gutter), 1.5rem); }
 }
 /* En la tableta de pie la caja no va de lado a lado: se queda en el ancho del cartel. */
 @media (min-width: 768px) and (max-aspect-ratio: 999/1000) { .barra-movil__caja { max-width: min(38rem, 80vw); margin-inline: auto; } }
@@ -1364,34 +1596,21 @@ html.motion .grieta.is-rota .grieta__luz { opacity: 0; transition: opacity 1.4s 
   transition: translate var(--crack) var(--ease-crack), rotate 1.3s var(--ease-out) var(--crack);
 }
 html.motion .rota:not(.is-rota, .is-rota .rota)::after { translate: 0 0; rotate: 0deg; }
+/* Ronda 20: un solo gesto para todas las cifras rotas (el de la T del rótulo): el trozo se aparta
+   entre 4 y 6 px en horizontal y se levanta 0,4 grados desde el pie de la grieta (--pie: dónde
+   acaba el corte abajo). Antes cada cifra tenía su salto y su giro, y el giro desde muy abajo
+   sacaba el trozo de la línea de base (2027 en el pie). */
+.rota::after { translate: clamp(4px, 0.03em, 6px) 0; rotate: -0.4deg; transform-origin: var(--pie, 85%) 100%; }
 /* En la hora la grieta parte el último cero (va del 77 % al 99 % del ancho): un cero cortado se
    sigue leyendo cero, y «19:3» queda entero. Antes cruzaba el 3 y, con el giro, abría un tajo de
    0,06 em que le quitaba la silueta. El salto es corto: una raja, no un hueco. */
 .rota--hora {
-  --salto: 0.016em 0.012em;
-  --giro: 0.5deg;
+  --pie: 83.5%;
   --mitad-a: polygon(-10% -30%, 91.5% -30%, 86.5% 24%, 89.5% 52%, 83.5% 130%, -10% 130%);
   --mitad-b: polygon(91.5% -30%, 120% -30%, 120% 130%, 83.5% 130%, 89.5% 52%, 86.5% 24%);
 }
-/* En el precio la grieta suelta solo la punta del euro: la cifra y el cuerpo del símbolo quedan
-   enteros y el precio se lee igual. */
-.rota--precio {
-  --salto: 0.016em 0.01em;
-  --giro: 0.6deg;
-  --mitad-a: polygon(-10% -30%, 93% -30%, 88% 30%, 91% 58%, 84% 130%, -10% 130%);
-  --mitad-b: polygon(93% -30%, 120% -30%, 120% 130%, 84% 130%, 91% 58%, 88% 30%);
-}
-/* En el 404 la grieta parte la última O de «DERRETIDO» (va del 87,5 % al 100 % del ancho de la
-   palabra; medido de 320 a 1440 px), con los mismos quiebros que el cero de la hora: una O cortada
-   se sigue leyendo O. El golpe llega cuando el titular ha subido a su sitio (la entrada de líneas
-   dura 1,2 s y a 0,62 s ya ha hecho casi todo el camino), no a la vez. */
-.rota--derretida {
-  --salto: 0.016em 0.012em;
-  --giro: 0.5deg;
-  --mitad-a: polygon(-10% -30%, 95.8% -30%, 92.9% 24%, 94.6% 52%, 91.2% 130%, -10% 130%);
-  --mitad-b: polygon(95.8% -30%, 120% -30%, 120% 130%, 91.2% 130%, 94.6% 52%, 92.9% 24%);
-}
-html.motion .is-rota .rota--derretida::after { transition-delay: 0.62s, calc(0.62s + var(--crack)); }
+/* Ronda 20: el euro del precio y la O de «DERRETIDO» ya no van partidos. Quedan la T del rótulo,
+   el cero de 19:30 y el cero de 2027: tres cortes y el mismo gesto. */
 
 /* ---------- 404 ---------- */
 .derretida {
@@ -1420,21 +1639,64 @@ html.motion .is-rota .rota--derretida::after { transition-delay: 0.62s, calc(0.6
 .trozo img { width: 100%; height: 100%; }
 .trozo__recorte { position: absolute; display: block; }
 .derretida__titulo { font-size: clamp(3.2rem, 13vw, 11rem); max-width: 8em; }
+/* Ronda 22: también en el teléfono la caja se ciñe a la primera línea (5,87 em): a 667 × 375 la caja
+   llegaba a la flor aunque las letras no. En el teléfono de pie la punta de la flor quedaba bajo «ESTA»
+   (390 × 844, 375 × 667): la esquirla se coloca desde abajo, donde empieza el titular. Lo de debajo del
+   titular (texto, enlace, barra) mide ~383 px; la punta cae a 0,404 veces el ancho de la esquirla de
+   su borde de arriba; quedan ~40 px de aire. En un teléfono bajo (375 × 667) la esquirla encoge para
+   no subir bajo la cabecera (su borde de arriba, a 60 px o más). */
+.derretida__titulo { max-width: 5.95em; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .derretida__esquirla { --w: min(250vw, 120svh, (100svh - 485px) / 0.404); width: var(--w); top: calc(100svh - 425px - 0.404 * var(--w)); }
+}
 /* En Chrome de Windows el titular salía con suavizado de subpíxel: un filo naranja de 1 px a la
    derecha de cada letra y otro azul a la izquierda. En su propia capa se pinta en escala de
    grises, con la tinta de la paleta y nada más. */
 html.js .derretida__titulo { will-change: transform; }
+/* Ronda 21: sin sombra. En la mesa el titular se ciñe para que la primera línea («SE») acabe a 48 px
+   o más de donde empieza la flor: la esquirla mide min(110vw, 170svh) y sangra un 28 % del ancho, así
+   que la flor asoma en 1,28 · ancho − 0,493 · su ancho, y la línea mide 5,82 em desde el margen de 48 px.
+   Despejado: max(12,68vw, 22vw − 14,4svh) − 22 px (a 1440 × 900, 165 px; a 1280 × 800, 144; a 1024 × 768,
+   108). Los 4 px que se quitan de más dejan la línea a ~70 px de la flor, no justo a 48. La sombra de la ronda 20 encarecía el primer pintado del 404 en frío unos 100 ms. */
 /* Por debajo de 360 px el titular parte en tres líneas y «PÁGINA» baja a la segunda: su tilde
    necesita el interlineado abierto (ver .display--tildes). En dos líneas la tilde va arriba y el
    titular sigue prieto. */
 @media (max-width: 359px) { .derretida__titulo { line-height: 1.2; } }
 .derretida__texto { font-size: var(--t-m); line-height: 1.35; max-width: 26em; }
-@media (max-width: 767px), (max-aspect-ratio: 999/1000) {
+@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-aspect-ratio: 999/1000) {
   .derretida { padding-bottom: calc(var(--fin) + var(--barra-velo)); }
 }
 .derretida__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: calc(var(--u) * 1); }
+/* Volver al inicio: un enlace, que pesa menos que la compra (la única píldora de la página). Ronda 18:
+   subrayado recto en reposo y quebrado al señalarlo, como los demás enlaces (en la 17 iba ya
+   quebrado y al señalarlo solo cambiaba de color). */
+.derretida__volver { font-size: var(--t-m); }
+/* Ronda 19: en la mesa la esquirla flotaba suelta arriba a la derecha. Como en el móvil, sangra por
+   el borde derecho y su punta baja por detrás del titular. */
 @media (min-width: 768px) {
-  .derretida__esquirla { top: 4svh; right: -8vw; width: min(60vw, 92svh); }
+  .derretida__esquirla { top: 0; right: -20vw; width: min(110vw, 170svh); }
+  /* Ronda 20: un 8 % del ancho más a la derecha: «SE» caía sobre la parte más blanca de la flor. */
+  .derretida__esquirla { right: -28vw; }
+  /* La caja del titular también se ciñe (5,95 em: la primera línea mide 5,87): con 8 em la caja
+     llegaba a la flor aunque las letras no. */
+  .derretida__titulo { font-size: clamp(3.2rem, max(12.68vw, 22vw - 14.4svh) - 22px, 11rem); max-width: 5.95em; }
+}
+/* Ronda 22: en la tableta de pie (820 × 1180) entre las dos líneas del titular quedaban 2,4 px de tinta a
+   tinta: +0,03 em de interlineado. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .derretida__titulo { line-height: 0.95; }
+}
+/* Ronda 23: en la tableta de pie la flor acababa arriba (y ≈ 370 a 820 × 1180) y el titular empezaba
+   abajo (y ≈ 740): 370 px vacíos entre los dos. Hasta 1023 px va la composición del teléfono: la
+   esquirla se coloca desde abajo, con la punta ~40 px por encima del titular. Lo que hay del titular
+   para abajo mide 2,4 veces su cuerpo más 245 px (medido de 768 × 1024 a 1024 × 1366). */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .derretida__esquirla {
+    --abajo: calc(2.4 * clamp(3.2rem, max(12.68vw, 22vw - 14.4svh) - 22px, 11rem) + 245px);
+    --w: min(250vw, 120svh, (100svh - var(--abajo) - 60px) / 0.404);
+    right: -22vw; width: var(--w);
+    top: calc(100svh - var(--abajo) - 40px - 0.404 * var(--w));
+  }
 }
 
 /* ---------- Cambio de página (404 ↔ inicio) ----------
@@ -1448,11 +1710,16 @@ html.js .derretida__titulo { will-change: transform; }
 .paso__copia { position: absolute; left: 0; right: 0; top: 0; }
 /* El trozo que cruza sale del sitio de la esquirla del 404: la de la copia no se pinta dos veces. */
 .paso--trozo .paso__copia .derretida__trozo { visibility: hidden; }
+
 .paso--isla .paso__copia .cartel__isla { visibility: hidden !important; }
 /* Al volver a la portada, su isla no se pinta hasta que el trozo que cruza llega a su sitio. */
 html.isla-en-camino [data-hero] .cartel__isla { visibility: hidden !important; }
 .paso__luz { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .paso__luz path { fill: none; stroke: var(--c-accent); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+/* Ronda 18: la junta. El golpe separa las placas 10 px y, con la página nueva ya debajo, por la
+   rendija asomaban astillas de sus letras a lo largo de la grieta (paso-d-ida-cont-0800ms). La
+   rendija es noche: un trazo opaco del color del fondo, bajo la luz. */
+.paso__luz .paso__junta { stroke: var(--c-bg); stroke-width: 18px; }
 .paso__halo { stroke-width: 26px; opacity: 0.22; }
 .paso__brillo { stroke-width: 8px; opacity: 0.7; }
 .paso__luz .paso__filo { stroke: var(--c-fg); stroke-width: 2px; }
@@ -1469,4 +1736,29 @@ html.pasando .cabecera__der { z-index: calc(var(--z-curtain) + 2); }
 html.pasando .barra-movil { visibility: visible; z-index: calc(var(--z-curtain) + 2); }
 html.pasando .pill--giga { visibility: hidden; }
 
-
+/* Ronda 17 · Precalentado de la GPU en el 404 (src/motion/calienta.ts). Muestras de 12 px, casi
+   transparentes, con los tipos de degradado de la portada: se pintan una vez con el 404 quieto
+   para que la GPU compile sus programas antes del clic y la portada no se quede congelada al
+   llegar. Lo que cuenta es el tipo y el número de paradas (hasta 4, hasta 8), no el color. */
+.calienta { position: fixed; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-content: flex-start; width: 256px; height: 64px; opacity: 0.004; pointer-events: none; z-index: 1; contain: strict; }
+.calienta i { flex: none; display: block; width: 12px; height: 12px; }
+/* El trazado, grande: a ese tamaño la GPU no lo copia de un atlas, lo dibuja como el rótulo de la portada. */
+.calienta svg { flex: none; display: block; width: 64px; height: 64px; }
+.calienta__girado { rotate: 9deg; }
+.calienta__conico {
+  background: conic-gradient(from -11deg at 50% 100%, transparent, #58e0ff29 6deg, #58e0ff94 9deg, #ebfcfff0 11deg, #58e0ffa3 13deg, #58e0ff29 16deg, transparent 22deg);
+  mask-image: linear-gradient(transparent, black 62%, black 97%, transparent);
+}
+.calienta__lineal4 { background: linear-gradient(#010814cc, #0108144d 30%, transparent); }
+.calienta__lineal8 { background: linear-gradient(#010814cc, #0108144d 12%, transparent 28%, transparent 72%, #01081433); }
+.calienta__radial4 { background: radial-gradient(closest-side, #62e5ff80, #62e5ff29 55%, #62e5ff00); }
+.calienta__radial8 { background: radial-gradient(closest-side, #fff 0%, #fffad1 6%, #ffb34e99 15%, #ff923f40 42%, transparent); }
+/* Y lo barato que también faltaba: un relleno liso girado, una sombra difusa, una foto girada y la
+   máscara de luminancia del cielo (el mismo PNG que usa la portada, que así ya queda en caché). */
+.calienta__solido { background: #fff; }
+.calienta__sombra { background: #fff; box-shadow: 0 0 36px #010817d9; }
+/* Ronda 23: la placa de noche de los rótulos de la lona y su sombra de texto (lona.css). */
+.calienta__placa { width: 24px; border-radius: 999px; background: rgb(3 17 39 / 0.93); box-shadow: 0 0 0.9em 0.55em rgb(3 17 39 / 0.93); }
+.calienta__texto { flex: none; font-size: 12px; line-height: 1; color: #fff; text-shadow: 0 2px 6px #031127, 0 0 25px #031127b3; }
+.calienta__luma { background: #fff; mask: url('../assets/lona/sombra-m.png') center / 100% 100% no-repeat luminance; }
+.calienta img { flex: none; display: block; width: 12px; height: 12px; object-fit: cover; }

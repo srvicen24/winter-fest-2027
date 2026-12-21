@@ -13,8 +13,9 @@ import HeroPreload from '../components/HeroPreload.astro';
 import { site } from '../data/site';
 
 const { event, lineup } = site;
-// Evento para buscadores. Sin endDate, price ni organizer: ni la hora de fin, ni el precio de la
-// entrada, ni quién organiza están entre los datos publicables (ronda 15: pendiente de confirmar).
+// Evento para buscadores (resultado enriquecido de eventos de Google). Sin endDate ni price: ni la
+// hora de fin ni el precio de la entrada están entre los datos publicables. Ronda 23: quién organiza,
+// el Salón Social con su mapa (sin calle ni código postal) y las redes, del brief.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'MusicEvent',
@@ -24,15 +25,25 @@ const jsonLd = {
   startDate: event.start,
   eventStatus: 'https://schema.org/EventScheduled',
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  inLanguage: site.lang,
   location: {
     '@type': 'Place',
-    name: event.venue,
+    name: event.place,
     address: {
       '@type': 'PostalAddress',
-      addressLocality: event.locality,
+      addressLocality: event.hamlet,
       addressRegion: event.region,
       addressCountry: event.country,
     },
+    // Navares es una pedanía de Caravaca de la Cruz.
+    containedInPlace: { '@type': 'City', name: event.locality },
+    hasMap: event.map,
+  },
+  organizer: {
+    '@type': 'Organization',
+    name: event.organizer.name,
+    url: event.organizer.url,
+    sameAs: [site.footer.instagram.href, site.footer.facebook.href],
   },
   maximumAttendeeCapacity: event.capacity,
   performer: [...lineup.headliners.map((dj) => dj.name), ...lineup.more].map((name) => ({ '@type': 'Person', name })),

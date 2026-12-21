@@ -71,6 +71,20 @@ El material de `material/dj/` pesa unos 6 GB y no se versiona: la página usa co
 - Aforo: 1000 personas.
 - Ese mismo día, antes: XXIX Fiesta de la Tapa de Navares, desde las 14:00, tapa + quinto por 2 €.
 - Instagram: @fiestasnavares.
+- Autobuses encargados para ir y volver del Winter Fest, que se organizan en un grupo de WhatsApp:
+  https://chat.whatsapp.com/J6tjggjgmQiEd5cgsdkhrs (Vicente, 2026-12-21). No se publican horarios,
+  paradas ni precios de los autobuses.
+- Ubicación (Vicente, 2026-12-21: «la misma que la Tapa»): la Carpa Festera está en el Salón Social de
+  Navares. Enlace de mapa, el mismo de la web de la Tapa:
+  https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n+Social+Navares
+- Redes (las mismas de la web de la Tapa): Instagram @fiestasnavares
+  (https://www.instagram.com/fiestasnavares/) y Facebook Fiestas Navares
+  (https://www.facebook.com/fiestas.navares/).
+- Organiza: Peñas de Navares (como en la web de la Tapa).
+- Crédito del pie: «Web hecha por Vicente Marín», enlazado a https://www.instagram.com/01vicente01/
+  (Vicente, 2026-12-21, igual que en la web de la Tapa).
+- La web de la Tapa se enlaza en https://fiestadelatapanavares.es/ (Vicente, 2026-12-21: el dominio
+  principal pasará a la web nueva, así que el enlace se deja ya apuntando ahí).
 Nada fuera de esta lista se afirma en la página (ni precios de entrada, ni horarios por DJ, ni
 patrocinadores).
 
@@ -97,7 +111,7 @@ usuario puede cambiarlas:
   botón de compra. No tomar: precios, paleta magenta, su móvil sin compra.
 - Lo que no hacer: https://snowbombing.com/ (line-up como imagen ilegible en móvil, demasiados
   botones compitiendo con la compra).
-La web de la Tapa (https://invierno.2027.fiestadelatapanavares.es/) es la hermana: se enlaza, pero el
+La web de la Tapa (https://fiestadelatapanavares.es/) es la hermana: se enlaza, pero el
 Winter Fest tiene su propia identidad, la del cartel.
 
 ## Dirección

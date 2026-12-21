@@ -12,18 +12,22 @@ const { day } = site;
         <li class:list={['dia__fila', { 'is-noche': 'current' in row }]}>
           <time class="display nums dia__hora" datetime={site.event.start.replace(/T\d{2}:\d{2}/, `T${row.time}`)}>
             {'current' in row
-              ? <span class="rota rota--hora" data-t={row.time} data-cruje><span class="rota__a">{row.time}</span></span>
+              ? <span class="rota rota--hora" data-t={row.time} data-cruje><span class="rota__a">{row.time}</span>
+                  {/* Ronda 21: la grieta baja desde la hora de la Tapa y entra en el cero de las 19:30, el que
+                      se parte: la misma fisura une las dos horas (en la mesa, donde van una sobre otra). */}
+                  <span class="dia__enlaza" aria-hidden="true"><svg viewBox="0 0 56 100" preserveAspectRatio="none" focusable="false"><path d="M29 0 L24 19 L33 38 L25 61 L34 80 L29 100 M33 38 L47 47 M25 61 L13 70" /></svg></span>
+                </span>
               : row.time}
           </time>
           <div class="dia__que">
             <h3 class="dia__nombre">{row.name}</h3>
             <p class="dia__detalle">{row.detail}</p>
-            {/* El enlace va bajo su dato, en la misma columna: las dos filas comparten columnas. */}
-            {'link' in row && (
-              <a class="enlace enlace--fijo dia__enlace" href={row.link.href}>
-                {row.link.label}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span>
+            {/* Los enlaces van bajo su dato, en la misma columna: las dos filas comparten columnas. */}
+            {row.links.map((link) => (
+              <a class="enlace enlace--fijo dia__enlace" href={link.href} {...('fuera' in link ? { target: '_blank', rel: 'noopener' } : {})}>
+                {link.label}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span>{'fuera' in link && <span class="solo-lector"> ({link.fuera})</span>}
               </a>
-            )}
+            ))}
           </div>
         </li>
       ))}

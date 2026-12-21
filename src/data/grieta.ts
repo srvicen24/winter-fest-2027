@@ -13,6 +13,9 @@ const PUNTOS: [number, number][] = [
 
 export const caja = `0 0 ${ANCHO} ${ALTO}`;
 export const linea = PUNTOS.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+/** Ronda 23: el mismo trazo para recortar (el cambio de retrato del line-up, src/motion/ui.ts): x en % del
+ *  ancho y la separación del eje en fracción del alto de la caja (de -0,2 a 0,16). */
+export const crestas = PUNTOS.map(([px, py]): [number, number] => [Math.round((px / ANCHO) * 1000) / 10, (py - ALTO / 2) / ALTO]);
 export const ramas = 'M395 21 L428 4 M655 17 L640 2 M770 33 L806 52 L838 47 M1020 37 L1046 55';
 
 // La grieta del cambio de página (src/motion/paso.ts): cruza la pantalla entera en diagonal. Va en
@@ -27,9 +30,22 @@ export const paso = {
   abajo: pct([...PASO, [104, 104], [-4, 104]]),
 };
 
+// Ronda 22: las tres grietas entre secciones eran el mismo trazo. Ahora se abren cada vez más hacia la
+// venta: la de después del line-up (a) apenas se quiebra, la de antes de las copas (b) es la de siempre
+// y la de antes de Entradas (c) es la más abierta. Lo que cambia es cuánto se separa del eje (y = 28).
+const APERTURA: Record<Variante, number> = { a: 0.55, b: 1, c: 1.45 };
+// Dentro de la caja (de 1 a 55): la punta de una rama más abierta no se corta en recto contra su borde.
+const abre = (v: Variante, y: number) => Math.min(55, Math.max(1, Math.round((28 + (y - 28) * APERTURA[v]) * 10) / 10));
+const RAMAS: [number, number][][] = [[[395, 21], [428, 4]], [[655, 17], [640, 2]], [[770, 33], [806, 52], [838, 47]], [[1020, 37], [1046, 55]]];
+const traza = (pts: [number, number][]) => pts.map(([px, py], i) => `${i ? 'L' : 'M'}${px} ${py}`).join(' ');
+/** El trazo de una variante, antes del espejo de site.css. */
+export const trazoDe = (v: Variante) =>
+  `${traza(PUNTOS.map(([px, py]) => [px, abre(v, py)]))} ${RAMAS.map((r) => traza(r.map(([px, py]) => [px, abre(v, py)]))).join(' ')}`;
+
 // Las variantes son el mismo trazo en espejo (site.css: b, de lado; c, boca abajo).
 const puntos = (v: Variante) =>
-  PUNTOS.map(([x, y]): [number, number] => (v === 'b' ? [ANCHO - x, y] : v === 'c' ? [x, ALTO - y] : [x, y])).sort((p, q) => p[0] - q[0]);
+  PUNTOS.map(([x, y]): [number, number] => [x, abre(v, y)])
+    .map(([x, y]): [number, number] => (v === 'b' ? [ANCHO - x, y] : v === 'c' ? [x, ALTO - y] : [x, y])).sort((p, q) => p[0] - q[0]);
 
 const x = (n: number) => `calc(50% + ${n - ANCHO / 2} * var(--gs))`;
 

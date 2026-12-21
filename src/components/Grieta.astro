@@ -3,10 +3,10 @@
 // El trazo no se deforma: el SVG se recorta (slice) en vez de estirarse, así en el móvil se ve
 // el tramo central con los mismos ángulos que en escritorio.
 // El trazo sale de src/data/grieta.ts: los fondos de hielo se recortan con el mismo.
-import { caja, linea, ramas, type Variante } from '../data/grieta';
+import { caja, trazoDe, type Variante } from '../data/grieta';
 interface Props { variante?: Variante }
 const { variante = 'a' } = Astro.props;
-const d = `${linea} ${ramas}`;
+const d = trazoDe(variante);
 ---
 <div class:list={['grieta', variante !== 'a' && `grieta--${variante}`]} aria-hidden="true" data-cruje>
   <svg viewBox={caja} preserveAspectRatio="xMidYMid slice" focusable="false">

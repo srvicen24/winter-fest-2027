@@ -5,6 +5,9 @@
 // otra: la esquirla del 404 se completa hasta ser la isla de la portada; al volver, la isla se
 // queda en esquirla.
 //
+//   (Ronda 18: los tiempos de abajo son los de la ronda 9; los de ahora están en las constantes:
+//    salida de 0,14 s, lo que llevan las placas se apaga de 0,06 a 0,30, las placas se sueltan de
+//    0,20 a 0,60 y la isla cruza de 0 a 0,30. Una junta de noche tapa el hueco de 10 px de la grieta.)
 //   SALIDA (mientras se pide la página; 0,18 s)
 //     0,00  las placas llevan una copia de la página, cada una su mitad: no cambia nada a la vista
 //     0,00–0,14  crujido: las placas se separan 5 px y se enciende la luz de la grieta
@@ -43,11 +46,17 @@ import { gsap } from 'gsap';
 import { CRACK, ease, onPage, setTransition } from '../engine';
 import { islaEnPortada } from './lona';
 
-const SALIDA = 0.18;
-const VIAJE = 0.4; // lo que tarda el trozo de isla en cruzar
-const ABRE = 0.38; // cuándo empiezan a soltarse las placas: con la isla ya llegando
+// Ronda 18: sin el hueco de noche lisa a mitad del cambio (de 300 a 400 ms con solo estrellas y la
+// grieta). Lo que llevan las placas se apaga de 0,06 a 0,30 (rápido al principio) y las placas se
+// sueltan a los 0,20, de golpe: la página vieja, ya a menos de un tercio de luz, se va mientras la
+// nueva aparece. La isla cruza de 0 a 0,30 sobre la vieja que se apaga y llega a su sitio cuando el
+// hueco se abre. La salida es solo el golpe (0,14 s, antes 0,18): el scroll vuelve antes.
+const SALIDA = 0.14;
+const VIAJE = 0.3; // lo que tarda el trozo de isla en cruzar
+const ABRE = 0.2; // cuándo empiezan a soltarse las placas
 const PLACAS = 0.4; // lo que tardan las placas en salir
-const TEXTO = 0.16; // lo que tarda en apagarse lo que llevan las placas
+const APAGA = 0.06; // cuándo empieza a apagarse lo que llevan las placas
+const TEXTO = 0.24; // lo que tarda en apagarse
 const ENCOGE = 0.3; // cuánto encoge la isla a mitad del cruce
 const ESPERA = 0.6; // s: lo más que la entrada espera al primer fotograma ligero de la página nueva
 const VIGIA = 1.9; // s: si la página nueva no ha llegado, el telón se quita (el adaptador, a los 2 s, devuelve el scroll)
@@ -163,6 +172,9 @@ function copia(id: string): HTMLElement {
     caja.querySelectorAll('[fill="url(#nwf)"]').forEach(path => path.setAttribute('fill', 'url(#' + tinta.id + ')'));
   }
   caja.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
+  // Ronda 20: la copia no lleva la compra del cartel. En el mismo fotograma la cabecera enseña la
+  // suya (placas-cerradas): antes se veían dos, la de la copia apagándose debajo.
+  caja.querySelectorAll<HTMLElement>('.hero__taquilla').forEach((el) => { el.style.visibility = 'hidden'; });
   return caja;
 }
 
@@ -219,6 +231,9 @@ export function startPaso() {
   onPage(() => {
     const img = document.querySelector<HTMLImageElement>('[data-paso-img]');
     if (!img) return;
+    // Ronda 18: en la portada solo hace falta si se llegó desde el 404 (atrás vuelve a él). Al entrar
+    // directamente en la portada no se pide: eran 139 KB que nadie veía.
+    if (!document.querySelector('main [data-trozo]') && !document.documentElement.classList.contains('de-paso')) return;
     const pide = () => { img.loading = 'eager'; void img.decode().catch(() => {}); };
     if (document.readyState === 'complete') pide();
     else window.addEventListener('load', pide, { once: true });
@@ -261,11 +276,19 @@ export function startPaso() {
         const base = Math.max(origen.marco.w, 1);
         p.isla.style.width = `${base}px`;
         p.isla.dataset.base = String(base);
+        // Ronda 18: la imagen se pinta en el mismo fotograma en que aparece (decodificada a la vez,
+        // no en segundo plano): sin esto, el primer fotograma del trozo salía vacío y la isla
+        // desaparecía un momento al pulsar (paso-*-ida-cont-0100ms).
+        p.img.decoding = 'sync';
         gsap.set(p.isla, { display: 'block', opacity: 1 });
         corte = origen.poligono;
         pinta(p.isla, origen.marco, base);
-        // El trozo es el mismo dibujo que hay en la página, en el mismo sitio: el de la copia no se pinta.
-        c.classList.add(origen.tipo === '404' ? 'paso--trozo' : 'paso--isla');
+        // El trozo es el mismo dibujo que hay en la página, en el mismo sitio: el de la copia no se
+        // pinta. Se oculta dos fotogramas después, cuando el que cruza ya se ha pintado encima.
+        const clase = origen.tipo === '404' ? 'paso--trozo' : 'paso--isla';
+        let vueltas = 0;
+        const oculta = () => { if (++vueltas < 2) return; gsap.ticker.remove(oculta); if (c.style.visibility === 'visible') c.classList.add(clase); };
+        gsap.ticker.add(oculta);
       }
 
       tl = gsap.timeline({ onComplete: () => { soltar = null; resolve(); } });
@@ -316,10 +339,12 @@ export function startPaso() {
       const libera = () => { if (html().classList.contains('placas-cerradas') && compraDescubierta(c)) tapada(false); };
       tl = gsap.timeline({ paused: true, onComplete: () => recoge(c), onUpdate: libera });
       tl.to(p.luz, { opacity: 0, duration: 0.3, ease: ease.soft }, abre + 0.02)
-        .to(p.a, { ...f.a, duration: PLACAS, ease: 'power3.inOut' }, abre)
-        .to(p.b, { ...f.b, duration: PLACAS - 0.05, ease: 'power3.inOut' }, abre + 0.05);
+        // Ronda 18: se sueltan de golpe y frenan (power3.out; antes inOut). Con el arranque lento, el
+        // hueco pasaba varios fotogramas en unos pocos píxeles y por él asomaban astillas de letras.
+        .to(p.a, { ...f.a, duration: PLACAS, ease: 'power3.out' }, abre)
+        .to(p.b, { ...f.b, duration: PLACAS - 0.05, ease: 'power3.out' }, abre + 0.05);
       const textos = c.querySelectorAll(`.paso__copia :is(${TEXTOS})`);
-      if (textos.length) tl.to(textos, { opacity: 0, duration: TEXTO, ease: 'power1.out' }, 0);
+      if (textos.length) tl.to(textos, { opacity: 0, duration: TEXTO, ease: 'power1.out' }, APAGA);
       let viajeTween: gsap.core.Tween | null = null;
       if (de && cruza) {
         const viaje = { u: 0 };

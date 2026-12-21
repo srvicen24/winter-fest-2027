@@ -28,7 +28,8 @@ export const islaSources = () => (islaCache ??= islaBuild());
 // La esquirla del 404 se pinta a 125vw en el teléfono (la mitad de una isla de 250vw) y a 30vw en
 // escritorio. En el teléfono se pide algo menos (80vw): es una ilustración girada y de fondo, y
 // así el archivo que baja con datos lentos pesa la mitad.
-export const ESQUIRLA_SIZES = '(max-width: 767px) 80vw, 30vw';
+// Ronda 19: en la mesa la flor sangra por la derecha y se pinta a unos 55-61vw (877 px a 1440): 60vw.
+export const ESQUIRLA_SIZES = '(max-width: 767px) 80vw, 60vw';
 let esquirlaCache: ReturnType<typeof esquirlaBuild> | null = null;
 async function esquirlaBuild() {
   if (!esquirla404) return null;
@@ -48,7 +49,11 @@ export const esquirlaSources = () => (esquirlaCache ??= esquirlaBuild());
 export const REPARTO_SIZES = { ancho: 'min(137.5vw, 220vh)', alto: '(min-width: 768px) 80vw, 100vw' };
 // Cuándo va cada composición (las mismas consultas que en site.css, "1 Portada"): la vertical en
 // el teléfono y en cualquier pantalla más alta que ancha; la apaisada en el resto.
-export const REPARTO_MEDIA = { alto: '(max-width: 767px), (max-aspect-ratio: 999/1000)', ancho: '(min-width: 768px) and (min-aspect-ratio: 1/1)' };
+// Ronda 20: el teléfono apaisado (alto de 500 px o menos) lleva el montaje ancho, los cuatro en fila.
+export const REPARTO_MEDIA = {
+  alto: '(max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-aspect-ratio: 999/1000)',
+  ancho: '(min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px)',
+};
 let repartoCache: ReturnType<typeof repartoBuild> | null = null;
 async function repartoBuild() {
   if (!reparto.ancho || !reparto.alto) return null;

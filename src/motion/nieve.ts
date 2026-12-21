@@ -40,6 +40,8 @@ void main() {
 const ESCALA = 0.75;
 
 let started = false;
+// Un tick del reloj de GSAP (sin rAF propio): entre paso y paso del arranque se pinta un fotograma.
+const tick = () => new Promise<void>((r) => { gsap.delayedCall(0, () => r()); });
 
 export async function startNieve() {
   if (started) return;
@@ -47,7 +49,13 @@ export async function startNieve() {
   if (!host) return;
   started = true;
 
+  // Ronda 23: el arranque iba en una sola tarea de 150-195 ms (portada en frío, GPU real): crear el
+  // contexto, compilar y enlazar los shaders y montar la malla. Va en pasos, uno por tick del reloj de
+  // GSAP, y la compilación no bloquea: con KHR_parallel_shader_compile se lanza el enlazado y se
+  // pregunta en cada tick si ha acabado (COMPLETION_STATUS_KHR); después OGL enlaza los mismos
+  // fuentes y el driver ya tiene el programa (ANGLE guarda los programas enlazados).
   const { Renderer, Geometry, Program, Mesh } = await import('ogl');
+  await tick();
   let renderer: InstanceType<typeof Renderer>;
   try {
     renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 2) * ESCALA, alpha: true, antialias: false, premultipliedAlpha: true, depth: false });
@@ -55,10 +63,21 @@ export async function startNieve() {
     return; // sin WebGL
   }
   const gl = renderer.gl;
-  gl.canvas.classList.add('gl-canvas');
-  gl.canvas.setAttribute('aria-hidden', 'true');
-  host.appendChild(gl.canvas);
-  document.documentElement.classList.add('gl-on');
+  await tick();
+  const paralelo = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
+  if (paralelo) {
+    const sombreador = (tipo: number, fuente: string) => { const s = gl.createShader(tipo)!; gl.shaderSource(s, fuente); gl.compileShader(s); return s; };
+    const vs = sombreador(gl.VERTEX_SHADER, vertex), fs = sombreador(gl.FRAGMENT_SHADER, fragment);
+    const previo = gl.createProgram()!;
+    gl.attachShader(previo, vs); gl.attachShader(previo, fs); gl.linkProgram(previo); gl.flush();
+    // No se pregunta enseguida: la pregunta es síncrona con el proceso de la GPU y, si aún compila,
+    // espera a que acabe (131 ms en un solo tick). Tras 0,4 s ya ha acabado y la respuesta es inmediata.
+    const desde = performance.now();
+    while (performance.now() - desde < 400) await tick();
+    for (let n = 0; n < 120 && !gl.getProgramParameter(previo, paralelo.COMPLETION_STATUS_KHR); n++) await tick();
+    gl.deleteProgram(previo); gl.deleteShader(vs); gl.deleteShader(fs);
+    await tick();
+  }
 
   const count = isMobile() ? 110 : 240;
   const position = new Float32Array(count * 3);
@@ -74,6 +93,12 @@ export async function startNieve() {
   };
   const program = new Program(gl, { vertex, fragment, uniforms, transparent: true, depthTest: false, depthWrite: false });
   const mesh = new Mesh(gl, { mode: gl.POINTS, geometry: new Geometry(gl, { position: { size: 3, data: position }, random: { size: 3, data: random } }), program });
+  await tick();
+  // El lienzo entra en la página con el programa ya listo: su primer fotograma solo dibuja.
+  gl.canvas.classList.add('gl-canvas');
+  gl.canvas.setAttribute('aria-hidden', 'true');
+  host.appendChild(gl.canvas);
+  document.documentElement.classList.add('gl-on');
 
   // El lienzo mide lo que mide #gl, que en el móvil es el alto mayor de la pantalla (100lvh):
   // cuando la barra del navegador se esconde al hacer scroll no se rehace el lienzo ni cambia

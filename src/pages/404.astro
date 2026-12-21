@@ -3,15 +3,11 @@
 import Base from '../layouts/Base.astro';
 import Cabecera from '../components/Cabecera.astro';
 import Esquirla from '../components/Esquirla.astro';
-import Pill from '../components/Pill.astro';
 import HeroPreload from '../components/HeroPreload.astro';
 import { site } from '../data/site';
 const { notFound } = site;
-// La última palabra del titular va partida por una grieta, como la hora de la fiesta, el precio
-// de la copa y la fecha del pie (.rota, site.css): la mitad izquierda es el texto real y la otra
-// es su copia, que da el golpe seco cuando el titular ha llegado.
-const palabras = notFound.title.split(' ');
-const ultima = palabras.pop()!;
+// Ronda 20: el titular ya no lleva la O partida (tres cortes en la página bastan: la T del rótulo,
+// el cero de 19:30 y el de 2027). Así se lee entero sobre la esquirla.
 ---
 <Base title={notFound.metaTitle} description={notFound.description} noindex>
   <HeroPreload slot="head" soloIsla />
@@ -20,10 +16,12 @@ const ultima = palabras.pop()!;
     <div class="derretida__esquirla">
       <Esquirla class="derretida__trozo" alt={notFound.shardAlt} eager />
     </div>
-    <h1 class="display derretida__titulo" data-split="lines" data-intro>{palabras.join(' ')} <span class="rota rota--derretida" data-t={ultima} data-cruje><span class="rota__a">{ultima}</span></span></h1>
+    <h1 class="display derretida__titulo" data-split="lines" data-intro>{notFound.title}</h1>
     <p class="derretida__texto">{notFound.text}</p>
     <div class="derretida__acciones">
-      <Pill href="/" label={notFound.back} />
+      {/* Ronda 17: volver es un enlace, no otra píldora: la única píldora es la compra (cabecera o barra).
+          Ronda 18: con el subrayado recto en reposo; al señalarlo se quiebra, como todos los enlaces. */}
+      <a class="enlace enlace--fijo derretida__volver" href="/"><span class="enlace__flecha enlace__flecha--atras" aria-hidden="true">←</span>{notFound.back}</a>
     </div>
   </section>
 </Base>

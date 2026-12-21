@@ -7,6 +7,7 @@ import panoD from '../assets/lona/pano-d.webp';
 import panoM from '../assets/lona/pano-m.webp';
 import { site } from '../data/site';
 import Haces from './Haces.astro';
+import Grieta from './Grieta.astro';
 
 const { event, hero, lineup, thaw } = site;
 const [dia, hora] = hero.when.split(' · ');
@@ -14,7 +15,8 @@ const total = lineup.headliners.length + lineup.more.length;
 const [ancho, alto] = await Promise.all([horizontal, vertical].map(async (src) =>
   // AVIF a 72 pesaba más que el WebP a 72 (218 KB frente a 136 en el ancho): cada formato con su calidad.
   Promise.all(([['avif', 50], ['webp', 70]] as const).map(([format, quality]) => getImage({src, format, quality})))));
-const movil = '(max-width: 767px), (orientation: portrait)';
+// Ronda 20: el teléfono apaisado (alto de 500 px o menos) lleva la lona de la mesa.
+const movil = '(orientation: portrait), (max-width: 767px) and (min-height: 501px)';
 // Los paños (ronda 16): una foto de la misma lona que se ve en la sala (PVC azul noche, escarcha,
 // dobladillo con ojales y cuerda), sin personas ni texto, generada para esto (.shots/pasada16-vuelta/
 // tela/). Una apaisada para la mesa (1536 × 1024) y una alta para el teléfono (1024 × 1536); el paño
@@ -26,7 +28,9 @@ const PANO_SIZES_MESA = '(min-aspect-ratio: 231/100) 65vw, 150vh';
 const PANO_SIZES_MOVIL = '(min-aspect-ratio: 1026/1000) 65vw, 67vh';
 async function juego(src: ImageMetadata, anchos: number[]) {
   const ws = anchos.filter((w) => w <= src.width);
-  const formatos = await Promise.all(([['avif', 58], ['webp', 78]] as const).map(([format, quality]) =>
+  // Ronda 18: AVIF a 48 (antes 58): la tela es textura en sombra y no pierde nada; el paño del
+  // teléfono pasa de 220 KB a la cifra de DESIGN.md (ronda 18).
+  const formatos = await Promise.all(([['avif', 48], ['webp', 78]] as const).map(([format, quality]) =>
     Promise.all(ws.map((width) => getImage({ src, width, format, quality })))));
   return formatos.map((imgs) => imgs.map((img, i) => `${img.src} ${ws[i]}w`).join(', ')).concat(formatos[1].at(-1)!.src);
 }
@@ -79,5 +83,8 @@ const puntos = [
       ))}
       <div class="lona__filo"></div>
     </div>
+    {/* Ronda 18: el borde de abajo. Cuando el escenario sube, la foto y la tela se funden con la noche
+        y la grieta de los cortes marca el paso al line-up (lo enciende src/motion/lona.ts). */}
+    <div class="lona__borde" aria-hidden="true"><Grieta variante="c" /></div>
   </div>
 </section>

@@ -1,11 +1,11 @@
 ---
 // El pie cierra con el lenguaje del sitio: lo abre una grieta (el mismo corte que separa las
-// secciones), de ella cuelga la última esquirla de la isla, y la fecha de la fiesta, en grande y
-// partida como la hora de "El día", es lo último que se lee. Ningún texto nuevo: es el día de la
+// secciones) y la fecha de la fiesta, en grande y partida como la hora de "El día", es lo último
+// que se lee. Ronda 17: sin la esquirla que colgaba a la derecha (flotaba sin anclarse a la grieta).
+// Ningún texto nuevo: es el día de la
 // línea de la portada ("Sáb 9 ene 2027 · 19:30"), sin la hora, para no repetir la línea entera.
 import { site } from '../data/site';
 import Grieta from './Grieta.astro';
-import Esquirla from './Esquirla.astro';
 interface Props { home?: boolean }
 const { home = true } = Astro.props;
 const { footer, hero } = site;
@@ -13,21 +13,20 @@ const dia = hero.when.split(' · ')[0];
 ---
 <footer class:list={['pie', home && 'pie--inicio']}>
   <Grieta variante="b" />
-  {/* El marco recorta la esquirla por abajo, al borde del pie: girada, su caja bajaba más que el
-      pie y la página acababa en una franja negra de 14 a 20 px bajo la línea legal (ronda 15). */}
-  <div class="pie__marco" aria-hidden="true">
-    <div class="pie__esquirla">
-      <Esquirla sizes="(max-width: 767px) 45vw, 20vw" />
-    </div>
-  </div>
   <div class="rejilla">
-    <p class="pie__bloque">
-      <span class="meta">{footer.instagram.prefix}</span>
-      <a class="enlace enlace--fijo pie__enlace" href={footer.instagram.href} rel="noopener">{footer.instagram.label}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span></a>
-    </p>
+    {/* Ronda 23: las dos redes de las fiestas (las de la web de la Tapa), una junto a otra. */}
+    <div class="pie__redes">
+      {[footer.instagram, footer.facebook].map((red) => (
+        <p class="pie__bloque">
+          <span class="meta">{red.prefix}</span>
+          <a class="enlace enlace--fijo pie__enlace" href={red.href} rel="noopener">{red.label}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span></a>
+        </p>
+      ))}
+    </div>
     <time class="fecha nums pie__fecha" datetime={site.event.start.slice(0, 10)}><span class="rota rota--pie" data-t={dia} data-cruje><span class="rota__a">{dia}</span></span></time>
     <div class="pie__legal">
       <p>{footer.small}</p>
+      <p>{footer.credit.text} <a class="enlace enlace--fijo pie__credito" href={footer.credit.href} rel="noopener">{footer.credit.name}</a></p>
       <a class="enlace" href={home ? '#inicio' : '/'}>{footer.top}</a>
     </div>
   </div>

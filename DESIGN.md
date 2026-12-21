@@ -1286,3 +1286,486 @@ Un reloj (el ticker de GSAP). La salida usa un ScrollTrigger con el mismo `tramo
 | Dos compras a la vista (1440 / 1280 / 390) | 10 / 6 / 2 | 10 / 6 / 2 |
 
 Pasan el relevo (mesa y teléfono), el pin (4 tamaños), la lona y la versión reducida, la compra, el final de página (18 tamaños), las copas, la tinta (inicio y 404), el ancho, el teléfono, el salto, el hover, la vuelta desde el 404, los metadatos, la entrada, el aire y las 12 navegaciones del cambio de página.
+
+## Ronda 17 · Arreglos de la crítica de la pasada 15 (2026-12-21)
+
+Parte de df2ff75. La crítica a ciegas dio 7,4 (Diseño 8, Usabilidad 7, Creatividad 7, Contenido 7; las técnicas, 8) y la de Astra 7,6. Las dos bajaban Usabilidad sobre todo por el fotograma congelado al volver del 404. Estos son los nueve arreglos, en el orden en que más nota mueven.
+
+### 1. El fotograma congelado del 404 a la portada
+Pedido: menos de 100 ms con Graphite, el rasterizador por defecto de Chrome. Antes eran de 508 a 556 ms en la mesa y de 398 a 414 en el teléfono, también con la caché caliente.
+
+**La causa.** La traza de Chrome con las categorías de Skia, Graphite y Dawn (`p17-traza.mjs`, y `traza-pipes2.mjs` para leerla) lo dice sin rodeos. Los tres fotogramas largos tras el clic coinciden, uno a uno, con la compilación de programas de la GPU (pipelines de Graphite, compilados por FXC sobre D3D11). No es la maquetación, ni las imágenes, ni el área de las capas. Cada tipo de degradado es un programa distinto según su tipo (lineal, radial, cónico), su número de paradas (hasta 4 o hasta 8) y cómo se dibuja (rectángulo recto o girado). Se compila una vez por sesión del navegador. La portada usa seis que el 404 no usa:
+
+| Programa | Lo pide | Compilación |
+| --- | --- | --- |
+| Cónico de 8 paradas, girado | Los haces de luz (`.haces i`, girados por el driver) | 226 ms |
+| Lineal de 4 paradas, girado | La máscara de esos haces | 203 ms |
+| Radial de 4 paradas, girado | El resplandor de la isla, que flota | 128 ms |
+| Lineal de 8 paradas | La sombra de los paños de la lona | 124 ms |
+| Radial de 4 paradas | La placa de «Primera edición» y el fondo de la sala | 108 ms |
+| Trazado relleno con un lineal | El rótulo WINTER FEST | 89 ms |
+
+En total, 1149 ms de compilación tras el clic, en tres tirones. La ronda 16 lo había medido ocultando partes de la página. Esas pruebas no sumaban (ocultar cualquier sección dejaba unos 500 ms) y una de ellas ocultaba todo, no solo lo de debajo de la portada. La conclusión de entonces («la lona pesa 400 de 550») no se sostiene.
+
+**El arreglo** (`src/motion/calienta.ts` y el bloque `.calienta` de `site.css`). En el 404, 1,4 s después de la carga, con su entrada acabada, se pintan una vez unas muestras de 12 px casi transparentes (opacidad 0,004) con esos mismos tipos: cónico girado con su máscara, lineales y radiales de 4 y de 8 paradas, rectos y girados, un trazado SVG con degradado, un relleno girado, una sombra difusa, la máscara de luminancia del cielo y una foto opaca de 16 px que se descodifica como las de la portada. Van todas a la vez, así que las compilaciones corren en paralelo y el 404 paga un solo tirón. Se quitan 1,2 s después. Si alguien pulsa antes, no pasa nada: el coste vuelve a caer en el cambio, como antes. Vive en `onPage`, así que se limpia al salir. No añade descargas salvo la máscara del cielo (16 KB), que la portada usa igual.
+
+**Medido** (`frio-*.txt`, navegador recién abierto en cada vez):
+
+| Primera ida 404 → portada | Antes | Después |
+| --- | --- | --- |
+| GPU de verdad, Graphite, mesa 1440 × 900 | 508 a 556 ms | 55 a 61 ms |
+| Lo mismo, teléfono 390 × 844 | 398 a 414 ms | 42 a 46 ms |
+| Graphite con el mismo perfil (caché en disco caliente), mesa | 509 a 615 ms | 62 a 64 ms |
+| GPU de verdad, Ganesh, mesa / teléfono | 90 a 104 / 61 a 88 ms | 64 a 73 / 56 a 71 ms |
+| SwiftShader, mesa / teléfono | 541 a 554 / 421 a 504 ms | 54 a 69 / 41 a 45 ms |
+| `paso-*-cont`, ida (SwiftShader, 3 navegaciones), mesa / teléfono | 554 / 454 ms (vez 1) | 50 a 71 / 35 a 45 ms |
+| Programas compilados tras el clic (traza, Graphite) | 1149 ms en 39 | 142 a 193 ms en 29 a 30, ninguno de más de 45 ms |
+
+**Y el arranque, un fotograma más tarde** (`src/engine/astro.ts`). Sin los programas, el hueco que quedaba (de 101 a 138 ms en la mesa, con los tres rasterizadores) eran dos fotogramas seguidos del hilo principal: el del cambio de DOM (unos 55 ms, 45 de estilo y maquetación) y el del arranque de la página (unos 58 ms, 50 de maquetación forzada por las medidas). `delayedCall(0)` dejaba el arranque en la vuelta del reloj pegada al cambio, sin un fotograma pintado en medio. Ahora espera dos vueltas del ticker: entre los dos se pinta uno, y cada hueco es el de uno solo. Las placas siguen cerradas y la apertura llega 16 ms después.
+
+**El coste se mueve, no desaparece**: el 404 tiene ahora un fotograma largo de 299 a 399 ms a los 1,5 a 1,7 s de cargar, cuando ya está quieto (solo se para la nieve ese momento). Antes ese coste caía en el cambio, con las placas cerradas y el visitante esperando. Falta una grabación en un equipo real; esto es Chrome sin ventana sobre una RTX 5070 Ti (con ventana sale igual: 519 a 545 ms antes del arreglo).
+
+Diagnóstico con `animation-performance`: las propiedades animadas en el cambio son `transform`, `opacity` y `clip-path` (causa 1, descartada). El hilo principal no estaba ocupado (causa 2, descartada; ya se arregló su parte en la ronda 16). La causa es una que la skill no lista: la primera compilación de programas de la GPU. El arreglo es pagarla antes, cuando no hay nada que mirar.
+
+### 2. Rótulos de la sala a media luz
+Cada rótulo entraba en el 12 % del tramo (unos 90 px de scroll en la mesa) y los créditos salían en el 30 % de la subida (270 px). Si el scroll se paraba ahí, «19:30» quedaba al 50 % y «11 DJs» al 16 %. Ahora entran en 70 px (`ENTRA_PX`, convertido a progreso en cada refresh, con el tope del 12 % de antes) y salen en 70 px (`SALE_PX`). Mismo `tramo()`, misma curva; solo cambia la distancia. Y si el scroll se para con un rótulo dentro de esos 70 px, se completa solo (`asienta()`, en el `scrollEnd` de ScrollTrigger): 0,3 s hasta entero, en su sitio, y se queda entero hasta que el scroll vuelve a dejarlo fuera. En el pin, a 0,55 del tramo a 320, 375 y 390, los cuatro rótulos están a 1 (antes, «19:30» a 0,97 y «11 DJs» de 0,35 a 0,56). Solo entra un rótulo cuando ya cabe en la abertura, así que completarlo no lo deja nunca bajo la tela (`lona.txt`).
+
+### 3. Una letra partida en reposo
+En la ronda 16, FEST quedaba 2 px desplazado respecto a WINTER y nadie lo leía como una grieta. Ahora la grieta parte la T de FEST por el palo, con los quiebros del cero de 19:30. El trazo de FEST va dos veces, cada copia recortada a un lado de la grieta (`clip-path` en la caja del trazo, antes de la inclinación). La copia de la derecha (la mitad del palo y el brazo derecho) salta 2,6 × 1,8 unidades y gira medio grado desde muy abajo. El salto va en un grupo propio: un `translate` en el trazo anulaba su atributo `transform`. Está así también sin JS y con movimiento reducido. FEST entero vuelve a su sitio en reposo; la entrada (`hero-cruje`) sigue dando el golpe.
+
+### 4. Pie
+- **La esquirla de la derecha se quita.** Colgaba girada junto a la grieta y se leía flotando, sin anclar. El pie queda con la grieta, Instagram, la fecha y la línea legal.
+- **La tilde de SÁB.** Subía por encima de la caja de la línea (interlineado 0,95) y tocaba el subrayado de Instagram en la mesa. Ahora la fecha lleva su hueco dentro (`padding-top: 0.2em` desde 768 px). `finDePagina` lo cuenta al medir. `p17-pie.mjs` mide la captura: de 29 a 48 px de aire de 1280 a 1920; en el teléfono no cambia (19 a 37 px).
+
+### 5. La grieta de las píldoras pequeñas
+La raja caía a 1,45 em del borde y, al tumbarse, cruzaba la última letra. Ahora la píldora le reserva su sitio: el relleno derecho (`--pad-d`) es el izquierdo más el hueco de la raja, y la raja baja a `--raja-hueco` (12 px como mínimo, 0,5 em en las grandes) de donde acaba la etiqueta, casi de pie (`--raja-d: 0.24em`). La etiqueta se desplaza unos 3 px a la izquierda del centro en la píldora de la cabecera. La gigante conserva la suya.
+
+### 6. La lona cerrada del todo
+La pantalla quedaba solo tela unos 60 px de scroll en la mesa y 50 en el teléfono: la curva suave (`smoothstep`) se demoraba al final del cierre y al principio de la apertura. Ahora la tela cierra acelerando (`x²`, llega de golpe, como un telón del que se tira) y abre de un tirón que se frena (`1 − (1 − x)²`). Solo tela queda unos 20 px. La sala sigue apareciendo bajo tela opaca, en el fotograma en que cierra. `cuando()`, que calcula cuándo cabe cada rótulo en la abertura, invierte la nueva curva. No se estarce «SÁB 9 ENE» en la costura: la sala lo dice un instante después y se habría leído dos veces.
+
+### 7. La ida de la transición
+El telón se iba a los 1738 ms en la ida (la crítica de la pasada 15) y a los 985 en la vuelta; en pasada16-vuelta/paso-d-ida-cont.txt, a los 1604 la primera vez y a los 1076 a 1100 las siguientes. La diferencia era el fotograma congelado: las placas esperaban su primer fotograma ligero. Sin él, el telón se va a los 1086 a 1098 ms en la mesa y a los 1030 a 1039 en el teléfono (`paso-*-ida-cont.txt`); la vuelta, a los 983 a 991.
+
+### 8. Volver al inicio, en el 404
+En el teléfono «Volver al inicio» y «Comprar entradas» eran dos píldoras iguales. Ahora volver es un enlace (`.enlace.enlace--fijo.enlace--quebrado`) con su línea ya quebrada, como una grieta del hielo, a `--t-m`. La única píldora de la página es la compra, en la cabecera o en la barra.
+
+### 9. Metadatos
+`theme-color` (#031127) y el `apple-touch-icon` ya estaban en `Base.astro`. `metas.mjs` los lee ahora y descarga el icono, así que salen en `metas.txt`.
+
+### Coreografía de la sala (por scroll)
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Paños | Lead | Con el tramo fijo | Cierran en el 16 %, abren del 18 % al 58 % (50 % en el teléfono) | Cierran acelerando y abren de un tirón que se frena | Carry: el scroll los lleva |
+| Día, hora, lugar, «11 DJs» | Support | Cuando cada uno cabe en la abertura, en orden de lectura | 70 px de scroll cada uno; si el scroll se para dentro, 0,3 s hasta entero | Opacidad y 13 a 24 px de subida | Overlap con la apertura; en reposo, ninguno a medias |
+| Créditos de la sala, al salir | Support | Con la subida del escenario | 70 px | Solo opacidad | Salida corta; vuelven atrás con el scroll |
+
+### Coreografía del cambio 404 → portada
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Placas | Lead | Al clic | Golpe de 0,14 s; se sueltan a los ~700 ms, fuera a los ~1090 | Golpe seco y salida girada | La página nueva ya está debajo y pintada |
+| Trozo de isla | Support | Con la entrada | 0,4 s | Cruza de la esquirla a la isla | Las placas se abren cuando llega (0,38 s) |
+| Muestras de la GPU | Static | En el 404, 1,4 s tras cargar | 1,2 s | Ninguno (opacidad 0,004) | No se ven; pagan la compilación antes del clic |
+
+**Qué no se mueve.** La T partida del rótulo: el reposo es el corte, sin animación propia. El enlace de volver del 404: su línea quebrada está quieta en reposo y responde como todos los enlaces. La grieta de las píldoras: solo cambia dónde cae.
+
+### Feel check
+- **La ida en frío**, en un Chrome de escritorio recién abierto, con la GPU de verdad: del clic a la apertura, la nieve no debe pararse. El tirón del 404 (unos 330 ms, a los 1,5 s de cargar) debe pasar sin que se note, con la página quieta.
+- **La sala**, a 1440 × 900 y 390 × 844, parando el scroll a mitad del tramo: ningún rótulo a medias.
+- **El cierre de la lona**: tiene que leerse como un tirón, no como un corte. Mirarlo a 1440 de y = 120 a y = 200.
+
+### Técnico
+Un reloj (el ticker de GSAP): las muestras del 404 se ponen y se quitan con `gsap.delayedCall`, dentro de `onPage`; el arranque de la página nueva espera dos vueltas del mismo ticker; `asienta()` es un tween de GSAP sobre un proxy, en el `scrollEnd` de ScrollTrigger. Solo `transform`, `opacity` y `clip-path`. Con movimiento reducido la sala está abierta y los rótulos a la vista, como antes.
+
+### Medido
+
+| Medida | Antes (df2ff75) | Después |
+| --- | --- | --- |
+| LCP móvil (inicio / 404) | 1,33 / 1,13 s | 1,31 / 1,16 s |
+| CLS (inicio / 404) | 0 / 0,001 | 0 / 0,001 |
+| FPS (mesa / teléfono) | 60 / 60 | 60 / 60 |
+| axe / audit | 0 / 0 FAIL 0 WARN | 0 / 0 FAIL 0 WARN |
+| Desbordes | ninguno | ninguno |
+| Peso de la portada (audit, carga completa) | 1825 KB | 1708 KB (sin la esquirla del pie) |
+| Contraste | 127 filas, todas pasan | 127 filas, todas pasan |
+| Primera ida 404 → portada, hueco mayor (Graphite, mesa / teléfono) | 508 a 556 / 398 a 414 ms | 55 a 61 / 42 a 46 ms |
+| Telón fuera en la ida, primera vez (mesa, paso-d-ida-cont.txt) | 1604 ms | 1086 ms (1087 y 1098 las siguientes) |
+| Rótulos de la sala a 0,55 del pin (320 / 375 / 390) | a medias (0,35 a 0,97) | todos a 1 |
+| Solo tela en pantalla (mesa / teléfono) | unos 60 / 50 px de scroll | unos 20 px |
+| Aire entre el subrayado de Instagram y la tilde de SÁB (1280 a 1920) | se tocaban | 29 a 48 px |
+
+Pasan el relevo (mesa y teléfono), el pin (4 tamaños), la lona (`lona.txt`: ningún rótulo bajo la tela), la compra (`compra.json`), el final de página (18 tamaños), las copas, la tinta (inicio y 404, 0 colisiones), el ancho, el teléfono, el salto, el hover, la vuelta desde el 404, los metadatos (con `theme-color` y `apple-touch-icon`), la entrada, el aire, el aire del pie y las 12 navegaciones del cambio de página.
+
+## Ronda 18 · Arreglos de la crítica de la pasada 16 (2026-12-21)
+
+Parte de la ronda 17, todavía sin commit. La crítica a ciegas dio 7,5 (7,5 en las cuatro áreas; Markup 9, SEO y Accesibilidad 8,5, el resto 8) y la de Astra 7,6 (Diseño 8, Usabilidad 7, Creatividad 8, Contenido 7; Animaciones 7). Siete arreglos, en el orden en que más nota mueven.
+
+### 1. La carpa, sin tramos quietos
+A 1440 la sala estaba completa en el 0,45 del tramo fijo y no cambiaba hasta el 1: unos 410 px de scroll sin nada nuevo (280 en el teléfono). El tramo pasa de 185 svh a 150 svh (recorrido de 0,48 H en la mesa y en el teléfono) y lo que pasa en él se reparte de punta a punta:
+
+| Progreso | Mesa | Teléfono |
+| --- | --- | --- |
+| 0 a 0,18 | La tela cierra sobre la portada | Igual |
+| 0,2 a 0,68 (0,4 en el teléfono) | La tela abre; entran el día (0,35) y la hora (0,45) cuando caben | La tela abre; el día y la hora empiezan a entrar hacia el 0,33 y están enteros hacia el 0,45 |
+| 0,46 y 0,6 | El lugar y «11 DJs» (lo antes posible: si no caben, cuando caben) | Igual |
+| 0,22 a 0,92 | Las bombillas, por pares del centro a los lados | Empiezan con la tela (0,22; antes 0,28) |
+| Salida | El escenario sube con los rótulos encendidos y se enciende el borde | Igual |
+
+`p18-quieto.mjs` mide, cada 10 px desde arriba hasta que acaba el tramo, la posición de la portada, la apertura, la opacidad de cada rótulo y de las bombillas, el escenario y el borde: el tramo más largo sin cambio mide 40 px en 1440 × 900, 10 en 1280 × 720, 20 en 390 × 844 y 10 en 375 × 667 y 320 × 568 (`quieto.txt`). La medida cuenta como novedad el 1 % de luz de una bombilla: a ojo, en la mesa, de `pin-1440-0.65` a `pin-1440-1` (unos 150 px) solo se encienden bombillas. Ese tramo sigue abierto.
+
+### 2. El teléfono, sin fotogramas vacíos
+- **m-02 era la salida, no la entrada.** Los rótulos se apagaban en los primeros 70 px de la subida (ronda 16) y quedaban 535 px de foto sin texto. Ahora suben con la sala y salen por arriba, bajo la cabecera, como cualquier texto.
+- **El día y la hora entran con la apertura.** Antes los dos medían 262 y 269 px a 390 y solo cabían con la tela a 0,9 de apertura (0,45 del tramo). Ahora el día lleva líneas de 0,7 em (antes 1,6), la hora va a 26vw (antes 32) y la tela se recoge más en el teléfono (deja el 7 % a cada lado, antes el 10,5 %). Empiezan a entrar hacia el 0,33 del tramo (unos 130 px de scroll; antes, unos 280) y están enteros hacia el 0,45; la tela empieza a abrir en el 0,2. El hueco oscuro sin rótulos dura unos 40 px (`relevo-m-y0135` y `y0150`). No entran bajo la tela: `caben()` sigue mandando (`lona.txt`).
+
+### 3. El paso de la sala al line-up
+La foto y la tela acababan en recto contra el line-up (d-03, y≈447). El fundido que había (`.lona__sala::after`) quedaba debajo de los paños. Ahora el escenario tiene un borde (`.lona__borde`): los últimos 120 px se funden con la noche y la grieta de los cortes (variante c) queda en el borde, como entre las demás secciones. Se enciende en los primeros 70 px de la subida: durante el tramo fijo no oscurece la sala.
+
+### 4. Volver al inicio, en el 404
+Deshace el punto 8 de la ronda 17 en lo que tocaba la línea: «Volver al inicio» lleva el subrayado recto en reposo y al señalarlo se quiebra y se enciende, como los demás enlaces (`.enlace--fijo`, sin `.enlace--quebrado`). Sigue siendo un enlace y no una píldora.
+
+### 5. El cambio de página, sin hueco de noche lisa
+- **El hueco.** Lo que llevan las placas se apagaba en 0,16 s y las placas no se soltaban hasta los 0,38: de 300 a 400 ms con solo estrellas y la grieta. Ahora la página vieja se apaga de 0,06 a 0,30, rápido al principio, y las placas se sueltan a los 0,20: la vieja, a menos de un tercio de luz, se va mientras la nueva asoma por el hueco.
+- **Las astillas.** El golpe separa las placas 10 px y por la rendija asomaban letras de la página nueva. La grieta lleva ahora una junta de noche (`.paso__junta`, 18 px, bajo la luz). Y las placas se sueltan de golpe y frenan (`power3.out`; antes `power3.inOut`): con el arranque lento el hueco pasaba varios fotogramas en unos pocos píxeles. La junta solo tapa los 10 px del golpe; no viaja con las placas. En `paso-d-ida-cont-0600ms` y `0650ms` la abertura ya es ancha y enseña la página nueva cortada por la grieta (caras, «JAVI BOSS», «DANY BP» y un trozo del título): es la apertura, no una rendija, y dura dos fotogramas de captura.
+- **La isla que desaparecía** (cont-0100ms). El trozo que cruza se mostraba con la imagen sin decodificar y su primer fotograma salía vacío, con la esquirla de la copia ya oculta. Ahora la imagen se decodifica a la vez que se pinta (`decoding = 'sync'`) y la esquirla de la copia se oculta dos fotogramas después.
+- **La isla cruza en 0,30 s** (antes 0,4) y llega cuando el hueco se abre. Pasa sobre el titular del 404, que ya está a un cuarto de luz (`paso-d-ida-cont-0550ms`): es el coste del solape y queda a la vista en la evidencia.
+- **La salida es solo el golpe** (0,14 s, antes 0,18). El scroll vuelve con el cambio de DOM, 40 ms antes.
+- El telón se va a los 867 a 871 ms en la ida en la mesa (antes 1086 a 1098), a los 817 a 823 en el teléfono (antes 1030 a 1039) y a los 755 a 764 en la vuelta (`paso-*-cont.txt`). Los huecos en frío y la compra entera se mantienen (tabla de abajo).
+
+### 6. La compra gigante, a todo el ancho en el portátil
+En pantallas bajas (`fin-justo`) la píldora se ceñía a su etiqueta: 784 px de 1184 a 1280 × 720 y 896 de 1270 a 1366 × 768. Ahora ocupa siempre el ancho de la columna; lo único que baja con `--fin-k` es la letra (y con ella el alto), y la raja sigue a la etiqueta (`--raja-x: calc(52% + 43% * k)`, que a k = 1 es el 95 % de siempre). La página sigue acabando en la fecha con la gigante entera (`fin.txt`, 18 tamaños).
+
+### 7. Peso, primer pintado y scroll
+- **Imágenes.** La lona y la sala ya iban en AVIF. La isla grande del cambio de página (139 KB) se pedía en la portada aunque nadie llegara del 404: ahora solo se pide en el 404 o si se llegó a la portada desde él. Los paños pasan de AVIF 58 a 48. Medido con `p18-pesos.mjs` (scroll hasta el final): 800 KB en la mesa (antes 1009) y 601 KB en el teléfono a DPR 3 (antes 815); los paños, de 216 y 220 KB a 146 cada uno (`pesos.txt`). La cifra de `audit.txt` (1510 KB de imágenes) no cambia porque no es lo que se descarga: suma, para cada `<img>`, su respaldo WebP de 1440 px o más, sin mirar los AVIF ni si la imagen se pide. El paño del teléfono a DPR 3 baja el de 1024 px: 512 se vería borroso a 565 px de ancho.
+- **El FCP en frío de 1408 ms no es peso.** La portada termina de cargar a los 270 ms. En un Chrome recién abierto, una página con solo «hola» pinta a los 440 ms, el 404 a los 620 y la portada a los 1170 a 1280 (`p18-fcp.mjs`). La traza (`p18-traza-carga.mjs`, GPU de verdad) da 1260 ms de compilación de programas de la GPU antes del primer pintado, en 30 programas: los de la propia portada (degradados, texto con degradado, rectángulos redondeados, trazados). Ocultar todo lo que hay debajo de la portada no lo mueve. Es el mismo coste que la ronda 17 pagó antes en el 404; en la primera página de una sesión no hay dónde adelantarlo. Queda abierto.
+- **Los 180 ms de scroll parado** son la salida del cambio de página (parado al pulsar, libre al cambiar el DOM), no la carga. Bajan a 142 a 151 ms con la salida de 0,14 s (`paso-scroll.txt`). Más corto no: el DOM nuevo no puede cambiar debajo del golpe sin que el golpe tropiece.
+
+### Coreografía de la sala (por scroll)
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Paños | Lead | Con el tramo fijo | Cierran en el 18 %, abren del 20 % al 68 % (40 % en el teléfono) | Cierran acelerando y abren frenando | Carry: el scroll los lleva |
+| Día y hora | Support | Cuando caben en la abertura | 70 px de scroll cada uno | Opacidad y 13 a 24 px de subida | Overlap con la apertura |
+| Lugar y «11 DJs» | Support | 0,46 y 0,6, o cuando caben | 70 px | Igual | Llegan después, en orden de lectura |
+| Bombillas | Decoration | 0,22 | Hasta el 0,92 | Solo opacidad, por pares | Llenan el final del tramo |
+| Borde (fundido y grieta) | Decoration | Al empezar la subida | 70 px | Solo opacidad | Cose la sala con el line-up |
+
+### Coreografía del cambio 404 → portada (entrada)
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Trozo de isla | Support | 0 | 0,30 s | Cruza y se completa | Llega cuando el hueco se abre |
+| Lo que llevan las placas | Support | 0,06 s | 0,24 s | Se apaga, rápido al principio | Overlap con la apertura |
+| Placas | Lead | 0,20 s | 0,40 s (la de abajo, 50 ms después) | Se sueltan de golpe y frenan | La página nueva ya está debajo |
+| Luz de la grieta y junta | Decoration | 0,22 s | 0,30 s | Se apaga | La junta tapa la rendija mientras hay luz |
+
+**Qué no se mueve.** La cabecera y la nieve en el cambio. Los rótulos de la sala en la salida: no se apagan, los lleva el escenario. La píldora gigante: solo cambia su letra en pantallas bajas.
+
+### Feel check
+- **La sala a 390 × 844**, despacio: la fecha y la hora tienen que llegar con la tela abriéndose, no después.
+- **La ida 404 → portada** en un equipo real, a cámara lenta entre los 0,2 y los 0,5 s de la entrada: la vieja se va a media luz mientras la nueva asoma; que se lea como un solo gesto y no como dos páginas encima.
+- **La subida de la sala** a 1440: el fundido y la grieta tienen que leerse como el corte de siempre.
+
+### Técnico
+Un reloj (el ticker de GSAP): la esquirla de la copia se oculta con un contador de vueltas del ticker; el borde va en el ScrollTrigger de la salida. Solo `transform`, `opacity` y `clip-path`. Con movimiento reducido la sala está abierta, los rótulos a la vista y el borde fundido, sin grieta animada.
+
+### Medido
+
+| Medida | Antes (ronda 17) | Después |
+| --- | --- | --- |
+| Tramo fijo de la sala (recorrido / alto) | 0,83 H en la mesa, 0,73 en el teléfono | 0,48 H en los dos |
+| Tramo más largo sin cambio en la sala | unos 410 px en la mesa, 280 en el teléfono | 40 px en la mesa, 20 en el teléfono |
+| Día y hora en el teléfono, enteros (scroll desde el principio del tramo) | unos 280 px | unos 180 px |
+| Rótulos en la subida (m-02) | apagados en 70 px | encendidos hasta salir por arriba |
+| Telón fuera en la ida, mesa / teléfono | 1086 a 1098 / 1030 a 1039 ms | 867 a 871 / 817 a 823 ms |
+| Primera ida 404 → portada en frío, Graphite, mesa / teléfono | 55 a 61 / 42 a 46 ms | 59 a 79 / 41 a 45 ms |
+| Lo mismo, Graphite con caché, mesa | 62 a 64 ms | 57 a 66 ms |
+| Lo mismo, Ganesh, mesa / teléfono | 64 a 73 / 56 a 71 ms | 64 a 75 / 55 a 64 ms |
+| Lo mismo, SwiftShader, mesa / teléfono | 54 a 69 / 41 a 45 ms | 59 a 65 / 42 a 45 ms |
+| Dos compras enteras a la vez en el cambio (mesa, ida) | 0 ms | 13 a 14 ms (un fotograma; el límite es 120) |
+| Scroll parado al pulsar un enlace interno | 188 ms | 142 a 151 ms |
+| Gigante a 1280 × 720 / 1366 × 768 | 784 / 896 px de ancho | 1184 / 1270 px (la columna entera) |
+| Imágenes descargadas, mesa / teléfono DPR 3 | 1009 / 815 KB | 800 / 601 KB |
+| FCP en frío (primera página de un Chrome nuevo) | 1408 ms | 1384 ms (página con solo «hola»: 440) |
+| LCP móvil (inicio / 404) | 1,31 / 1,16 s | 1,37 / 1,16 s |
+| CLS (inicio / 404) | 0 / 0,001 | 0 / 0,001 |
+| FPS (mesa / teléfono) | 60 / 60 | 60 / 60 |
+| axe / audit | 0 / 0 FAIL 0 WARN | 0 / 0 FAIL 0 WARN |
+| Contraste | 127 filas, todas pasan | 127 filas, todas pasan |
+
+Pasan el relevo (mesa y teléfono), el pin (4 tamaños), la lona (`lona.txt`: ningún rótulo bajo la tela, portada entera o apagada, nunca con la sala), la compra, el final de página (18 tamaños), las copas, la tinta (inicio y 404, 0 colisiones), el ancho, el teléfono, el salto, el hover, la vuelta desde el 404, los metadatos, la entrada, el aire, el aire del pie (16 px o más en los 10 tamaños) y las 12 navegaciones del cambio de página.
+
+## Ronda 19 · Arreglos de la crítica de la pasada 17 (2026-12-21)
+
+Notas de la pasada 17: landing-critico 7,9 (8/8/8/7) y Astra 7,6 (8/7/8/7). Once arreglos, por lo que suben la nota. Evidencia en `.shots/pasada19-vuelta/`.
+
+### Qué cambia
+
+1. **Line-up con un solo color.** Antes cada retrato traía el suyo: Dany BPM violeta, Javi Boss gris frío, Di Carlo turquesa pálido. Ahora los cuatro pasan por el mismo duotono (`.duotono` en site.css): la foto en grises con un poco más de contraste (`brightness(1.12) contrast(1.22)`), las luces multiplicadas por el blanco hielo `#e4f2ff` y las sombras levantadas con pantalla hacia el marino (90 % `--c-bg` con escarcha). Solo color: ni recorte, ni retoque, ni caras nuevas. `p19-caras.mjs` compara cada retrato renderizado con su foto fuente en la zona de la cara: Pearson de 0,987 a 0,996 y residuo medio de 4 a 7 sobre 255 tras un ajuste lineal (`caras.txt`). Compara con el mismo archivo servido, así que prueba que el CSS solo cambia el color; las fotos no se tocan (ningún cambio en `src/assets` ni en `public`). Difiere del método de la ronda 16 (`pasada16-vuelta/caras.txt`), que restaba píxel a píxel dos versiones del mismo archivo: aquí el color cambia a propósito y hace falta el ajuste.
+2. **La flor del 404 en la mesa** ya no flota arriba a la derecha: sangra por el borde derecho (`top: 0; right: -20vw; width: min(110vw, 170svh)`) y pasa por detrás del titular, como en el teléfono. Se pinta a unos 877 px a 1440: `ESQUIRLA_SIZES` pasa de 30vw a 60vw en la mesa (antes bajaba un archivo de 432 px ampliado al doble; ahora 864 a 1440 y 1152 a 1920).
+3. **«Y para comer…»** deja la grotesca de 63 px. Ahora va en la condensada, en mayúsculas, a `--t-l`, la voz de «COPAS A».
+4. **Final de la mesa con un solo máximo.** El 4 € baja un 17 % (`clamp(10rem, min(35vw, 51.5svh), 43rem)`). Desde 1100 px la gigante se limita a `min(11cqi, 7.25rem)` de letra: 195 px de alto a 1440 (antes 239). La fecha del pie queda como la mayor escala. La raja de la gigante se coloca a la derecha de la etiqueta (`min(95%, 50% + 3.68em + hueco)`), sin meterse en la curva a 1100. La página sigue acabando en la fecha, con la gigante entera o fuera (`fin.txt`).
+5. **Portada en reposo:** el filete de 1 px entre el titular y la franja de créditos y compra pasa a ser la grieta de las secciones (`.hero__grieta`, solo en la mesa): el mismo trazo, al mismo alto (`--grieta`) y recortado (`slice`) como allí. Las ramas se cortan cortas (`clip-path: inset(24% 0 26% 0)`): enteras quedaban a 5 px de «Caravaca de la Cruz», rozaban el contorno de la taquilla a 1440 y cruzaban los nombres por debajo de 1280.
+6. **El relevo de la compra en la mesa** espera a que la lona empiece a tapar la zona de compra. `lona.compraHasta` sale de la geometría: el canto del paño derecho (x² del cierre) llega al borde derecho de `.hero__taquilla`. A 1440 pasa de 20 a 45 px de scroll, y la cuenta atrás sigue a la vista hasta entonces. Siempre hay una compra entera (`relevo.txt`).
+7. **Píldora y gigante a la vez (no hecho como se pedía).** Ocultar la píldora con la gigante al 50 % deja el tramo del 50 al 100 % sin ninguna compra entera: es la regla que la ronda 13 quitó. Se mantiene la de la ronda 13 (la gigante manda solo entera). Con la gigante a 195 px de alto, el tramo con las dos a la vista baja a 1440 de 225 a 175 px, y el que se pedía quitar (gigante por encima del 50 %) de 5 a 4 pasos de 25 px (`compra.txt`). Si se quiere la regla del 50 %, hace falta aceptar un tramo sin compra entera.
+8. **Teléfonos bajos (320 × 568, 375 × 667).** Donde los créditos empiezan tapados por la barra más de 40 px, la portada sigue en su sitio un tramo de lectura (`--lectura`: lo que falta más 80 px, como mucho 260) antes de que la lona cierre. A 320 y a 375 × 667 los créditos se leen de los 105 a los 240 px de scroll o más (antes, de 105 a 135). «Primera edición» y los nombres de arriba se apagan al llegar bajo la cabecera, en vez de quedar cortados por ella. La última fila de artistas queda por encima del degradado de la barra. A 390 × 844 el tramo no cambia (les faltan 3 px).
+9. **Cambio de página más ligero.**
+   - `lona.ts` mide todo antes de escribir: `caben()` agrupa escrituras, lecturas y restauración, y `--lectura` y la opacidad de los rótulos se escriben al final, solo si cambian.
+   - `ui.ts`: la medida del final ya no corre dos veces (el refresh del motor la hace siempre) y no reescribe en `<html>` lo que ya vale lo mismo.
+   - Resultado en la GPU de verdad: el segundo fotograma largo del cambio (forzado 44 a 53 ms en el FrameRequestCallback) desaparece. Queda solo el del intercambio, que es la primera maquetación de la página nueva (41 ms, 560 objetos). Hueco mayor en la ida en mesa (Graphite): de 59 a 79 ms a 43 a 48.
+   - Los fotogramas largos «hacia los 215 ms» y «entre 1465 y 1722 ms» son del 404 antes del clic, no de la portada. El de ~215 ms es el primer pintado del propio 404 en un Chrome recién abierto (compilación de la GPU, unos 400 ms): sigue abierto. El de ~1,47 s es el precalentado de `calienta.ts`. Se probó repartirlo en tres tandas separadas 0,5 s: el fotograma más largo bajaba de ~330 a ~240 ms, pero el bloqueo total subía a ~635 ms y un clic a los 1,7 s del 404 pagaba 216 a 236 ms en el cambio (a los 2,1 s, 137 a 140). Se deja en una tanda: con ella el cambio se queda en 49 a 53 ms pulse cuando pulse quien visita.
+10. **Pie a 667 × 375:** la reserva bajo la línea legal pasa de 100 a 72 px e Instagram baja de 6 a 22 px de la cabecera.
+11. **`og:url` del 404:** fuera. Solo se emite en las páginas indexables.
+
+12. **Encontrado al medir: la grieta de la portada con Ganesh.** El rasterizador anterior de Chrome tardaba ~90 ms más en el primer pintado de la portada por la grieta nueva (hueco de 155 a 165 ms en la ida, frente a 70). No era un programa por compilar: una muestra en el precalentado no lo arreglaba. Con su propia capa (`will-change: transform` en `.hero__grieta`, 56 px de alto) vuelve a 73 a 74 ms.
+13. **Abierto: el teléfono apaisado (667 × 375).** El tramo de lectura llega a su tope (260 px) y la lona cierra con el cartel a medias: los créditos de la portada no llegan a leerse en esa postura (la sala lleva fecha, hora y lugar). Con menos lectura la lona cerraría antes; se deja así.
+### Medido
+
+| Medida | Antes (ronda 18) | Después |
+| --- | --- | --- |
+| Retratos del line-up | tres tintes (violeta, gris frío, turquesa) | un duotono; Pearson con la fuente en la cara 0,987 a 0,996 |
+| Gigante a 1440 / 1280 × 720 (alto) | 239 / 152 px | 195 / 143 px |
+| Flor del 404 a 1440 (archivo / pintada) | 432 / 877 px | 864 / 877 px |
+| Relevo de la compra a 1440 | a los 20 px | a los 45 px |
+| Píldora y gigante a la vez a 1440 | 3035 a 3235 (225 px), 5 pasos por encima del 50 % | 2950 a 3100 (175 px), 4 pasos |
+| Créditos legibles a 320 × 568 y 375 × 667 | de 105 a 135 px de scroll | de 105 a 240 px o más |
+| Reserva bajo el pie a 667 × 375 / Instagram bajo la cabecera | 100 px / 6 px | 72 px / 22 px |
+| Fotograma forzado tras el cambio (FrameRequestCallback) | 44 a 53 ms | ninguno (2 ms) |
+| Ida 404 → portada en frío, Graphite, mesa / teléfono | 59 a 79 / 41 a 45 ms | 43 a 48 / 41 a 43 ms |
+| Lo mismo, Graphite con caché, mesa | 57 a 66 ms | 44 a 50 ms |
+| Lo mismo, Ganesh, mesa / teléfono | 64 a 75 / 55 a 64 ms | 73 a 74 / 55 a 73 ms (sin la capa de la grieta, 155 a 165 en mesa) |
+| Lo mismo, SwiftShader, mesa / teléfono | 59 a 65 / 42 a 45 ms | 49 a 50 / 43 a 46 ms |
+| Tramo más largo de la sala sin cambio (`quieto.txt`) | 40 px | 30 px |
+| Precalentado del 404 | un fotograma de 307 a 393 ms | igual (probado en tres tandas y descartado) |
+| Primer pintado del 404 en un Chrome nuevo | 400 a 428 ms | 398 a 417 ms (abierto) |
+| og:url en el 404 | «/404/» | no se emite |
+| LCP móvil (inicio / 404) | 1,37 / 1,16 s | 1,34 / 1,16 s |
+| CLS (inicio / 404) | 0 / 0,001 | 0 / 0,001 |
+| FPS (mesa / teléfono) | 60 / 60 | 60 / 60 |
+| axe / audit | 0 / 0 FAIL 0 WARN | 0 / 0 FAIL 0 WARN |
+| Contraste | 127 filas, todas pasan | 127 filas, todas pasan |
+
+Pasan el relevo (mesa y teléfono), el pin (4 tamaños), la lona (`lona.txt`), la compra (ningún tramo sin compra entera ni con la gigante a medias y sola), el final de página (18 tamaños), las copas, la tinta (inicio y 404), el ancho, el teléfono, el salto, el hover, la vuelta desde el 404, los metadatos, la entrada, el aire, el aire del pie y las 12 navegaciones del cambio de página.
+
+## Ronda 20
+
+Notas de la pasada 18: el crítico dio 7,65 y Astra 7,75 (Responsive, 7). Los arreglos van de la nota más baja a la más alta.
+
+**Teléfono apaisado (500 px de alto o menos).** Usa la composición de la mesa:
+- los cuatro retratos en una fila a un 40 % del alto (`--kc: 40svh / 450`, en cualquier apaisado de 500 px o menos);
+- el rótulo, la fecha y el lugar dentro de la primera pantalla;
+- la compra en la cabecera, porque la barra fija desaparece;
+- la lona de la mesa, con la carpa recortada y sin aplastar.
+
+La consulta es la misma en `site.css`, `lona.css`, `lona.ts`, `Lona.astro` y `hero-img.ts` (el montaje ancho): `(orientation: landscape) and (max-height: 500px)`. La composición de teléfono se queda para el teléfono de pie y para los apaisados de más de 500 px de alto.
+
+También en el apaisado la portada se queda fija durante todo el tramo de lectura (`lona.ts`, `corto`), así que los créditos se leen antes de que cierre la tela. Otros cambios:
+- por debajo de 700 px de ancho, los siete van en su propia fila y la compra debajo;
+- las partes del lugar no se parten por dentro;
+- el pie acaba en la línea legal, sin el hueco de la barra.
+
+**Copas.**
+- El 4 € baja otro 10 %: `clamp(9rem, min(31.5vw, 46.4svh), 38.75rem)`.
+- La frase de la comida cuelga de la altura de mayúscula de «Copas a». Las dos cajas se recortan con `text-box: trim-start cap alphabetic`. Sin `text-box` (Firefox), lo hace un margen calculado con las medidas de Anton.
+- La frase llena la columna de la derecha a `clamp(2rem, min(6.6vw, 10.4svh), 7rem)`, en tres o cuatro líneas.
+- En el teléfono también va en la condensada, en mayúsculas.
+
+**Fecha del pie.** Un 10 % menor (12,8 vw, hasta 14,4 rem), para dar más aire bajo Instagram. La página sigue acabando en ella.
+
+**Cortes.** Quedan tres: la T del rótulo, el 0 de 19:30 (en El día y en la lona) y el 0 de 2027. Los tres tienen el mismo gesto:
+- el trozo se aparta en horizontal `clamp(4px, 0.03em, 6px)` (en el rótulo, en unidades del dibujo: 12 en el teléfono de pie, 9 en el apaisado, donde el rótulo se pinta a media escala, y 5,5 en la mesa);
+- se levanta 0,4 grados desde el pie de su grieta (`transform-origin: var(--pie) 100%`), así que nunca baja de la línea de base.
+
+El € de las copas y la O de «DERRETIDO» ya no van partidos.
+
+Las cifras se parten al llegar al 82 % de la pantalla, con `clamp()` en el disparo: si la página acaba antes (el 2027 del pie a 390 × 844 se quedaba justo en esa línea y no se partía), el disparo pasa al final del scroll.
+
+**Portada en la mesa.** Pasa de cuatro pisos a dos grupos:
+- el rótulo, con NAVARES pegado debajo (14 k);
+- aire (36 k);
+- la fecha, más grande (46 k), con el lugar justo debajo (8 k) en una línea más pequeña (15 k, con un mínimo de 14 px).
+
+Los datos no cambian.
+
+**404.**
+- La esquirla se mueve un 8 % del ancho a la derecha (`right: -28vw`).
+- Detrás del final de la primera línea del titular va una sombra de noche: `.derretida__sombra`, un elemento aparte en la celda del titular, por debajo de él, con un degradado radial.
+- La sombra no viaja en las placas del cambio de página.
+- El contraste del titular se midió en siete tamaños (`.shots/pasada20-vuelta/contraste.md`).
+- Coste: el primer pintado del 404 en frío con Graphite sube unos 100 ms. Esto se mantiene igual con un degradado lineal o radial, ancho o pequeño, y dentro o fuera del titular. Sin la sombra, «SE» no pasa contraste a 1280 × 800, 1280 × 720 ni 1440 × 900 (P5 de 1,95 a 2,25), y con la flor a −33 vw sigue sin pasar a 1280 × 800 ni a 1440 × 900.
+
+**Relevo de la compra.** Ya no salta. La compra recorre el camino entre el cartel y la cabecera (0,55 s, power2.inOut, solo transform), siempre por encima de la banda (`ui.ts`).
+- Al subir, la de la cabecera aparece en el sitio y al tamaño de la del cartel, y sube.
+- Al bajar, la de la cabecera baja hasta el sitio de la del cartel y, al llegar, se cambian.
+- Si el sentido se invierte a mitad de camino, la compra sigue desde donde va.
+- No hay vuelo con movimiento reducido, ni con las placas del cambio de página, ni en el arranque.
+
+En el cambio de página, la copia de la portada ya no lleva la compra del cartel. La de la cabecera aparece en ese mismo fotograma, así que nunca se ven dos.
+
+**Frío.** Los haces y el precalentado del 404 arrancan en el primer momento libre del hilo (`enLibre`: `requestIdleCallback` con un tope de 1 s); la nieve ya lo hacía. El fotograma del precalentado no cambia: el hilo ya está libre a 1,4 s, así que sigue rondando los 1,47 s. Queda abierto.
+
+**Enlace de salto.** Es el primer elemento enfocable y apunta a `<main id="main">`. El `skipLinkFirst: false` de shoot sale de su expresión regular: busca «skip», «#main» o «#content» en el texto visible, y «Saltar al contenido» no coincide. No se cambia el texto ni se añade texto oculto para el script.
+
+**Abierto tras la vuelta final.**
+- En la primera bajada desde arriba hay un fotograma de 220 a 250 ms, con GPU y sin ella, justo cuando arranca el vuelo de la compra. Por eso la compra salta en esa primera bajada. No hay script dentro. No es el vuelo: sigue igual sin la compra de la cabecera. Es el primer pintado del techo de la lona (`.lona__techo`, una máscara en degradado sobre una capa grande): con el techo oculto, el fotograma baja a 82 ms.
+- La sombra del titular del 404 hace que el 404 tarde unos 100 ms más en pintarse la primera vez.
+- Ganesh: la ida a 1440 tarda de 75 a 85 ms.
+
+## Ronda 21
+
+Notas de la pasada 19: el crítico dio 7,3 (7/8/7/7) y Astra 7,75 (Animaciones, 7). Vicente decide que la píldora y la gigante pueden verse juntas antes que dejar un tramo sin compra entera; eso no se toca.
+
+**El salto de la compra en la primera bajada.** La traza de Chrome (Graphite sobre Dawn) lo pone en la GPU: la primera vez que la página dibuja dos degradados de la lona, la GPU compila sus programas.
+- Las bombillas del techo: degradado radial de cinco paradas en modo screen, ~220 ms.
+- El filo de luz entre los paños: el mismo tipo de degradado con opacidad parcial (`BlendCompose[RadialGradient8, AlphaOnlyPaintColor, SrcIn]`), ~125 ms.
+
+Ese fotograma caía en pleno vuelo y la compra saltaba 505 px. Ahora `lona.ts` precalienta: a los 1,2 s, en el primer momento libre y con la portada quieta, pone `.is-calienta` en la lona durante medio segundo. La sala con las bombillas encendidas, los paños en su sitio y el filo a media opacidad se pintan al 0,4 % (`lona.css`) y los programas quedan compilados. Las fotos de la sala y de los paños se pintan solo en una tira de 4 px (`clip-path` en el `img`): enteras contaban como el elemento más grande pintado y subían el LCP del teléfono de 1,4 a 4,4 s. Si bajas la lona fuera de la pantalla, la recortas entera o la encoges, vuelven los fotogramas de 120–220 ms: la GPU no dibuja lo que no se ve. Si llega el scroll antes, la clase se quita en ese mismo fotograma. El tirón de la compilación sigue existiendo, pero cae con la página quieta.
+
+Con las bombillas o el filo a opacidad 1 el tirón sigue: falta el programa del degradado multiplicado por un alfa parcial. Lo comprobé quitando piezas con CSS inyectado y leyendo la etiqueta de cada programa en la traza.
+
+**Una sola voz para la compra.** Las cuatro píldoras (cabecera, barra del teléfono, portada y cierre) van en la condensada, en mayúsculas, peso 400; solo cambia el tamaño (la de la cabecera y la de la barra, 18 px). En el vuelo entre el cartel y la cabecera ya no cambia la letra.
+
+**La lona no corta texto.** Los créditos de la portada («Y con», los siete nombres y las partes del lugar) se apagan cuando el canto de la tela les llega a 48 px, y del todo a 8 px (`lona.ts`, `antesDeTela`). `antesDeTela` mide la caja del texto con un Range. Un texto a menos de 48 px del borde no se apaga en reposo: empieza con el primer px de tela. La compra de la portada sale 96 px antes de que llegue el canto, para no volar por encima de la cuerda.
+
+**El titular del 404.** Fuera la sombra de la ronda 20. En la mesa, el titular y su caja se ciñen para acabar antes de la flor: `font-size: clamp(3.2rem, max(12.68vw, 22vw - 14.4svh) - 22px, 11rem)` y `max-width: 5.95em`. La cuenta sale de dónde asoma la flor (1,28 · ancho − 0,493 · su ancho) y de lo que mide la primera línea (5,87 em). De 1024 a 1440, «SE» acaba a 68–78 px de la flor y «DERRETIDO» a 53–57 px (`flor.txt`).
+
+**Teléfono apaisado.**
+- Arriba, una franja de 64 px para la navegación: ni la pausa ni la compra tocan los retratos.
+- El cartel mide `min(40svh, max(100svh − 239px, 30svh))` y se deshace en la noche por los lados y por arriba.
+- La fila de créditos empieza después de la primera pantalla y la portada mide una pantalla más esa fila (`--cred`).
+- A 340 px de alto o menos, el lugar también baja con ella.
+- La primera pantalla tiene la compra entera en la cabecera.
+
+**El horario.** En la mesa, sin filetes entre las dos horas. Las une la grieta: baja desde debajo de «14:00» y entra en el cero de las 19:30, donde la hora se parte. Con movimiento, la grieta se abre de arriba abajo en 0,36 s y el cero se parte al llegar (0,3 s después): primero la Tapa, después la carpa. En el teléfono la grieta no aparece: ahí el texto de la Tapa va entre las dos horas.
+
+**Detalles.**
+- Copas en el teléfono: interlineado 1,18 (a 375 la coma de «BOCADILLOS,» quedaba a 0,8 px de la U).
+- «Volver al inicio» lleva una flecha hacia atrás que salta 0,45 em a la izquierda al señalarlo, con el teclado o al pulsar.
+- `main#main` ya tenía `tabindex="-1"`.
+
+## Ronda 22
+
+Notas de la pasada 20: el crítico dio 7,5 (7,5 en las cuatro) y Astra 7,6 (8/7/8/7). Objetivo, 8.
+
+**Atrás desde el 404 a media página.** La cabecera volvía sin fondo y sin compra. La causa era un error de la ronda 21: en `lona.ts` el ScrollTrigger de la lona llamaba a `enfria()` antes de que existiera. Al cargar a media página (atrás desde el 404, una recarga, `/#lineup`) su `onUpdate` corre al crearse, lanzaba el error y el arranque se cortaba: ni `cabecera()` ni `is-loaded`. Ahora `enfria` va antes del ScrollTrigger. `p22-vuelta.mjs` comprueba los tres casos: cabecera con fondo, la compra en la cabecera, una compra entera y ningún error.
+
+**Fotogramas largos.**
+- El filo de luz entre los paños va en su propia capa (`will-change: opacity`): la opacidad la pone el compositor y el degradado se pinta entero. Con la opacidad dentro del pintado la GPU compilaba el programa del degradado por un alfa parcial, ~120 ms, y el precalentado de la portada lo pagaba a los 1,4 s de llegar: era el hueco de 127–139 ms de la ida en frío.
+- El precalentado sigue siendo uno, a los 1,2 s y con la portada quieta (sala, paños y filo). Probé a repartirlo en tres fotogramas: el filo solo seguía costando ~120 ms, y sin el precalentado la primera bajada vuelve a 220–280 ms.
+- Ida en frío 404 → portada, hueco de rAF mayor: de 127–139 ms a 51–65 ms (SwiftShader y GPU, 1440 y 390). Primera bajada a 1440: 4 de 6 bajadas sin fotogramas de más de 50 ms; las otras dos, 58–78 ms.
+- Abierto: a 667 × 375 la primera bajada tiene dos fotogramas de ~100–114 ms. Es el precio del destino que sigue al cartel (abajo): con el destino fijo de la ronda 21 salían limpias (A/B, tres de tres). En los fotogramas el hilo no hace nada (sin scripts, `renderStart` a ~100 ms): espera a la GPU. No llegué a leer qué programa compila.
+- Abierto: en el 404 en frío siguen los fotogramas de su carga (150–230 ms al empezar y ~415 ms a los 0,2 s) y el de su precalentado (`calienta.ts`, ~300–335 ms a los 1,47 s). No los toqué esta ronda.
+
+**Una compra que no salta en el relevo.** Mientras la compra baja de la cabecera al cartel (0,55 s), su destino sigue al cartel: la portada sube con el scroll durante su lectura (es sticky con `top: -lectura`), y el desplazamiento sale de `scrollY`, sin medir cajas en cada fotograma. Mayor salto a 667 × 375: de 74–75 px a 9 px, con GPU y sin ella.
+
+**Teléfono apaisado bajo.** Con 360 px de alto o menos, la cabecera deja «Line-up» y «El día» y la pausa va junto a la marca: a 568 × 320, de 2 a 104 px entre la pausa y la compra. Los rótulos del cartel no bajan de 12 px; a 568 × 320 «JAVI BOSS» y «DANY BPM» quedan a 7 px uno de otro.
+
+**Copas y Entradas.** En la mesa, la frase de la comida baja de 94 a ~58 px (`clamp(1.75rem, min(4vw, 6.4svh), 4.5rem)`) y el titular de Entradas sube de 48 a ~64 (`clamp(2.25rem, 1.3rem + 3vw, 4.5rem)`). La escala sube hacia la compra. El 4 € no cambia.
+
+**La fecha del pie.** Por encima de 1440 crece hasta llenar la columna, como la gigante, con tope en 19 rem: `min(100cqi / 6.12, clamp(2.6rem, 12.8vw + max(0px, (100vw - 1440px) * 0.25), 19rem))`. El texto mide 6,09 em; `.pie .rejilla` es el contenedor. A 1920 acaba a 9 px del borde de la columna (antes, a 421).
+
+**La rendija de la lona.** Además de los créditos, ahora el rótulo, NAVARES, la fecha, la edición y los nombres del cartel se apagan entre 48 y 8 px antes de que llegue el canto de la tela. Por la rendija ya no se ven «ER», «AVARE» ni «IE 2027».
+
+**El 404 en el teléfono.**
+- La caja del titular se ciñe a la primera línea (`max-width: 5.95em`) en todos los anchos.
+- En el teléfono de pie la esquirla se coloca desde abajo, donde empieza el titular, y encoge en un teléfono bajo para no meterse bajo la cabecera: `--w: min(250vw, 120svh, (100svh - 485px) / 0.404)` y `top: calc(100svh - 425px - 0.404 * var(--w))`. La punta de la flor queda ~40 px por encima de «ESTA».
+- En la tableta de pie, interlineado 0,95 (antes 0,92).
+
+**Las grietas entre secciones.** Ya no son el mismo trazo. Se abren cada vez más hacia la venta: la de después del line-up se separa del eje un 55 %, la de antes de las copas como siempre y la de antes de Entradas un 145 % (`APERTURA` en `src/data/grieta.ts`). Los fondos de hielo se recortan por el mismo trazo, y las puntas de las ramas se quedan dentro de la caja de 56 (de 1 a 55): no se cortan en recto. El borde de la lona usa la `c`.
+
+## Ronda 23
+
+Dos datos nuevos de Vicente y la lista del crítico de la pasada 21 (7,55: 7,5/7,5/7,5/8).
+
+**Los autobuses.** En El día, bajo la fila de las 19:30 («En la Carpa Festera de Navares»), va un enlace secundario: «Autobuses de ida y vuelta: grupo de WhatsApp». Es el mismo `.enlace` que «Ir a la web de la Tapa» en la fila de las 14:00, con su flecha hacia fuera. Se abre en otra pestaña (`target="_blank" rel="noopener"`) y lo dice a los lectores de pantalla con un texto oculto. Sin horarios, paradas, precios ni número de autobuses (no están en el brief). La compra sigue siendo la única píldora.
+
+**La web de la Tapa.** `TAPA_URL` es `https://fiestadelatapanavares.es/`. No queda ninguna referencia a `invierno.2027` en `src/` ni en `dist/` (metadatos y JSON-LD incluidos).
+
+**Copas en la mesa.** La frase de la comida se apoya abajo (`align-items: last baseline`): su última línea comparte línea de base con el «4 €». La columna de la derecha ya no queda vacía bajo la frase. La prueba de aire medía la caja de la línea del «4 €», que lleva ~0,33 em de descendente sin tinta; ahora mide la línea de base: a 1440, 84 px hasta la grieta (antes salía −69).
+
+**El 404 en la tableta de pie (768-1023).** Hereda la composición del teléfono: la esquirla se coloca desde abajo, con la punta 50-56 px por encima del titular (antes, ~370 px de vacío). Lo que va del titular hacia abajo mide 2,4 veces su cuerpo más 245 px; de ahí sale el sitio de la esquirla.
+
+**El line-up desde 768.** La composición de la mesa (el retrato en el marco a la izquierda y los once nombres a la derecha) empieza en 768 px y no en 900. A 768 × 1024 ya no queda medio ancho vacío y la barra de compra no tapa el nombre. Los botones de los nombres y los `sizes` de las fotos siguen el mismo corte.
+
+**El cambio de retrato pasa por la grieta.** La grieta del nombre que se pone cruza el retrato a su misma altura (entre el 15 y el 85 % del marco), con el trazo y el espejo de esa fila. El retrato que se va se parte por ella en dos mitades, que son copias suyas recortadas y desplazadas: la cara no se escala ni se deforma. El nuevo entra por la grieta como una franja que se abre hasta cubrirlo todo.
+
+| Pieza | Papel | Empieza | Dura | Movimiento | Relación |
+|---|---|---|---|---|---|
+| Retrato nuevo | Protagonista | 0 | 0,9 s, expo.out | franja que se abre desde la grieta (clip-path) | — |
+| Mitad de arriba del viejo | Apoyo | 0 | la misma | sube al 35 % de la apertura y se apaga | a la vez, siempre detrás de la franja |
+| Mitad de abajo del viejo | Apoyo | 0 | la misma | baja al 35 % y se apaga | a la vez |
+| Grieta de la fila | Apoyo | 0 | 0,5 s (CSS, la de antes) | se dibuja bajo el nombre | a la vez |
+
+Un solo valor (lo abierto de la franja) en el reloj de GSAP. Las mitades se recortan también por el borde del marco: lo que se aparta se esconde tras él. Si llega otro cambio a medio camino, el anterior se corta, se quitan las mitades y el nuevo parte del retrato que entraba. Con movimiento reducido queda la cortinilla de CSS.
+
+**Sin tirones en la bajada a 667 × 375.** A ese tamaño la compra empieza a bajar hacia el cartel, el scroll la adelanta y vuelve a la cabecera a medio camino. Siguiendo al cartel desde el primer fotograma, ese giro daba 100-114 ms (GPU real). Con el destino fijo no los daba, pero la compra saltaba 75 px al cambiarse. Las pruebas: con un desplazamiento constante de 20 o 40 px, limpio; con 75, 110 ms; con 75 repartido a lo largo del vuelo, limpio. Leer `scrollY` no cuesta nada. Pesa por dónde va la compra en el momento del giro, no el destino ni la lectura. La tercera vía: la compra sigue al cartel con peso p (desplazamiento · p², no · p). Llega al mismo sitio, sin salto, y en la primera mitad del vuelo va casi por el camino fijo. Medido: ningún fotograma de más de 50 ms en 5 de 5 bajadas con GPU (antes, 5 de 5 con 100-114 ms). No sé qué programa de la GPU se compila en ese giro; lo dejo medido y no explicado.
+
+**La nieve, en pasos.** El arranque era una sola tarea de 150-195 ms en la portada en frío: crear el contexto, compilar y enlazar los shaders y montar la malla. Ahora va en pasos, uno por tick del reloj de GSAP. La compilación no bloquea: el enlazado se lanza con `KHR_parallel_shader_compile`, se espera 0,4 s sin preguntar (la pregunta es síncrona con la GPU y, si aún compila, espera) y OGL enlaza después los mismos fuentes, que el driver ya tiene. Crear el contexto es una sola llamada que espera a la GPU: a los 0,4 s del primer pintado costaba 89-197 ms porque la GPU seguía compilando el primer pintado y el precalentado. La nieve arranca 1,2 s después del primer pintado y el contexto cuesta 11-14 ms. En 12 cargas en frío (portada y 404, 1440 y 390) no queda ningún script de más de 50 ms después del primer segundo.
+
+**Lo que no se puede trocear.** El fotograma de 360-430 ms a los ~200 ms de cargar el 404 en frío no es la nieve: sale igual con movimiento reducido (sin nieve) y con todo el `body` oculto. La traza lo sitúa en el proceso de la GPU, que entre los 181 y los 521 ms compila para `BrowserRasterWorker` (lo que dibuja el propio navegador recién abierto) antes de rasterizar la página. Una página mínima no lo tiene porque su primer pintado llega antes. No hay script de la página en ese fotograma. El precalentado del 404 (`calienta.ts`, ~310 ms a los 1,47 s) se queda en una tanda: la ronda 19 midió que en tres tandas el bloqueo total sube a ~635 ms y la ida vuelve a pagar.
+
+**Pie a 1920.** La cursiva de la fecha sale de su caja: empieza 0,067 em dentro y acaba 0,067 em fuera. El tope pasa de `100cqi / 6.12` a `100cqi / 6.34`, y la tinta deja el mismo margen a los dos lados: a 1920, 67 y 67 px (antes, 68 y 2).
+
+**320 × 568 y 390 × 664.** El lugar de la portada baja un punto en el teléfono bajo (`max(0.875rem, 15 · k)`, interlineado 1,3). «Carpa Festera de Navares, Caravaca de la Cruz» queda entero sobre la barra en los seis teléfonos de la prueba. «Y con» sigue detrás de la barra en los bajos, como estaba decidido.
+
+### Ronda 23, segunda parte
+
+**La etiqueta de los autobuses.** Ahora dice «Autobuses de ida y vuelta: WhatsApp». Con «grupo de WhatsApp» se partía en dos líneas a 390 y la flecha quedaba sola debajo. Así cabe en una línea desde 320 (288 px de 288). «Grupo de WhatsApp; se abre en otra pestaña» lo leen los lectores de pantalla.
+
+**Dónde está la carpa.** La fila de las 19:30 dice «En la Carpa Festera, en el Salón Social de Navares.». Debajo van dos enlaces secundarios, cada uno en una línea a 320: «Cómo llegar al Salón Social», con el mapa de Google, y el de los autobuses. Los dos se abren en otra pestaña (`rel="noopener"`). El texto oculto del mapa nombra la Carpa Festera para quien no ve la línea de encima. No hay calle ni código postal: el brief no los da.
+
+**El pie.** Instagram (@fiestasnavares) y Facebook (Fiestas Navares) van juntos, con la misma etiqueta y el mismo enlace secundario. Desde 768 están uno al lado del otro; en el teléfono, uno debajo del otro. La línea legal suma «Web hecha por Vicente Marín», con el nombre enlazado a su Instagram, entre el texto legal y «Volver arriba». La 404 no tiene pie y no lleva el crédito. La holgura del final de página (`--pie-extra`) se aplica ahora al bloque de las dos redes.
+
+**Buscadores.**
+- Título: «Navares Winter Fest · 9 de enero de 2027 · DJs y entradas».
+- Descripción, 155 caracteres: fecha, hora, los cuatro cabezas de cartel y «7 DJs más», la Carpa Festera de Navares y Caravaca de la Cruz, y la compra en Fourvenues.
+- `/` lleva `robots` index, follow, canonical, `hreflang` es y x-default, `og:url` y `og:locale` es_ES. La 404 lleva noindex, follow, sin canonical ni `og:url`.
+- El sitemap solo tiene `/`, con la URL de producción y `lastmod`, la fecha de cada build. robots.txt apunta al sitemap.
+- El JSON-LD `MusicEvent` añade:
+  - `inLanguage` es;
+  - el lugar «Carpa Festera, Salón Social de Navares», con dirección (Navares, Región de Murcia, ES), `containedInPlace` Caravaca de la Cruz y `hasMap`;
+  - quién organiza: Peñas de Navares, con su web y las dos redes en `sameAs`.
+- El JSON-LD ya tenía los 11 DJs y la oferta de Fourvenues (InStock, sin precio). Sigue sin `endDate`: la hora de cierre no se publica.
+- La verificación de Search Console llega con el código de Vicente.
+
+**El arranque de la lona en el teléfono.** Vicente vio un tirón en su teléfono al empezar a bajar. Lo medí a 390 × 844 y a 360 × 640: DPR 3, CPU 4x más lenta, GPU real y SwiftShader, primera bajada con un dedo de verdad (eventos táctiles). Medí en frío y recargando con la página 120 px más abajo.
+
+El precalentado sí corría antes del dedo, en frío y con el dedo a los 3 s. Los fotogramas largos que quedaban (60-90 ms) no tenían script. La traza los pone en la GPU, en dos sitios.
+
+1. **Las grietas del line-up.** Cada nombre tenía su grieta recortada con `clip-path` hasta activarse. Al entrar el line-up en pantalla, la GPU compilaba los programas de máscara de esos recortes y rasterizaba las cuatro grietas de golpe: ~85 ms. Ahora la grieta se descubre con dos `translate`. La caja tiene `overflow: clip`, un recorte recto sin máscara, y entra desde la izquierda; la grieta, dentro, se mueve lo mismo hacia la derecha. La grieta queda quieta y la ventana que la deja ver avanza: sigue descubriéndose, no se estira. Un `scale` la estiraba.
+2. **Los rótulos de la sala.** La fecha, la hora, el lugar y el titular están dentro de la sala, pero el precalentado no los encendía. Sus placas (una sombra desenfocada sobre una píldora) y su sombra de texto son máscaras desenfocadas. La GPU compilaba sus programas (~35-43 ms cada uno) al aparecer la fecha: 60-72 ms. Ahora el precalentado también los enciende, al 0,4 % como el resto.
+3. **Recargando con la página bajada.** El precalentado no corría si `scrollY > 0`. Ahora corre siempre que la lona no haya empezado: al 0,4 % no se ve, y las capturas con la clase y sin ella son iguales a 120 px. Si la sala ya está a la vista, que a 390 × 844 pasa desde unos 100 px, la sala no se toca. En su lugar se pintan un momento las muestras sueltas del 404 (`calienta.ts`): 12 px al 0,4 % en una esquina, con la placa de noche y la sombra de texto añadidas. Antes, esa bajada daba 58-72 ms; ahora, ninguno de más de 50 en 5 de 5.
+
+La tabla de la ronda pasa a ser esta:
+
+| Pieza | Papel | Empieza | Dura | Movimiento | Relación |
+|---|---|---|---|---|---|
+| Grieta de la fila | Apoyo | 0 | 0,5 s, la curva del crujido | se descubre desde la izquierda (dos `translate` y un recorte recto) | a la vez que el retrato |
+
+**Medido**, primera bajada con el dedo a los 3 s, CPU 4x, cinco veces por caso:
+- antes: 82-139 ms en todas;
+- ahora: 38 de 40 bajadas sin ningún fotograma de más de 50 ms, y las otras dos, a 360 × 640 en frío, con uno de 53 y otro de 60.
+
+Los datos están en `.shots/pasada23-vuelta/loaf-movil-*.txt`.
+
+**Lo que queda abierto en el teléfono.** Con el dedo antes de ~1,5 s de la carga, el precalentado aún no ha corrido. Esa primera bajada compila los degradados de la lona durante el gesto: el cónico de los haces (~220 ms) y el radial de las bombillas (~105 y ~225 ms). Salen fotogramas de 230-360 ms. Probé dos arreglos:
+- adelantar el precalentado (0,3 s): no llega antes, porque lo retrasan la espera a la tipografía y el primer momento libre;
+- forzarlo desde el primer pintado: suma su compilación a la de la carga y sale un fotograma de ~1,1 s.
+
+Lo dejé como estaba (1,2 s y el primer momento libre). Quitarlo del todo exige que la lona use los mismos programas que la portada: el haz como imagen, las bombillas con 4 paradas y sin girar. Eso cambia el dibujo y lo tiene que decidir Vicente. Las medidas son de una GPU de escritorio con la CPU 4x más lenta, no de un teléfono. Falta que Vicente lo confirme en el suyo.
+
+**Correcciones a lo de arriba, tras repetir las medidas con el build final.**
+- **Las muestras sueltas** solo se pintan si la lona está en marcha (0 < `anterior` < 1). Al recargar pasada la lona (en el line-up o más abajo) costaban un fotograma de ~250 ms a 1,1 s de la carga, para una lona que bajando ya no se abre; ahora no se pintan. Recargando a 120 px a 390 × 844 sí se pintan: cuestan un fotograma de ~150 ms con la página quieta, a 1,1 s de la carga, y a cambio la primera bajada sale limpia. Es el mismo trato que hace el precalentado de la sala.
+- **«No se ve» vale para las muestras, no para el precalentado de la sala.** Lo comprobé recargando en cada posición y capturando con el flujo real, con la nieve, los haces y la isla ocultos:
+  - las muestras: 1-2 niveles de diferencia, nada que se vea;
+  - la captura tomada durante el precalentado de la sala: hasta 141 niveles en los bordes de la portada a 390 × 844 y 46 a 360 × 640, también arriba del todo. Sin la clase, la misma captura da 0.
+  - Quitando por separado la sala, los paños, el filo, las fotos y los rótulos, la diferencia sigue.
+
+  Viene de la ronda 21, porque arriba del todo ya pasaba. Puede que solo sea el fotograma que la captura fuerza mientras la GPU compila, pero no lo he podido separar. Hay que mirarlo en el teléfono.
+- **La etiqueta de los autobuses es «Autobuses ida y vuelta: WhatsApp».** «Autobuses de ida y vuelta: WhatsApp» también se partía a 320. Lo vi contando las líneas del texto con un `Range` (`p23-fin-320.mjs`): la medida de antes era la de la caja, que no lo detecta. Ahora mide 251 px más la flecha, en una columna de 288. Los lectores de pantalla oyen «grupo de WhatsApp de los autobuses de ida y vuelta; se abre en otra pestaña».
+- **El final de la página a 320 × 568.** Al llegar abajo, la gigante queda por encima, la barra no se aparta y tapaba la última línea del pie. «Volver arriba» ya quedaba tapado antes del crédito. Hice dos cambios:
+  - el hueco del pie para la barra se quita desde 600 px de alto, antes desde 560;
+  - en el teléfono estrecho, la separación de la línea legal baja a 1 rem, y el crédito y «Volver arriba» caben en la misma línea.
+
+  A 320 × 568, 360 × 640 y 390 × 844, con movimiento y sin él, los dos quedan a la vista y se pueden pulsar.
+- **Las cifras del «después» varían de una tanda a otra.** En la segunda tanda de 40 bajadas, 30 salen limpias y las otras 10 tienen un fotograma de 50-57 ms, y uno de 69. Antes salían 82-139 ms en todas.

@@ -8,7 +8,8 @@ const SITE_URL = 'https://winterfest.fiestadelatapanavares.es';
 
 export default defineConfig({
   site: SITE_URL,
-  integrations: [sitemap()],
+  // Ronda 23: con la fecha de cada build como lastmod.
+  integrations: [sitemap({ lastmod: new Date() })],
   // El CSS va dentro del HTML (unos 8 KB comprimido): la portada no espera a otra petición.
   build: { inlineStylesheets: 'always' },
   vite: {

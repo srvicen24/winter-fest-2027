@@ -1,6 +1,13 @@
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const isTouch = () => matchMedia('(hover: none), (pointer: coarse)').matches;
 export const isMobile = () => matchMedia('(max-width: 767px)').matches;
+/** Ronda 20: corre fn en el primer momento libre del hilo (requestIdleCallback, con un tope), no en
+ *  medio de la entrada ni del primer clic. Devuelve con qué cancelarlo. */
+export function enLibre(fn: () => void, tope = 1000): () => void {
+  if ('requestIdleCallback' in window) { const id = requestIdleCallback(() => fn(), { timeout: tope }); return () => cancelIdleCallback(id); }
+  const id = setTimeout(fn, 200);
+  return () => clearTimeout(id);
+}
 
 // Vocabulario de curvas de DESIGN.md. Usa estos nombres en todas partes.
 export const ease = {

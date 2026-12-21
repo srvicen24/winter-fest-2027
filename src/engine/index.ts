@@ -15,7 +15,7 @@ import { prefersReducedMotion } from './env';
 
 export { setTransition } from './transition';
 export { onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from './scroll';
-export { ease, CRACK, isTouch, isMobile, prefersReducedMotion } from './env';
+export { ease, CRACK, enLibre, isTouch, isMobile, prefersReducedMotion } from './env';
 
 /** `paso`: a esta página se ha llegado por navegación interna (no es la primera carga). */
 export type PageFn = (page: { intro: gsap.core.Timeline; path: string; paso: boolean }) => void | (() => void);

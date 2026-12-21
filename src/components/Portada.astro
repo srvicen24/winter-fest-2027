@@ -10,6 +10,7 @@ import { getImage } from 'astro:assets';
 import { islaChicaSources, repartoSources, ISLA_CHICA_SIZES, REPARTO_MEDIA, REPARTO_SIZES } from '../data/hero-img';
 import rotulo from '../assets/cartel/winter-fest.svg?raw';
 import Pill from './Pill.astro';
+import { caja, linea, ramas } from '../data/grieta';
 
 const { hero, lineup, event } = site;
 const r = (await repartoSources())!;
@@ -68,7 +69,9 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
       <svg class="hero__rotulo" viewBox="0 0 894 135" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <linearGradient id="nwf" x2="0" y2="100%"><stop stop-color="#fff" /><stop offset=".48" stop-color="#f2fcff" /><stop offset="1" stop-color="#9edfff" /></linearGradient>
         <g class="hero__palabra hero__palabra--a"><path fill="url(#nwf)" fill-rule="evenodd" transform={forma} d={trazo.slice(0, corte)} /></g>
-        <g class="hero__palabra hero__palabra--b"><path fill="url(#nwf)" fill-rule="evenodd" transform={forma} d={trazo.slice(corte)} /></g>
+        {/* Ronda 17: la T de FEST va partida en reposo, como el cero de 19:30: el trazo va dos veces, cada
+            copia recortada a un lado de la grieta, y la de la derecha desplazada. */}
+        <g class="hero__palabra hero__palabra--b"><path class="hero__trozo--a" fill="url(#nwf)" fill-rule="evenodd" transform={forma} d={trazo.slice(corte)} /><g class="hero__trozo--b"><path class="hero__trozo--corte" fill="url(#nwf)" fill-rule="evenodd" transform={forma} d={trazo.slice(corte)} /></g></g>
       </svg>
       </h1>
       <p class="hero__navares" aria-hidden="true">{hero.place}</p>
@@ -82,6 +85,10 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
       </p>
     </div>
     <div class="hero__creditos">
+      {/* Ronda 19: en la mesa la fila de créditos no se separa del titular con un filete recto sino con
+          la grieta de las secciones, igual que allí: el mismo trazo al mismo alto (--grieta), recortado y no
+          estirado. Estirado, el rasterizador Ganesh tardaba ~80 ms más en pintar la portada. */}
+      <div class="hero__grieta" aria-hidden="true"><svg viewBox={caja} preserveAspectRatio="xMidYMid slice" focusable="false"><path d={`${linea} ${ramas}`} /></svg></div>
       <div class="hero__elenco">
         <p class="meta hero__ycon" id="hero-ycon">{lineup.withLabel}</p>
         <ul class="hero__mas" aria-labelledby="hero-ycon">
