@@ -5,11 +5,13 @@
 //   astro:before-swap         cleanup() de la página que se va; sus marcas de <html> pasan a la nueva
 //   astro:after-swap          syncFlags()
 //   astro:page-load           enter(): init de la página nueva y transición de entrada
+import { gsap } from 'gsap';
 import { boot, cleanup, enter, leave, syncFlags } from './index';
 
 let navigating = false;
 let volviendo = false; // atrás o adelante: el scroll vuelve a donde estaba
 let destino = 0; // donde el router dejó el scroll al cambiar el DOM
+let turno = 0; // cada llegada de página: la que arranca en el fotograma siguiente es la última
 let vigia = 0; // si la página nueva no llega, la de ahora no se queda parada
 // A los 2 s sin página nueva se deja de esperar: el telón se ha quitado (src/motion/paso.ts lo
 // recoge a los 1,9 s) y el scroll vuelve. Si la página llega después, entra sin transición, como
@@ -65,13 +67,20 @@ export function start(setup?: () => void) {
   });
   document.addEventListener('astro:after-swap', () => {
     syncFlags();
-    destino = window.scrollY;
+    // Leer el scroll obliga a maquetar ya la página nueva entera (unos 50 ms en frío, dentro del
+    // mismo fotograma que el cambio de DOM): solo hace falta al volver atrás.
+    if (volviendo) destino = window.scrollY;
   });
   document.addEventListener('astro:page-load', () => {
     window.clearTimeout(vigia);
     if (!navigating) return void boot(setup); // primera carga (boot no repite)
     navigating = false;
-    void enter({ coloca });
+    // Ronda 16: la página nueva arranca en el fotograma siguiente al del cambio de DOM. Con las
+    // placas cerradas no se ve la diferencia, y así el cambio (DOM y maquetación) y el arranque
+    // (medidas, ScrollTrigger, el driver de la lona) no caen en un mismo fotograma: en frío
+    // sumaban de 100 a 150 ms seguidos sin pintar. Si llega otra navegación antes, no arranca.
+    const esta = ++turno;
+    gsap.delayedCall(0, () => { if (esta === turno && !navigating) void enter({ coloca }); });
   });
   // Los scripts de módulo corren después de analizar el HTML: arranca ya, sin esperar al primer
   // astro:page-load.

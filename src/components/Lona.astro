@@ -1,11 +1,10 @@
 ---
 import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import horizontal from '../assets/lona/horizontal.webp';
 import vertical from '../assets/lona/vertical.webp';
-import telaIzqD from '../assets/lona/tela-izq-d.webp';
-import telaDerD from '../assets/lona/tela-der-d.webp';
-import telaIzqM from '../assets/lona/tela-izq-m.webp';
-import telaDerM from '../assets/lona/tela-der-m.webp';
+import panoD from '../assets/lona/pano-d.webp';
+import panoM from '../assets/lona/pano-m.webp';
 import { site } from '../data/site';
 import Haces from './Haces.astro';
 
@@ -16,13 +15,22 @@ const [ancho, alto] = await Promise.all([horizontal, vertical].map(async (src) =
   // AVIF a 72 pesaba más que el WebP a 72 (218 KB frente a 136 en el ancho): cada formato con su calidad.
   Promise.all(([['avif', 50], ['webp', 70]] as const).map(([format, quality]) => getImage({src, format, quality})))));
 const movil = '(max-width: 767px), (orientation: portrait)';
-// Los paños (ronda 15): tela calculada pliegue a pliegue por scripts/tela-lona.mjs, a más del doble
-// de lo que se ve (1920 px para un paño de unos 940 en la mesa), una para la mesa y otra alta para el
-// teléfono: no se estira, se recorta (object-fit). Pesan de 12 a 35 KB.
-const telas = await Promise.all([[telaIzqD, telaIzqM], [telaDerD, telaDerM]].map(([d, m]) => Promise.all([
-  getImage({ src: m, format: 'avif', quality: 62 }), getImage({ src: m, format: 'webp', quality: 76 }),
-  getImage({ src: d, format: 'avif', quality: 62 }), getImage({ src: d, format: 'webp', quality: 76 }),
-])));
+// Los paños (ronda 16): una foto de la misma lona que se ve en la sala (PVC azul noche, escarcha,
+// dobladillo con ojales y cuerda), sin personas ni texto, generada para esto (.shots/pasada16-vuelta/
+// tela/). Una apaisada para la mesa (1536 × 1024) y una alta para el teléfono (1024 × 1536); el paño
+// derecho es la misma foto girada media vuelta (lona.css). Se sirve en dos anchos por formato.
+// El paño mide el 65 % del ancho y casi todo el alto, y la foto lo cubre (object-fit: cover): en
+// casi todas las pantallas manda el alto. Lo que se pinta de ancho es max(65vw, alto × proporción
+// de la foto): 1,5 en la mesa (cambia a 65vw por encima de 2,31:1) y 0,667 en el teléfono.
+const PANO_SIZES_MESA = '(min-aspect-ratio: 231/100) 65vw, 150vh';
+const PANO_SIZES_MOVIL = '(min-aspect-ratio: 1026/1000) 65vw, 67vh';
+async function juego(src: ImageMetadata, anchos: number[]) {
+  const ws = anchos.filter((w) => w <= src.width);
+  const formatos = await Promise.all(([['avif', 58], ['webp', 78]] as const).map(([format, quality]) =>
+    Promise.all(ws.map((width) => getImage({ src, width, format, quality })))));
+  return formatos.map((imgs) => imgs.map((img, i) => `${img.src} ${ws[i]}w`).join(', ')).concat(formatos[1].at(-1)!.src);
+}
+const [panoMovil, panoMesa] = await Promise.all([juego(panoM, [512, 1024]), juego(panoD, [960, 1536])]);
 // Centros de las bombillas del techo sobre las dos mesas, medidos en los originales.
 const puntos = [
   [[453,32],[545,30],[413,59],[594,60],[364,83],[644,84],[313,105],[696,105],[252,125],[755,124],[193,140],[811,140]],
@@ -59,15 +67,14 @@ const puntos = [
       </div>
     </div>
     <div class="lona__panos" aria-hidden="true">
-      {telas.map(([mA, mW, dA, dW]) => (
+      {[0, 1].map(() => (
         <div class="lona__pano">
           <picture>
-            <source media={movil} srcset={mA.src} type="image/avif"/>
-            <source media={movil} srcset={mW.src} type="image/webp"/>
-            <source srcset={dA.src} type="image/avif"/>
-            <img src={dW.src} alt="" width="1920" height="1680" loading="lazy" decoding="async" fetchpriority="low"/>
+            <source media={movil} srcset={panoMovil[0]} sizes={PANO_SIZES_MOVIL} type="image/avif"/>
+            <source media={movil} srcset={panoMovil[1]} sizes={PANO_SIZES_MOVIL} type="image/webp"/>
+            <source srcset={panoMesa[0]} sizes={PANO_SIZES_MESA} type="image/avif"/>
+            <img src={panoMesa[2]} srcset={panoMesa[1]} sizes={PANO_SIZES_MESA} alt="" width={panoD.width} height={panoD.height} loading="lazy" decoding="async" fetchpriority="low"/>
           </picture>
-          <div class="lona__cordon"></div>
         </div>
       ))}
       <div class="lona__filo"></div>

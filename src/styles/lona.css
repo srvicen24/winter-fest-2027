@@ -46,24 +46,18 @@ html.luces .haces--cielo {
   position:absolute; top:var(--techo); bottom:0; width:65%; overflow:clip;
   transform-origin:50% 0; will-change:transform; box-shadow:0 0 36px #010817d9; background:#06152d;
 }
-.lona .lona__pano img { object-fit:cover; }
-/* Encima de la tela: de arriba abajo, la lona recogida en el mástil, en sombra, y abajo el reflejo
-   cálido de la sala; y el grano de la trama (un SVG de ruido que se repite, siempre a 1:1). */
+.lona .lona__pano img { object-fit:cover; object-position:right center; }
+/* Ronda 16: la tela es una foto (el dobladillo con ojales y cuerda ya viene en ella, en el borde
+   derecho); el paño derecho la lleva girada media vuelta (en espejo, los dos paños
+   cerrados se leían como una mancha de Rorschach). Encima solo queda la lona recogida en el mástil,
+   en sombra, y el reflejo cálido de la sala abajo: ni grano ni cordón dibujado. */
+.lona__pano:nth-child(2) img { rotate:180deg; }
 .lona__pano::after {
   content:''; position:absolute; inset:0; pointer-events:none;
-  background:
-    url('../assets/lona/grano.svg') 0 0 / 240px 240px,
-    linear-gradient(#010814d9, #0108144d 13%, transparent 30%, transparent 70%, #01081433);
-}
-/* El cierre: dobladillo, ojales y cordón, dibujados en vector (cordon.svg). */
-.lona__cordon {
-  position:absolute; top:0; bottom:0; right:0; width:clamp(50px, 3.6vw + 14px, 92px);
-  background:url('../assets/lona/cordon.svg') 0 0 / 100% auto repeat-y;
-  filter:drop-shadow(-6px 0 10px #01081499);
+  background:linear-gradient(#010814cc, #0108144d 12%, transparent 28%, transparent 72%, #01081433);
 }
 .lona__pano:first-child { left:0; translate:-100% 0; }
 .lona__pano:nth-child(2) { right:0; translate:100% 0; }
-.lona__pano:nth-child(2) .lona__cordon { right:auto; left:0; scale:-1 1; }
 .lona__filo { top:var(--techo); width:15%; margin:auto; opacity:0;
   background:radial-gradient(ellipse closest-side,#fff1ce 0%,#ffad62 1%,#ff934122 11%,transparent 95%); }
 .haces--cabina .haces__fila { height:42%; bottom:19.5%; }
@@ -83,6 +77,14 @@ html.luces .haces--cielo {
 .lona__lugar { color:var(--c-accent); }
 .lona h2 { font-size:clamp(1rem,1.6vw,1.75rem); margin-top:min(2.2svh,1em); font-weight:600; }
 .lona h2 span::before { content:'/'; color:var(--c-accent); margin:0 .55em 0 .35em; }
+/* Ronda 16: el lugar (en accent) y «11 DJs» caen sobre los haces de la cabina, y en el peor
+   fotograma del barrido el píxel más claro bajo la letra daba 1,6:1. Cada línea lleva su placa de
+   noche, ceñida al texto y con el borde fundido (la sombra se abre 0,9 em): la luz pasa por los
+   lados y por encima, no por detrás de las letras. */
+.lona__lugar, .lona h2 {
+  width:fit-content; margin-inline:auto; padding:.08em .5em; border-radius:999px;
+  background:rgb(3 17 39 / .93); box-shadow:0 0 .9em .55em rgb(3 17 39 / .93);
+}
 html:is(.motion,.intro-css) .umbral { display:grid; grid-template-columns:100%; }
 html:is(.motion,.intro-css) .umbral > * { grid-area:1/1; }
 html:is(.motion,.intro-css) .umbral .hero { position:sticky; top:calc(-1 * var(--lectura,0px)); align-self:start; }
@@ -96,7 +98,9 @@ html.motion .lona__sala::after {
   content:''; position:absolute; inset:auto 0 0; height:15%;
   background:linear-gradient(transparent,var(--c-bg));
 }
-html.motion .umbral + .lineup { margin-top:-5svh; padding-top:clamp(30px,5svh,60px); }
+/* Ronda 16: el titular y el primer retrato del line-up arrancaban pegados al borde de la lona.
+   Quedan 56 px por debajo del suelo de la sala. */
+html.motion .umbral + .lineup { margin-top:-5svh; padding-top:calc(clamp(30px,5svh,60px) + 56px); }
 @media (max-width:767px),(orientation:portrait) {
   .lona { --suelo:calc(var(--barra-caja) + var(--barra-bajo) + env(safe-area-inset-bottom,0px)); }
   html:is(.motion,.intro-css) .lona { height:calc(175svh + var(--lectura,0px)); }
@@ -112,5 +116,5 @@ html.motion .umbral + .lineup { margin-top:-5svh; padding-top:clamp(30px,5svh,60
   .haces--cabina .haces__fila { bottom:21.6%; height:26%; }
   .haces--cabina i { width:29%; margin-left:-14.5%; }
   html.motion .lona__sala::after { height:10%; }
-  html.motion .umbral + .lineup { margin-top:calc(-1 * var(--barra-caja)); }
+  html.motion .umbral + .lineup { margin-top:calc(-1 * var(--barra-caja)); padding-top:clamp(30px,5svh,60px); }
 }

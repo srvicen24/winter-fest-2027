@@ -1174,3 +1174,115 @@ Un reloj (el ticker de GSAP). Solo se animan `transform`, `opacity` y `clip-path
 - **Salto:** a 390, el Tab tras el salto va a «Ir a la web de la Tapa» → «Comprar entradas».
 - **Contraste:** 92 filas, todas pasan. La frase de las copas se mide con la sección centrada: 11,94 de peor píxel a 1440 y 11,58 a 1280.
 - **Tinta:** 0 colisiones en el inicio y en el 404. **Cambio de página:** pasan las 12 navegaciones.
+
+## Ronda 16 · Arreglos de la crítica a ciegas de la pasada 14 (2026-12-19)
+
+Parte de 828542b. La crítica dio 7,65 (Diseño 7,5, Usabilidad 8, Creatividad 7,5, Contenido 7,5). Estos son sus ocho arreglos, en el orden en que más nota mueven, y dos añadidos de la crítica de Astra sobre la pasada 13 (9 y 10).
+
+### 1. La tela del momento estrella
+La tela calculada de la ronda 15 se leía como terciopelo de teatro: plana, con grano de ruido y pliegues borrosos. La versión fija tenía una lona fotográfica, y la animada se veía peor que ella. Ahora los paños son una foto de esa misma lona: PVC azul noche con brillo húmedo, escarcha en las crestas, reflejos ámbar y, en el borde del cierre, el dobladillo cosido con ojales de acero y la cuerda en zigzag. Sin personas ni texto. La generó gpt-6.3-astra (Codex) a partir de un recorte de la foto de la sala. Hay dos: una apaisada de 1536 × 1024 para la mesa y una alta de 1024 × 1536 para el teléfono (prompts y registros en `.shots/pasada16-vuelta/tela/`; fuentes en `src/assets/lona/pano-{d,m}.webp`).
+
+- Un solo archivo sirve para los dos paños. El derecho lo lleva girado media vuelta: en espejo, los dos paños cerrados se leían como una mancha de Rorschach. Así los ojales quedan a destiempo, como en una lona de verdad.
+- `object-fit: cover` con `object-position: right center`, para que el dobladillo quede siempre en el borde del cierre.
+- Se sirve en dos anchos por formato: 960 y 1536 en la mesa, 512 y 1024 en el teléfono. La foto cubre el paño, y en casi todas las pantallas manda el alto, así que `sizes` lo cuenta: `(min-aspect-ratio: 231/100) 65vw, 150vh` en la mesa y `(min-aspect-ratio: 1026/1000) 65vw, 67vh` en el teléfono. Con `65vw` a secas, a 1440 × 900 bajaba el archivo de 960 y se estiraba 1,29 veces. Ahora baja el de 1536 (AVIF de 221 KB; una sola descarga sirve para los dos paños). A densidad 1 la foto se pinta de 0,47 a 1,1 veces su tamaño en todos los tamaños medidos (`escala-lona.txt`): a 1440 × 900, 0,8; a 1920 × 1200, 1,1. Con densidad alta se estira: 1,61 veces en un portátil de densidad 2 a 1440 y 1,4 en un teléfono de densidad 3 a 390. No llega a pixelar, pero pierde algo de grano. Es el tamaño máximo que da el generador.
+- Se quitan `cordon.svg`, `grano.svg`, las cuatro `tela-*.webp` y `scripts/tela-lona.mjs`. Encima de la foto solo queda la sombra del mástil arriba y el reflejo cálido abajo.
+- Comprobado a 1:1 en la serie (`lona-d-*` y `lona-m-*`) frente a `reducido-d` y `reducido-m`: es la misma lona, y se ve más grande y más cerca.
+
+### 2. Portada
+- **Bordes limpios.** Los hibiscos helados y las esquirlas de los dos lados venían en el entorno generado. `scripts/compone-cartel.mjs` los quita del cielo antes de colocar los retratos. Cada borde se rellena con el cielo limpio de su lado, reflejado en espejo desde el límite y fundido en la costura, y se oscurece un poco hacia fuera. Nunca se toca el reparto ya montado, así que ninguna cara pasa por el retoque. En la mesa el límite cae en el 22,2 % y el 74,2 % del lienzo; en el teléfono, en el 31 % y el 69 %.
+- **La raya entre WINTER y FEST.** Se quita el trazo dibujado de 2 px. El rótulo queda partido como el 0 de 19:30: FEST es el trozo suelto, con el mismo salto corto (2,2 y 1,6 unidades de la letra) y medio grado de giro. La entrada da el golpe y deja FEST en su reposo, desplazado.
+- **«Primera edición».** La placa de noche que lleva detrás es más tupida (0,95 de opacidad) y más ancha que la palabra. Con los haces encendidos, el peor píxel pasa de 5,44 a 13,11.
+- **La isla del centro** se queda: es la que viaja al deshielo del 404 y la que flota en reposo.
+
+### 3. Aire entre secciones en el teléfono
+Por debajo de 480 px, el final del line-up y el de las copas reservan 64 px en vez del hueco de la barra fija (84 px). El día reserva 44, porque su última fila ya trae 20 px. De la última tinta a la grieta siguiente quedan 62 a 69 px a 320, 375, 390 y 430 (antes 82, 109 y 79, que es lo que sigue midiendo a 480). El final de la página conserva su hueco entero.
+
+### 4. Salida de la lona
+Ya no quedan sueltos «11 DJs / Para romper el hielo» en la franja de suelo. Los créditos de la sala se apagan con el scroll durante el primer 30 % de la subida del escenario. Solo cambia la opacidad, en el mismo gesto: si se vuelve atrás, se encienden otra vez. El line-up arranca 56 px por debajo del borde de la sala, en la mesa; en el teléfono sigue como estaba.
+
+### 5. Grieta de la píldora
+En la píldora de la cabecera y en la de la barra, la grieta cae donde acaba la etiqueta (`100% - 1,45em`) y baja casi de pie (3 %). En la gigante pasa del 98,6 % al 95 % arriba y al 92,8 % abajo. Antes la curva de la punta la recortaba por arriba y por abajo; ahora se ve de arriba abajo y roza el final de la S.
+
+### 6. Contraste de la sala
+El lugar (en accent) y «11 DJs» caían sobre los haces de la cabina. En el peor fotograma, el píxel más claro bajo la letra daba 1,58:1 a 1920 y 1,8:1 a 1366. Cada una de esas líneas lleva ahora su placa de noche, ceñida al texto, con la sombra abierta 0,9 em y el borde fundido. La luz pasa por los lados y por encima, no detrás de las letras. Peor píxel, en cinco tamaños y dos fases del barrido: el lugar, de 11,33 a 12,37; «11 DJs», de 15,71 a 16,87.
+
+### 7. Barra en el teléfono tumbado
+Por debajo de 768 px de ancho y en apaisado, solo queda la píldora, en la esquina de abajo a la derecha: sin caja, sin cuenta y sin velo. A 667 × 375 ocupa 52 px de alto (13,9 %) y 164 de ancho, en vez de una franja de lado a lado con velo (17 %). Las secciones reservan ese alto.
+
+### 8. Ayuda del botón de pausa
+No era un fallo del botón. La serie lo pulsaba con el ratón y dejaba el puntero encima, así que la ayuda seguía a la vista con la página al final. Ahora la serie aparta el puntero y quita el foco, y comprueba la opacidad de la ayuda en cada paso. Por ejemplo, a 768: puntero encima 1, puntero fuera 0, sin foco 0.
+
+### 9. La primera navegación en frío desde el 404
+Pedido: ningún hueco de más de 50 ms entre fotogramas pintados en la primera ida 404 → portada, con el navegador recién abierto (en la pasada 13 eran 507 ms en la mesa y 325 en el teléfono). Se midió con `p16-frio.mjs`, que registra los Long Animation Frames y los eventos del router, y con una traza de Chrome (`p16-traza.mjs`). Salen dos costes distintos.
+
+**El cambio y el arranque caían en el mismo fotograma (arreglado).** `astro:after-swap` leía `scrollY`, lo que obligaba a maquetar ya la portada entera (unos 50 ms). `astro:page-load` arrancaba la página en esa misma vuelta: medidas, ScrollTrigger y el driver de la lona, otros 45 ms. En total, de 100 a 150 ms seguidos sin pintar. Ahora el scroll solo se lee al volver atrás, que es cuando hace falta, y la página nueva arranca en el fotograma siguiente (`gsap.delayedCall(0)`, en el mismo reloj; si llega otra navegación antes, no arranca). Con las placas cerradas no se ve la diferencia. El fotograma del cambio pasa de 95 a 150 ms (de ellos, de 80 a 120 de maquetación forzada) a 54 a 68 ms, con 8 ms de script. Está en `src/engine/astro.ts`.
+
+**El primer rasterizado de la portada (abierto).** El hueco largo es trabajo de la GPU: el hilo principal está parado mientras el proceso de la GPU rasteriza las capas nuevas. Cae con las placas cerradas y quietas, esperando su primer fotograma ligero, así que lo que se congela a la vista es la nieve. Cuánto dura depende del rasterizador de Chrome:
+
+| Primera ida, mesa 1440 × 900 | Hueco mayor |
+| --- | --- |
+| Rasterizado por software (SwiftShader, el de las pruebas) | 541 a 554 ms (teléfono, 421 a 504) |
+| GPU de verdad con Graphite, el rasterizador por defecto de esta versión de Chrome | 521 a 807 ms (teléfono, 398 a 414) |
+| Lo mismo, con el mismo perfil entre sesiones (caché de sombreadores caliente) | 509 a 615 ms |
+| GPU de verdad con el rasterizador anterior (Ganesh) | 90 a 104 ms (teléfono, 61 a 88) |
+| Idas siguientes en la misma sesión (SwiftShader) | de 50 a 61 ms (teléfono, de 36 a 64) |
+
+Se midió sin ventana. Un Chrome de escritorio con Graphite sobre la misma tarjeta probablemente también se queda en cientos de milisegundos: falta grabarlo en un equipo real.
+
+El coste no está en un efecto concreto. Quitar el desenfoque, las mezclas, las máscaras o las imágenes grandes del cartel no lo cambia. Descodificar antes las imágenes de la portada desde el 404 tampoco: son dos y tardan de 10 a 14 ms. Ocultar partes de la lona lo baja poco (de 400 a 520 ms). Lo que lo baja a unos 100 ms es no pintar nada de lo que hay bajo la portada: la lona, el line-up, el día, las copas, las entradas y el pie. Ocultarlo solo mientras las placas están cerradas no sirve, porque el mismo hueco salta a la apertura (a los 1,1 s), que es peor. El siguiente paso es aplazar el pintado de lo que va bajo la portada hasta después de la apertura, y por tramos: `content-visibility` con su tamaño reservado, o la lona encendida en el primer scroll. Las dos cosas tocan las medidas del pin y de los triggers, y no entran en esta ronda.
+
+Diagnóstico con `animation-performance`. Lo que se mueve en el cambio son las placas, la luz de la grieta y la isla, con GSAP: `transform`, `opacity` y `clip-path`. Las propiedades no son la causa. Lo era el hilo principal ocupado durante la navegación (la causa 2 de la skill), y eso está arreglado. Pasar las placas a WAAPI no cambia el hueco que queda, porque cae con las placas quietas y lo para la GPU, no el hilo principal. Se comprobó con la traza; falta una grabación en un equipo real.
+
+### 10. El final de la página a 1920 × 1200
+La banda de la cabecera partía «Entradas promocionales» al final de la página. `finDePagina` ya dejaba la pieza de la gigante entera o fuera. Ahora `finSinCortes` (`src/motion/ui.ts`) mira también el título y «Ya a la venta…», línea a línea y de arriba abajo. Si una asoma a medias, el pie gana el aire justo para sacarla por arriba, siempre que la pieza siga entera; si no, se aprieta el aire que quede para que entre. A 1920 × 1200 el pie gana 18 px: el título sale entero por arriba y «Ya a la venta» queda entero debajo de la banda. `p12-fin.mjs` lo comprueba en los 18 tamaños.
+
+### Caras del reparto
+Al recomponer el cartel solo cambia el cielo de los bordes. Los retratos se colocan encima sin tocarlos (`compone-cartel.mjs`: se escalan y se colocan; ninguna cara se genera, se rellena ni se retoca). Se comparó el reparto de 828542b con el nuevo, píxel a píxel (`caras.txt` y `caras-reparto-*.png`: antes, ahora y la diferencia multiplicada por 4). Sobre las caras la diferencia es negra, solo el ruido de la compresión: de 0,9 a 2,3 de media sobre 255 en la mesa. Las cajas que miden más (hasta 10,8 en el teléfono) son las que recogen cielo a los lados de la cabeza.
+
+### Coreografía de la salida de la lona (por scroll)
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Escenario de la lona | Lead | Al acabar el tramo fijo | Hasta salir | Sube con la página, sin animar | Carry: lo lleva el scroll |
+| Créditos de la sala | Support | Con la subida del escenario | El primer 30 % de la subida | Solo opacidad, de 1 a 0 | Salida simultánea y corta; vuelve atrás con el scroll |
+| Line-up | Static | 56 px bajo el suelo de la sala | — | — | Entra con el scroll |
+
+### Coreografía de la entrada del rótulo
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| FEST | Lead | 0,12 s | 1,1 s | Golpe seco de 12 px (8 en la mesa) y vuelta a su reposo partido | El corte es el reposo, no un trazo |
+| WINTER | Support | 0,12 s | 1,1 s | El mismo golpe hacia el otro lado y vuelta a 0 | Juntos: una sola pieza que se parte |
+
+**Qué no se mueve.** Las placas de noche de la sala, que van con su rótulo y no tienen animación propia. La barra del teléfono tumbado. El aire entre secciones. La ayuda de la pausa: es opacidad de `:hover` y `:focus-visible`, sin transición. La grieta de la píldora conserva su golpe y su suelta: solo cambia dónde cae.
+
+### Feel check
+- **La tela a 1:1:** a 1440 × 900, de y = 120 a y = 300, y a 390 × 844, de y = 60 a y = 240. Tiene que leerse la misma lona que en la versión fija, con escarcha, cuerda y ojales, sin grano de ruido ni pliegues de terciopelo.
+- **La salida:** a 1440 × 900, desde el final del tramo fijo hasta que el escenario sale. Los créditos tienen que haberse ido antes de que el titular del line-up asome, y al volver atrás tienen que encenderse a la vez que la sala baja.
+- **FEST partido:** a 1440, en el primer segundo. El golpe tiene que leerse como un crujido y el reposo como el mismo corte del 0, no como un error de alineación.
+
+### Técnico
+Un reloj (el ticker de GSAP). La salida usa un ScrollTrigger con el mismo `tramo()` del driver y solo toca `opacity`. Las placas son fondo y sombra en CSS. La limpieza de los bordes se hace al componer el cartel y no añade peso. La página nueva arranca un fotograma después del cambio de DOM, con el mismo reloj.
+
+### Medido (antes → después)
+`antes` es 828542b compilado (copias en `.shots/pasada16-vuelta/antes/`); `después`, esta ronda.
+
+| Medida | Antes | Después |
+| --- | --- | --- |
+| LCP móvil (inicio / 404) | 1,42 / 1,21 s | 1,33 / 1,13 s |
+| CLS (inicio / 404) | 0 / 0,001 | 0 / 0,001 |
+| FPS (mesa / teléfono) | 60 / 60 | 60 / 60 |
+| axe / audit | 0 / 0 FAIL 0 WARN | 0 / 0 FAIL 0 WARN |
+| Desbordes | ninguno | ninguno |
+| Peso de la portada (audit, carga completa) | 1643 KB | 1825 KB (la foto de la lona, diferida: 221 KB en AVIF a 1440) |
+| «Primera edición», peor píxel | 5,44 | 13,11 (1440) y 14,11 (390) |
+| Sala: lugar / «11 DJs», peor píxel | 1,58 a 1,8 / 2,24 | 11,33 a 12,37 / 15,71 a 16,87 |
+| Contraste | 92 filas, todas pasan | 127 filas, todas pasan |
+| Aire bajo «Y con» / El día / Copas (320 a 430) | 82 / 109 / 79 px | 62 a 63 / 68 a 69 / 58 a 64 px |
+| Barra a 667 × 375 | franja de lado a lado, 17 % | solo la píldora, 52 × 164 px (13,9 %) |
+| Final a 1920 × 1200 | título partido por la banda | título fuera, «Ya a la venta» entero |
+| Fotograma del cambio de DOM (primera ida) | 95 a 150 ms | 54 a 68 ms |
+| Hueco mayor en la primera ida (mesa: SwiftShader / GPU con Graphite / GPU con Ganesh) | 507 / sin medir / 110 a 151 ms | 541 a 554 / 521 a 807 / 90 a 104 ms |
+| Dos compras a la vista (1440 / 1280 / 390) | 10 / 6 / 2 | 10 / 6 / 2 |
+
+Pasan el relevo (mesa y teléfono), el pin (4 tamaños), la lona y la versión reducida, la compra, el final de página (18 tamaños), las copas, la tinta (inicio y 404), el ancho, el teléfono, el salto, el hover, la vuelta desde el 404, los metadatos, la entrada, el aire y las 12 navegaciones del cambio de página.

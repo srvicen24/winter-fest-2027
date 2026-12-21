@@ -40,11 +40,36 @@ async function dentro(capa, W, H) {
 }
 const montar = async (base, capas, W, H) => sharp(base).composite(await Promise.all(capas.map((c) => dentro(c, W, H)))).png().toBuffer();
 
+// Ronda 16: el entorno trae hibiscos helados y esquirlas en los dos bordes, y se leían como adorno
+// de plantilla. Se quitan del CIELO antes de poner los retratos (nunca sobre el reparto montado:
+// Javi Boss y Rosee M pisan esas zonas y no se toca una cara). Cada borde se rellena con el cielo
+// limpio de su lado, reflejado en espejo desde el límite (L o R, en px del lienzo), con un fundido
+// de `f` px en la costura, y se apaga hacia fuera (`apaga`, hacia la noche).
+async function limpia(buf, W, H, L, R, f, apaga) {
+  const data = await sharp(buf).removeAlpha().raw().toBuffer();
+  const out = Buffer.from(data);
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const noche = [3, 17, 39];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let src = -1, w = 0, borde = 0;
+    if (x < L + f) { src = Math.min(W - 1, 2 * L - x); w = 1 - ss(L - f, L + f, x); borde = ss(L, 0, x); }
+    else if (x > R - f) { src = Math.max(0, 2 * R - x); w = ss(R - f, R + f, x); borde = ss(R, W - 1, x); }
+    if (src < 0) continue;
+    const i = 3 * (y * W + x), j = 3 * (y * W + src);
+    for (let k = 0; k < 3; k++) {
+      const v = data[i + k] * (1 - w) + data[j + k] * w;
+      out[i + k] = Math.round(v + (noche[k] - v) * apaga * borde);
+    }
+  }
+  return sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer();
+}
+
 // ESCRITORIO. Referencia 1440 × 900; el lienzo lleva 270 más por lado (1980, para cubrir hasta 2,2:1)
 // y los 470 px de arriba. Posiciones de LEEME, "Escritorio · 1440 × 900".
 async function ancho() {
   const S = 2, OX = 270, W = 1980 * S, H = 470 * S;
-  const cielo = await sharp(path.join(ORIGEN, 'entorno-horizontal.jpg')).resize(W, 1114 * S, { fit: 'cover' }).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer();
+  const sucio = await sharp(path.join(ORIGEN, 'entorno-horizontal.jpg')).resize(W, 1114 * S, { fit: 'cover' }).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer();
+  const cielo = await limpia(sucio, W, H, Math.round(.222 * W), Math.round(.742 * W), 60, .35);
   const capas = [
     { input: velo(W, H, 0, 170 * S, 0.94, 0, 'a'), left: 0, top: 0 },
     await retrato('javi-boss', 245, 119, 418, S, OX),
@@ -63,7 +88,8 @@ async function ancho() {
 // (para que no quede un borde recto bajo la primera), segunda pareja y fundido final.
 async function alto() {
   const S = 3, W = 390 * S, H = 400 * S;
-  const entero = await sharp(path.join(ORIGEN, 'entorno-vertical.jpg')).resize(W, 844 * S, { fit: 'cover' }).png().toBuffer();
+  const sucioEntero = await sharp(path.join(ORIGEN, 'entorno-vertical.jpg')).resize(W, 844 * S, { fit: 'cover' }).png().toBuffer();
+  const entero = await limpia(sucioEntero, W, 844 * S, Math.round(.31 * W), Math.round(.69 * W), 36, .45);
   const cielo = await sharp(entero).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer();
   const primera = await montar(cielo, [
     { input: velo(W, H, 0, 103 * S, 0.94, 0, 'a'), left: 0, top: 0 },

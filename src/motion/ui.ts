@@ -117,6 +117,29 @@ function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
   }
 }
 
+// Ronda 16: lo que va encima de la pieza (el título «Entradas promocionales» y «Ya a la venta…»)
+// tampoco se queda cortado bajo la banda al final de la página (a 1920 × 1200 el título asomaba
+// partido). Línea a línea, de arriba abajo: si asoma a medias, el pie gana el aire justo para
+// sacarla por arriba, siempre que la pieza siga entera; si no, se aprieta lo que quede de aire
+// para que entre. Se mide con la pieza ya colocada por finDePagina.
+function finSinCortes(lineas: HTMLElement[], pieza: HTMLElement, banda: HTMLElement | null) {
+  const html = document.documentElement;
+  const px = (n: string) => parseFloat(html.style.getPropertyValue(n)) || 0;
+  for (const el of lineas) {
+    const tope = html.scrollHeight - innerHeight;
+    const r = el.getBoundingClientRect();
+    const arriba = r.top + scrollY - tope, abajo = r.bottom + scrollY - tope;
+    const techo = fondoBanda(banda);
+    if (abajo <= techo || arriba >= techo) continue; // fuera o entera
+    const p = pieza.getBoundingClientRect();
+    const sale = Math.ceil(abajo - techo) + 1;
+    if (p.top + scrollY - tope - sale >= techo) { html.style.setProperty('--pie-extra', `${px('--pie-extra') + sale}px`); continue; }
+    const entra = Math.ceil(techo - arriba) + 1;
+    if (px('--pie-extra') >= entra) html.style.setProperty('--pie-extra', `${px('--pie-extra') - entra}px`);
+    else html.style.setProperty('--pie-menos', `${px('--pie-menos') + entra}px`);
+  }
+}
+
 // La cabecera tiene dos estados (estilos en site.css): transparente arriba del todo y, en cuanto
 // la página se mueve, una barra con su banda de ground que ya no se va, ni al bajar ni al subir.
 // Va con el scroll del motor (Lenis, o el nativo con movimiento reducido), sin listener propio.
@@ -153,7 +176,13 @@ function cabecera() {
   const giga = enPagina.find((el) => el.classList.contains('pill--giga'));
   // Al final de la página se mide la pieza entera (la píldora y las dos líneas que cuelgan de
   // ella): o se ve entera o no se ve, nunca la franja sola bajo la cabecera.
-  const mideFin = () => { if (giga) finDePagina(giga.closest<HTMLElement>('[data-fin-compra]') ?? giga, banda); };
+  const mideFin = () => {
+    if (!giga) return;
+    const pieza = giga.closest<HTMLElement>('[data-fin-compra]') ?? giga;
+    finDePagina(pieza, banda);
+    const seccion = pieza.closest('section');
+    if (seccion) finSinCortes([...seccion.querySelectorAll<HTMLElement>('.entradas__titulo, .entradas__venta')], pieza, banda);
+  };
   mideFin();
   ScrollTrigger.addEventListener('refreshInit', mideFin);
   for (const el of enPagina) {

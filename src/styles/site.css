@@ -136,9 +136,11 @@
 .pill {
   --raja-g: max(1.5px, 0.024em);
   --raja-a: max(3px, 0.06em);
-  /* Dónde cae (--raja-x, arriba) y cuánto se tumba hacia la izquierda al bajar (--raja-d). */
-  --raja-x: 94%;
-  --raja-d: 5.5%;
+  /* Dónde cae (--raja-x, arriba) y cuánto se tumba hacia la izquierda al bajar (--raja-d).
+     Ronda 16: a 94 % caía en la punta redonda y la curva le comía los dos extremos. Ahora entra
+     hasta donde acaba la etiqueta (el relleno de 1,5 em) y baja casi de pie: se ve entera. */
+  --raja-x: calc(100% - 1.45em);
+  --raja-d: 3%;
   --rajada: polygon(var(--raja-x) 0, calc(var(--raja-x) - var(--raja-d) * 0.64) 36%, calc(var(--raja-x) - var(--raja-d) * 0.27) 54%, calc(var(--raja-x) - var(--raja-d)) 100%, calc(var(--raja-x) - var(--raja-d) + var(--raja-g)) 100%, calc(var(--raja-x) - var(--raja-d) * 0.27 + var(--raja-g) * 1.6) 54%, calc(var(--raja-x) - var(--raja-d) * 0.64 + var(--raja-a) * 0.8) 36%, calc(var(--raja-x) + var(--raja-a)) 0);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -202,10 +204,11 @@
 }
 
 .pill--giga {
-  /* La etiqueta llega casi al borde (hasta el 93 % del ancho): la raja cae más a la derecha y
-     más de pie, en la punta redonda, sin rozar la última letra. */
-  --raja-x: 98.6%;
-  --raja-d: 2.6%;
+  /* La etiqueta llega casi al borde (hasta el 93 % del ancho). Ronda 16: la raja estaba en el
+     98,6 %, dentro de la curva de la punta, que la recortaba por arriba y por abajo. Entra unos
+     50 px (95 % arriba, 92,8 % abajo): roza el final de la S y se ve de arriba abajo. */
+  --raja-x: 95%;
+  --raja-d: 2.2%;
   width: 100%;
   min-height: 0;
   padding: 0.3em 0.5em 0.26em;
@@ -514,7 +517,9 @@ html.motion .ambiente:active { transform: scale(0.9); }
      letra le da fondo oscuro también ahí (medido: el píxel más claro tras el texto daba 2,1:1). */
   font-weight: 800;
   text-shadow: 0 0 2px var(--c-bg), 0 0 5px var(--c-bg);
-  background: radial-gradient(ellipse 7rem 120% at center, rgb(3 17 39 / 0.84) 30%, transparent);
+  /* Ronda 16: con los haces encendidos el píxel peor daba 5,4:1. La placa de noche, más tupida y
+     más ancha que la palabra, deja el barrido de luz por fuera de las letras. */
+  background: radial-gradient(ellipse 10.5rem 150% at center, rgb(3 17 39 / 0.95) 42%, rgb(3 17 39 / 0.6) 70%, transparent);
 
 }
 /* La isla, en su hueco entre los cuatro (la caja es el marco entero del recorte, con su aire). */
@@ -561,7 +566,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
 /* La raja entre WINTER y FEST se queda: un trazo fino y fijo, como el corte de 19:3|0 y de 20|27.
    En la entrada se enciende con el crujido y vuelve a su reposo; sin movimiento, o al llegar
    desde el 404, está en reposo desde el principio. */
-.hero__raja { fill: none; stroke: var(--c-accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: miter; opacity: 0.75; }
+
 .hero__navares {
   display: inline-flex;
   align-items: center;
@@ -792,20 +797,18 @@ html.motion .ambiente:active { transform: scale(0.9); }
    Todo ha terminado a 1,22 s del primer pintado (ronda 11; antes, 1,5 s).
    Con movimiento reducido o sin JS no hay nada de esto: el cartel está entero. Quien llega por
    navegación interna (html.de-paso) ya lo ha visto y tampoco se repite. */
-.hero__palabra { transform-box: fill-box; transform-origin: 50% 100%; --golpe: 12px; }
+/* Ronda 16: el rótulo ya no lleva una raya dibujada entre WINTER y FEST. Queda partido como el
+   cero de 19:30: FEST es el trozo suelto, con el mismo salto corto y el mismo giro de la cifra
+   (0,016 em y 0,012 em de la altura de la letra, medio grado desde muy abajo). La entrada da el
+   golpe y deja cada palabra en su reposo: WINTER en su sitio, FEST desplazado. */
+.hero__palabra { transform-box: fill-box; transform-origin: 50% 240%; --golpe: 12px; --rx: 0px; --ry: 0px; --rr: 0deg; translate: var(--rx) var(--ry); rotate: var(--rr); }
 html.intro-css .hero__palabra { animation: hero-cruje 1.1s 0.12s backwards; }
 .hero__palabra--a { --lado: -1; }
-.hero__palabra--b { --lado: 1; }
+.hero__palabra--b { --lado: 1; --rx: 2.2px; --ry: 1.6px; --rr: 0.5deg; }
 @keyframes hero-cruje {
   0% { translate: 0 0; rotate: 0deg; animation-timing-function: var(--ease-crack); }
   11.2% { translate: calc(var(--golpe) * var(--lado)) 0; rotate: calc(0.6deg * var(--lado)); animation-timing-function: var(--ease-soft); }
-  100% { translate: 0 0; rotate: 0deg; }
-}
-html.intro-css .hero__raja { animation: hero-raja 1.1s 0.12s backwards; }
-@keyframes hero-raja {
-  0% { opacity: 0.75; animation-timing-function: var(--ease-crack); }
-  11.2% { opacity: 1; animation-timing-function: var(--ease-soft); }
-  100% { opacity: 0.75; }
+  100% { translate: var(--rx) var(--ry); rotate: var(--rr); }
 }
 html.intro-css .cartel__nombre > span { animation: hero-suelta 0.6s var(--ease-out) calc(0.24s + var(--d, 0s)) backwards; }
 .cartel__nombre:nth-child(2) { --d: 0.05s; }
@@ -817,7 +820,7 @@ html.intro-css .cartel__isla picture { animation: hero-isla 0.95s var(--ease-out
 @keyframes hero-isla { from { scale: 0.84; translate: 0 7%; } }
 html.intro-css :is(.cartel__edicion, .hero__navares) { animation: hero-aparece 0.45s var(--ease-soft) 0.24s backwards; }
 @keyframes hero-aparece { from { opacity: 0; } }
-html.de-paso :is(.hero__palabra, .hero__raja, .cartel__nombre > span, .cartel__isla picture, .cartel__edicion, .hero__navares) { animation: none; }
+html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, .cartel__edicion, .hero__navares) { animation: none; }
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) { .hero__palabra { --golpe: 8px; } }
 
 /* ---------- Frío: un solo tratamiento para todas las fotos ----------
@@ -1131,6 +1134,14 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 
 /* ---------- 5 La barra (par asimétrico) ---------- */
 .barra { padding-block: calc(var(--u) * 6) var(--fin); overflow-x: clip; }
+/* Ronda 16: en el teléfono, el hueco de la barra fija al final de cada sección (84 px, más los
+   20 de la última fila del día) dejaba una franja vacía bajo «Y con» y bajo la última hora antes
+   de la grieta. Entre secciones basta un aire de 64 px de la última tinta a la grieta: el final de
+   la página, que sí tiene que asomar sobre la barra, sigue con su hueco entero (.pie). */
+@media (max-width: 479px) {
+  .lineup, .barra { padding-bottom: 64px; }
+  .dia { padding-bottom: 44px; }
+}
 /* «Copas a» va sobre la cifra sin tocarla. La caja de línea del precio (0,8) es más baja que la
    cifra, que asoma 0,036 em por arriba: se le devuelve ese alto y se añade el aire (12 px de tinta
    a tinta en el teléfono, 20 en escritorio). */
@@ -1304,6 +1315,16 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
 /* Relevo en el mismo fotograma: a medio salir taparía la gigante por abajo. */
 html.en-entradas .barra-movil { visibility: hidden; }
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) { .barra-movil { display: none; } }
+/* Ronda 16: en el teléfono apaisado (667 × 375) la barra entera, con su velo, ocupaba el 17 % del
+   alto. Ahí se queda solo la píldora, en la esquina de abajo a la derecha, sin caja, sin cuenta y
+   sin velo; las secciones reservan su alto, no el de la caja. */
+@media (max-width: 767px) and (orientation: landscape) {
+  :root { --barra-caja: 44px; --barra-bajo: 8px; --barra-velo: 0px; }
+  .barra-movil { left: auto; padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) 0; background: none; }
+  .barra-movil__caja { min-height: 0; padding: 0; background: none; box-shadow: none; }
+  .barra-movil__cuenta { display: none; }
+  .barra-movil .pill:not(:focus-visible, :active, .is-pulsada) { box-shadow: 0 0 0 1px rgb(3 17 39 / 0.22), 0 0.4rem 1.4rem rgb(3 17 39 / 0.7); }
+}
 /* En la tableta de pie la caja no va de lado a lado: se queda en el ancho del cartel. */
 @media (min-width: 768px) and (max-aspect-ratio: 999/1000) { .barra-movil__caja { max-width: min(38rem, 80vw); margin-inline: auto; } }
 

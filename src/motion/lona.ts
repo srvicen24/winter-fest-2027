@@ -181,6 +181,16 @@ export function startLona() {
       onRefresh:self => aplica(self.progress * (self.end-self.start)),
     });
     aplica(window.scrollY);
+    // Ronda 16: la salida. Pasado el tramo, el escenario sube con la página y los créditos de la
+    // sala («11 DJs / Para romper el hielo») se quedaban sueltos en la franja de suelo que aún se
+    // ve. Se apagan con el scroll en el primer 30 % de la subida (solo opacidad, en el mismo
+    // gesto: atrás vuelven a encenderse), antes de que el line-up entre por abajo.
+    const cartel = root.querySelector<HTMLElement>('.lona__cartel')!;
+    const sale = ScrollTrigger.create({
+      trigger:root, start:'bottom bottom', end:'bottom top', invalidateOnRefresh:true,
+      onUpdate:self => { cartel.style.opacity = String(1 - tramo(self.progress, 0, .3)); },
+      onRefresh:self => { cartel.style.opacity = String(1 - tramo(self.progress, 0, .3)); },
+    });
     const tick = () => {
       if (idle.paused || document.hidden || !st.isActive && st.progress === 1 && window.scrollY > st.end+alto) return;
       const portada = anterior < CIERRA;
@@ -197,7 +207,8 @@ export function startLona() {
     return () => {
       gsap.ticker.remove(tick);
       ScrollTrigger.removeEventListener('refreshInit',mide);
-      st.kill(); apagar();
+      st.kill(); sale.kill(); apagar();
+      cartel.style.removeProperty('opacity');
       html.style.removeProperty('--lectura');
       hero.style.removeProperty('opacity');
       isla.style.removeProperty('transform');
