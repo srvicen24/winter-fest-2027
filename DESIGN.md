@@ -1816,3 +1816,81 @@ No he bajado los dos fotogramas largos de la carga: 640-870 ms (el primer pintad
 - En toda la tableta, coloco la punta a 28 px de la tilde. Con 40 px fijos hasta la caja, a 1200 × 1600 quedaban 19 px hasta la tilde. Ahora quedan entre 40 y 58 px de 600 a 1400 de ancho, y `p23-404t` exige 24 o más.
 
 **og:url en la 404.** Apunta a la portada. Quien comparte un enlace roto ve la vista previa de la página que existe, con la misma imagen y el mismo título. La 404 sigue sin canonical y con noindex.
+
+## Ronda 25
+
+Lo que señalaron los dos críticos de la pasada 23 (7,65 y 7,9). La evidencia está en `.shots/pasada25-vuelta/`. El borde de la portada sin la sombra de los paños sigue pendiente de Vicente: no lo toco y nada de esta ronda depende de él.
+
+**El final del line-up.** Rosee M y la lista «Y con» acaban a la misma altura, a 800 px. El marco fijo baja un cuarto de su alto (relleno arriba de la fila) y deja de llevar margen debajo. Del final de la lista a la grieta quedan 149 px a 1440 (antes, 429), 140 a 1280 y 168 a 1920. A 1024 y a 768, del final de la lista a la grieta quedan 123 y 107 px (`lineup25.txt`). La regla del teléfono, de 64 px, no cambia: la nueva solo vale desde 768.
+
+**Copas: un solo bloque.** «Y para comer: bocadillos, montaditos y hamburguesas.» vuelve a ser un párrafo, en blanco, con el interlineado de 1,18 del teléfono. Quito el reparto en cuatro líneas de la ronda 24 y el gris de «Y para comer:». En la mesa y en la tableta, la rejilla alinea por la última línea de base: la base de «y hamburguesas.» coincide al píxel con la del «4 €» a 1440, 1280, 1024 y 768 (`barra25.txt`).
+
+**La guirnalda en la barra.** Después de la sala, la página volvía al azul liso. La barra de copas es la barra de la carpa, así que en ella cuelga la guirnalda de la sala: un cable quieto de dos senos con diez bombillas. Las bombillas son `luz/bombilla.webp`, la misma imagen que enciende el techo de la lona. El cable sale del borde de arriba de la sección, bajo la grieta que la abre: así no empieza en el aire. En la mesa ocupa el cuarto de arriba a la derecha, que la frase apoyada abajo deja libre, y se sale por el borde derecho. En el teléfono cuelga de lado a lado sobre «Copas a». No toca ningún texto en ninguno de los siete anchos medidos (`barra25.txt`, `choca: false`). No la llevo a Entradas: allí manda la compra gigante y no quiero nada encima de ella. No añade ningún dato.
+
+**El vuelo de la compra rodea los retratos.** Al volver arriba, en la mesa, la compra pasaba por encima de la cabeza de Rosee M. Ahora, en la franja de los retratos (la cara y un 42 % de su ancho por encima), va por el margen derecho, más allá del retrato con un 10 % de aire, y se encoge lo que necesita para caber: a 1440 queda al 85 %, y nunca baja del 60 %. A 1280 y a 1920 cabe sin encogerse. Al empezar y al terminar el recorrido, en el 12 % de cada punta, el desvío entra y sale suave: sale de su sitio y llega a él con su tamaño (`vuelo-1440x900/`, `vuelo-1280x720/`, `vuelo-1920x1080/`, `mira/vuelo25b-*`).
+
+**La compra se queda en el cartel desde el primer pintado.** El crítico vio la taquilla del cartel sin su caja en el primer fotograma (d-00) y con ella en el segundo (d-01). La causa estaba en el arranque: `ScrollTrigger.create` avisa en el acto cuando el trigger nace activo, y en ese momento la lista de triggers aún estaba a medias: la compra se daba por libre, subía a la cabecera y, a ~1 s, bajaba volando a la taquilla. Ahora nada se decide hasta que están todos creados. En el arranque a 1440 ya no aparece `compra-fija` (`arranque-compra25.txt`). Quito el ancho fijo de la cuenta que puse al principio de la ronda: no arreglaba nada.
+
+**Recargar a media sala.** El scroll que restaura el navegador no lo hace la mano. Hasta el primer gesto (rueda, dedo, puntero o tecla), cada rótulo de la sala que ese scroll deja a medio entrar sale entero y en su sitio desde el primer pintado. Antes, a 390 recargando a 240 px, «Carpa Festera de Navares» salía 6 px más abajo y a media luz, y subía después. `calor-visible-25.txt` da 0 canales cambiados en los diez casos, también en el de 240.
+
+**La tela no corta nombres.** Los rótulos sueltos de la portada (los nombres del cartel, la edición, los créditos y cada parte del lugar) se apagan en los 40 px previos al canto de la tela, entre 48 y 8 px de él. Si en reposo ya están más cerca del borde, la cuenta empieza en ese hueco. Mido el canto que se ve, que va 48 px por detrás del calculado mientras el paño recupera lo que esperaba fuera. La coma tras «Carpa Festera de Navares» y el punto que separa las partes del lugar se apagan con lo que les sigue. En el teléfono, los nombres del cartel que ya apaga la cabecera toman la menor de las dos opacidades. El rótulo, NAVARES y la fecha siguen con la regla de la ronda 24. Ya no salen «AVI BOSS» ni «ergio Sánchez» a 1440, ni «CARLO» a 390 (`mira/pin25-*`).
+
+**El hover de los enlaces de texto.** Son los que llevan la línea en reposo: los de El día y los del pie. La grieta sube y baja 5,5 px; antes, 3,4. Con el ratón se dibuja de izquierda a derecha en 0,24 s, con la curva del crujido, y la recta se recoge delante de ella por la derecha con el mismo tiempo: en cada fotograma, una acaba donde empieza la otra. Al salir se deshace al revés, en 0,45 s. Los enlaces del menú y la marca, que no llevan línea en reposo, siguen como estaban: la grieta sale de golpe (`mira/hover25-menu.png`, `mira/hover25-marca.png`). Pulsar y el teclado la rompen de golpe en todos (`mira/hover25-*.png`, fotogramas a 0, 60, 120, 240 y 600 ms).
+
+**Las cifras: dos voces con un papel fijo.** La regla de la ronda 15 se queda. La fecha lleva la inclinación del rótulo WINTER FEST en la línea de fecha de la portada, en la sala y en el pie. La cifra suelta que se lee como dato va recta y con la grieta: 19:30 y 14:00 en El día, el 4 € de copas y la hora de la sala. En la portada, «/ 19:30» va inclinado porque forma línea con la fecha: partir esa línea en dos letras se leería peor que el cambio de voz entre secciones. La sala ya pone las dos juntas, la fecha inclinada sobre la hora recta.
+
+**El aire en el teléfono.** Entre la comida y «Entradas promocionales» quedaban unos 141 px; ahora, 98: 36 hasta la grieta, la grieta y 26 hasta el titular (`ritmo25.txt`). Al final de la página hay dos casos. A 360, 375 y 390 la gigante cabe entera, la barra fija se aparta y el pie no cambia. A 320 × 568 no cabe: la gigante sale por arriba y la barra fija sigue a la vista, así que el pie guarda debajo el alto de la barra, como cada sección, y la línea legal acaba a 468 con la barra empezando a 494 (`fin25.txt`). La regla es la misma en todos los anchos: si la barra está a la vista al final, el pie le deja sitio. Pasa solo a 320 porque solo ahí no cabe la gigante.
+
+**El rombo del DJ activo.** Ahora va a 26 px de la letra. Lo mido con el rombo pintado, activo y con el foco del teclado (escala 1,5 y giro). A 1440 quedan 31 px activo y 26 con el foco. De 768 a 1279 la lista empezaba a 7-10 px del marco y el rombo caía sobre la foto, al otro lado de su borde. La columna entera (rótulo, lista y «Y con») se aparta ahora 34 px en esos anchos, sin escalón entre los nombres (`rombo25.txt`, `mira/rombo25-*`, `mira/lineup-sangrado-*`).
+
+**La 404 sin og:url.** Su URL es la que alguien escribió mal y no se conoce al construir. Apuntarla a la portada decía que la 404 era la portada.
+
+**skipLinkFirst da false y el enlace está.** El primer elemento con foco es «Saltar al contenido», con `href="#main"`. `shoot.mjs` busca `/skip|#main|#content/i` en el nombre que da a cada parada del teclado (`a "Saltar al contenido"`), y ese nombre está en español y no incluye el href. El fallo está en el script.
+
+**Los fotogramas largos del arranque siguen abiertos.** No los he bajado. Lo que sé (`carga-base.txt`, `mira/traza-390.json`, `loaf-movil.txt`):
+- con todo el contenido en `display:none` siguen dos fotogramas largos (232 y 577 ms a 390), y sin JS uno de 674 ms;
+- ocultar la lona, la sala, los paños, la foto del cartel o la nieve no cambia nada;
+- una página vacía con un rAF da uno de ~300 ms en el mismo navegador recién abierto;
+- en la traza, el hilo principal está libre y el proceso de la GPU encadena tareas de 25-200 ms hasta ~1,1 s;
+- bloquear las imágenes de luz de la lona los parte en trozos de 200-400 ms, pero esas imágenes son las que precalientan el primer gesto de la ronda 24, y no las toco;
+- en `loaf-movil`, a media página, también salen fotogramas de 190-330 ms, así que una parte es de la página y no solo del navegador en frío.
+
+No lo he medido con el navegador caliente (otra pestaña del mismo proceso ya abierta). Hasta hacerlo, no afirmo cuánto es de la GPU en frío y cuánto de la página.
+
+### Coreografía de lo que se mueve nuevo
+
+**El hover de un enlace de texto** (`site.css`, bloque «Ronda 25: en los enlaces de texto»). Un solo objeto, la línea, que cambia de recta a quebrada.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| La grieta (`::before`) | Protagonista | 0 ms | 240 ms | `scale` X de 0 a 1 desde la izquierda, curva del crujido | - |
+| La recta (`::after`) | Apoyo | 0 ms | 240 ms | `scale` X de 1 a 0 hacia la derecha, misma curva | Juntas: una acaba donde empieza la otra |
+| Salida | Las dos | 0 ms | 450 ms | lo mismo al revés, `ease-out` | Juntas, más despacio que la entrada |
+
+**El vuelo de la compra al volver arriba** (`ui.ts`, `esquiva`). El vuelo ya existía; lo nuevo es el desvío, que va dentro del mismo tween.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| La compra | Protagonista | 0 ms | la del vuelo | `x`, `y`, `scale` hacia la taquilla | - |
+| El desvío | Parte del protagonista | con el vuelo | todo el vuelo | `x` hacia el margen y `scale` hasta 0,85 (mín. 0,6) en la franja de los retratos; entra y sale en el 12 % de cada punta | Juntos, en el mismo tween |
+| La taquilla del cartel | Fija | - | - | - | Recibe la compra al final |
+
+**Los rótulos de la sala al recargar a media página** (`lona.ts`). Hasta el primer gesto no se mueve nada: cada rótulo a medio entrar sale ya asentado. Con el primer gesto vuelve la regla de siempre.
+
+Lo que no se mueve, y por qué:
+- **La guirnalda de la barra:** es decoración. Una bombilla que parpadea al lado del «4 €» competiría con el precio.
+- **La cuenta atrás:** cambia de «9 ene · 19:30» a «Faltan N días» sin transición; es un dato y no debe llamar la atención.
+- **El rombo:** sigue con su golpe de siempre. Solo cambia dónde está.
+
+Comprobación de sensación: mira en una grabación el fotograma de los 120 ms del hover (`mira/hover25-120.png`), en el que se ve la mitad de la grieta y la mitad de la recta, y el paso por la franja de Rosee M en `vuelo-1440x900/`, para comprobar que el encogido se lee como parte del vuelo y no como un tirón.
+
+### Rendimiento de lo nuevo
+
+| Elemento | Motor | Propiedades | Cuándo |
+| --- | --- | --- | --- |
+| Hover de enlace de texto | transición CSS | `scale` de los dos pseudo; al salir, el `clip-path` de la recta (una caja de 12 px de alto) | ratón |
+| Desvío del vuelo | GSAP (hilo principal) | `transform` (x, y, scale) | al subir con la rueda |
+| Rótulos al recargar | escritura directa del estilo | `opacity`, `transform` | el primer pintado |
+| Guirnalda | - | quieta, sin capa propia | - |
+
+No hay propiedades de layout ni sombras animadas, ni `transition: all`. El vuelo va en el hilo principal porque lo lleva el reloj de GSAP. Mientras vuela no hay carga de red ni de JS, y `shoot` mide 60/60 FPS en el recorrido de la portada. En el teléfono no hay vuelo. Comprobado en el código y en las medidas de Chrome de escritorio. Falta una grabación en un teléfono real.

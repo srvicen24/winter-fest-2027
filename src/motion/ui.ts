@@ -90,6 +90,7 @@ function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
   pon('--pie-menos', '0px');
   if (html.style.getPropertyValue('--fin-k')) html.style.removeProperty('--fin-k');
   if (html.classList.contains('fin-justo')) html.classList.remove('fin-justo');
+  if (html.classList.contains('fin-con-barra')) html.classList.remove('fin-con-barra');
   const pie = document.querySelector<HTMLElement>('.pie--inicio');
   if (!pie) return;
   const grieta = pie.querySelector<HTMLElement>(':scope > .grieta');
@@ -116,7 +117,12 @@ function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
     }
     html.style.removeProperty('--fin-k');
     html.classList.remove('fin-justo');
-    html.style.setProperty('--pie-extra', `${vuelta ? Math.ceil(giga.getBoundingClientRect().bottom + scrollY - (html.scrollHeight - innerHeight) - techo) + 1 : sale}px`);
+    // Ronda 25: la gigante sale por arriba y al final de la página la barra fija sigue a la vista (en-entradas
+    // no está): el pie guarda debajo el alto de la barra, como cada sección, y la barra no tapa la línea
+    // legal (fin-de-pagina a 320 × 568). Ese pie ya sube la gigante: el aire que falta se mide después.
+    if (piso < innerHeight) html.classList.add('fin-con-barra');
+    const falta = Math.ceil(giga.getBoundingClientRect().bottom + scrollY - (html.scrollHeight - innerHeight) - techo) + 1;
+    html.style.setProperty('--pie-extra', `${Math.max(0, vuelta || piso < innerHeight ? falta : sale)}px`);
     return;
   }
 }
@@ -193,19 +199,48 @@ function cabecera() {
   // antes y de después) y solo si a la derecha cabe entera. Se mide en cada fotograma: el rótulo sube con
   // la portada mientras dura el vuelo.
   const rotulo = document.querySelector<Element>('[data-hero] .hero__rotulo');
+  // Ronda 25: y tampoco pisa los retratos. Al volver a la portada cruzaba la cabeza de Rosee M (vuelo-sube a
+  // 1440 × 900). Cuando la taquilla del cartel queda a la derecha del rótulo (en la mesa ancha), en la franja
+  // de los retratos (encima del rótulo, unos 0,42 de su ancho de alto) la compra va por el margen derecho,
+  // más allá de la cara de Rosee M (que acaba a ~0,10 del ancho del rótulo a la derecha de este; el pelo y el
+  // hombro siguen debajo), y se encoge lo justo para caber: a 1440 × 900, al 85 %; a 1280 y 1920 no se encoge.
+  // Entra y sale de la franja en 48 px, y en los extremos del vuelo pesa menos (de 0 a 1 en el primer y el
+  // último 12 % del recorrido, suave): sale y llega a su tamaño y sitio sin golpe de escala.
+  const cabe = (v: number) => Math.min(1, Math.max(0, v));
   const esquiva = () => {
     if (!rotulo) return;
     const x = gsap.getProperty(fija, 'x') as number, y = gsap.getProperty(fija, 'y') as number, s = gsap.getProperty(fija, 'scale') as number;
     const c = enCabecera.getBoundingClientRect(), t = rotulo.getBoundingClientRect();
-    if (!t.width || !c.width) return;
-    const w = c.width, cx = c.left + c.width / 2;
+    if (!t.width || !c.width || !s) return;
+    const w = c.width, cx0 = c.left + c.width / 2;
+    let cx = cx0, s2 = s;
     const hueco = Math.max(t.top - c.bottom, c.top - t.bottom); // negativo: a la misma altura
-    const peso = 1 - Math.min(1, Math.max(0, hueco / 48));
+    const peso = 1 - cabe(hueco / 48);
     const minimo = t.right + 16 + w / 2;
-    if (peso <= 0 || cx >= minimo || minimo + w / 2 > innerWidth - 8) return;
-    gsap.set(fija, { x: x + (minimo - cx) * peso, y, scale: s, force3D: true });
+    if (peso > 0 && cx < minimo && minimo + w / 2 <= innerWidth - 8) cx += (minimo - cx) * peso;
+    const destino = enCartel?.parentElement?.getBoundingClientRect();
+    const p = (bajando ?? vuelo)?.progress() ?? 0.5;
+    if (destino && destino.left + destino.width / 2 > t.right) {
+      const banda = { top: t.top - 0.42 * t.width, bottom: t.top, right: t.right + 0.10 * t.width };
+      const e = cabe(Math.min(p, 1 - p) / 0.12);
+      const pesoB = (1 - cabe(Math.max(banda.top - c.bottom, c.top - banda.bottom) / 48)) * e * e * (3 - 2 * e);
+      if (pesoB > 0) {
+        const w0 = w / s, libre = innerWidth - 8 - (banda.right + 8);
+        const sMin = Math.max(0.6, Math.min(s, libre / w0));
+        s2 = s + (sMin - s) * pesoB;
+        const w2 = w0 * s2, cxB = Math.min(Math.max(cx, banda.right + 8 + w2 / 2), innerWidth - 8 - w2 / 2);
+        cx += (cxB - cx) * pesoB;
+      }
+    }
+    if (cx === cx0 && s2 === s) return;
+    gsap.set(fija, { x: x + (cx - cx0), y, scale: s2, force3D: true });
   };
+  let creados = false;
   const sync = () => {
+    // Ronda 25: ScrollTrigger.create llama a onToggle en el acto si el trigger nace activo, antes de que esté
+    // en sts: con la lista a medias la compra se daba por libre, subía a la cabecera y a los 0,15 s bajaba
+    // volando a la taquilla (d-00 frente a d-01). Hasta que están todos creados, nada.
+    if (!creados) return;
     const cubierta = root.contains('placas-cerradas');
     const libre = !sts.some((st) => st.isActive);
     root.toggle('en-entradas', !cubierta && Boolean(gigante?.isActive));
@@ -308,6 +343,7 @@ function cabecera() {
   const trasRefresh = () => gsap.delayedCall(0.05, sync);
   ScrollTrigger.addEventListener('refresh', trasRefresh);
   window.addEventListener('placas', sync);
+  creados = true;
   sync();
   return () => {
     off();
@@ -316,7 +352,7 @@ function cabecera() {
     document.documentElement.style.removeProperty('--pie-extra');
     document.documentElement.style.removeProperty('--pie-menos');
     document.documentElement.style.removeProperty('--fin-k');
-    document.documentElement.classList.remove('fin-justo');
+    document.documentElement.classList.remove('fin-justo', 'fin-con-barra');
     window.removeEventListener('placas', sync);
     gsap.killTweensOf(sync);
     if (vuelo) vuelo.progress(1);

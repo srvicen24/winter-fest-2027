@@ -264,20 +264,22 @@
   min-height: 44px;
   font-weight: 600;
 }
+.enlace::before,
 .enlace::after,
 .marca::after {
   --g: 1px; /* grosor de la línea */
-  /* Los dos estados de la línea, con los mismos vértices: el 5.º y el 6.º son la rama. */
-  --recta: polygon(0 3px, 18% 3px, 37% 3px, 58% 3px, 63% 3px, 60.5% 3px, 80% 3px, 100% 3px,
-    100% calc(3px + var(--g)), 80% calc(3px + var(--g)), 59% calc(3px + var(--g)), 37% calc(3px + var(--g)), 18% calc(3px + var(--g)), 0 calc(3px + var(--g)));
-  --quebrada: polygon(0 3.5px, 18% 2px, 37% 5px, 58% 1.6px, 63% 0, 60.5% 2px, 80% 4.6px, 100% 2.4px,
-    100% calc(2.4px + var(--g)), 80% calc(4.6px + var(--g)), 59% calc(1.8px + var(--g)), 37% calc(5px + var(--g)), 18% calc(2px + var(--g)), 0 calc(3.5px + var(--g)));
+  /* Los dos estados de la línea, con los mismos vértices: el 5.º y el 6.º son la rama.
+     Ronda 25: la quebrada baja y sube 5,5 px (antes 3,4, y en pantalla se leían 1-2 px: h-04, h-tapa). */
+  --recta: polygon(0 5px, 18% 5px, 37% 5px, 58% 5px, 63% 5px, 60.5% 5px, 80% 5px, 100% 5px,
+    100% calc(5px + var(--g)), 80% calc(5px + var(--g)), 59% calc(5px + var(--g)), 37% calc(5px + var(--g)), 18% calc(5px + var(--g)), 0 calc(5px + var(--g)));
+  --quebrada: polygon(0 5px, 18% 2px, 37% 7.5px, 58% 2px, 63% 0, 60.5% 2.6px, 80% 7px, 100% 3.5px,
+    100% calc(3.5px + var(--g)), 80% calc(7px + var(--g)), 59% calc(2.2px + var(--g)), 37% calc(7.5px + var(--g)), 18% calc(2px + var(--g)), 0 calc(5px + var(--g)));
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(50% + 0.75em - 3px);
-  height: 8px;
+  top: calc(50% + 0.75em - 5px);
+  height: 12px;
   background: currentColor;
   clip-path: var(--recta);
   scale: 0 1;
@@ -286,12 +288,19 @@
   transition: scale 0.45s var(--ease-out), clip-path 0.45s var(--ease-out);
 }
 .enlace--fijo::after { scale: 1 1; }
+/* Ronda 25: en los enlaces de texto (los que llevan la línea en reposo, enlace--fijo), con el ratón, la grieta se dibuja de izquierda a derecha (0,24 s, la curva del crujido) y la
+   recta se recoge delante de ella, por la derecha, con el mismo tiempo: en cada fotograma una acaba donde
+   empieza la otra. Al salir, al revés, despacio. Pulsar y el teclado siguen rompiéndola de golpe (::after). */
+.enlace::before { --g: 2px; clip-path: var(--quebrada); transition: scale 0.45s var(--ease-out); }
+.enlace--fijo::after { transform-origin: 100% 50%; transition: scale 0.45s var(--ease-out), clip-path 0.45s var(--ease-out); }
 .enlace__flecha { display: inline-block; transition: translate 0.35s var(--ease-soft); }
 /* El golpe seco: color y línea cambian en el mismo fotograma en que llega el puntero, sin
    transición (el color nunca se anima); la flecha salta con el crujido (0,14 s). */
 @media (hover: hover) and (pointer: fine) {
   .enlace:hover { color: var(--c-accent); }
   .enlace:hover::after { --g: 2px; scale: 1 1; clip-path: var(--quebrada); transition-duration: 0s; }
+  .enlace--fijo:hover::before { scale: 1 1; transition: scale 0.24s var(--ease-crack); }
+  .enlace--fijo:hover::after { --g: 1px; scale: 0 1; clip-path: var(--recta); transition: scale 0.24s var(--ease-crack); }
   .enlace:hover .enlace__flecha { transition-duration: var(--crack); transition-timing-function: var(--ease-crack); }
   .enlace:hover .enlace__flecha--abajo { translate: 0 5px; }
   .enlace:hover .enlace__flecha--fuera { translate: 4px -4px; }
@@ -1170,14 +1179,16 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
     --alto: min(100svh - 8rem, 47vw * 1.25);
     width: calc(var(--alto) * 0.8);
     height: var(--alto);
-    margin-bottom: calc(var(--u) * 2);
   }
   html.js .lineup__resto { grid-column: 7 / 13; grid-row: 2; }
   /* Ronda 24: el marco se soltaba con la última fila y el retrato de Rosee M acababa cortado por el
-     cuello bajo la cabecera mientras «Y con» aún se leía (d-04). Medio marco más de recorrido: el marco
-     sigue entero hasta que los once nombres han pasado, y sale solo. Va en la fila de «Y con»: el marco
-     fijo no sale de su celda de la rejilla, y el relleno del contenedor no la alarga. */
-  html.js .lineup__resto { padding-bottom: calc(min(100svh - 8rem, 47vw * 1.25) * 0.5); }
+     cuello bajo la cabecera mientras «Y con» aún se leía (d-04). Ronda 25: el medio marco que se añadió
+     debajo de «Y con» dejaba la columna derecha vacía junto al retrato (422 px hasta la grieta). Ahora va
+     un cuarto de marco encima de «Y con»: la lista baja y acaba a la misma altura que el marco, que se
+     suelta un cuarto de marco antes. Debajo, 10,5 u (~150 px a 1440) hasta la grieta. Va en la fila de
+     «Y con»: el marco fijo no sale de su celda de la rejilla. */
+  html.js .lineup { padding-bottom: calc(var(--u) * 10.5); }
+  html.js .lineup__resto { padding-top: calc(min(100svh - 8rem, 47vw * 1.25) * 0.25); }
   html.js .dj:not(.is-activo) .dj__nombre { color: var(--c-muted); }
   /* Señalar la fila (o llegar a su nombre con el teclado: is-foco, de ui.ts) la enciende dentro
      de su caja, no solo en el retrato del otro lado: la luz vuelve a la grieta en el mismo
@@ -1212,7 +1223,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   .dj__boton::before {
     content: '';
     position: absolute;
-    left: -0.2em;
+    /* Ronda 25: 26 px de aire hasta la letra (antes ~0,09 em, ~11 px a 1440): pegada a la J se leía
+       «-JAVI BOSS». Medido pintado (p25-rombo): 29-31 px activo y 26-27 con el foco del teclado (escala 1,5 y giro). */
+    left: calc(-0.11em - 26px);
     top: calc(50% - 0.1em);
     width: 0.11em;
     height: 0.15em;
@@ -1221,6 +1234,10 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
     scale: 0;
     transition: scale 0.3s var(--ease-soft), rotate 0.35s var(--ease-soft);
   }
+  /* Ronda 25: de 768 a 1279 la columna empieza a 7-10 px del marco y el rombo caía sobre la foto, al otro lado
+     de su borde (rombo25-1024). La columna entera (rótulo, lista y «Y con») se aparta lo que ocupa el rombo con
+     su aire, para que los nombres no queden en escalón. */
+  @media (max-width: 1279px) { html.js :is(.lineup__titulo, .lineup__lista, .lineup__resto) { margin-inline-start: 34px; } }
   .dj__boton[aria-pressed='true']::before { scale: 1; transition: scale var(--crack) var(--ease-crack), rotate var(--crack) var(--ease-crack); }
   .dj__boton[aria-pressed='true']:focus-visible::before { scale: 1.5; rotate: 24deg; }
   .dj__boton:focus-visible { outline-offset: 6px; translate: 0.05em 0; transition: translate var(--crack) var(--ease-crack); }
@@ -1333,6 +1350,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 @media (max-width: 479px) {
   .lineup, .barra { padding-bottom: 64px; }
   .dia { padding-bottom: 44px; }
+  /* Ronda 25: de la última línea de la comida al titular de Entradas quedaban ~150 px vacíos (m-06), la
+     mayor pausa de la página justo antes de la compra. Ahora ~98: 36 hasta la grieta, la grieta y 26 tras ella. */
+  .barra { padding-bottom: 36px; }
 }
 /* «Copas a» va sobre la cifra sin tocarla. La caja de línea del precio (0,8) es más baja que la
    cifra, que asoma 0,036 em por arriba: se le devuelve ese alto y se añade el aire (12 px de tinta
@@ -1401,10 +1421,11 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
      altura de la de «Copas a» y «y hamburguesas.» sobre la línea de base del «4 €». La base de la cifra
      cae 0,025 em por debajo de su caja (interlineado 0,8 con las medidas de Anton): ese es el margen
      negativo de abajo. */
-  .barra .rejilla { align-items: stretch; }
-  .barra__texto { display: flex; flex-direction: column; justify-content: space-between; margin-bottom: calc(-0.025 * clamp(9rem, min(31.5vw, 46.4svh), 38.75rem)); }
-  .barra__linea { display: block; text-box: trim-both cap alphabetic; }
-  .barra__linea--comer { color: var(--c-muted); }
+  /* Ronda 25: las cuatro líneas repartidas a ~120 px se leían como cuatro rótulos sueltos, y «Y para
+     comer:» en gris parecía otra voz. Vuelve a ser un solo bloque, en la voz y el color de «Copas a», con
+     el interlineado del teléfono (1,18), y su última línea comparte línea de base con el «4 €». */
+  .barra .rejilla { align-items: last baseline; }
+  .barra__texto { text-box: none; margin-top: 0; line-height: 1.18; text-wrap: balance; }
   /* La columna empieza donde los nombres del line-up: en la columna 7 de la rejilla (la mitad más medio hueco). */
   .barra__texto { flex: 0 0 calc(50% - var(--gutter) / 2); margin-left: auto; }
 }
@@ -1427,10 +1448,25 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   opacity: 0.32;
 }
 .con-fondo { isolation: isolate; }
+/* Ronda 25: la guirnalda de la sala en la barra (Barra.astro). Tras la lona la página volvía al azul liso;
+   la barra de la carpa tiene sus bombillas. Un cable de dos senos y diez bombillas, quieto: la misma imagen
+   que enciende el techo de la sala, con su mezcla normal (programa de imagen ya compilado). En el teléfono
+   cuelga de lado a lado sobre «Copas a»; en la mesa, en el cuarto de arriba a la derecha, que la frase
+   apoyada en la base del «4 €» deja libre, y sale por el borde derecho. El cable cuelga del borde de arriba,
+   bajo la grieta que abre la sección. Por debajo del texto (la rejilla va encima). */
+.guirnalda { position: absolute; left: var(--gutter); right: var(--gutter); top: 0; height: calc(var(--u) * 4.3); pointer-events: none; }
+.guirnalda svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.guirnalda path { fill: none; stroke: rgb(150 178 210 / 0.45); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.guirnalda i { position: absolute; width: clamp(26px, 3vw, 54px); aspect-ratio: 1; translate: -50% -36%; background: url('../assets/lona/luz/bombilla.webp') 0 0 / 100% 100%; }
+.barra .rejilla { position: relative; }
+@media (min-width: 768px) {
+  .guirnalda { left: calc(50% + var(--gutter) / 2); right: 0; top: 0; height: clamp(100px, min(24svh, 15vw), 260px); }
+}
 
 /* ---------- 6 Entradas y pie (final) ---------- */
 /* La placa de Entradas llega hasta el filete del pie: entre los dos no queda una franja lisa. */
 .entradas { padding-block: calc(var(--u) * 6) 1.5rem; }
+@media (max-width: 479px) { .entradas { padding-top: 33px; } } /* ronda 25: ver .barra */
 .entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; }
 @media (min-width: 768px) {
   .entradas__titulo { font-size: clamp(2.25rem, 1.3rem + 3vw, 4.5rem); }
@@ -1460,6 +1496,7 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
    no se aparta y tapaba la última línea del pie («Volver arriba»); ahí el pie conserva el hueco de la barra. */
 @media (max-width: 767px) and (min-height: 600px) {
   html.js .pie { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+html.js.fin-con-barra .pie--inicio { padding-bottom: var(--fin); }
 }
 .pie > .grieta { margin-bottom: calc(var(--u) * 4); }
 .pie__fecha {

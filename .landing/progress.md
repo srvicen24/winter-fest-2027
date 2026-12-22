@@ -3,7 +3,33 @@
 Actualizado: 2026-12-22 · Paso actual: 5 QA · Siguiente acción: ronda 24 con Opus, en marcha desde el 22-dic.
 - Prioridad: el primer gesto a los 0,8 s en el móvil. Opus puede cambiar cómo se dibujan el haz y las bombillas si se ven igual; si el aspecto cambia, lo pregunta.
 - Además: el cartel se desmonta antes de que llegue la lona, el relevo de retratos mezcla caras, la T de FEST a 390, el torso de d-04, las copas a 1440, las tiras de lona a 390, la barra a 320, el fantasma durante el precalentado, el bloqueo de 140 ms al volver de la 404, la 404 en tableta y og:url en la 404.
-- Al terminar: pasada 23, con landing-critico y Astra. Google: Search Console espera el login de gcloud con el permiso de webmasters, o el alta desde la web. Decidido por Vicente (2026-12-21): la píldora y la gigante pueden convivir (175 px a 1440) antes que dejar un tramo sin compra entera; no se vuelve a tocar aunque lo pida el crítico. Git: Vicente pidió «usa gh»; los commits y pushes los hace la sesión principal desde PowerShell (el Bash de Gema no puede hacer commit). b63cb64 (ronda 16, mensaje corregido con amend) y 3b43299 (rondas 17-23) subidos el 22-dic con la palabra de Vicente («en cuanto puedas sube»). Preguntas abiertas a Vicente: la línea «Contacta con el soporte de Fourvenues» sin enlace, precio, apertura de puertas, línea por DJ y si hay más grupos de autobuses. El organizador, Peñas de Navares, se ha tomado de la web de la Tapa. Historial del crítico: 7,0 → 7,3 → 7,65 → 7,65 → 7,65 → 7,9 → 7,65 → 7,65 → 7,4 → 7,5 → 7,9 → 7,65 → 7,3 → 7,5 → 7,55. Objetivo 8/10. Producción: 3b43299 (rondas 17-23), subida el 22-dic; cada push de la rama necesita la palabra de Vicente. Pendiente de probar en un teléfono real.
+- Al terminar: pasada 23, con landing-critico y Astra.
+- 2026-12-22: ronda 24 hecha, en el commit local f9bd40e, sin subir. Pasada 23 montada y críticos lanzados.
+  - El dedo a los 0,8 s ya no da fotogramas de 361 ms a 390, salvo 2 de cada 10 bajadas a 360 con la carga lenta (~650 ms).
+  - Antes de subirla, Vicente tiene que aprobar que el borde de la portada pierda la sombra de los paños (`.shots/pasada24-vuelta/mira/borde-lado.png`).
+  - El resplandor de la isla pasa a imagen, con una diferencia de 8-9 niveles.
+  - Astra puntúa la pasada 23 con 7,9: Diseño 8, Usabilidad 8, Creatividad 8, Contenido 7; Responsive 9 y el resto 8 (`.shots/codex/critica-p23.md`). Su lista:
+    1. precio (no publicable);
+    2. 422 px de vacío al terminar el line-up a 1440: soltar el retrato fijo 200-250 px antes;
+    3. una línea por DJ (no publicable);
+    4. al volver arriba, la compra cruza el retrato de Rosee M (vuelo-sube): que vaya por el margen derecho;
+    5. al recargar a 240 px, «CARPA FESTERA DE NAVARES» entra desde más abajo y casi apagado: fijar su estado antes del primer pintado;
+    6. fotogramas largos en el arranque en frío.
+  - landing-critico: 7,65 (7,5/8/7,5/7,5; Responsive 8,5, Markup 8,5, resto 8). Historial: … → 7,55 → 7,5 → 7,65.
+  - Ronda 25 lanzada con Opus. Lista:
+    - vacío del line-up a 1440;
+    - bloque de comida;
+    - vuelo de la compra sobre Rosee M;
+    - rótulo de la carpa al recargar;
+    - fotogramas del arranque;
+    - guirnalda ámbar tras la lona (lo decide Opus);
+    - hover de los enlaces de texto;
+    - las dos voces de las cifras;
+    - final del móvil y barra a 320;
+    - rombo del DJ;
+    - cortes del hero en pin-0.1;
+    - og:url de la 404;
+    - hueco de la cuenta atrás. Google: Search Console espera el login de gcloud con el permiso de webmasters, o el alta desde la web. Decidido por Vicente (2026-12-21): la píldora y la gigante pueden convivir (175 px a 1440) antes que dejar un tramo sin compra entera; no se vuelve a tocar aunque lo pida el crítico. Git: Vicente pidió «usa gh»; los commits y pushes los hace la sesión principal desde PowerShell (el Bash de Gema no puede hacer commit). b63cb64 (ronda 16, mensaje corregido con amend) y 3b43299 (rondas 17-23) subidos el 22-dic con la palabra de Vicente («en cuanto puedas sube»). Preguntas abiertas a Vicente: la línea «Contacta con el soporte de Fourvenues» sin enlace, precio, apertura de puertas, línea por DJ y si hay más grupos de autobuses. El organizador, Peñas de Navares, se ha tomado de la web de la Tapa. Historial del crítico: 7,0 → 7,3 → 7,65 → 7,65 → 7,65 → 7,9 → 7,65 → 7,65 → 7,4 → 7,5 → 7,9 → 7,65 → 7,3 → 7,5 → 7,55. Objetivo 8/10. Producción: 3b43299 (rondas 17-23), subida el 22-dic; cada push de la rama necesita la palabra de Vicente. Pendiente de probar en un teléfono real.
 
 Hilos de Astra (gpt-6.3-astra, Codex CLI; se continúan con `codex exec resume <id> -m gpt-6.3-astra`): revisión `01a27ba2-0886-76b0-b792-d26b840fb2e4` (informe `.shots/codex/revision-1.md`; siguiente: aplicar la lista B en código cuando el diseñador acabe); cartel `01a27bae-79d7-72b0-9699-3dad96faaca7` (`.shots/codex/cartel/`; siguiente: apoyo y key art para la ronda 8). Si Astra está en su límite de uso, se retoman estos hilos cuando se recupere.
 

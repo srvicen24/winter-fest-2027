@@ -168,13 +168,17 @@ export function startLona() {
     // Ronda 21: los créditos de la portada («Y con», los siete nombres y las partes del lugar) se
     // apagan cuando el canto de la tela se les acerca (de 48 a 8 px): la tela tapa un texto que ya
     // no está, en vez de cortarlo a media palabra. Solo opacidad; atrás vuelven a encenderse.
-    let antesDeTela: { el: HTMLElement; l: number; r: number; v: number }[] = [];
+    // Ronda 25: cada uno sabe si es estrecho (se apaga antes de que llegue el canto) y, en el teléfono, si la
+    // cabecera también lo apaga (rotulosCartel): se escribe la menor de las dos opacidades.
+    let antesDeTela: { el: HTMLElement; l: number; r: number; v: number; estrecho: boolean; cab?: { v: number }; coma?: HTMLElement | null }[] = [];
+    const telaDe = new WeakMap<HTMLElement, { v: number }>();
+    const pon = (el: HTMLElement, v: number) => { if (v >= 1) el.style.removeProperty('opacity'); else el.style.opacity = String(v); };
     function bajoCabecera(scroll: number) {
       if (!lectura) return;
       const sube = Math.min(Math.max(0, scroll), lectura);
       for (const r of rotulosCartel) {
         const v = Math.round(tramo(r.y - sube - cab, 2, 26) * 100) / 100;
-        if (v !== r.v) { r.v = v; r.el.style.opacity = String(v); }
+        if (v !== r.v) { r.v = v; const t = telaDe.get(r.el)?.v ?? 1; r.el.style.opacity = String(Math.min(v, t < 0 ? 1 : t)); }
       }
     }
     function mide() {
@@ -215,11 +219,12 @@ export function startLona() {
       // Ronda 22: también el rótulo, NAVARES, la fecha, la edición y los nombres del cartel: por la
       // rendija se veían «ER», «AVARE», «IE 2027» (relevo-d-y0090). Los que ya apaga la cabecera
       // (rotulosCartel, en el teléfono) se quedan con ella.
-      const delCartel = new Set(rotulosCartel.map((r) => r.el));
-      const nuevos = Array.from(hero.querySelectorAll<HTMLElement>('.hero__ycon, .hero__mas li, .hero__donde > span:not(.hero__punto), .hero__rotulo, .hero__navares, .hero__cuando, .cartel__edicion, .cartel__nombre'), (el) => { const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); return { el, l: r.left - izq, r: r.right - izq, v: 1 }; }).filter((c) => !delCartel.has(c.el) && c.r > c.l);
+      const delCartel = new Map(rotulosCartel.map((r) => [r.el, r] as const));
+      const nuevos = Array.from(hero.querySelectorAll<HTMLElement>('.hero__ycon, .hero__mas li, .hero__donde > span:not(.hero__punto, .hero__coma), .hero__rotulo, .hero__navares, .hero__cuando, .cartel__edicion, .cartel__nombre'), (el) => { const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); const l = r.left - izq, d = r.right - izq; return { el, l, r: d, v: 1, cab: delCartel.get(el), estrecho: !el.matches('.hero__rotulo, .hero__cuando, .hero__navares') && Math.min(l, ancho - d) > 4, coma: el.matches('.hero__carpa') ? hero.querySelector<HTMLElement>('.hero__coma') : el.previousElementSibling?.matches('.hero__punto') ? el.previousElementSibling as HTMLElement : null }; }).filter((c) => c.r > c.l);
+      nuevos.forEach((c) => telaDe.set(c.el, c));
       caben();
       // Las escrituras, después de todas las medidas.
-      antesDeTela.forEach((c) => c.el.style.removeProperty('opacity'));
+      antesDeTela.forEach((c) => { c.el.style.removeProperty('opacity'); c.coma?.style.removeProperty('opacity'); });
       antesDeTela = nuevos;
       if (antes !== lectura) html.style.setProperty('--lectura', lectura+'px');
       viejos.forEach((r) => { if (!rotulosCartel.some((n) => n.el === r.el)) r.el.style.removeProperty('opacity'); });
@@ -251,11 +256,20 @@ export function startLona() {
           // una sílaba suelta («AVARE», relevo-d-y0090). Y cuando la rendija ya es estrecha (menos del 30 % del
           // ancho), lo que queda en ella se apaga con ella: por el centro quedaba un nombre entero y solo
           // («Saydun», «Jota») o «Primera edición» sobre la isla.
-          const vista = Math.max(0, Math.min(c.r, ancho - canto) - Math.max(c.l, canto)) / Math.max(1, c.r - c.l);
-          const v = Math.round(Math.min(tramo(vista, .25, .55), rendija) * 100) / 100;
+          // Ronda 25: con esa regla, un nombre corto seguía entero con la tela ya encima de su primera letra
+          // («AVI BOSS», «ergio Sánchez» en pin-1440-0.1; «JAVI BOSS», «DI CARLO» a 390). Los rótulos sueltos (los
+          // nombres del cartel, la edición, los créditos, cada parte del lugar) se apagan en los 40 px antes de que
+          // llegue el canto (de 48 a 8 px de él; si en reposo está más cerca del borde, desde ese hueco) y la tela
+          // pasa sobre un hueco. Los de lado a lado (el rótulo, NAVARES, la fecha) siguen con la regla de la ronda 24.
+          const g0 = Math.min(c.l, ancho - c.r), estrecho = c.estrecho;
+          // El canto que se ve: mientras cierra, el paño recupera los 48 px que esperaba fuera (ver más abajo).
+          const visto = Math.max(0, canto - 48 * (1 - cerrar));
+          const vista = estrecho ? tramo(Math.min(c.l - visto, ancho - visto - c.r), Math.min(8, g0 * .2), Math.min(48, g0)) : Math.max(0, Math.min(c.r, ancho - canto) - Math.max(c.l, canto)) / Math.max(1, c.r - c.l);
+          const v = Math.round(Math.min(estrecho ? vista : tramo(vista, .25, .55), rendija) * 100) / 100;
           if (v === c.v) continue;
           c.v = v;
-          if (v === 1) c.el.style.removeProperty('opacity'); else c.el.style.opacity = String(v);
+          pon(c.el, c.cab && c.cab.v >= 0 ? Math.min(v, c.cab.v) : v);
+          if (c.coma) pon(c.coma, v); // la coma tras «Carpa Festera de Navares» se va con ella, y el punto con lo que le sigue
         }
       }
       const extremo = extremoDe();
@@ -285,6 +299,10 @@ export function startLona() {
         // Un rótulo que el scroll dejó a medias y asienta() completó se queda entero hasta que el
         // scroll vuelve a dejarlo fuera.
         if (p <= t) llenos.delete(i); else if (llenos.has(i)) visible = 1;
+        // Ronda 25: el scroll que no viene de la mano (el que el navegador restaura al recargar a media sala,
+        // o el del cambio de página) deja cada rótulo ya asentado, en su sitio y entero: al recargar a 240 px a
+        // 390 «Carpa Festera de Navares» aparecía 6 px más abajo y a media luz y subía después (calor24b).
+        else if (!tocado && visible > 0) { llenos.add(i); visible = 1; }
         el.style.opacity=String(visible);
         el.style.transform=`translateY(${(1-visible)*(i===1?24:13)}px)`;
       });
@@ -294,6 +312,12 @@ export function startLona() {
     // Ronda 17: si el scroll se para con un rótulo a medias (dentro de sus 70 px), se completa solo:
     // 0,3 s hasta entero, en su sitio. Así ningún rótulo se queda a media luz en reposo.
     const llenos = new Set<number>();
+    // El primer gesto (rueda, dedo, puntero o tecla) marca el scroll como de la mano.
+    let tocado = false;
+    const toca = () => { tocado = true; quitaToca(); };
+    const gestos = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    const quitaToca = () => gestos.forEach((g) => window.removeEventListener(g, toca, true));
+    gestos.forEach((g) => window.addEventListener(g, toca, { capture: true, passive: true }));
     const asienta = () => {
       rotulos.forEach((el, i) => {
         const v = Number(el.style.opacity);
@@ -370,13 +394,14 @@ export function startLona() {
     gsap.ticker.add(tick);
     return () => {
       gsap.ticker.remove(tick);
+      quitaToca();
       esperaCalor.kill(); sueltaCalor?.(); quitaMuestras?.(); enfria();
       ScrollTrigger.removeEventListener('refreshInit',mide);
       ScrollTrigger.removeEventListener('scrollEnd',asienta);
       st.kill(); sale.kill(); apagar();
       borde.style.removeProperty('opacity');
       rotulosCartel.forEach((r) => r.el.style.removeProperty('opacity'));
-      antesDeTela.forEach((c) => c.el.style.removeProperty('opacity'));
+      antesDeTela.forEach((c) => { c.el.style.removeProperty('opacity'); c.coma?.style.removeProperty('opacity'); });
       html.style.removeProperty('--lectura');
       hero.style.removeProperty('opacity');
       isla.style.removeProperty('transform');
