@@ -1,7 +1,7 @@
 ---
 name: landing-marketing
 description: María (Marketing): posicionamiento, conversión, SEO y lanzamiento de la landing del Winter Fest.
-model: opus
+model: claude-opus-5-6
 effort: high
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---

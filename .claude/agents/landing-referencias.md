@@ -1,7 +1,7 @@
 ---
 name: landing-referencias
 description: Busca webs publicadas que guíen la página o un elemento, y dice qué tomar de cada una.
-model: opus
+model: claude-opus-5-6
 effort: high
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 ---

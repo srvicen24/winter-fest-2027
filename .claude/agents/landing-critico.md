@@ -1,7 +1,7 @@
 ---
 name: landing-critico
 description: Paso 5 y tras cada Iterar: puntúa la landing solo con la evidencia que se le da.
-model: opus
+model: claude-opus-5-6
 effort: high
 tools: Read, Glob, Grep
 ---

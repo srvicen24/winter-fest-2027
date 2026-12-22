@@ -102,10 +102,10 @@ sigue al mando: se arregla lo que se pueda, el resto se hace a mano como describ
 | `landing-disenador` | 3 | fable · high |
 | `landing-motion` | 4 | fable · high |
 | `landing-imagen` | 2 | fable · high |
-| `landing-referencias` | antes del 1, y a petición | opus · high |
+| `landing-referencias` | antes del 1, y a petición | opus 5.6 · high |
 | `landing-tester` | 5 | sonnet · medium |
-| `landing-critico` | 5, y tras cada Iterar | opus · high |
-| `landing-marketing` (María) | consulta | opus · high |
+| `landing-critico` | 5, y tras cada Iterar | opus 5.6 · high |
+| `landing-marketing` (María) | consulta | opus 5.6 · high |
 | `landing-git` (Gema) | git | haiku · medium |
 | `landing-conflictos` (Gloria) | conflictos | sonnet · high |
 
