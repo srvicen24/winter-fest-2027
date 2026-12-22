@@ -1,7 +1,9 @@
 # Progreso: Navares Winter Fest 2027
 
-Actualizado: 2026-12-22 · Paso actual: 5 QA · Siguiente acción: leer los críticos de la pasada 24 (ronda 25) y preparar la ronda 26. Subir f9bd40e y 30382be espera el sí de Vicente al borde sin sombra.
-- 2026-12-22: ronda 25 hecha, en el commit local 30382be, sin subir. Build limpio; `final.ps1` todo a 0 salvo `loaf-movil` (con GPU, 30 de 30 bajadas limpias; con SwiftShader, 360 con el dedo a 0,8 s da 3 de 5).
+Actualizado: 2026-12-22 · Paso actual: 5 QA · Siguiente acción: ronda 27 con Opus en marcha; al terminar, pasada 26 con los dos críticos. Falta el login de Google para Search Console.
+- 2026-12-22: Vicente: «A las propuestas todo sí». Aprueba el borde sin la sombra de los paños y la grieta encendida sobre la fecha. Rondas 24-26 subidas a la rama que despliega (3b43299..5bbc280); la grieta va en la ronda 27.
+- Search Console: el login del 22-dic no se completó (el comando iba sin comillas y PowerShell lo parte; en el tercer intento faltó aceptar cloud-platform). Pendiente de repetir.
+- 2026-12-22: ronda 25 hecha, en el commit 30382be, subido el 22-dic. Build limpio; `final.ps1` todo a 0 salvo `loaf-movil` (con GPU, 30 de 30 bajadas limpias; con SwiftShader, 360 con el dedo a 0,8 s da 3 de 5).
   - Hecho: final del line-up a 149 px a 1440, comida en un párrafo alineado con el «4 €», el vuelo de la compra ya no cruza a Rosee M, rótulos enteros al recargar a 240 px, guirnalda quieta en copas, hover de enlaces de texto con la grieta dibujada, rombo a 29-31 px, la lona no corta palabras, la 404 sin og:url, la taquilla quieta en el arranque (el fallo era `sync` antes de crear todos los triggers).
   - Sin cumplir: ningún fotograma de más de 100 ms en el primer 1,5 s; una página vacía ya da ~300 ms en ese navegador.
   - skipLinkFirst false es un falso negativo de `shoot.mjs` (busca «skip» en inglés).
@@ -18,12 +20,54 @@ Actualizado: 2026-12-22 · Paso actual: 5 QA · Siguiente acción: leer los crí
     9. «Y CON» cortado a mitad del paso entre páginas.
   - Astra puntúa la pasada 24 con 7,6: Diseño 8, Usabilidad 7, Creatividad 8, Contenido 7; técnicas 8 salvo Animaciones 7 (`.shots/codex/critica-p24.md`). Añade: Rosee M sale como torso en d-04, la grieta del relevo de retratos es demasiado gruesa, el scroll se retiene 141-152 ms al pasar de página, y pide precio y línea por DJ (no publicables).
   - Ronda 26 con Opus, lanzada el 22-dic. Pide: line-up a 1440 y m-04, primer gesto y carga, retención y «Y CON» cortado en el paso entre páginas, grieta del relevo, contraste sobre la nieve, que la portada anuncie la idea (solo propuesta si cambia el aspecto), franja en móvil reducido y el salto del titular de la 404. Evidencia en `.shots/pasada26-vuelta/`.
+- 2026-12-22: ronda 26 hecha, en el commit 5bbc280, subido el 22-dic. Build limpio y `final.ps1` todo a 0.
+  - Hecho:
+    - line-up cerrado (96 px a 1440, 36 px en el teléfono, «Y con» sale con Rosee M);
+    - la rueda mueve la página que se va a los 40-51 ms;
+    - grieta del relevo de 4 px;
+    - contraste 0 NO PASA («Cómo llegar» y «Autobuses» se montaban 11 px);
+    - sin franja en el móvil reducido;
+    - la 404 con fuentes de reserva ajustadas (CLS 0,0029).
+  - Desviación: en táctil, el dedo no mueve la página que se va, porque el impulso cruzaba a la nueva. Un arrastre sintético muy rápido aún cruza 2 de cada 10 veces (antes 3). Hay que probarlo en un teléfono real.
+  - Arranque: con Chrome recién abierto, 572/744 ms; caliente, 122/169 ms, con la GPU y la descodificación de fotos y el hilo principal libre. Las ideas de los críticos no lo bajan.
+  - Propuesta aprobada por Vicente el 22-dic, se aplica en la ronda 27: encender la grieta sobre la fecha en la portada (`.shots/pasada26-vuelta/mira/propuesta-grieta-1440.png`). Las capturas de la propuesta no van a los críticos.
+  - Pasada 25 montada (1045 archivos) y críticos lanzados.
+  - landing-critico puntúa la pasada 25 con 7,85: Diseño 8, Usabilidad 8, Creatividad 7,5, Contenido 7,5; Markup 9, SEO 8,5, Animaciones 8,5, Responsive 8,5 y el resto 8. Es la nota más alta hasta ahora. Su lista:
+    1. que la grieta conduzca el relevo de retratos y que la portada lleve el concepto; quitar «Y CON» de la portada en escritorio;
+    2. precio (no publicable);
+    3. arranque en frío;
+    4. en `lona-d-y0060` la tela tapa los rótulos, «Y CON» sale cortado y la compra queda a medio vuelo sobre las cuerdas;
+    5. skipLinkFirst (falso negativo);
+    6. «LINE-UP» cian en escritorio y blanco en el móvil;
+    7. la fecha del pie acaba ~180 px antes del margen;
+    8. la ayuda del botón de pausa sale cortada;
+    9. la sala y la isla se leen como generadas.
+  - Astra puntúa la pasada 25 con 7,6 (Diseño 8, Usabilidad 7, Creatividad 8, Contenido 7; técnicas 8). Su lista (`.shots/codex/critica-p25.md`):
+    - precio y línea por DJ (no publicables);
+    - la barra inferior tapa a 320 el line-up y el mapa;
+    - el torso de Rosee M;
+    - el dedo durante el cambio de página;
+    - los márgenes de la fecha del pie (434/234/604 px);
+    - el arranque en frío.
+  - Ronda 27 con Opus, lanzada el 22-dic. Pide:
+    1. salida de Rosee M;
+    2. grieta que conduce el relevo de retratos;
+    3. inicio del cierre de la lona;
+    4. barra a 320;
+    5. fecha del pie;
+    6. dedo en el cambio de página;
+    7. color de «LINE-UP»;
+    8. ayuda de pausa cortada;
+    9. arranque, solo si algo medible lo baja.
+
+    Evidencia en `.shots/pasada27-vuelta/`.
+  - 2026-12-22, 9:16: un reinicio de la aplicación cortó la ronda 27 a mitad de `final.ps1`. Reanudada con el mismo diseñador, ya con Opus 5.6 (lo pidió Vicente).
 - Prioridad: el primer gesto a los 0,8 s en el móvil. Opus puede cambiar cómo se dibujan el haz y las bombillas si se ven igual; si el aspecto cambia, lo pregunta.
 - Además: el cartel se desmonta antes de que llegue la lona, el relevo de retratos mezcla caras, la T de FEST a 390, el torso de d-04, las copas a 1440, las tiras de lona a 390, la barra a 320, el fantasma durante el precalentado, el bloqueo de 140 ms al volver de la 404, la 404 en tableta y og:url en la 404.
 - Al terminar: pasada 23, con landing-critico y Astra.
-- 2026-12-22: ronda 24 hecha, en el commit local f9bd40e, sin subir. Pasada 23 montada y críticos lanzados.
+- 2026-12-22: ronda 24 hecha, en el commit f9bd40e, subido el 22-dic. Pasada 23 montada y críticos lanzados.
   - El dedo a los 0,8 s ya no da fotogramas de 361 ms a 390, salvo 2 de cada 10 bajadas a 360 con la carga lenta (~650 ms).
-  - Antes de subirla, Vicente tiene que aprobar que el borde de la portada pierda la sombra de los paños (`.shots/pasada24-vuelta/mira/borde-lado.png`).
+  - Aprobado por Vicente el 22-dic: que el borde de la portada pierda la sombra de los paños (`.shots/pasada24-vuelta/mira/borde-lado.png`).
   - El resplandor de la isla pasa a imagen, con una diferencia de 8-9 niveles.
   - Astra puntúa la pasada 23 con 7,9: Diseño 8, Usabilidad 8, Creatividad 8, Contenido 7; Responsive 9 y el resto 8 (`.shots/codex/critica-p23.md`). Su lista:
     1. precio (no publicable);

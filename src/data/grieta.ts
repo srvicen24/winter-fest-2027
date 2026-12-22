@@ -17,6 +17,13 @@ export const linea = PUNTOS.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join
  *  ancho y la separación del eje en fracción del alto de la caja (de -0,2 a 0,16). */
 export const crestas = PUNTOS.map(([px, py]): [number, number] => [Math.round((px / ANCHO) * 1000) / 10, (py - ALTO / 2) / ALTO]);
 export const ramas = 'M395 21 L428 4 M655 17 L640 2 M770 33 L806 52 L838 47 M1020 37 L1046 55';
+/** Ronda 27: las ramas de la grieta encendida de la portada, más cortas que las de las secciones: enteras cruzaban
+ *  «Francis Alarte» a 1024 × 768 y el contorno de la taquilla a 1440 × 900. En el teléfono se ve el tramo
+ *  central (de ~420 a ~1020) con «Y con» en medio: ahí las ramas salen de los dos picos que quedan a sus lados. */
+export const ramasPortada = {
+  mesa: 'M395 21 L414 12 M655 17 L647 10 M770 33 L784 40 L797 38 M1020 37 L1038 28',
+  movil: 'M540 31 L522 42 M905 24 L923 13',
+};
 
 // La grieta del cambio de página (src/motion/paso.ts): cruza la pantalla entera en diagonal. Va en
 // % del ancho y del alto de la pantalla, y de ella salen el trazo de luz y el recorte de las dos

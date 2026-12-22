@@ -634,11 +634,24 @@ html.motion .ambiente:active { transform: scale(0.9); }
 .hero__donde .hero__coma,
 .hero__donde .hero__punto { display: none; }
 /* Los créditos: un filete con «Y con» en el centro y los siete debajo, 2 + 2 + 3. */
-.hero__creditos { width: 100%; margin-top: calc(17 * var(--k)); }
-.hero__grieta { display: none; }
+.hero__creditos { position: relative; width: 100%; margin-top: calc(17 * var(--k)); }
+/* Ronda 27: la grieta encendida (aprobada por Vicente): el hielo que se rompe se ve antes del primer scroll.
+   Es la línea que ya separaba los créditos, con el trazo y la luz de la grieta del cambio de página. No se
+   mueve: está así desde el primer pintado, con o sin movimiento reducido. Va en su capa (will-change): la luz
+   se pinta una vez. En el teléfono ocupa el sitio del filete de «Y con», a su altura y de borde a borde, con un
+   hueco en el centro para las dos palabras (--hueco, en el cuerpo de .meta). Pasa por debajo del lugar, lejos
+   de la fecha. */
+.hero__grieta { --hueco: 3.7em; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); top: 0.75em; height: var(--grieta); translate: 0 -50%; font-size: var(--t-s); pointer-events: none; will-change: transform;
+  /* El hueco se abre en degradado (1 em): con un recorte recto la luz acababa en un canto vertical. La máscara
+     mide el trazo y su luz por arriba y por abajo (el relleno de 14 px). */
+  padding-block: 14px; box-sizing: content-box;
+  mask-image: linear-gradient(90deg, #000 calc(50% - var(--hueco) - 1em), transparent calc(50% - var(--hueco)), transparent calc(50% + var(--hueco)), #000 calc(50% + var(--hueco) + 1em)); }
+.hero__grieta svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 3px rgb(98 229 255 / 0.95)) drop-shadow(0 0 12px rgb(98 229 255 / 0.5)); }
+.hero__grieta path { fill: none; stroke: rgb(150 236 255 / 0.95); stroke-width: 1.6px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.hero__ramas--mesa { display: none; }
 .hero__ycon { display: flex; align-items: center; gap: 1em; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--c-accent); }
 .hero__ycon::before,
-.hero__ycon::after { content: ''; flex: 1; height: 1px; background: rgb(158 223 255 / 0.4); }
+.hero__ycon::after { content: ''; flex: 1; height: 1px; } /* el filete es ahora la grieta (.hero__grieta) */
 .hero__mas { margin-top: calc(7 * var(--k)); font-weight: 700; font-size: max(0.9375rem, calc(16 * var(--k))); line-height: 1.38; }
 .hero__mas li { display: inline; white-space: nowrap; }
 .hero__mas li:nth-child(2n)::before,
@@ -682,6 +695,9 @@ html.motion .ambiente:active { transform: scale(0.9); }
   /* «Y con» empieza ya detrás de la barra (el alto de su velo más abajo): no queda una etiqueta a
      medio apagar entre el lugar y la barra. */
   .hero__creditos { margin-top: calc(12 * var(--k) + var(--barra-velo)); }
+  /* Ronda 27: aquí «Y con» queda detrás de la barra y la grieta, a su altura, no se veía en reposo. Va entera
+     (sin hueco) entre el lugar y la barra: su eje, 17 px por debajo de la última línea del lugar. */
+  .hero__grieta { top: calc(17px - 12 * var(--k) - var(--barra-velo)); mask-image: none; }
 }
 /* TABLETA DE PIE. El montaje de retratos tiene su propia escala (--kc): ocupa el 80 % del ancho,
    o lo que deje el alto una vez descontados el bloque de texto y la barra (a 768 × 1024, el 79 %).
@@ -690,7 +706,10 @@ html.motion .ambiente:active { transform: scale(0.9); }
 @media (min-width: 768px) and (max-aspect-ratio: 999/1000) {
   .hero {
     --k: min(100vw / 390, 100svh / 930);
-    --kc: min(80vw / 390, (100svh - 7.1rem - 262 * var(--k)) / 400);
+    --kc: min(80vw / 390, (100svh - 8.1rem - 262 * var(--k)) / 400);
+    /* Ronda 27: el velo de la barra (28 px) también cuenta: «Jota · Saydun · DJ Llamas» acababa 14-15 px dentro
+       de él a 768 × 1024, 820 × 1180 y 1024 × 1366. */
+    padding-bottom: calc(var(--fin) + 16px);
   }
   .cartel { --k: var(--kc); }
   /* El plano vertical llega de borde a borde en el teléfono; aquí queda en el centro y se deshace
@@ -783,14 +802,14 @@ html.motion .ambiente:active { transform: scale(0.9); }
   /* Ronda 19: el filete de 1 px es la grieta de las secciones (Grieta.astro, el mismo trazo), a la
      altura de la fila, como la línea de cada nombre del line-up. Va centrada sobre donde estaba el
      filete y en su tinta. */
-  .hero__grieta { display: block; position: absolute; left: 0; right: 0; top: 0; height: var(--grieta); translate: 0 -50%; overflow: clip; pointer-events: none; will-change: transform; }
+  /* Ronda 27: encendida y de borde a borde (sale de la fila por los dos lados), sin el recorte. */
+  .hero__grieta { left: 0; right: 0; top: 0; mask-image: none; }
+  .hero__ramas--mesa { display: inline; }
+  .hero__ramas--movil { display: none; }
   /* will-change: su propia capa, pequeña (ancho × 56 px). Sin ella, con el rasterizador Ganesh el primer
      pintado de la portada tardaba ~90 ms más (hueco en el cambio desde el 404: 155-165 ms frente a 70). */
-  /* Las ramas se cortan cortas: enteras rozaban «Caravaca de la Cruz» (a 5 px) y el contorno de la
-     taquilla a 1440, y cruzaban los nombres de la fila de créditos por debajo de 1280. */
-  .hero__grieta { clip-path: inset(24% 0 26% 0); }
-  .hero__grieta svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .hero__grieta path { fill: none; stroke: rgb(158 223 255 / 0.42); stroke-width: 1px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+  /* Las ramas son cortas (ramasPortada, data/grieta.ts): enteras rozaban «Caravaca de la Cruz» (a 5 px) y el
+     contorno de la taquilla a 1440, y cruzaban los nombres de la fila de créditos por debajo de 1280. */
   /* Si no caben en una línea, los siete parten en dos dentro de su columna, repartidos (4 + 3, no
      6 + 1): la compra no baja. */
   .hero__elenco { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: calc(22 * var(--k)); text-align: left; }
@@ -1159,7 +1178,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   /* El rótulo y el primer retrato llegan en la misma línea. */
   html.js .lineup { padding-top: calc(var(--u) * 5.5); }
   html.js .lineup__cab { grid-column: 7 / 13; grid-row: 1; align-self: start; margin: 0; }
-  html.js .lineup__titulo { font-size: clamp(2.4rem, 4vw, 4.5rem); color: var(--c-accent); }
+  /* Ronda 27: en blanco, como en el teléfono y como los demás titulares de sección; el cian queda para los datos
+     (fecha, horas) y lo activo (el nombre puesto, su grieta). Antes era cian solo desde 768. */
+  html.js .lineup__titulo { font-size: clamp(2.4rem, 4vw, 4.5rem); }
   html.js .lineup__cuerpo { grid-row: 1; }
   html.js .lineup__lista { margin-top: calc(clamp(2.4rem, 4vw, 4.5rem) + var(--u) * 1.6); grid-column: 7 / 13; grid-row: 1; display: block; }
   /* Abajo, al menos media grieta y 3 px: la grieta (que se dibuja y se enciende bajo el nombre
@@ -1267,6 +1288,18 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   .lineup__hielo i { position: absolute; inset: 0; background: linear-gradient(205deg, var(--c-fg) 0%, var(--c-frost) 38%, var(--c-accent) 100%); }
   /* Ronda 26: el brillo del borde de la fractura, translúcido, por fuera de la placa (ui.ts). */
   .lineup__hielo b { position: absolute; inset: 0; background: var(--c-accent); opacity: 0.38; }
+  /* Ronda 27: al retirarse el retrato (ui.ts, retira), la fractura es una línea de luz entera, sin placa. */
+  .lineup__hielo--sale b { background: linear-gradient(90deg, var(--c-frost), var(--c-fg) 50%, var(--c-accent)); opacity: 1; }
+  /* Ronda 27: la grieta del nombre que se alarga hasta el marco al cambiar de DJ (ui.ts, chispa). */
+  .lineup__chispa {
+    position: absolute;
+    z-index: 2;
+    height: 3px;
+    background: linear-gradient(90deg, var(--c-accent), var(--c-fg) 60%, rgb(207 232 255 / 0.5));
+    box-shadow: 0 0 8px 1px rgb(98 229 255 / 0.9);
+    transform-origin: 100% 50%;
+    pointer-events: none;
+  }
   /* Ronda 23: con movimiento, el cambio lo lleva src/motion/ui.ts (por la grieta, en el reloj de GSAP);
      sin él, la cortinilla de CSS de abajo. */
   html.motion .lineup__cara,
@@ -1524,7 +1557,10 @@ html.js.fin-con-barra .pie--inicio { padding-bottom: var(--fin); }
      mide 6,09 em de ancho; 100cqi es el ancho de la columna (.pie .rejilla). */
   /* Ronda 23: / 6,34, no / 6,12: la cursiva sale de su caja (empieza 0,067 em dentro y acaba 0,067 em
      fuera); así la tinta deja el mismo margen a los dos lados (a 1920, ~67 px; antes 68 y 2). */
-  --pie-fs: min(100cqi / 6.34, clamp(2.6rem, 12.8vw + max(0px, (100vw - 1440px) * 0.25), 19rem));
+  /* Ronda 27: siempre de margen a margen. Con el clamp y el tope de 19 rem (304 px) solo cerraba a 1920: a 1440
+     quedaban 234 px a la derecha, a 2560 604 y a 1280, con la letra rebajada por --fin-k, 434. Ahora el cuerpo
+     sale solo del ancho de la columna, sin tope, y --fin-k ya no la toca (solo baja la gigante). */
+  --pie-fs: max(2.6rem, 100cqi / 6.34);
   font-size: var(--pie-fs);
   line-height: 0.95;
   color: var(--c-accent);
@@ -1542,7 +1578,7 @@ html.js.fin-con-barra .pie--inicio { padding-bottom: var(--fin); }
    y el pie crecía en negro (154 px a 1280 × 720, 182 a 1366 × 768) para sacar la gigante por
    arriba. Ahora finDePagina (src/motion/ui.ts) baja el cuerpo de las dos letras grandes lo justo
    (--fin-k, medido en el refresh) y la píldora se ciñe a su etiqueta. */
-html.js .pie--inicio .pie__fecha { font-size: calc(var(--pie-fs) * var(--fin-k, 1)); }
+/* Ronda 27: la fecha ya no baja con --fin-k: cierra de margen a margen (ver .pie__fecha). */
 /* Ronda 18: la píldora sigue ocupando todo el ancho de la columna (antes se ceñía a su etiqueta y en
    el portátil se quedaba en 784 y 896 px de 1184 y 1270). Lo que baja es solo la letra, y con ella
    el alto; la raja sigue a la etiqueta, que va centrada (a k = 1 cae en el 95 %, como siempre). */
@@ -1607,6 +1643,8 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
 /* En un teléfono de menos de 360 px «Mañana a las 19:30» no cabe en una línea junto a la compra:
    se queda en «Mañana 19:30» (la cuenta lleva «a las» en su propio span: src/motion/ui.ts). */
 @media (max-width: 359px) {
+  /* Ronda 27: el velo sube la mitad (14 px): a 320 apagaba la última línea de «Y con» (m04-320). */
+  .barra-movil { --barra-velo: 14px; }
   .cuenta__larga { display: none; }
   .barra-movil__caja { gap: 0.5rem; padding-left: 16px; }
   .barra-movil .pill { --pad-i: 1.2em; }
@@ -1621,7 +1659,10 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
 .barra-movil__caja:has(.barra-movil__cuenta:empty) { padding-left: 6px; }
 /* Relevo en el mismo fotograma: a medio salir taparía la gigante por abajo. */
 html.en-entradas .barra-movil { visibility: hidden; }
-@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .barra-movil { display: none; } }
+/* Ronda 27: lo que se enfoca o a lo que lleva un ancla no queda debajo de la barra: el navegador deja libre
+   abajo su alto entero, caja y velo (a 320 el enlace del mapa quedaba tapado por ella: mapa-320). */
+html { scroll-padding-bottom: calc(var(--barra-caja) + var(--barra-bajo) + var(--barra-velo)); }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .barra-movil { display: none; } html { scroll-padding-bottom: 0; } }
 /* Ronda 16: en el teléfono apaisado (667 × 375) la barra entera, con su velo, ocupaba el 17 % del
    alto. Ahí se queda solo la píldora, en la esquina de abajo a la derecha, sin caja, sin cuenta y
    sin velo; las secciones reservan su alto, no el de la caja. */

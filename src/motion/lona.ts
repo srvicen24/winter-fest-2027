@@ -7,7 +7,7 @@ import { idle } from './idle';
 import { calientaMuestras } from './calienta';
 
 export const ARRIBA = 16;
-export const lona = { open: 0, compraHasta: Infinity };
+export const lona: { open: number; compraHasta: number; compraVuela: { de: number; a: number } | null } = { open: 0, compraHasta: Infinity, compraVuela: null };
 export function islaEnPortada() {
   const box = document.querySelector('[data-hero-isla]')?.getBoundingClientRect();
   return box ? { x: box.x, y: box.y, w: box.width, h: box.height } : null;
@@ -39,7 +39,10 @@ function cuando(v: number, a: number, b: number) {
 // y con ella entran el día y la hora; el lugar y la frase llegan después (0,46 y 0,6, o cuando
 // caben) y las bombillas se encienden hasta el 0,92. Antes la escena estaba completa en el 0,45 y
 // no cambiaba hasta el 1: unos 410 px quietos en la mesa y 280 en el teléfono.
-const CIERRA = .18, ABRE = .2, ABIERTA = .68, ABIERTA_MOVIL = .4, LUCES = .92;
+// Ronda 27: la tela cierra en 0,1 (45 px a 1440 × 900; antes 0,18, ~81 px) y abre desde 0,12. Entre los 45 y
+// los 105 px la portada convivía con media tela: los paños tapaban JAVI BOSS y ROSEE M y «Y con» salía cortado
+// (lona-d-y0060). El tramo de solo tela sigue siendo de 0,02.
+const CIERRA = .1, ABRE = .12, ABIERTA = .68, ABIERTA_MOVIL = .4, LUCES = .92;
 const BASE = [.24, .27, .46, .6]; // lo antes que entra cada rótulo: día, hora, lugar, frase
 // Ronda 17: lo que tarda cada rótulo en aparecer, en píxeles de scroll. Corto, para que un scroll
 // que se para no deje un rótulo a medias. La salida, igual.
@@ -212,6 +215,19 @@ export function startLona() {
       recorrido = root!.offsetHeight - antes + lectura - etapa.offsetHeight - inicio;
       // Ronda 21: sale 96 px antes de que llegue el canto, para no volar por encima de la cuerda.
       lona.compraHasta = movil ? Infinity : inicio + Math.max(1, Math.floor(recorrido * CIERRA * Math.sqrt(Math.min(1, Math.max(0, hueco - 96) / (.504 * ancho)))));
+      // Ronda 27: en la mesa la compra ya no vuela con su reloj (0,55 s) por encima de la tela que cierra
+      // (lona-d-y0060: a medio vuelo sobre las cuerdas). Sube con el scroll (ui.ts): sale de la taquilla en el
+      // primer píxel y llega a la cabecera antes de que el canto del paño derecho entre en la pantalla: por el
+      // camino se aparta al margen derecho para no pisar la cara de Rosee M (ronda 25), hasta 8 px del borde. El
+      // canto que se ve está a .504 · c · ancho − 48 · (1 − c) del borde: llega a esos 8 px con c = 56 / (.504 ·
+      // ancho + 48), y c = (p / CIERRA)². A 1440 × 900 son ~12 px de scroll. Va siempre por delante de la tela, y en
+      // cualquier fotograma está donde le toca.
+      lona.compraVuela = null;
+      if (!movil && taquilla?.offsetWidth && !prefersReducedMotion()) {
+        const c = Math.min(1, 56 / (.504 * ancho + 48));
+        lona.compraVuela = { de: inicio, a: inicio + Math.max(8, Math.floor(recorrido * CIERRA * Math.sqrt(c))) };
+        lona.compraHasta = inicio + 1;
+      }
       bombillas = Array.from(fila[movil?1:0].querySelectorAll('i'));
       abierta = movil ? ABIERTA_MOVIL : ABIERTA;
       entra = Math.min(.25, ENTRA_PX / Math.max(1, recorrido));
@@ -405,7 +421,7 @@ export function startLona() {
       html.style.removeProperty('--lectura');
       hero.style.removeProperty('opacity');
       isla.style.removeProperty('transform');
-      lona.open=0; lona.compraHasta=Infinity;
+      lona.open=0; lona.compraHasta=Infinity; lona.compraVuela=null;
       grieta?.classList.remove('is-rota');
     };
   });

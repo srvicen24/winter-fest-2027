@@ -92,18 +92,42 @@ let pendiente = 0;
 let dedo: number | null = null;
 let conDedo = false; // con el dedo se aplica de golpe: el dedo sigue en la pantalla y manda el scroll nativo
 const anotaRueda = (e: WheelEvent) => { pendiente += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1); };
-const anotaToque = (e: TouchEvent) => { dedo = e.touches[0]?.clientY ?? null; };
-const anotaDedo = (e: TouchEvent) => {
+// Ronda 27: el dedo que se pone durante el cambio se sigue en su propio nodo (el que tocó) hasta que se levanta.
+// Ese nodo sale del documento con el cambio de DOM y sus touchmove ya no llegan a window: se perdía lo que el
+// dedo recorría después (a 390, 180 de 300 px). Mientras el scroll está parado se apunta; cuando la página nueva
+// ya está colocada (scrollVivo), cada movimiento la mueve en el acto, sin impulso al soltar.
+let gesto: EventTarget | null = null;
+let scrollVivo = true;
+let tocaTodo = false; // el gesto va con touch-action: none (pantalla táctil): lo mueve mueveDedo
+const mueveDedo = (e: TouchEvent) => {
   const y = e.touches[0]?.clientY;
   if (y === undefined) return;
-  if (dedo !== null) { pendiente += dedo - y; conDedo = true; } // si el dedo ya estaba abajo, cuenta desde aquí
+  if (dedo !== null) {
+    const d = dedo - y;
+    conDedo = true;
+    if (scrollVivo) { if (tocaTodo && lenis) lenis.scrollTo(lenis.scroll + d, { immediate: true, force: true }); }
+    else pendiente += d;
+  }
   dedo = y;
+};
+const sueltaDedo = () => {
+  gesto?.removeEventListener('touchmove', mueveDedo as EventListener);
+  gesto?.removeEventListener('touchend', sueltaDedo);
+  gesto?.removeEventListener('touchcancel', sueltaDedo);
+  gesto = null;
+};
+const anotaToque = (e: TouchEvent) => {
+  sueltaDedo();
+  dedo = e.touches[0]?.clientY ?? null;
+  gesto = e.target;
+  gesto?.addEventListener('touchmove', mueveDedo as EventListener, { passive: true });
+  gesto?.addEventListener('touchend', sueltaDedo, { passive: true });
+  gesto?.addEventListener('touchcancel', sueltaDedo, { passive: true });
 };
 const oyentes = (pon: boolean) => {
   const f = (pon ? window.addEventListener : window.removeEventListener).bind(window);
   f('wheel', anotaRueda as EventListener, { passive: true });
   f('touchstart', anotaToque as EventListener, { passive: true });
-  f('touchmove', anotaDedo as EventListener, { passive: true });
 };
 // Ronda 26: la página que se va ya no se para con Lenis. La rueda la mueve desde el primer fotograma, por debajo
 // del telón (una capa aparte); antes se retenía de 141 a 152 ms (paso-scroll). El dedo, no (ver stopScroll). Lo que
@@ -111,12 +135,18 @@ const oyentes = (pon: boolean) => {
 // empezara en ella.
 export const stopScroll = () => {
   if (!lenis) return;
-  pendiente = 0; dedo = null; conDedo = false;
+  pendiente = 0; dedo = null; conDedo = false; scrollVivo = false;
+  sueltaDedo();
   // En una pantalla táctil Lenis sí se para desde el clic, como en la ronda 25: si el dedo movía la página que se
   // va, el impulso del gesto cruzaba el cambio de DOM y seguía en la nueva (a 390, un arrastre de 300 px acababa
   // entre 2.500 y 2.800 px, 10 de 10 veces). Un overflow: clip en el documento, puesto en el clic o en el toque,
   // no cortaba ese impulso; lenis.stop() sí (6 de 6 a 300 px). Lo que el dedo apunta se recorre al llegar.
-  if (isTouch()) lenis.stop();
+  // Ronda 27: y touch-action: none en el documento. Un dedo que se pone mientras el hilo principal está ocupado
+  // con el cambio no espera a Lenis (Chrome empieza el scroll por su cuenta) y su impulso cruzaba 2 de cada 10
+  // veces; con touch-action el compositor no desplaza la página con ese dedo en todo el gesto (lo mueve
+  // mueveDedo). El siguiente dedo, ya sin touch-action, va con el scroll nativo de siempre.
+  tocaTodo = isTouch();
+  if (tocaTodo) { lenis.stop(); document.documentElement.style.setProperty('touch-action', 'none'); }
   oyentes(true);
 };
 /** El cambio de DOM: deja de apuntar (lo que venga después ya mueve la página nueva) y corta el viaje de
@@ -130,9 +160,11 @@ export const cambiaPagina = () => {
 export const startScroll = ({ aplica = true }: { aplica?: boolean } = {}) => {
   if (!lenis) return;
   oyentes(false);
+  document.documentElement.style.removeProperty('touch-action');
   lenis.start();
   const d = pendiente;
-  pendiente = 0; dedo = null;
+  pendiente = 0; scrollVivo = true;
+  if (!gesto) dedo = null; // el dedo sigue puesto: desde aquí mueve la página nueva
   // Sin página nueva (no llegó y se vuelve a la de ahora), lo que apuntó la rueda ya movió esta página y no se
   // repite; lo del dedo, que no la movió, sí se recorre.
   if ((aplica || conDedo) && Math.abs(d) >= 1) lenis.scrollTo(lenis.scroll + d, conDedo ? { immediate: true, force: true } : {});

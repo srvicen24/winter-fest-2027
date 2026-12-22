@@ -110,10 +110,11 @@ function finDePagina(giga: HTMLElement, banda: HTMLElement | null) {
     const cabe = holgura(grieta, 'marginBottom') + holgura(fecha, 'marginTop');
     if (entra <= cabe && abajo + entra <= piso) { html.style.setProperty('--pie-menos', `${entra}px`); return; }
     if (vuelta === 0 && innerWidth >= 768) {
-      // Lo que falta, repartido entre los dos cuerpos grandes (su alto va con su letra).
-      const grandes = pildora.offsetHeight + (fecha?.offsetHeight ?? 0);
+      // Lo que falta sale de la gigante (su alto va con su letra). Ronda 27: la fecha ya no baja: va de margen a
+      // margen en todos los anchos (pie-ancho a 1280 dejaba 434 px a la derecha).
+      const grandes = pildora.offsetHeight;
       const k = 1 - (entra - cabe + 4) / grandes;
-      if (k >= 0.6) { html.style.setProperty('--fin-k', k.toFixed(4)); html.classList.add('fin-justo'); continue; }
+      if (k >= 0.4) { html.style.setProperty('--fin-k', k.toFixed(4)); html.classList.add('fin-justo'); continue; }
     }
     html.style.removeProperty('--fin-k');
     html.classList.remove('fin-justo');
@@ -207,7 +208,7 @@ function cabecera() {
   // Entra y sale de la franja en 48 px, y en los extremos del vuelo pesa menos (de 0 a 1 en el primer y el
   // último 12 % del recorrido, suave): sale y llega a su tamaño y sitio sin golpe de escala.
   const cabe = (v: number) => Math.min(1, Math.max(0, v));
-  const esquiva = () => {
+  const esquiva = (pv?: number) => {
     if (!rotulo) return;
     const x = gsap.getProperty(fija, 'x') as number, y = gsap.getProperty(fija, 'y') as number, s = gsap.getProperty(fija, 'scale') as number;
     const c = enCabecera.getBoundingClientRect(), t = rotulo.getBoundingClientRect();
@@ -219,7 +220,7 @@ function cabecera() {
     const minimo = t.right + 16 + w / 2;
     if (peso > 0 && cx < minimo && minimo + w / 2 <= innerWidth - 8) cx += (minimo - cx) * peso;
     const destino = enCartel?.parentElement?.getBoundingClientRect();
-    const p = (bajando ?? vuelo)?.progress() ?? 0.5;
+    const p = pv ?? (bajando ?? vuelo)?.progress() ?? 0.5;
     if (destino && destino.left + destino.width / 2 > t.right) {
       const banda = { top: t.top - 0.42 * t.width, bottom: t.top, right: t.right + 0.10 * t.width };
       const e = cabe(Math.min(p, 1 - p) / 0.12);
@@ -235,6 +236,33 @@ function cabecera() {
     if (cx === cx0 && s2 === s) return;
     gsap.set(fija, { x: x + (cx - cx0), y, scale: s2, force3D: true });
   };
+  // Ronda 27: en la mesa, entre la taquilla y la cabecera la compra va con el scroll (lona.compraVuela, de
+  // lona.ts): en el primer píxel sale de la taquilla y llega a la cabecera antes de que el paño derecho alcance su
+  // camino. Con su reloj de 0,55 s quedaba a medio vuelo sobre la tela que cierra (lona-d-y0060). Al volver,
+  // el mismo camino al revés. Un salto que no pasa por el tramo (un ancla, Inicio) sigue con el vuelo de antes.
+  let enTramo = -1e9; // la última vez (ms) que la compra estuvo a medio tramo
+  const tramoVuela = (y: number) => {
+    const v = lona.compraVuela;
+    if (!v || !enCartel || root.contains('placas-cerradas') || gigante?.isActive || prefersReducedMotion()) return -1;
+    return Math.min(1, Math.max(0, (y - v.de) / Math.max(1, v.a - v.de)));
+  };
+  let conScroll = false;
+  const vuelaConScroll = (y: number) => {
+    const p = tramoVuela(y);
+    if (p <= 0 || p >= 1) { if (conScroll) { conScroll = false; suelta(); } return; }
+    enTramo = performance.now();
+    if (vuelo) { vuelo.kill(); vuelo = null; }
+    if (bajando) { bajando.kill(); bajando = null; }
+    conScroll = true;
+    const ahora = centro(enCabecera);
+    const de = { x: ahora.x - (gsap.getProperty(fija, 'x') as number), y: ahora.y - (gsap.getProperty(fija, 'y') as number), h: enCabecera.offsetHeight };
+    const a = centro(enCartel!.parentElement!);
+    if (!de.h) return;
+    const q = p * p * (3 - 2 * p), s1 = enCartel!.offsetHeight / de.h;
+    gsap.set(fija, { x: (a.x - de.x) * (1 - q), y: (a.y - de.y) * (1 - q), scale: s1 + (1 - s1) * q, force3D: true });
+    esquiva(q);
+  };
+  const offVuela = onScroll(({ y }) => vuelaConScroll(y));
   let creados = false;
   const sync = () => {
     // Ronda 25: ScrollTrigger.create llama a onToggle en el acto si el trigger nace activo, antes de que esté
@@ -265,7 +293,9 @@ function cabecera() {
       vuelo = null;
       if (libre || !puede) suelta();
     }
-    if (cambia && !libre && puede) {
+    // Ronda 27: si el scroll acaba de pasar por el tramo, la compra ya está en la taquilla: sin vuelo.
+    const porTramo = performance.now() - enTramo < 150 || (tramoVuela(window.scrollY) > 0 && tramoVuela(window.scrollY) < 1);
+    if (cambia && !libre && puede && !porTramo) {
       // El centro de la de la cabecera sin el vuelo en curso (la escala va sobre su centro).
       const ahora = centro(enCabecera);
       const de = { x: ahora.x - (gsap.getProperty(fija, 'x') as number), y: ahora.y - (gsap.getProperty(fija, 'y') as number), h: enCabecera.offsetHeight };
@@ -307,7 +337,9 @@ function cabecera() {
       }
       suelta();
     }
-    const de = cambia && libre && puede ? centro(enCartel!) : null;
+    // Con tramo, un salto que lo pasa entero (scrollTo, un ancla) no vuela: la tela ya está ahí y la compra
+    // aparece en la cabecera en ese fotograma.
+    const de = cambia && libre && puede && !porTramo && tramoVuela(window.scrollY) < 0 ? centro(enCartel!) : null;
     root.toggle('compra-fija', libre);
     fija.inert = !(libre || cubierta);
     antes = libre;
@@ -347,6 +379,7 @@ function cabecera() {
   sync();
   return () => {
     off();
+    offVuela();
     ScrollTrigger.removeEventListener('refresh', trasRefresh);
     ScrollTrigger.removeEventListener('refreshInit', mideFin);
     document.documentElement.style.removeProperty('--pie-extra');
@@ -422,7 +455,8 @@ function lineup() {
     hielo?.remove(); hielo = null;
     caras.forEach((cara) => cara.style.removeProperty('clip-path'));
   };
-  const parte = (de: HTMLElement, a: HTMLElement, i: number) => {
+  // La grieta de la fila i, en el marco: a la altura de la de la fila (acotada al 15-85 %), con su espejo.
+  const grietaDe = (i: number) => {
     const fila = rows[i].querySelector<HTMLElement>('.dj__grieta');
     const m = marco!.getBoundingClientRect();
     const g = fila?.getBoundingClientRect();
@@ -430,12 +464,36 @@ function lineup() {
     const espejo = i % 3; // como .dj__grieta--a, --b (de lado) y --c (boca abajo)
     const pts = crestas.map(([px, d]): [number, number] => [espejo === 1 ? 100 - px : px, yc + (espejo === 2 ? -d : d) * 25]).sort((p, q) => p[0] - q[0]);
     const linea = (dy: number) => pts.map(([px, py]) => `${px}% ${py + dy}%`);
-    // Cada mitad se recorta por la grieta y por el borde del marco: lo que se aparta se esconde tras el
-    // borde, no se sale de él (el recorte va en sus coordenadas: compensa su propio desplazamiento).
-    const arriba = (d: number) => `polygon(-5% ${d - 5}%, 105% ${d - 5}%, ${linea(0).reverse().join(', ')})`;
-    const abajo = (d: number) => `polygon(${linea(0).join(', ')}, 105% ${105 - d}%, -5% ${105 - d}%)`;
+    return { yc, linea, m, g };
+  };
+  // Ronda 27: la grieta del nombre es la que corta el marco. Al cambiar de DJ, la grieta que ya está bajo el
+  // nombre se alarga hacia la izquierda, cruza el hueco hasta el marco a su misma altura y el retrato se parte
+  // por ella cuando llega (CHISPA s después). Antes el corte del marco tenía la forma de la grieta de la fila,
+  // pero nada los unía a la vista y el line-up se leía como foto fija y lista (crítico de la pasada 25). Es una
+  // línea de luz de 3 px dentro de la fila (se va con ella si la página sigue): solo scale y opacity.
+  const CHISPA = 0.12;
+  const chispa = (i: number) => {
+    // La caja de la grieta aún viene de la izquierda (entra con translate): su borde es el de la fila.
+    const { m, g } = grietaDe(i);
+    const fila = rows[i].getBoundingClientRect();
+    if (!g || fila.left - m.right < 8) return;
+    const el = document.createElement('i');
+    el.className = 'lineup__chispa';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.left = `${m.right - 2 - fila.left}px`;
+    el.style.width = `${fila.left - m.right + 30}px`;
+    el.style.top = `${g.top + g.height / 2 - fila.top - 1}px`;
+    rows[i].append(el);
+    chispas = chispas.filter((t) => t.isActive());
+    chispas.push(gsap.timeline({ onComplete: () => el.remove() })
+      .fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: CHISPA, ease: ease.crack, force3D: true })
+      .to(el, { opacity: 0, duration: 0.45, ease: ease.soft }, '+=0.18'));
+  };
+  let chispas: gsap.core.Timeline[] = [];
+  // Las dos mitades de un retrato: copias suyas, solo recortadas y desplazadas (la cara no se deforma).
+  const copias = (de: HTMLElement) => {
     const zMitad = ++z;
-    mitades = [0, 1].map(() => {
+    return [0, 1].map(() => {
       const copia = de.cloneNode(true) as HTMLElement;
       copia.removeAttribute('data-cara');
       copia.setAttribute('aria-hidden', 'true');
@@ -443,6 +501,15 @@ function lineup() {
       de.after(copia);
       return copia;
     });
+  };
+  const parte = (de: HTMLElement | null, a: HTMLElement, i: number) => {
+    const { yc, linea } = grietaDe(i);
+    // Cada mitad se recorta por la grieta y por el borde del marco: lo que se aparta se esconde tras el
+    // borde, no se sale de él (el recorte va en sus coordenadas: compensa su propio desplazamiento).
+    const arriba = (d: number) => `polygon(-5% ${d - 5}%, 105% ${d - 5}%, ${linea(0).reverse().join(', ')})`;
+    const abajo = (d: number) => `polygon(${linea(0).join(', ')}, 105% ${105 - d}%, -5% ${105 - d}%)`;
+    // Ronda 27: sin retrato anterior (vuelve Rosee M después de «Y con»), el nuevo entra igual por su grieta.
+    mitades = de ? copias(de) : [];
     hielo = document.createElement('div');
     hielo.className = 'lineup__hielo';
     hielo.setAttribute('aria-hidden', 'true');
@@ -465,6 +532,7 @@ function lineup() {
       placa.style.clipPath = `polygon(${[...linea(-h), ...linea(h).reverse()].join(', ')})`;
       brillo.style.clipPath = `polygon(${[...linea(-b), ...linea(b).reverse()].join(', ')})`;
       a.style.clipPath = `polygon(${[...linea(-f), ...linea(f).reverse()].join(', ')})`;
+      if (!mitades.length) return;
       // Las mitades se apagan mientras la franja se abre: fuera de la esquirla nueva (cada DJ tiene la
       // suya) el canto de la vieja no se queda hasta el final para irse de golpe.
       const d = 0.35 * k.u, apaga = gsap.utils.clamp(0, 1, 1.6 * (1 - k.u / fin));
@@ -474,17 +542,53 @@ function lineup() {
       gsap.set(mitades[1], { yPercent: d, opacity: apaga, force3D: true });
     };
     pinta();
-    // La foto nueva tiene que pasar los dos bordes del marco aunque vaya 2 puntos por detrás.
-    corte = gsap.to(k, { u: fin + 2, duration: 0.9, ease: ease.out, onUpdate: pinta, onComplete: cierra });
+    // La foto nueva tiene que pasar los dos bordes del marco aunque vaya 2 puntos por detrás. Empieza cuando
+    // llega la grieta de la fila (chispa).
+    corte = gsap.to(k, { u: fin + 2, duration: 0.9, delay: CHISPA, ease: ease.out, onUpdate: pinta, onComplete: cierra });
+  };
+  // Ronda 27: al dejar el último nombre principal, el retrato se retira por la grieta de Rosee M a la vez que
+  // entra «Y con»: se parte en dos mitades que se separan y se apagan (0,7 s), con el brillo en la fractura, y el
+  // marco queda vacío mientras «Y con» ocupa la columna. Antes seguía puesto y, al soltarse el marco, quedaba
+  // un torso con un brazo junto a «Y con» (d-04, lineup-r26-1440-300). Al volver a subir, Rosee M entra por su
+  // grieta como cualquier relevo.
+  const retira = (de: HTMLElement, i: number) => {
+    const { linea } = grietaDe(i);
+    const arriba = (d: number) => `polygon(-5% ${d - 5}%, 105% ${d - 5}%, ${linea(0).reverse().join(', ')})`;
+    const abajo = (d: number) => `polygon(${linea(0).join(', ')}, 105% ${105 - d}%, -5% ${105 - d}%)`;
+    mitades = copias(de);
+    hielo = document.createElement('div');
+    hielo.className = 'lineup__hielo lineup__hielo--sale';
+    hielo.setAttribute('aria-hidden', 'true');
+    hielo.innerHTML = '<b></b>';
+    hielo.style.zIndex = String(++z);
+    hielo.style.clipPath = getComputedStyle(de.querySelector('.filo') ?? de).getPropertyValue('--esquirla').trim() || 'none';
+    de.before(hielo);
+    const brillo = hielo.firstElementChild as HTMLElement;
+    const k = { u: 0 };
+    const pinta = () => {
+      const d = 14 * k.u, b = 0.4 + 0.8 * Math.min(1, k.u * 4), apaga = 1 - k.u;
+      brillo.style.clipPath = `polygon(${[...linea(-b), ...linea(b).reverse()].join(', ')})`;
+      gsap.set(hielo, { opacity: Math.min(1, 4 * k.u) * apaga });
+      mitades[0].style.clipPath = arriba(d);
+      mitades[1].style.clipPath = abajo(d);
+      gsap.set(mitades[0], { yPercent: -d, opacity: apaga, force3D: true });
+      gsap.set(mitades[1], { yPercent: d, opacity: apaga, force3D: true });
+    };
+    pinta();
+    corte = gsap.to(k, { u: 1, duration: 0.7, delay: CHISPA, ease: ease.out, onUpdate: pinta, onComplete: cierra });
   };
   const activate = (i: number) => {
     const de = caras.find((cara) => cara.classList.contains('is-activa'));
-    const a = caras[i];
+    const a = caras[i] ?? null; // i = rows.length: «Y con», sin retrato
     cierra();
-    const corta = Boolean(de && a && de !== a && marco && document.documentElement.classList.contains('motion') && matchMedia('(min-width: 768px)').matches);
+    const conMarco = Boolean(marco && document.documentElement.classList.contains('motion') && matchMedia('(min-width: 768px)').matches);
+    const corta = Boolean(a && de !== a && conMarco);
+    const fila = a ? i : rows.length - 1; // la grieta por la que se parte: la del nombre que se pone o la de Rosee M
     rows.forEach((row, n) => row.classList.toggle('is-activo', n === i));
     botones.forEach((boton, n) => boton?.setAttribute('aria-pressed', String(n === i)));
-    if (corta) parte(de!, a!, i);
+    if (conMarco && (corta || (!a && de))) chispa(fila);
+    if (corta) parte(de ?? null, a!, i);
+    else if (!a && de && conMarco) retira(de, fila);
     caras.forEach((cara, n) => {
       const on = n === i;
       if (on && !corta && !cara.classList.contains('is-activa')) cara.style.zIndex = String(++z);
@@ -497,6 +601,12 @@ function lineup() {
   // (un ancla, la tecla Fin, el scroll sin suavizado del movimiento reducido), que es cuando un
   // trigger se cruza entero sin llegar a estar activo y la foto se quedaba en la primera.
   const lineas = rows.map((row) => ScrollTrigger.create({ trigger: row, start: 'top 55%' }));
+  // Ronda 27: y una más, la que retira el retrato (solo donde hay marco). El marco se suelta cuando «Y con» llega
+  // a su borde de abajo y desde ahí sube con ella: el retrato se retira cuando su borde de arriba queda a 30 px
+  // del de la pantalla, antes de que la cabecera llegue a la cara. Con la línea del 55 % en «Y con», a
+  // 1024 × 768 se iba con el marco aún quieto (media pantalla vacía) y a 1920 × 1080 con la cara ya cortada.
+  const resto = document.querySelector<HTMLElement>('.lineup__resto');
+  if (resto && marco) lineas.push(ScrollTrigger.create({ trigger: resto, start: () => `bottom ${marco.offsetHeight + 30}px`, invalidateOnRefresh: true }));
   let porPosicion = -1;
   let conFoco = false; // mientras el foco está en una fila, manda el foco: el scroll no cambia la foto
   const sync = (self: ScrollTrigger) => {
@@ -504,6 +614,8 @@ function lineup() {
     const y = self.scroll();
     let i = 0;
     lineas.forEach((linea, n) => { if (y >= linea.start) i = n; });
+    // Sin marco (teléfono) o con movimiento reducido, el último nombre y su retrato se quedan puestos.
+    if (i >= rows.length && !(document.documentElement.classList.contains('motion') && matchMedia('(min-width: 768px)').matches)) i = rows.length - 1;
     if (i !== porPosicion) { porPosicion = i; activate(i); } // entre cambio y cambio manda el puntero
   };
   const lista = ScrollTrigger.create({
@@ -581,7 +693,7 @@ function lineup() {
   monta();
   conMarco.addEventListener('change', monta);
   off.push(() => { conMarco.removeEventListener('change', monta); desmonta(); });
-  return () => { cierra(); triggers.forEach((t) => t.kill()); off.forEach((fn) => fn()); caras.forEach((cara) => cara.style.removeProperty('z-index')); };
+  return () => { cierra(); chispas.forEach((t) => t.progress(1)); chispas = []; triggers.forEach((t) => t.kill()); off.forEach((fn) => fn()); caras.forEach((cara) => cara.style.removeProperty('z-index')); };
 }
 
 // La preferencia vive con el reloj de reposo y persiste al cambiar de página.

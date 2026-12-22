@@ -1819,7 +1819,7 @@ No he bajado los dos fotogramas largos de la carga: 640-870 ms (el primer pintad
 
 ## Ronda 25
 
-Lo que señalaron los dos críticos de la pasada 23 (7,65 y 7,9). La evidencia está en `.shots/pasada25-vuelta/`. El borde de la portada sin la sombra de los paños sigue pendiente de Vicente: no lo toco y nada de esta ronda depende de él.
+Lo que señalaron los dos críticos de la pasada 23 (7,65 y 7,9). La evidencia está en `.shots/pasada25-vuelta/`. El borde de la portada sin la sombra de los paños, que quedó pendiente de Vicente, está aprobado desde la ronda 27.
 
 **El final del line-up.** Rosee M y la lista «Y con» acaban a la misma altura, a 800 px. El marco fijo baja un cuarto de su alto (relleno arriba de la fila) y deja de llevar margen debajo. Del final de la lista a la grieta quedan 149 px a 1440 (antes, 429), 140 a 1280 y 168 a 1920. A 1024 y a 768, del final de la lista a la grieta quedan 123 y 107 px (`lineup25.txt`). La regla del teléfono, de 64 px, no cambia: la nueva solo vale desde 768.
 
@@ -1897,7 +1897,7 @@ No hay propiedades de layout ni sombras animadas, ni `transition: all`. El vuelo
 
 ## Ronda 26
 
-Lo que señalaron los dos críticos de la pasada 24 (7,65 y 7,6). La evidencia está en `.shots/pasada26-vuelta/`. El borde sin la sombra de los paños sigue pendiente de Vicente y nada de esta ronda depende de él.
+Lo que señalaron los dos críticos de la pasada 24 (7,65 y 7,6). La evidencia está en `.shots/pasada26-vuelta/`. El borde sin la sombra de los paños, que quedó pendiente de Vicente, está aprobado desde la ronda 27.
 
 **El final del line-up.** «Y con» entra justo debajo de Rosee M, a 2,5 u de su nombre, y no a 278 px como antes: el retrato y la lista salen juntos en el mismo fotograma (`mira/lineup-r26-hoja.png`). La última línea de la lista acaba en el borde de abajo del marco del retrato (804 = 804 a 1440) y de ahí a la grieta quedan 96 px; antes, 149. En los otros anchos quedan 90 a 1280, 108 a 1920 y 79 a 1024. A 768 el line-up va apilado y quedan 69 (`lineup26.txt`). En el teléfono, de DJ Llamas a la grieta quedaban ~82 px y ahora quedan 36, la medida de las demás secciones, a 390, 360 y 320 (`m04.txt`).
 
@@ -1936,7 +1936,7 @@ Probé las dos ideas de los críticos con el navegador caliente, cuatro cargas c
 
 Ninguna baja el fotograma, así que no las aplico. Tampoco las muestras del precalentado: sin ellas da 150-155 ms. Lo que queda abierto es el Chrome en frío, que una página vacía con un rAF también paga (~300 ms, `carga-base.txt` de la ronda 25).
 
-**La portada y el concepto: propuesta, no aplicada.** El crítico dice que la portada no anuncia el hielo que se rompe hasta el primer scroll. La propuesta es encender la línea fina que cruza el cartel sobre la fecha con el mismo trazo de grieta y el brillo del cambio de página: más gruesa, sin recortar y con un halo azul. Así, antes de tocar nada, ves una grieta en el hielo. Cambia el aspecto de la portada, así que la decide Vicente: capturas de ahora y de la propuesta en `mira/propuesta-grieta-1440.png` (hoja) y `mira/propuesta-grieta-1024-*.png`. No está en el código.
+**La portada y el concepto: propuesta (aprobada por Vicente y aplicada en la ronda 27).** El crítico dice que la portada no anuncia el hielo que se rompe hasta el primer scroll. La propuesta es encender la línea fina que cruza el cartel sobre la fecha con el mismo trazo de grieta y el brillo del cambio de página: más gruesa, sin recortar y con un halo azul. Así, antes de tocar nada, ves una grieta en el hielo. Cambia el aspecto de la portada, así que la decide Vicente: capturas de ahora y de la propuesta en `mira/propuesta-grieta-1440.png` (hoja) y `mira/propuesta-grieta-1024-*.png`. No está en el código.
 
 ### Coreografía de lo que se mueve nuevo
 
@@ -1973,3 +1973,70 @@ Comprobación de sensación: en `mira/paso/`, los fotogramas de 500 a 650 ms. La
 | Caras de reserva | - | ninguna animación | la carga |
 
 No hay propiedades de layout animadas, sombras ni `transition: all`. Comprobado en el código y en Chrome de escritorio con SwiftShader y con la GPU. Falta una grabación en un teléfono real.
+
+## Ronda 27
+
+Lo que señalaron los dos críticos de la pasada 25 (7,85 y 7,6), más las dos decisiones de Vicente: aplicar la grieta encendida de la portada y dar por bueno el borde sin la sombra de los paños. La evidencia está en `.shots/pasada27-vuelta/`.
+
+**La grieta encendida de la portada.** La línea que separa los créditos lleva ahora el trazo y la luz de la grieta del cambio de página: 1,6 px, casi blanca, con dos halos cian. Va de borde a borde: ves el hielo roto antes del primer scroll.
+- En la mesa es la propuesta que vio Vicente, con las ramas más cortas. Enteras cruzaban «Francis Alarte» a 1024 y el contorno de la taquilla a 1440; la última sale ahora hacia arriba.
+- En el teléfono ocupa el sitio del filete de «Y con», con un hueco en degradado para las dos palabras. A 360 × 640 y 320 × 568 «Y con» queda detrás de la barra, así que la grieta va entera entre el lugar y la barra.
+- No se mueve. Con movimiento reducido sale igual.
+- El trazo pasa a 20 px o más de la fecha en los nueve tamaños medidos y no toca ningún texto ni la compra; lo más cerca, 4,8 px de la taquilla a 1280 × 720 (`portada27.txt`). La fecha sigue en 12,73:1 a 1440, 390 y 320 (`contraste.txt`).
+
+**El retrato de Rosee M se retira.** Al soltarse el marco quedaba un torso junto a «Y con». Ahora, cuando el borde de arriba del marco llega a 30 px del de la pantalla, antes de que la cabecera alcance la cara, el retrato se parte por la grieta de Rosee M en dos mitades que se separan y se apagan. «Y con» ya ocupa la columna. Al subir, Rosee M vuelve por su grieta. `retira.txt` lo comprueba en cinco tamaños. Probé primero con la línea del 55 % en «Y con»: a 1024 el retrato se iba con el marco quieto y a 1920 con la cara ya cortada. Con movimiento reducido y en el teléfono el retrato se queda.
+
+**La grieta del nombre corta el marco.** Al cambiar de DJ, la grieta que está bajo el nombre se alarga hasta el marco, a su altura, y el retrato se parte por ahí cuando llega (`mira/chispa-hoja.png`). El corte ya tenía la forma de la grieta de la fila, pero nada las unía a la vista.
+
+**La lona cierra antes.** La tela cierra del todo a los 61 px de scroll a 1440 (antes, a los 97) y entra en pantalla a los 28. A los 60 px ya no se ve media portada con JAVI BOSS y ROSEE M tapados (`lona-d-y0060.png`, `mira/v27-lona.png`). La línea «ningún fotograma con medio cartel» de `relevo.txt` comprueba la opacidad de la portada y que no coincida con la sala. No cuenta la tela que la tapa, y por eso pasaba con la captura que señaló el crítico.
+
+**La compra sube con el scroll.** Volaba 0,55 s con su reloj y la tela la alcanzaba. Ahora va atada al scroll: sale de la taquilla en el primer píxel y llega a la cabecera antes de que el paño entre en la pantalla. `compra-sube.txt` da 0 px de compra sobre la tela a 1440, 1280 y 1920. En un salto que pasa el tramo entero (un ancla) aparece en la cabecera sin volar.
+
+**La fecha del pie, de margen a margen.** El cuerpo sale del ancho de la columna, sin el tope de 304 px. Los dos márgenes difieren como mucho 3 px en doce tamaños, de 320 a 2560 (`pie-ancho.txt`). El de la derecha mide 58 px a 1280, 60 a 1440 y 74 a 2560. En el portátil bajo, la gigante de Entradas cede ese alto al final de la página. A 1280 × 720 mide 82 px y a 1366 × 768, 107; sigue de lado a lado y entera (`mira/v27-pie2.png`).
+
+**La barra a 320.** El velo mide 14 px en lugar de 28 por debajo de 360 de ancho. Las anclas y el foco dejan libre abajo el alto de la barra con su velo (`scroll-padding-bottom`), y el enlace del mapa ya no queda debajo (`mira/mapa-320.png`). Una línea que pasa por ahí mientras bajas se sigue apagando al llegar a la barra, en la mitad de recorrido. En la tableta de pie, «Jota · Saydun · DJ Llamas» acababa 14-15 px dentro del velo en la portada; ahora acaba 1-2 px antes (`velo.txt`).
+
+**El dedo durante el cambio de página.** Cerrado en el sintético: 10 de 10 acaban en 300 px (antes, 8 de 10). El documento lleva `touch-action: none` desde el clic hasta que la página nueva está colocada, y el gesto se sigue en el nodo que tocó el dedo, que sale del documento con el cambio. La rueda no cambia: mueve la página que se va y acaba en 400 px. El gesto que se empieza en ese rato no deja impulso al soltar. Falta verlo en un teléfono real.
+
+**«LINE-UP» en blanco** en todos los anchos, como los demás titulares. El cian queda para los datos y lo activo.
+
+**La ayuda de la pausa** no está cortada. `shoot.mjs` recorta 92 × 84 px alrededor del botón y la ayuda mide 152. En la pantalla cabe entera en los ocho casos (`ayuda.txt`, `mira/ayuda-home-1440.png`).
+
+**El arranque.** No he encontrado nada que lo baje. Las dos piezas de la lona ya van en AVIF (146 KB cada una) y en la ronda 25 esconderla no cambiaba nada. Comparé los builds de las rondas 26 y 27 seguidos, con el navegador caliente: el fotograma más largo pasa de 157-161 a 171-175 ms a 390 y de 188-192 a 212-225 a 1440 (`carga-ab.txt`). La grieta encendida explica unos 5 ms; del resto no conozco la causa. En frío salen 828 y 954 ms; en la ronda 26 salieron 572 y 744. El equipo va hoy más lento: el build de la 26, que entonces dio 122 y 169 ms en caliente, da ahora 157-161 y 188-192.
+
+### Coreografía de lo que se mueve nuevo
+
+**El relevo de retratos** (`ui.ts`, `chispa` y `parte`).
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Grieta del nombre hasta el marco | Causa | 0 ms | 120 ms, y se apaga en 450 | `scaleX` desde el nombre, luego `opacity` | - |
+| Corte del retrato | Protagonista | 120 ms | 900 ms | la franja de hielo que se abre | En secuencia: la grieta llega y el retrato se parte |
+
+**La retirada de Rosee M** (`ui.ts`, `retira`).
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Grieta del nombre hasta el marco | Causa | 0 ms | 120 ms | como en el relevo | - |
+| Dos mitades del retrato | Protagonista | 120 ms | 700 ms | cada una se aparta un 14 % y se apaga | En secuencia con la grieta |
+| Luz de la fractura | Decoración | 120 ms | 700 ms | `opacity` | Junto a las mitades |
+
+**La compra y la lona** (`ui.ts`, `lona.ts`). Las dos van con el scroll, sin reloj: la compra acaba su camino antes de que el paño entre.
+
+Lo que no se mueve, y por qué:
+- **La grieta de la portada:** la fecha y la compra están al lado; una luz que late les quitaría la vista.
+- **Los siete de «Y con»:** entran con el scroll. La retirada del retrato ya es el gesto de ese momento.
+- **La fecha del pie:** solo cambia de cuerpo.
+
+Comprobación de sensación: en una grabación, los 120 ms entre la luz que sale del nombre y el corte del marco, y la compra al subir despacio con el panel táctil, que recorre su camino en unos 12 px de scroll.
+
+### Rendimiento de lo nuevo
+
+| Elemento | Motor | Propiedades | Cuándo |
+| --- | --- | --- | --- |
+| Grieta del nombre | GSAP | `transform`, `opacity` | cambio de DJ |
+| Retirada | GSAP | `clip-path`, `transform`, `opacity` | una vez, al final del line-up |
+| Compra | GSAP, con el scroll | `transform` | primeros píxeles de la portada |
+| Grieta de la portada | - | quieta; su sombra se pinta una vez en su capa | el primer pintado |
+
+Las tres primeras corren en el hilo principal, como todo lo de GSAP; ninguna toca el layout ni anima una sombra. `shoot` mide 60 FPS en la mesa y en el teléfono frenado, con 17 ms de peor fotograma. Todo está medido en Chrome de escritorio; falta un teléfono real.
