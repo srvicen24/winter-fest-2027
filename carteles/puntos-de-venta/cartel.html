@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>Puntos de venta · Navares Winter Fest 2027</title>
+<!-- Formatos: cartel.html?f=post (1080×1350) · ?f=historia (1080×1920) · ?f=a4 (1080×1527) -->
+<style>
+@font-face{font-family:Anton;src:url(../../public/fonts/anton-400-normal.woff2)}
+@font-face{font-family:Archivo;src:url(../../public/fonts/archivo-100_900-normal.woff2);font-weight:100 900}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0}
+html{overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{--h:1350px;--rot:480px;--isla:540px;--isla-y:98px;--cab:454px;--fila:53px;--aire:11px;--pie:46px;--sup:46px;
+ width:1080px;height:var(--h);position:relative;overflow:hidden;background:#031127;color:#EEF6FF;font-family:Archivo}
+body.historia{--h:1920px;--rot:600px;--isla:800px;--isla-y:256px;--cab:758px;--fila:66px;--aire:17px;--pie:162px;--sup:180px}
+body.a4{--h:1527px;--rot:560px;--isla:650px;--isla-y:122px;--cab:538px;--fila:60px;--aire:14px;--pie:60px;--sup:56px}
+.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.luz{position:absolute;left:50%;top:var(--isla-y);width:1300px;height:820px;transform:translateX(-50%);
+ background:radial-gradient(closest-side,#4fb9ec 0,#1d6fae80 45%,#0310 100%)}
+.isla{position:absolute;left:50%;top:var(--isla-y);width:var(--isla);transform:translateX(-50%)}
+.velo{position:absolute;inset:0;background:linear-gradient(#0311 calc(var(--cab) - 235px),#031127f2 calc(var(--cab) - 120px),#031127d0 100%)}
+main{position:absolute;inset:0;padding:var(--sup) 64px var(--pie);display:flex;flex-direction:column}
+.marca{position:absolute;left:0;right:0;top:var(--sup)}
+.marca svg{width:var(--rot);display:block;margin:auto}
+.dato{position:absolute;left:64px;top:calc(var(--cab) + 123px);font:400 40px/1.3 Anton;text-transform:uppercase;white-space:nowrap;color:#62E5FF}
+h1{position:absolute;left:64px;right:64px;top:calc(var(--cab) - 28px);font:400 159px/1 Anton;text-transform:uppercase;white-space:nowrap;text-shadow:0 4px 34px #031127}
+.djs{position:absolute;left:64px;right:64px;bottom:calc(var(--h) - var(--cab) + 50px);text-align:center;font-family:Anton;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 18px #031127}
+.djs i{font-style:normal;color:#62E5FF}
+.cabezas{font-size:54px;line-height:1.24}
+.resto{font-size:33px;line-height:1.24;color:#CFE8FF}
+.lista{margin-top:calc(var(--cab) + 199px - var(--sup));list-style:none;padding:0}
+.lista li{display:grid;grid-template-columns:300px 1fr;padding:var(--aire) 0;border-top:2px solid #62e5ff55;align-items:start}
+.lista li:first-child{border-top:4px solid #62E5FF}
+h2{font:400 calc(var(--fila)*.76)/var(--fila) Anton;text-transform:uppercase;color:#62E5FF}
+.lista p{font:700 calc(var(--fila)*.74)/var(--fila) Archivo;letter-spacing:-.015em;white-space:nowrap}
+.rrpp{margin-top:auto;background:#CFE8FF;color:#031127;display:flex;justify-content:space-between;align-items:center;padding:20px 34px 22px;
+ clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,22px 100%)}
+.rrpp h2{color:inherit;font-size:42px;line-height:1.15}
+.rrpp p{font:700 32px/1.2 Archivo}
+.rrpp strong{font:400 64px/1 Anton;white-space:nowrap}
+</style>
+<body>
+<img class="fondo" src="../../src/assets/generated/fondo-hielo-3.jpg" alt="">
+<div class="luz"></div>
+<img class="isla" src="../../src/assets/generated/isla-recortada.png" alt="">
+<div class="velo"></div>
+<main>
+ <div class="marca" id="rotulo"></div>
+ <div class="djs">
+  <p class="cabezas"><span>Javi Boss <i>·</i> Dany BPM <i>·</i> Di Carlo <i>·</i> Rosee M</span></p>
+  <p class="resto">Sergio Sánchez <i>·</i> Gaby Reales <i>·</i> Francis Alarte <i>·</i> DJ Requena<br>Jota <i>·</i> Saydun <i>·</i> DJ Llamas</p>
+ </div>
+ <h1><span>Puntos de venta</span></h1>
+ <p class="dato"><span>Entradas para el sábado 9 de enero · 19:30 · Carpa Festera de Navares</span></p>
+ <ul class="lista">
+  <li><h2>Navares</h2><div><p>Peluquería Mari</p><p>Horno de Navares</p></div></li>
+  <li><h2>Barranda</h2><p>Cafetería Zeus</p></li>
+  <li><h2>Archivel</h2><p>Pub El Gallinero</p></li>
+  <li><h2>Caravaca</h2><div><p>Freedom</p><p>El Colmado de María José</p></div></li>
+  <li><h2>Cehegín</h2><p>Clave</p></li>
+ </ul>
+ <div class="rrpp"><div><h2>Murcia y alrededores</h2><p>RRPP Jose</p></div><strong>+34 629 913 696</strong></div>
+</main>
+<script>
+document.body.className=new URLSearchParams(location.search).get('f')||'post';
+window.listo=(async()=>{
+ rotulo.innerHTML=await(await fetch('../../src/assets/cartel/winter-fest.svg')).text();
+ await document.fonts.ready;
+ for(const [q,t] of [['h1',159],['.dato',40],['.cabezas',54]]){const e=document.querySelector(q);e.style.fontSize=t*952/e.firstChild.getBoundingClientRect().width+'px'}
+ return [...document.fonts].map(f=>f.family+f.status).join()+' hueco '+(document.querySelector('.rrpp').offsetTop-document.querySelector('.lista').offsetTop-document.querySelector('.lista').offsetHeight)
+})()
+</script></body></html>
