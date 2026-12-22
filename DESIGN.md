@@ -1894,3 +1894,82 @@ Comprobación de sensación: mira en una grabación el fotograma de los 120 ms d
 | Guirnalda | - | quieta, sin capa propia | - |
 
 No hay propiedades de layout ni sombras animadas, ni `transition: all`. El vuelo va en el hilo principal porque lo lleva el reloj de GSAP. Mientras vuela no hay carga de red ni de JS, y `shoot` mide 60/60 FPS en el recorrido de la portada. En el teléfono no hay vuelo. Comprobado en el código y en las medidas de Chrome de escritorio. Falta una grabación en un teléfono real.
+
+## Ronda 26
+
+Lo que señalaron los dos críticos de la pasada 24 (7,65 y 7,6). La evidencia está en `.shots/pasada26-vuelta/`. El borde sin la sombra de los paños sigue pendiente de Vicente y nada de esta ronda depende de él.
+
+**El final del line-up.** «Y con» entra justo debajo de Rosee M, a 2,5 u de su nombre, y no a 278 px como antes: el retrato y la lista salen juntos en el mismo fotograma (`mira/lineup-r26-hoja.png`). La última línea de la lista acaba en el borde de abajo del marco del retrato (804 = 804 a 1440) y de ahí a la grieta quedan 96 px; antes, 149. En los otros anchos quedan 90 a 1280, 108 a 1920 y 79 a 1024. A 768 el line-up va apilado y quedan 69 (`lineup26.txt`). En el teléfono, de DJ Llamas a la grieta quedaban ~82 px y ahora quedan 36, la medida de las demás secciones, a 390, 360 y 320 (`m04.txt`).
+
+**La grieta del relevo de retratos.** La parte opaca mide la mitad: 4 px en el centro del corte en lugar de 8. El brillo va en una capa propia a los dos lados, 2,5 px más allá de la placa y al 38 % del acento (`ui.ts`, `.lineup__hielo b`).
+
+**El scroll durante el cambio de página.** Con ratón, Lenis ya no se para al salir. La rueda mueve la página que se va desde el primer fotograma, por debajo del telón: a los 42-50 ms ya ha bajado (`paso-mueve.txt`, sin `lenis-stopped` en ningún fotograma). Lo que se mueve hasta el cambio de DOM se apunta y la página nueva lo recorre al llegar. En el cambio corto el viaje que Lenis llevaba, para que no siga hacia un destino de la página vieja.
+
+Con el dedo no lo hago, y es una desviación de lo que pedía el crítico. Si el dedo movía la página que se va, el impulso del gesto cruzaba el cambio de DOM y seguía en la nueva: un arrastre de 300 px a 390 acababa entre 2.500 y 2.800 px, 10 de 10 veces. Probé a cortar ese impulso con `overflow: clip` en el documento, puesto en el toque y puesto en el clic, y no lo cortaba. En una pantalla táctil Lenis se para desde el clic, como en la ronda 25, y la página nueva recorre los 300 px al llegar.
+
+Queda abierto un caso que ya estaba en la ronda 25. `paso-dedo.txt` repite diez veces un arrastre sintético muy rápido (cinco pasos de 60 px sin pausa) y exige que acabe entre 250 y 400 px. Ahora acaba en 300 ocho veces y en 1.464 y 1.841 las otras dos. Con el código de la ronda 25 y el mismo check, siete veces en 300 y tres más abajo: 812, 1.981 y 2.002 (`paso-dedo-r25.txt`). Es el impulso nativo de Chrome y no lo controla Lenis. Hay que mirarlo en un teléfono real.
+
+**La entrada a los 600 ms.** La placa de abajo sale en el 60 % del tiempo de la de arriba (0,24 s en vez de 0,35) y a la vez que ella. A los 550 ms la placa de arriba aún se va y la fila «Y con» y la cápsula de compra ya se ven enteras (`mira/paso-600.png`, fotogramas cada 50 ms en `mira/paso/`). `paso-cont.txt` pasa: compra entera en cada fotograma.
+
+**Contraste.** `contraste.txt` da 0 NO PASA. Había dos cosas:
+- En la mesa, los enlaces «Cómo llegar» y «Autobuses» se montaban 11 px por su margen negativo y la línea del primero cruzaba la caja de texto del segundo. El segundo empieza ahora tras la caja entera del primero, con 6 px de aire (`site.css`, `.dia__enlace + .dia__enlace`).
+- El script medía la línea de cada enlace como si fuera su fondo: el 1,00 de `.pie__legal` era el subrayado de «Vicente Marín» y el 3,48 de El día, la línea del propio enlace. Ahora la esconde con su texto, igual que ya hacía con la pastilla (`p9-contraste.mjs`).
+
+**La 404 con la fuente de reserva.** Con red lenta y CPU 4x, el titular «HA DERRETIDO» pasaba de 506 a 317 px de alto al llegar Anton: Impact, la reserva, es más ancha y más baja. Añado dos caras de reserva con las métricas de la fuente buena: `Anton reserva` (Impact al 94,15 %, ascenso 125,33 %, descenso 35,05 %) y `Archivo reserva` (Arial al 96,94 %, 90,78 %, 21,66 %). Las medidas salen de pintar las cuatro fuentes en un canvas a 100 px. El CLS de la 404 baja de 0,041 a 0,0029 a 1440 y de 0,011 a 0,0006 a 390 (`cls404.txt`). Lo que queda es el titular, que aún cambia unos 25 px de alto a 390, y la cabecera, 4 px de ancho.
+
+**Movimiento reducido en el teléfono.** La sala dejaba 60 px de techo para la cabecera, y con la lona quieta ese techo quedaba como una franja azul. Sin movimiento, el techo vale 0 y la sala empieza en el borde de la lona (`reducido.txt`: lona y sala desde 36).
+
+**El arranque en frío: lo que es del navegador y lo que es de la página.** Lo he medido con el navegador caliente: abro antes la 404 en otra pestaña del mismo proceso y cargo la portada en una nueva (`carga26.txt`).
+
+| | 390 × 844 | 1440 × 900 |
+| --- | --- | --- |
+| Navegador recién abierto, fotograma más largo después de 120 ms | 572 ms | 744 ms |
+| Navegador caliente | 122 ms | 169 ms |
+
+En otra tanda de tres cargas por caso, antes de `final.ps1`, salieron 586 y 707 en frío y 116-127 y 146-155 en caliente.
+
+Unos 450-575 ms de lo que vio el crítico son del Chrome recién abierto (la GPU y la compilación de sus programas). En la traza caliente (`traza-caliente.json`), el fotograma de ~150 ms a los ~340 ms es del proceso de la GPU (tareas de 57, 54, 27 y 39 ms) y de descodificar las fotos (16-20 ms). El hilo principal queda libre.
+
+Probé las dos ideas de los críticos con el navegador caliente, cuatro cargas cada una:
+- sin el desenfoque del velo del cartel: 147-160 ms;
+- con `content-visibility: auto` en todo lo que hay bajo la lona: 150-169 ms.
+
+Ninguna baja el fotograma, así que no las aplico. Tampoco las muestras del precalentado: sin ellas da 150-155 ms. Lo que queda abierto es el Chrome en frío, que una página vacía con un rAF también paga (~300 ms, `carga-base.txt` de la ronda 25).
+
+**La portada y el concepto: propuesta, no aplicada.** El crítico dice que la portada no anuncia el hielo que se rompe hasta el primer scroll. La propuesta es encender la línea fina que cruza el cartel sobre la fecha con el mismo trazo de grieta y el brillo del cambio de página: más gruesa, sin recortar y con un halo azul. Así, antes de tocar nada, ves una grieta en el hielo. Cambia el aspecto de la portada, así que la decide Vicente: capturas de ahora y de la propuesta en `mira/propuesta-grieta-1440.png` (hoja) y `mira/propuesta-grieta-1024-*.png`. No está en el código.
+
+### Coreografía de lo que se mueve nuevo
+
+**La entrada al cambiar de página** (`paso.ts`). Lo nuevo es el tiempo de la placa de abajo.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Placa de arriba | Protagonista | 0,20 s desde que empieza la entrada | 0,40 s | `y` hacia arriba, `power3.out` | - |
+| Placa de abajo | Apoyo | a la vez | 0,24 s | `y` hacia abajo, `power3.out` | Juntas; la de abajo despeja antes la compra y «Y con» |
+| Compra y «Y con» de la página nueva | Fijas | - | - | - | Quedan a la vista cuando se va la placa de abajo |
+
+**La grieta del relevo de retratos** (`ui.ts`). Un solo objeto.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Placa opaca (`i`) | Protagonista | con el corte | 0,9 s | `clip-path` de 4 px que se abre | - |
+| Brillo (`b`) | Decoración | con el corte | 0,9 s | el mismo `clip-path`, 2,5 px más ancho, al 38 % | Juntos, en el mismo tween |
+
+**El scroll durante el cambio** (`scroll.ts`). Con ratón, la rueda mueve la página vieja desde el primer fotograma y la nueva recorre lo apuntado al llegar. En una pantalla táctil Lenis se para desde el clic: el dedo apunta sin mover y la nueva recorre lo apuntado.
+
+Lo que no se mueve, y por qué:
+- **La página vieja bajo el dedo:** su impulso cruzaba a la página nueva y te dejaba a 2.500 px o más.
+- **La grieta de la portada:** la propuesta de encenderla no se aplica hasta que Vicente la vea.
+
+Comprobación de sensación: en `mira/paso/`, los fotogramas de 500 a 650 ms. La placa de abajo tiene que leerse como parte del mismo golpe que la de arriba y no como una que se adelanta. En un teléfono real, rueda y dedo durante el telón.
+
+### Rendimiento de lo nuevo
+
+| Elemento | Motor | Propiedades | Cuándo |
+| --- | --- | --- | --- |
+| Placas del cambio | GSAP | `transform` | el cambio de página |
+| Grieta del relevo | GSAP | `clip-path` de dos capas pequeñas | el scroll del line-up |
+| Scroll durante el telón | Lenis | `scrollTo` | el cambio de página |
+| Caras de reserva | - | ninguna animación | la carga |
+
+No hay propiedades de layout animadas, sombras ni `transition: all`. Comprobado en el código y en Chrome de escritorio con SwiftShader y con la GPU. Falta una grabación en un teléfono real.

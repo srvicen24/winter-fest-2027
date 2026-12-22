@@ -446,20 +446,24 @@ function lineup() {
     hielo = document.createElement('div');
     hielo.className = 'lineup__hielo';
     hielo.setAttribute('aria-hidden', 'true');
-    hielo.innerHTML = '<i></i>';
+    hielo.innerHTML = '<b></b><i></i>';
     hielo.style.zIndex = String(++z);
     hielo.style.clipPath = getComputedStyle(a.querySelector('.filo') ?? a).getPropertyValue('--esquirla').trim() || 'none';
     a.before(hielo);
-    const placa = hielo.firstElementChild as HTMLElement;
+    const placa = hielo.lastElementChild as HTMLElement;
+    const brillo = hielo.firstElementChild as HTMLElement;
     a.style.zIndex = String(++z);
     const fin = Math.max(yc, 100 - yc) + 6; // el borde de la franja pasa los dos lados del marco
     const k = { u: 0 };
     const pinta = () => {
-      // El hielo va 8 puntos por delante de lo abierto (los gana en los primeros 4) y la foto nueva, 4 por
-      // detrás: a cada lado de la foto nueva hay una franja de hielo de 12 puntos del marco, la misma de
-      // principio a fin (un canto, no un destello), y fuera de ella las mitades de la vieja.
-      const h = Math.min(fin + 8, k.u + 8 * Math.min(1, k.u / 4)), f = Math.max(0, k.u - 4);
+      // El hielo va 4 puntos por delante de lo abierto (los gana en los primeros 2) y la foto nueva, 2 por
+      // detrás: a cada lado de la foto nueva hay una franja de hielo de 6 puntos del marco, la misma de
+      // principio a fin (un canto, no un destello), y fuera de ella las mitades de la vieja. Ronda 26: eran
+      // 12 puntos y los dientes tapaban frente y cuerpo (retrato-1440x900-0040). Por fuera del hielo, 2,5
+      // puntos de brillo translúcido: la luz queda en el borde de la fractura y no en la placa.
+      const h = Math.min(fin + 4, k.u + 4 * Math.min(1, k.u / 2)), f = Math.max(0, k.u - 2), b = h + 2.5 * Math.min(1, k.u / 2);
       placa.style.clipPath = `polygon(${[...linea(-h), ...linea(h).reverse()].join(', ')})`;
+      brillo.style.clipPath = `polygon(${[...linea(-b), ...linea(b).reverse()].join(', ')})`;
       a.style.clipPath = `polygon(${[...linea(-f), ...linea(f).reverse()].join(', ')})`;
       // Las mitades se apagan mientras la franja se abre: fuera de la esquirla nueva (cada DJ tiene la
       // suya) el canto de la vieja no se queda hasta el final para irse de golpe.
@@ -470,8 +474,8 @@ function lineup() {
       gsap.set(mitades[1], { yPercent: d, opacity: apaga, force3D: true });
     };
     pinta();
-    // La foto nueva tiene que pasar los dos bordes del marco aunque vaya 4 puntos por detrás.
-    corte = gsap.to(k, { u: fin + 4, duration: 0.9, ease: ease.out, onUpdate: pinta, onComplete: cierra });
+    // La foto nueva tiene que pasar los dos bordes del marco aunque vaya 2 puntos por detrás.
+    corte = gsap.to(k, { u: fin + 2, duration: 0.9, ease: ease.out, onUpdate: pinta, onComplete: cierra });
   };
   const activate = (i: number) => {
     const de = caras.find((cara) => cara.classList.contains('is-activa'));

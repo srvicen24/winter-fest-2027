@@ -6,7 +6,7 @@
 //   astro:after-swap          syncFlags()
 //   astro:page-load           enter(): init de la página nueva y transición de entrada
 import { gsap } from 'gsap';
-import { boot, cleanup, enter, leave, syncFlags } from './index';
+import { boot, cambiaPagina, cleanup, enter, leave, syncFlags } from './index';
 
 let navigating = false;
 let volviendo = false; // atrás o adelante: el scroll vuelve a donde estaba
@@ -33,7 +33,7 @@ export function start(setup?: () => void) {
     navigating = true;
     volviendo = e.navigationType === 'traverse';
     const load = e.loader;
-    // leave() para el scroll y deja el telón puesto: si la página nueva no llega (la petición
+    // leave() apunta el scroll y deja el telón puesto: si la página nueva no llega (la petición
     // falla o se queda colgada, la navegación se cancela y no viene otra), se vuelve a entrar en
     // la que hay: el telón se abre y Lenis arranca. `navigating` sigue puesto, así que si la
     // página llega más tarde entra igual, solo que sin transición.
@@ -46,6 +46,7 @@ export function start(setup?: () => void) {
     };
   });
   document.addEventListener('astro:before-swap', (e) => {
+    cambiaPagina();
     cleanup();
     // Astro sustituye los atributos de <html> por los del documento nuevo, que llega sin clases
     // (las pone el script de la cabecera, que no se vuelve a ejecutar). Las de ahora viajan con él:

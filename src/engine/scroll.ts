@@ -8,7 +8,7 @@
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ease, prefersReducedMotion } from './env';
+import { ease, isTouch, prefersReducedMotion } from './env';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -105,19 +105,37 @@ const oyentes = (pon: boolean) => {
   f('touchstart', anotaToque as EventListener, { passive: true });
   f('touchmove', anotaDedo as EventListener, { passive: true });
 };
+// Ronda 26: la página que se va ya no se para con Lenis. La rueda la mueve desde el primer fotograma, por debajo
+// del telón (una capa aparte); antes se retenía de 141 a 152 ms (paso-scroll). El dedo, no (ver stopScroll). Lo que
+// se mueve hasta el cambio de DOM se apunta igual y la página nueva lo recorre al llegar, como si el gesto
+// empezara en ella.
 export const stopScroll = () => {
   if (!lenis) return;
-  lenis.stop();
   pendiente = 0; dedo = null; conDedo = false;
+  // En una pantalla táctil Lenis sí se para desde el clic, como en la ronda 25: si el dedo movía la página que se
+  // va, el impulso del gesto cruzaba el cambio de DOM y seguía en la nueva (a 390, un arrastre de 300 px acababa
+  // entre 2.500 y 2.800 px, 10 de 10 veces). Un overflow: clip en el documento, puesto en el clic o en el toque,
+  // no cortaba ese impulso; lenis.stop() sí (6 de 6 a 300 px). Lo que el dedo apunta se recorre al llegar.
+  if (isTouch()) lenis.stop();
   oyentes(true);
 };
-export const startScroll = () => {
+/** El cambio de DOM: deja de apuntar (lo que venga después ya mueve la página nueva) y corta el viaje de
+ *  Lenis en curso, para que no siga hacia un destino de la página vieja cuando el router ponga el scroll. */
+export const cambiaPagina = () => {
+  if (!lenis) return;
+  oyentes(false);
+  // Parado (pantalla táctil) no hay viaje que cortar: se deja como en la ronda 25.
+  if (!lenis.isStopped) lenis.scrollTo(lenis.scroll, { immediate: true, force: true });
+};
+export const startScroll = ({ aplica = true }: { aplica?: boolean } = {}) => {
   if (!lenis) return;
   oyentes(false);
   lenis.start();
   const d = pendiente;
   pendiente = 0; dedo = null;
-  if (Math.abs(d) >= 1) lenis.scrollTo(lenis.scroll + d, conDedo ? { immediate: true, force: true } : {});
+  // Sin página nueva (no llegó y se vuelve a la de ahora), lo que apuntó la rueda ya movió esta página y no se
+  // repite; lo del dedo, que no la movió, sí se recorre.
+  if ((aplica || conDedo) && Math.abs(d) >= 1) lenis.scrollTo(lenis.scroll + d, conDedo ? { immediate: true, force: true } : {});
 };
 export function resetScroll() {
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true });

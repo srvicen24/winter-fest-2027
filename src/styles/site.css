@@ -1187,8 +1187,12 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
      un cuarto de marco encima de «Y con»: la lista baja y acaba a la misma altura que el marco, que se
      suelta un cuarto de marco antes. Debajo, 10,5 u (~150 px a 1440) hasta la grieta. Va en la fila de
      «Y con»: el marco fijo no sale de su celda de la rejilla. */
-  html.js .lineup { padding-bottom: calc(var(--u) * 10.5); }
-  html.js .lineup__resto { padding-top: calc(min(100svh - 8rem, 47vw * 1.25) * 0.25); }
+  /* Ronda 26: «Y con» entra justo debajo de Rosee M (antes, con un cuarto de marco encima, quedaban ~280 px
+     entre los dos y el cuadrante de abajo a la derecha salía vacío junto al retrato entero: d-03). La fila de
+     «Y con» acaba donde el marco: el marco se suelta cuando la última línea llega a su borde de abajo, y desde
+     ahí retrato, Rosee M y «Y con» salen juntos. Debajo, 6,75 u (~96 px a 1440) hasta la grieta. */
+  html.js .lineup { padding-bottom: calc(var(--u) * 6.75); }
+  html.js .lineup__resto { margin-top: calc(var(--u) * 2.5); }
   html.js .dj:not(.is-activo) .dj__nombre { color: var(--c-muted); }
   /* Señalar la fila (o llegar a su nombre con el teclado: is-foco, de ui.ts) la enciende dentro
      de su caja, no solo en el retrato del otro lado: la luz vuelve a la grieta en el mismo
@@ -1261,6 +1265,8 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
      de la esquirla que entra. Va entre la foto que se va y la que llega. */
   .lineup__hielo { position: absolute; inset: 0; pointer-events: none; }
   .lineup__hielo i { position: absolute; inset: 0; background: linear-gradient(205deg, var(--c-fg) 0%, var(--c-frost) 38%, var(--c-accent) 100%); }
+  /* Ronda 26: el brillo del borde de la fractura, translúcido, por fuera de la placa (ui.ts). */
+  .lineup__hielo b { position: absolute; inset: 0; background: var(--c-accent); opacity: 0.38; }
   /* Ronda 23: con movimiento, el cambio lo lleva src/motion/ui.ts (por la grieta, en el reloj de GSAP);
      sin él, la cortinilla de CSS de abajo. */
   html.motion .lineup__cara,
@@ -1307,6 +1313,10 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   /* Los 44 px de área de toque del enlace no cuentan como aire: su línea queda donde acabaría el
      texto, sobre la línea base de la hora. */
   .dia__enlace { margin-top: 0; margin-bottom: -0.7rem; }
+  /* Ronda 26: con dos enlaces seguidos, esos -0,7 rem montaban la caja del segundo sobre el primero: la
+     línea de «Cómo llegar» quedaba a 2 px de las mayúsculas de «Autobuses» y cruzaba su caja de texto
+     (contraste P5 3,48). El segundo empieza tras la caja entera del primero y un poco de aire. */
+  .dia__enlace + .dia__enlace { margin-top: calc(0.7rem + 6px); }
 }
 @media (min-width: 1100px) {
   .dia__titulo { text-wrap: balance; grid-column: 1 / 6; margin-bottom: 0; font-size: min(6.6vw, 8rem); max-width: 6em; }
@@ -1353,6 +1363,9 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   /* Ronda 25: de la última línea de la comida al titular de Entradas quedaban ~150 px vacíos (m-06), la
      mayor pausa de la página justo antes de la compra. Ahora ~98: 36 hasta la grieta, la grieta y 26 tras ella. */
   .barra { padding-bottom: 36px; }
+  /* Ronda 26: lo mismo tras «Y con»: de DJ Llamas a la grieta quedaban ~82 px (m-04, el hueco que señala
+     Astra). Con 36, como tras la comida. */
+  .lineup { padding-bottom: 36px; }
 }
 /* «Copas a» va sobre la cifra sin tocarla. La caja de línea del precio (0,8) es más baja que la
    cifra, que asoma 0,036 em por arriba: se le devuelve ese alto y se añade el aire (12 px de tinta

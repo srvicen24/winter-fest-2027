@@ -31,6 +31,9 @@ html.luces .haces--cielo {
 
 /* 2 · La lona. Sin JS y con movimiento reducido queda una lámina abierta. */
 .lona { --techo:clamp(60px, 44px + 2.4vw, 76px); --suelo:0px; position:relative; }
+/* Ronda 26: sin movimiento la lona no se fija bajo la cabecera, así que la reserva de arriba no hace falta:
+   al pasar por ella quedaba una franja azul vacía de ~35 px entre la cabecera y la sala (reducido-m). */
+html:not(.motion) .lona { --techo:0px; }
 .lona__escenario { position:relative; height:100svh; overflow:clip; isolation:isolate; }
 .lona__sala { position:absolute; inset:var(--techo) 0 var(--suelo); overflow:hidden; background:#051831; }
 .lona__interior,.lona__fondo,.lona__techo,.lona__fila,.lona__panos,.lona__filo { position:absolute; inset:0; }

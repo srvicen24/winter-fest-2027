@@ -12,8 +12,8 @@
   --color-line: rgb(238 246 255 / 0.14);
   /* Los respaldos son condensados y negros, uno por sistema (Windows y macOS, iOS, Android): el
      rótulo se pinta con ellos si Archivo aún no ha llegado y no se sale de la pantalla. */
-  --font-display: 'Anton', 'Impact', 'HelveticaNeue-CondensedBlack', 'Avenir Next Condensed', 'sans-serif-condensed', 'Arial Narrow', system-ui, sans-serif;
-  --font-sans: 'Archivo', system-ui, sans-serif;
+  --font-display: 'Anton', 'Anton reserva', 'Impact', 'HelveticaNeue-CondensedBlack', 'Avenir Next Condensed', 'sans-serif-condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans: 'Archivo', 'Archivo reserva', system-ui, sans-serif;
 }
 
 /* Anton (Google, OFL), 400: rótulos, nombres y cifras. Descargada con font.mjs. */
@@ -24,6 +24,27 @@
   font-style: normal;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Ronda 26: las reservas con las medidas de Anton y de Archivo. Con la red lenta del teléfono el rótulo de la
+   404 se pintaba primero con Impact, más ancho y más bajo de línea, partía en una línea más y saltaba al
+   llegar Anton (CLS 0,001-0,04, d-00 frente a d-01). Medidas con canvas a 100 px en Chrome: Anton mide el
+   94,15 % de Impact a lo ancho, con 118 de subida y 33 de bajada; Archivo, el 96,94 % de Arial, con 88 y 21. */
+@font-face {
+  font-family: 'Anton reserva';
+  src: local('Impact'), local('Impact Regular');
+  size-adjust: 94.15%;
+  ascent-override: 125.33%;
+  descent-override: 35.05%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo reserva';
+  src: local('Arial'), local('ArialMT'), local('Helvetica');
+  size-adjust: 96.94%;
+  ascent-override: 90.78%;
+  descent-override: 21.66%;
+  line-gap-override: 0%;
 }
 
 /* Archivo (Google, OFL), variable: peso 100 a 900 y anchura 62 a 125. Descargada con font.mjs. */

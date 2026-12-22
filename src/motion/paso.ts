@@ -341,8 +341,11 @@ export function startPaso() {
       tl.to(p.luz, { opacity: 0, duration: 0.3, ease: ease.soft }, abre + 0.02)
         // Ronda 18: se sueltan de golpe y frenan (power3.out; antes inOut). Con el arranque lento, el
         // hueco pasaba varios fotogramas en unos pocos píxeles y por él asomaban astillas de letras.
+        // Ronda 26: la de abajo sale a la vez que la de arriba y en el 60 % de su tiempo. Lleva menos página
+        // (la fila «Y con» y la compra del cartel) y, a los 600 ms del clic, aún cortaba «Francis A…» y tapaba
+        // la taquilla (paso-d-ida-cont-0600ms). Ahora lo de abajo entra entero mientras se abre el cartel.
         .to(p.a, { ...f.a, duration: PLACAS, ease: 'power3.out' }, abre)
-        .to(p.b, { ...f.b, duration: PLACAS - 0.05, ease: 'power3.out' }, abre + 0.05);
+        .to(p.b, { ...f.b, duration: PLACAS * 0.6, ease: 'power3.out' }, abre);
       const textos = c.querySelectorAll(`.paso__copia :is(${TEXTOS})`);
       if (textos.length) tl.to(textos, { opacity: 0, duration: TEXTO, ease: 'power1.out' }, APAGA);
       let viajeTween: gsap.core.Tween | null = null;

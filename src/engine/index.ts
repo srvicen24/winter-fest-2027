@@ -14,7 +14,7 @@ import { playEnter, playLeave } from './transition';
 import { prefersReducedMotion } from './env';
 
 export { setTransition } from './transition';
-export { onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from './scroll';
+export { cambiaPagina, onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from './scroll';
 export { ease, CRACK, enLibre, isTouch, isMobile, prefersReducedMotion } from './env';
 
 /** `paso`: a esta página se ha llegado por navegación interna (no es la primera carga). */
@@ -86,7 +86,8 @@ export function cleanup() {
   ctx = null;
 }
 
-/** La salida: para el scroll y lanza la transición de salida (acaba con la pantalla tapada). */
+/** La salida: empieza a apuntar el scroll (la página sigue moviéndose; ronda 26) y lanza la transición
+ *  de salida (acaba con la pantalla tapada). */
 export async function leave() {
   stopScroll();
   await playLeave();
@@ -107,6 +108,6 @@ export async function enter({ coloca }: { coloca?: () => void } = {}) {
   // El scroll vuelve en cuanto la página nueva está en su sitio: la transición de entrada corre
   // por encima, pero no retiene la página (antes Lenis seguía parado hasta que la entrada acababa,
   // de 1,5 a 2,2 s después del clic).
-  startScroll();
+  startScroll({ aplica: Boolean(coloca) });
   await playEnter();
 }
