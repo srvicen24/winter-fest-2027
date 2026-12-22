@@ -9,16 +9,19 @@ html.luces .haces--cielo {
 }
 .haces__fila { height:50%; top:auto; bottom:50%; }
 .haces__fila + .haces__fila { bottom:7%; }
+/* Ronda 24: cada haz es una imagen, no un degradado cónico con máscara. Es el mismo haz (abre ±11° desde
+   abajo, con la máscara de arriba y de abajo ya aplicada), calculado píxel a píxel e interpolado como CSS
+   (.shots/pasada24-vuelta/p24-luces-calc.mjs; frente a lo que pinta Chrome, 2 niveles de 255 como mucho).
+   Ocupa el alto de la caja y conserva su proporción, así que el ángulo no cambia con la pantalla, y la
+   caja lo recorta como recortaba el cónico. La GPU lo dibuja con los programas de imagen que la portada ya
+   tiene: el cónico girado era un programa nuevo de ~225 ms (y ~125 ms recto) la primera vez que se veía,
+   en mitad de la primera bajada del teléfono. */
 .haces i {
   position:absolute; bottom:0; left:50%; width:45%; height:114%;
   margin-left:-22.5%; transform-origin:50% 100%;
-  --luz: 88 224 255;
-  background: conic-gradient(from -11deg at 50% 100%, transparent, rgb(var(--luz) / .16) 6deg,
-    rgb(var(--luz) / .58) 9.4deg, rgb(235 252 255 / .94) 11deg,
-    rgb(var(--luz) / .64) 12.6deg, rgb(var(--luz) / .16) 16deg, transparent 22deg);
-  mask-image:linear-gradient(transparent, black 62%, black 97%,transparent);
+  background:url('../assets/lona/luz/haz-cian.webp') 50% 100% / auto 100% no-repeat;
 }
-.haces i.ambar { --luz: 255 136 53; }
+.haces i.ambar { background-image:url('../assets/lona/luz/haz-ambar.webp'); }
 @media (min-width:768px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:500px) {
   html.luces .haces--cielo { mask-image:url('../assets/lona/sombra-d.png'); }
   .haces--cielo .haces__fila { height:100%; bottom:21%; }
@@ -35,9 +38,11 @@ html.luces .haces--cielo {
 .lona picture,.lona img { display:block; width:100%; height:100%; }
 .lona__techo { mask-image:linear-gradient(black 44%,transparent 51%); transform-origin:50% 0; }
 .lona__fondo { transform-origin:50% 80%; }
+/* Ronda 24: la bombilla y el filo también son imágenes (los mismos degradados, ver .haces i): el radial de
+   cinco paradas costaba ~220 ms girado y ~115 recto, y el filo, ~125. */
 .lona__fila i {
   position:absolute; width:7.6%; aspect-ratio:1; translate:-50% -50%;
-  background:radial-gradient(closest-side,#fff 0%,#fffad1 6%,#ffb34e99 15%,#ff923f40 42%,transparent);
+  background:url('../assets/lona/luz/bombilla.webp') 0 0 / 100% 100%;
   mix-blend-mode:screen;
 }
 .lona__fila--1 { display:none; }
@@ -54,7 +59,7 @@ html.luces .haces--cielo {
 .lona__pano:nth-child(2) img { rotate:180deg; }
 .lona__pano::after {
   content:''; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(#010814cc, #0108144d 12%, transparent 28%, transparent 72%, #01081433);
+  background:url('../assets/lona/luz/pano-sombra.webp') 0 0 / 100% 100%;
 }
 .lona__pano:first-child { left:0; translate:-100% 0; }
 .lona__pano:nth-child(2) { right:0; translate:100% 0; }
@@ -62,9 +67,9 @@ html.luces .haces--cielo {
    entero. Con la opacidad dentro del pintado la GPU compilaba otro programa (el degradado por un alfa
    parcial): ~120 ms la primera vez, con la página quieta o en plena bajada. */
 .lona__filo { top:var(--techo); width:15%; margin:auto; opacity:0; will-change:opacity;
-  background:radial-gradient(ellipse closest-side,#fff1ce 0%,#ffad62 1%,#ff934122 11%,transparent 95%); }
+  background:url('../assets/lona/luz/filo.webp') 0 0 / 100% 100%; }
 .haces--cabina .haces__fila { height:42%; bottom:19.5%; }
-.haces--cabina i { --luz: 31 130 255; width:19%; margin-left:-9.5%; }
+.haces--cabina i { background-image:url('../assets/lona/luz/haz-cabina.webp'); width:19%; margin-left:-9.5%; }
 .haces--cabina i:nth-child(-n+2) { left:46%; }
 .haces--cabina i:nth-child(n+3) { left:54%; }
 .lona__cartel {
@@ -111,7 +116,11 @@ html.motion .lona.is-calienta :is(.lona__dia, .lona__hora, .lona__lugar, h2) { o
 /* El filo de luz entre los paños: su degradado también se precalienta. Ronda 22: va en su capa (ver
    .lona__filo) y su opacidad la pone el compositor; antes era otro programa de la GPU (~125 ms) y el
    precalentado daba un fotograma de ~130 ms a los 1,4 s de llegar a la portada. */
-html.motion .lona.is-calienta .lona__filo { opacity:.5 !important; }
+/* Ronda 24: el filo ya es una imagen (filo.webp, programa de imagen que la portada ya ha compilado): al 0,4 %,
+   como la sala; al 50 % sobraba. Los 141 niveles del borde izquierdo a 390 × 844 durante el precalentado
+   (calor-dif) no eran el filo: eran el canto y la sombra del paño, que asomaban por el borde y se apagaban
+   con los paños al 0,4 %. Lo arregla lona.ts, que deja los paños 48 px fuera de la pantalla. */
+html.motion .lona.is-calienta .lona__filo { opacity:.004 !important; }
 /* El suelo de la sala se funde con la página para el paso al line-up. Va en la sala, no en el
    escenario: mientras se ve la portada (sala apagada) no oscurece los créditos ni la compra. */
 html.motion .lona__sala::after {

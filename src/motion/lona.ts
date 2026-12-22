@@ -47,6 +47,14 @@ const ENTRA_PX = 70, SALE_PX = 70;
 // Ronda 19: lo que la portada sigue subiendo en el teléfono una vez que los créditos han salido
 // enteros de detrás de la barra, antes de que empiece a cerrarse la tela.
 const LEE = 80;
+// Ronda 24: cuándo se precalienta la lona (s). Al cargar la página, enseguida (0,2 s tras arrancar) y sin
+// esperar un momento libre: con los haces, las bombillas y el filo en imágenes ya no hay degradados caros que
+// compilar, y lo que queda (15-54 ms por programa, todos en paralelo) se paga junto a la entrada de la
+// portada, que aún compila los suyos. Con 1,2 s y un momento libre llegaba a los ~1,65-2,2 s de cargar en el
+// teléfono (CPU 4x), y un dedo a los 0,8 s pagaba esos programas en plena bajada (59-94 ms). Al llegar desde
+// otra página (el 404) se mantiene lo de antes, para no caer en mitad de la transición.
+const CALOR_CARGA = .2, CALOR_PASO = 1.2;
+let cargaInicial = true;
 // Solo donde los créditos empiezan tapados de verdad (más de 40 px bajo la barra: 320 × 568, 375 × 667).
 // A 390 × 844 asoman enteros en reposo (les faltan 3 px) y el tramo no cambia.
 const TAPADOS = 40;
@@ -101,6 +109,8 @@ function luzCartel(img: HTMLImageElement) {
 export function startLona() {
   onPage(flota);
   onPage(() => {
+    // Ronda 24: la primera página que arranca es la carga; las siguientes llegan por un cambio de página.
+    const enCarga = cargaInicial; cargaInicial = false;
     const root = document.querySelector<HTMLElement>('[data-lona]');
     if (!root || prefersReducedMotion()) return;
     const hero = document.querySelector<HTMLElement>('[data-hero]')!;
@@ -126,7 +136,10 @@ export function startLona() {
     let entra = .1; // ENTRA_PX en progreso del tramo
     // Ronda 18: en el teléfono la tela se recoge más (deja 7 % de cada lado, antes 10,5 %): con la
     // fecha y la hora más estrechas, entran con la apertura y no al final.
-    const extremoDe = () => movil ? .07 : .239;
+    // Ronda 24: en el teléfono la tela abierta ya no deja tiras: a 390 asomaban 20-27 px de tela y cuerda en
+    // cada borde (m-02), que se leían como un fallo y no como el telón recogido. Sale entera (un 1,5 % más
+    // allá del borde, para que tampoco asome su canto). En la mesa sigue recogida a los lados (23,9 %).
+    const extremoDe = () => movil ? -.015 : .239;
     const sesgoDe = () => movil ? .069 : .155;
     // Cada rótulo entra cuando cabe en la abertura a su altura, con 16 px de tela a cada lado.
     // La abertura, medida desde el centro, es ancho · abrir · ((.504 − extremo) + sesgo · h) − .004 · ancho,
@@ -228,11 +241,18 @@ export function startLona() {
       // El canto de cada paño está a .504 · cerrar · ancho de su lado mientras la tela cierra.
       if (!cerrada) {
         const canto = .504 * cerrar * ancho;
+        const rendija = tramo(1 - 1.008 * cerrar, .14, .3);
         for (const c of antesDeTela) {
-          // Lo que le falta al canto para llegar al texto (del lado más cercano). Un texto pegado al borde
-          // (a menos de 48 px) no se apaga en reposo: empieza a apagarse con el primer px de tela.
-          const lejos = Math.min(c.l, ancho - c.r);
-          const v = Math.round((1 - tramo(canto, Math.max(0, lejos - 48), Math.max(1, lejos - 8))) * 100) / 100;
+          // Ronda 24: cada rótulo sigue entero hasta que el canto de la tela llega a él, y la tela lo tapa al
+          // pasar. Antes se apagaba de 48 a 8 px antes de que llegara el canto: el rótulo WINTER FEST, que va
+          // de borde a borde, desaparecía con la tela a 10 px y quedaban los retratos y los créditos sueltos
+          // (relevo-m-y0045). Ahora solo se apaga lo que la tela ya ha tapado en buena parte: cuando de su
+          // ancho queda a la vista menos de la mitad (del 55 % al 25 %), para que por la rendija no quede
+          // una sílaba suelta («AVARE», relevo-d-y0090). Y cuando la rendija ya es estrecha (menos del 30 % del
+          // ancho), lo que queda en ella se apaga con ella: por el centro quedaba un nombre entero y solo
+          // («Saydun», «Jota») o «Primera edición» sobre la isla.
+          const vista = Math.max(0, Math.min(c.r, ancho - canto) - Math.max(c.l, canto)) / Math.max(1, c.r - c.l);
+          const v = Math.round(Math.min(tramo(vista, .25, .55), rendija) * 100) / 100;
           if (v === c.v) continue;
           c.v = v;
           if (v === 1) c.el.style.removeProperty('opacity'); else c.el.style.opacity = String(v);
@@ -242,7 +262,12 @@ export function startLona() {
       const sesgo = abrir * sesgoDe() * ancho / alto;
       panos.forEach((el,i) => {
         const lado = i ? -1 : 1;
-        const x = lado * ancho * (.504 * cerrar - (.504-extremo)*abrir);
+        // Ronda 24: antes de cerrar, cada paño espera 48 px más allá del borde (y los recupera mientras cierra).
+        // Pegado al borde dejaba asomar 1 px de su canto con la cuerda en la portada del teléfono, una línea
+        // naranja, y su sombra (36 px de desenfoque) oscurecía los ~30 px del borde. Las dos se apagaban durante
+        // el precalentado, con los paños al 0,4 %: el borde se aclaraba medio segundo (141 niveles en x = 0 con
+        // el canto; 32 con la sombra sola, a 8 px). Con 48 px no llega nada de los dos a la pantalla.
+        const x = lado * (ancho * (.504 * cerrar - (.504-extremo)*abrir) - 48 * (1 - cerrar) * (1 - abrir));
         el.style.transform = `matrix(1,0,${-lado*sesgo},1,${x},0)`;
       });
       fondo.style.transform = `scale(${1.09+.085*(1-abrir)},${1+.11*(1-abrir)})`;
@@ -310,8 +335,10 @@ export function startLona() {
     // calienta.ts. Pasada la lona (anterior = 1, recargar en el line-up o más abajo) no se pinta nada: las
     // muestras costaban un fotograma de ~250 ms a 1,1 s de la carga y la lona ya no se va a abrir bajando.
     let quitaMuestras: (() => void) | undefined;
-    const calienta = () => { if (anterior > 0) { if (anterior < 1) quitaMuestras = calientaMuestras(); return; } calentando = true; root.classList.add('is-calienta'); gsap.delayedCall(.5, enfria); };
-    const esperaCalor = gsap.delayedCall(1.2, () => { sueltaCalor = enLibre(calienta); });
+    // Ronda 24: con la sala quieta también se pintan las muestras (lo que la primera bajada compila fuera de
+    // la lona: la foto en blanco y negro del line-up, la placa y la sombra de los rótulos).
+    const calienta = () => { if (anterior > 0) { if (anterior < 1) quitaMuestras = calientaMuestras(); return; } calentando = true; root.classList.add('is-calienta'); quitaMuestras = calientaMuestras(); gsap.delayedCall(.5, enfria); };
+    const esperaCalor = enCarga ? gsap.delayedCall(CALOR_CARGA, calienta) : gsap.delayedCall(CALOR_PASO, () => { sueltaCalor = enLibre(calienta); });
     // Ronda 16: la salida. Pasado el tramo, el escenario sube con la página y los créditos de la
     // sala («11 DJs / Para romper el hielo») se quedaban sueltos en la franja de suelo que aún se
     // ve. Se apagan con el scroll al empezar la subida (solo opacidad, en el mismo gesto: atrás

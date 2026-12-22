@@ -187,6 +187,24 @@ function cabecera() {
   const centro = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; };
   const aLaVista = (r: { y: number; h: number }) => r.h > 0 && r.y + r.h / 2 > 0 && r.y - r.h / 2 < innerHeight;
   const suelta = () => gsap.set(fija, { clearProps: 'transform' });
+  // Ronda 24: el camino de la compra no pasa por encima del rótulo. En línea recta, entre la cabecera y la
+  // taquilla del cartel cruzaba la T de FEST (vuelo-sube a 1440 × 900). Mientras la compra está a la altura
+  // del rótulo, su borde izquierdo se queda a 16 px de la T; se aparta con suavidad (en los 48 px de
+  // antes y de después) y solo si a la derecha cabe entera. Se mide en cada fotograma: el rótulo sube con
+  // la portada mientras dura el vuelo.
+  const rotulo = document.querySelector<Element>('[data-hero] .hero__rotulo');
+  const esquiva = () => {
+    if (!rotulo) return;
+    const x = gsap.getProperty(fija, 'x') as number, y = gsap.getProperty(fija, 'y') as number, s = gsap.getProperty(fija, 'scale') as number;
+    const c = enCabecera.getBoundingClientRect(), t = rotulo.getBoundingClientRect();
+    if (!t.width || !c.width) return;
+    const w = c.width, cx = c.left + c.width / 2;
+    const hueco = Math.max(t.top - c.bottom, c.top - t.bottom); // negativo: a la misma altura
+    const peso = 1 - Math.min(1, Math.max(0, hueco / 48));
+    const minimo = t.right + 16 + w / 2;
+    if (peso <= 0 || cx >= minimo || minimo + w / 2 > innerWidth - 8) return;
+    gsap.set(fija, { x: x + (minimo - cx) * peso, y, scale: s, force3D: true });
+  };
   const sync = () => {
     const cubierta = root.contains('placas-cerradas');
     const libre = !sts.some((st) => st.isActive);
@@ -241,6 +259,7 @@ function cabecera() {
             // ninguno de más de 50 ms en 5 de 5 (.shots/pasada23-vuelta/p21-loaf.mjs, p23-vuelo667.mjs).
             const dy = (sube(window.scrollY) - desde) * k.p;
             gsap.set(fija, { x: x0 + (a.x - de.x - x0) * k.p, y: y0 + (a.y - dy - de.y - y0) * k.p, scale: s0 + (s1 - s0) * k.p, force3D: true });
+            esquiva();
           },
           onComplete: () => {
             bajando = null;
@@ -262,6 +281,7 @@ function cabecera() {
     if (!aLaVista(a) || !a.h) return;
     vuelo = gsap.fromTo(fija, { x: de.x - a.x, y: de.y - a.y, scale: de.h / a.h }, {
       x: 0, y: 0, scale: 1, duration: 0.55, ease: ease.inOut,
+      onUpdate: esquiva,
       onComplete: () => { suelta(); vuelo = null; },
     });
   };
@@ -349,12 +369,21 @@ function lineup() {
   // se apartan al 35 % de u, siempre por detrás de la franja: entre ellas nunca asoma el fondo.
   // Si llega otro cambio a medio camino, el anterior se corta: se quitan las mitades y el retrato que
   // entraba queda entero, y el nuevo cambio parte de él.
+  // Ronda 24: entre las dos fotos va una franja de hielo opaca. La franja nueva traía la foto nueva pegada a
+  // las mitades de la vieja y, a la altura del cuello, se leía una cabeza sobre el cuerpo de otro
+  // (retrato-1440x900-0042) o dos caras a la vez por la grieta (0124). Ahora la grieta se abre en hielo:
+  // el hielo va siempre por delante de la foto nueva (12 puntos del marco) y la foto entra por dentro de
+  // él, así que la vieja y la nueva nunca se tocan y lo que cambia de cara lo hace al paso del hielo. Es
+  // el mismo tween que parte la vieja: foto, hielo y mitades se mueven juntos, como un solo golpe. El hielo lleva la esquirla de la foto nueva. Solo se recorta y se mueve
+  // lo que ya había: las caras no se tocan.
   const marco = caras[0]?.parentElement ?? null;
   let corte: gsap.core.Tween | null = null;
   let mitades: HTMLElement[] = [];
+  let hielo: HTMLElement | null = null;
   const cierra = () => {
     corte?.kill(); corte = null;
     mitades.forEach((m) => m.remove()); mitades = [];
+    hielo?.remove(); hielo = null;
     caras.forEach((cara) => cara.style.removeProperty('clip-path'));
   };
   const parte = (de: HTMLElement, a: HTMLElement, i: number) => {
@@ -378,11 +407,24 @@ function lineup() {
       de.after(copia);
       return copia;
     });
+    hielo = document.createElement('div');
+    hielo.className = 'lineup__hielo';
+    hielo.setAttribute('aria-hidden', 'true');
+    hielo.innerHTML = '<i></i>';
+    hielo.style.zIndex = String(++z);
+    hielo.style.clipPath = getComputedStyle(a.querySelector('.filo') ?? a).getPropertyValue('--esquirla').trim() || 'none';
+    a.before(hielo);
+    const placa = hielo.firstElementChild as HTMLElement;
     a.style.zIndex = String(++z);
     const fin = Math.max(yc, 100 - yc) + 6; // el borde de la franja pasa los dos lados del marco
     const k = { u: 0 };
     const pinta = () => {
-      a.style.clipPath = `polygon(${[...linea(-k.u), ...linea(k.u).reverse()].join(', ')})`;
+      // El hielo va 8 puntos por delante de lo abierto (los gana en los primeros 4) y la foto nueva, 4 por
+      // detrás: a cada lado de la foto nueva hay una franja de hielo de 12 puntos del marco, la misma de
+      // principio a fin (un canto, no un destello), y fuera de ella las mitades de la vieja.
+      const h = Math.min(fin + 8, k.u + 8 * Math.min(1, k.u / 4)), f = Math.max(0, k.u - 4);
+      placa.style.clipPath = `polygon(${[...linea(-h), ...linea(h).reverse()].join(', ')})`;
+      a.style.clipPath = `polygon(${[...linea(-f), ...linea(f).reverse()].join(', ')})`;
       // Las mitades se apagan mientras la franja se abre: fuera de la esquirla nueva (cada DJ tiene la
       // suya) el canto de la vieja no se queda hasta el final para irse de golpe.
       const d = 0.35 * k.u, apaga = gsap.utils.clamp(0, 1, 1.6 * (1 - k.u / fin));
@@ -392,7 +434,8 @@ function lineup() {
       gsap.set(mitades[1], { yPercent: d, opacity: apaga, force3D: true });
     };
     pinta();
-    corte = gsap.to(k, { u: fin, duration: 0.9, ease: ease.out, onUpdate: pinta, onComplete: cierra });
+    // La foto nueva tiene que pasar los dos bordes del marco aunque vaya 4 puntos por detrás.
+    corte = gsap.to(k, { u: fin + 4, duration: 0.9, ease: ease.out, onUpdate: pinta, onComplete: cierra });
   };
   const activate = (i: number) => {
     const de = caras.find((cara) => cara.classList.contains('is-activa'));

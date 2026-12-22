@@ -20,16 +20,14 @@ import { enLibre, onPage } from '../engine';
 
 // Un trozo de cada tipo de degradado de la portada. Lo que cuenta es el tipo (lineal, radial,
 // cónico), el número de paradas (hasta 4 o hasta 8) y si se dibuja girado; los colores dan igual.
+// Ronda 24: sin los cónicos ni los radiales de cinco paradas: los haces y las bombillas de la portada y de
+// la lona son imágenes (lona.css) y ya no hay ningún degradado de esos tipos que compilar.
 const MUESTRAS = [
-  'calienta__conico calienta__girado',
-  'calienta__conico',
   'calienta__lineal4 calienta__girado',
   'calienta__lineal8',
   'calienta__lineal8 calienta__girado',
   'calienta__radial4',
   'calienta__radial4 calienta__girado',
-  'calienta__radial8',
-  'calienta__radial8 calienta__girado',
   'calienta__solido calienta__girado',
   'calienta__sombra',
   'calienta__luma',
@@ -43,15 +41,24 @@ const MUESTRAS = [
 // y el cambio no paga nada. Con 0,12 s entre tandas se juntaban en ~650 ms seguidos.
 const TANDAS = [MUESTRAS];
 
-// Ronda 23: las mismas muestras, en la portada, cuando la lona no se puede precalentar porque ya está a
-// la vista (recargar con la página algo bajada, a 390 × 844 desde ~100 px). Se suman la placa de noche
-// de los rótulos y una sombra de texto desenfocada: sus programas de máscara costaban 58-72 ms en la
-// primera bajada. Devuelve con qué quitarlas antes de tiempo.
+// Ronda 23: muestras en la portada, cuando la lona no se puede precalentar porque ya está a la vista
+// (recargar con la página algo bajada, a 390 × 844 desde ~100 px). Ronda 24: los haces, las bombillas, el
+// filo y la sombra de los paños son imágenes (lona.css), así que la lona ya no tiene degradados cónicos ni
+// radiales de cinco paradas, y estas muestras ya no los llevan (pintarlas costaba ~290 ms). Quedan los
+// programas baratos que la primera bajada aún compilaba, medidos en la traza del teléfono
+// (.shots/pasada24-vuelta/mira/traza-despues1-800.json), 15-54 ms cada uno: la placa de noche de los
+// rótulos y su sombra de texto (máscaras desenfocadas), la máscara de luminancia del cielo y la del techo,
+// una foto en blanco y negro (los retratos del line-up), una foto girada (la sala y los paños escalados)
+// y una imagen con transparencia, girada y a media luz (las bombillas y los haces). Juntas compilan en
+// paralelo. Devuelve con qué quitarlas antes de tiempo.
+const FOTO = 'data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQAgCdASoQABAAAsBMJbACdH8AGBwAWlbYAP724pGseY2xGEUnWctf9yZPWdx6HWBAG+L/pivz/tml5a6AAA==';
+const MUESTRAS_PORTADA = ['calienta__placa', 'calienta__luma', 'calienta__mascara', 'calienta__alfa calienta__girado', 'calienta__alfa'];
 export function calientaMuestras(): () => void {
   const caja = document.createElement('div');
-  caja.className = 'calienta';
+  caja.className = 'calienta calienta--portada';
   caja.setAttribute('aria-hidden', 'true');
-  caja.innerHTML = [...MUESTRAS, 'calienta__placa'].map((c) => `<i class="${c}"></i>`).join('') + '<b class="calienta__texto">19</b>';
+  caja.innerHTML = MUESTRAS_PORTADA.map((c) => `<i class="${c}"></i>`).join('') + '<b class="calienta__texto">19</b>' +
+    `<img alt="" class="calienta__gris" src="${FOTO}"><img alt="" class="calienta__girado" src="${FOTO}">`;
   document.body.append(caja);
   const quita = gsap.delayedCall(1.2, () => caja.remove());
   return () => { quita.kill(); caja.remove(); };

@@ -46,8 +46,9 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
     <meta property="og:locale" content="es_ES" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {/* Ronda 19: como el canonical, la 404 tampoco declara og:url (apuntaba a «/404/»). */}
-    {!noindex && <meta property="og:url" content={canonical} />}
+    {/* Ronda 19: la 404 no declara canonical (apuntaba a «/404/»). Ronda 24: su og:url es la portada: un enlace
+       roto que se comparte enseña la vista previa de la página que sí existe (la misma imagen y el mismo título). */}
+    <meta property="og:url" content={noindex ? new URL('/', Astro.site ?? site.url).href : canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:image:width" content="1200" />

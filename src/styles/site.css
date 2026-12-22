@@ -555,7 +555,9 @@ html.motion .ambiente:active { transform: scale(0.9); }
   position: absolute;
   z-index: -1;
   inset: 6% -8% 2%;
-  background: radial-gradient(closest-side, rgb(98 229 255 / 0.5), rgb(98 229 255 / 0.16) 55%, rgb(98 229 255 / 0) 100%);
+  /* Ronda 24: el mismo radial, como imagen (p24-resplandor.mjs). Como degradado, en el teléfono de 360 px la
+     GPU compilaba su programa (con antialias, ~135 ms) en la primera bajada con el dedo a los 0,8 s. */
+  background: url('../assets/lona/luz/resplandor-isla.webp') 0 0 / 100% 100% no-repeat;
 }
 .cartel__nombre {
   position: absolute;
@@ -924,6 +926,14 @@ html.intro-css .hero__palabra { animation: hero-cruje 1.1s 0.12s backwards; }
    lo que lo hacía parecer un fallo de pintado. En el rótulo las unidades son las del dibujo
    (894 de ancho): 12 en el teléfono (unos 4,7 px), 5,5 en la mesa (de 4,4 a 7 px). */
 .hero__trozo--b { translate: 12px 0; rotate: -0.4deg; transform-origin: 87.4% 100%; }
+/* Ronda 24: por debajo de 480 px la T de FEST va entera. Partida, su trozo suelto quedaba a 16 px del borde
+   y a ese tamaño se leía como astillas (m-01, corte-t-390). El rótulo, además, un 3 % más estrecho: queda
+   un margen de ~25 px a cada lado. La raja entre WINTER y FEST sigue (es el hueco entre las dos palabras). */
+@media (max-width: 479px) {
+  .hero__trozo--a { clip-path: none; }
+  .hero__trozo--b { display: none; }
+  .hero__rotulo { width: calc(340 * var(--k)); height: calc(63 * var(--k)); }
+}
 @media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) {
   .hero__trozo--b { translate: 5.5px 0; }
 }
@@ -1163,6 +1173,11 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
     margin-bottom: calc(var(--u) * 2);
   }
   html.js .lineup__resto { grid-column: 7 / 13; grid-row: 2; }
+  /* Ronda 24: el marco se soltaba con la última fila y el retrato de Rosee M acababa cortado por el
+     cuello bajo la cabecera mientras «Y con» aún se leía (d-04). Medio marco más de recorrido: el marco
+     sigue entero hasta que los once nombres han pasado, y sale solo. Va en la fila de «Y con»: el marco
+     fijo no sale de su celda de la rejilla, y el relleno del contenedor no la alarga. */
+  html.js .lineup__resto { padding-bottom: calc(min(100svh - 8rem, 47vw * 1.25) * 0.5); }
   html.js .dj:not(.is-activo) .dj__nombre { color: var(--c-muted); }
   /* Señalar la fila (o llegar a su nombre con el teclado: is-foco, de ui.ts) la enciende dentro
      de su caja, no solo en el retrato del otro lado: la luz vuelve a la grieta en el mismo
@@ -1225,6 +1240,10 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
     transition: clip-path 0s linear var(--cortina), opacity 0s linear var(--cortina);
   }
   .lineup__cara .filo { width: 100%; height: 100%; }
+  /* Ronda 24: la franja de hielo del relevo (src/motion/ui.ts): opaca, del frost al accent, con la forma
+     de la esquirla que entra. Va entre la foto que se va y la que llega. */
+  .lineup__hielo { position: absolute; inset: 0; pointer-events: none; }
+  .lineup__hielo i { position: absolute; inset: 0; background: linear-gradient(205deg, var(--c-fg) 0%, var(--c-frost) 38%, var(--c-accent) 100%); }
   /* Ronda 23: con movimiento, el cambio lo lleva src/motion/ui.ts (por la grieta, en el reloj de GSAP);
      sin él, la cortinilla de CSS de abajo. */
   html.motion .lineup__cara,
@@ -1377,6 +1396,17 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
   /* Ronda 23: colgada arriba dejaba la columna vacía hasta el pie del «4 €» (de y ≈ 380 a 780 a 1440).
      Se apoya abajo: su última línea comparte línea de base con la cifra. */
   .barra .rejilla { align-items: last baseline; }
+  /* Ronda 24: apoyada abajo dejaba vacío el cuarto de arriba a la derecha (barra-1440x900). Las cuatro
+     líneas (Barra.astro) se reparten el alto entero del título: «Y para comer:» con la mayúscula a la
+     altura de la de «Copas a» y «y hamburguesas.» sobre la línea de base del «4 €». La base de la cifra
+     cae 0,025 em por debajo de su caja (interlineado 0,8 con las medidas de Anton): ese es el margen
+     negativo de abajo. */
+  .barra .rejilla { align-items: stretch; }
+  .barra__texto { display: flex; flex-direction: column; justify-content: space-between; margin-bottom: calc(-0.025 * clamp(9rem, min(31.5vw, 46.4svh), 38.75rem)); }
+  .barra__linea { display: block; text-box: trim-both cap alphabetic; }
+  .barra__linea--comer { color: var(--c-muted); }
+  /* La columna empieza donde los nombres del line-up: en la columna 7 de la rejilla (la mitad más medio hueco). */
+  .barra__texto { flex: 0 0 calc(50% - var(--gutter) / 2); margin-left: auto; }
 }
 /* El «4» y el «€» van juntos: el espacio duro entre los dos medía 0,23 em, 100 px a este cuerpo
    (ronda 15). Se estrecha solo esa separación, hasta unos 0,1 em; la copia rota (data-t) lleva
@@ -1530,6 +1560,10 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
   .cuenta__larga { display: none; }
   .barra-movil__caja { gap: 0.5rem; padding-left: 16px; }
   .barra-movil .pill { --pad-i: 1.2em; }
+  /* Ronda 24: a 320 la compra se salía 6 px por la derecha de la caja (m320-portada). Se le quitan ~13 px
+     (relleno de la caja y de la píldora) y queda el mismo margen de 6 px por dentro a los dos lados. */
+  .barra-movil__caja { gap: 0.375rem; padding-left: 14px; }
+  .barra-movil .pill { --pad-i: 0.85em; }
 }
 /* Después de la fiesta no hay cuenta: la caja no deja su hueco y la píldora la ocupa entera. */
 .barra-movil__cuenta:empty { display: none; }
@@ -1690,12 +1724,29 @@ html.js .derretida__titulo { will-change: transform; }
    abajo (y ≈ 740): 370 px vacíos entre los dos. Hasta 1023 px va la composición del teléfono: la
    esquirla se coloca desde abajo, con la punta ~40 px por encima del titular. Lo que hay del titular
    para abajo mide 2,4 veces su cuerpo más 245 px (medido de 768 × 1024 a 1024 × 1366). */
-@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+/* Ronda 24: también de 1024 a 1400 px de pie (1024 × 1366): con la composición de la mesa la flor quedaba
+   arriba a la derecha y el titular abajo, con media pantalla vacía entre los dos. */
+/* La punta queda a 28 px por encima de la tilde de PÁGINA (0,3 em sobre la caja del titular): con 40 px
+   fijos, a 1200 × 1600 la tilde, más grande, quedaba a 19 px. */
+@media (min-width: 768px) and (max-width: 1400px) and (orientation: portrait) {
   .derretida__esquirla {
-    --abajo: calc(2.4 * clamp(3.2rem, max(12.68vw, 22vw - 14.4svh) - 22px, 11rem) + 245px);
-    --w: min(250vw, 120svh, (100svh - var(--abajo) - 60px) / 0.404);
+    --cuerpo: clamp(3.2rem, max(12.68vw, 22vw - 14.4svh) - 22px, 11rem);
+    --abajo: calc(2.4 * var(--cuerpo) + 245px);
+    --w: min(250vw, 120svh, (100svh - var(--abajo) - 0.3 * var(--cuerpo) - 48px) / 0.404);
     right: -22vw; width: var(--w);
-    top: calc(100svh - var(--abajo) - 40px - 0.404 * var(--w));
+    top: calc(100svh - var(--abajo) - 0.3 * var(--cuerpo) - 28px - 0.404 * var(--w));
+  }
+}
+/* Ronda 24: de 600 a 767 px de pie (700 × 1000) el titular ya es grande (13 vw) y la fórmula del teléfono
+   dejaba la punta de la flor a 1 px de la tilde de PÁGINA. Se coloca como en la tableta, con el cuerpo de
+   aquí: la punta queda a 28 px por encima de la tilde (0,3 em sobre la caja del titular). */
+@media (min-width: 600px) and (max-width: 767px) and (orientation: portrait) {
+  .derretida__esquirla {
+    --cuerpo: clamp(3.2rem, 13vw, 11rem);
+    --abajo: calc(2.4 * var(--cuerpo) + 245px);
+    --w: min(250vw, 120svh, (100svh - var(--abajo) - 0.3 * var(--cuerpo) - 48px) / 0.404);
+    width: var(--w);
+    top: calc(100svh - var(--abajo) - 0.3 * var(--cuerpo) - 28px - 0.404 * var(--w));
   }
 }
 
@@ -1745,14 +1796,9 @@ html.pasando .pill--giga { visibility: hidden; }
 /* El trazado, grande: a ese tamaño la GPU no lo copia de un atlas, lo dibuja como el rótulo de la portada. */
 .calienta svg { flex: none; display: block; width: 64px; height: 64px; }
 .calienta__girado { rotate: 9deg; }
-.calienta__conico {
-  background: conic-gradient(from -11deg at 50% 100%, transparent, #58e0ff29 6deg, #58e0ff94 9deg, #ebfcfff0 11deg, #58e0ffa3 13deg, #58e0ff29 16deg, transparent 22deg);
-  mask-image: linear-gradient(transparent, black 62%, black 97%, transparent);
-}
 .calienta__lineal4 { background: linear-gradient(#010814cc, #0108144d 30%, transparent); }
 .calienta__lineal8 { background: linear-gradient(#010814cc, #0108144d 12%, transparent 28%, transparent 72%, #01081433); }
 .calienta__radial4 { background: radial-gradient(closest-side, #62e5ff80, #62e5ff29 55%, #62e5ff00); }
-.calienta__radial8 { background: radial-gradient(closest-side, #fff 0%, #fffad1 6%, #ffb34e99 15%, #ff923f40 42%, transparent); }
 /* Y lo barato que también faltaba: un relleno liso girado, una sombra difusa, una foto girada y la
    máscara de luminancia del cielo (el mismo PNG que usa la portada, que así ya queda en caché). */
 .calienta__solido { background: #fff; }
@@ -1760,5 +1806,16 @@ html.pasando .pill--giga { visibility: hidden; }
 /* Ronda 23: la placa de noche de los rótulos de la lona y su sombra de texto (lona.css). */
 .calienta__placa { width: 24px; border-radius: 999px; background: rgb(3 17 39 / 0.93); box-shadow: 0 0 0.9em 0.55em rgb(3 17 39 / 0.93); }
 .calienta__texto { flex: none; font-size: 12px; line-height: 1; color: #fff; text-shadow: 0 2px 6px #031127, 0 0 25px #031127b3; }
+/* Ronda 24: en la portada (calientaMuestras) la placa y el texto van al tamaño de los rótulos de la sala. A
+   12 px la GPU desenfocaba sus máscaras de otra manera y no compilaba los programas que piden los de verdad
+   (recargar a 120 px en el teléfono: 54-80 ms en la primera bajada). La caja crece para que quepan. */
+.calienta--portada { width: 320px; height: 200px; }
+.calienta--portada .calienta__placa { width: 260px; height: 1.4em; font-size: 22px; }
+.calienta--portada .calienta__texto { font-size: 90px; }
 .calienta__luma { background: #fff; mask: url('../assets/lona/sombra-m.png') center / 100% 100% no-repeat luminance; }
+/* Ronda 24 (solo en la portada, calientaMuestras): la máscara del techo de la sala, una imagen con
+   transparencia a media luz (la bombilla) y la foto en blanco y negro de los retratos. */
+.calienta__mascara { background: #fff; mask-image: linear-gradient(black 44%, transparent 51%); }
+.calienta__alfa { background: url('../assets/lona/luz/bombilla.webp') 0 0 / 100% 100%; opacity: 0.5; }
+.calienta__gris { filter: grayscale(1) brightness(1.12) contrast(1.22); }
 .calienta img { flex: none; display: block; width: 12px; height: 12px; object-fit: cover; }

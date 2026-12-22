@@ -8,6 +8,10 @@ import { hastaLaGrieta } from '../data/grieta';
 const { bar } = site;
 const fondo = fondos[0];
 const precio = bar.price.replace(' ', '\u00a0'); // espacio duro entre la cifra y el símbolo
+// Ronda 24: la frase va en cuatro trozos («Y para comer:» y un plato por trozo). En la mesa cada uno es
+// una línea y las cuatro se reparten el alto del «4 €», de la mayúscula de «Copas a» a la base de la
+// cifra, como una pizarra de barra. En el móvil siguen en línea. Si la frase cambia de forma, va entera.
+const trozos = bar.text.match(/^(.+?:)\s+(.+?,)\s+(.+?)\s+(y .+)$/)?.slice(1) ?? null;
 ---
 <section class:list={['seccion barra', { 'con-fondo': fondo }]} id="barra" aria-labelledby="barra-titulo">
   {fondo && <Image class="fondo" style={hastaLaGrieta({ arriba: 'b', abajo: 'c' })} src={fondo} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="lazy" />}
@@ -16,6 +20,6 @@ const precio = bar.price.replace(' ', '\u00a0'); // espacio duro entre la cifra 
       <span class="display barra__rotulo">{bar.label}</span>
       <span class="display nums barra__precio">{precio}</span>
     </h2>
-    <p class="barra__texto">{bar.text}</p>
+    <p class="barra__texto">{trozos ? trozos.map((t, i) => <><span class:list={['barra__linea', { 'barra__linea--comer': i === 0 }]}>{t}</span>{i < trozos.length - 1 && ' '}</>) : bar.text}</p>
   </div>
 </section>

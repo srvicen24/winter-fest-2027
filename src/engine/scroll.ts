@@ -84,8 +84,41 @@ export const onScroll = (fn: (s: ScrollState) => void) => {
   return () => listeners.delete(fn);
 };
 export const scrollState = () => state;
-export const stopScroll = () => lenis?.stop();
-export const startScroll = () => lenis?.start();
+// Ronda 24: el cambio de página para el scroll unos 140 ms (de la salida a la página nueva en su sitio). Lo
+// que el visitante baje en ese rato, con la rueda o con el dedo, no se pierde: se apunta y, en cuanto la
+// página nueva está colocada, Lenis lo recorre como si llegara en ese momento. Los oyentes son pasivos y solo
+// están puestos mientras el scroll está parado; no mueven nada por sí mismos.
+let pendiente = 0;
+let dedo: number | null = null;
+let conDedo = false; // con el dedo se aplica de golpe: el dedo sigue en la pantalla y manda el scroll nativo
+const anotaRueda = (e: WheelEvent) => { pendiente += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1); };
+const anotaToque = (e: TouchEvent) => { dedo = e.touches[0]?.clientY ?? null; };
+const anotaDedo = (e: TouchEvent) => {
+  const y = e.touches[0]?.clientY;
+  if (y === undefined) return;
+  if (dedo !== null) { pendiente += dedo - y; conDedo = true; } // si el dedo ya estaba abajo, cuenta desde aquí
+  dedo = y;
+};
+const oyentes = (pon: boolean) => {
+  const f = (pon ? window.addEventListener : window.removeEventListener).bind(window);
+  f('wheel', anotaRueda as EventListener, { passive: true });
+  f('touchstart', anotaToque as EventListener, { passive: true });
+  f('touchmove', anotaDedo as EventListener, { passive: true });
+};
+export const stopScroll = () => {
+  if (!lenis) return;
+  lenis.stop();
+  pendiente = 0; dedo = null; conDedo = false;
+  oyentes(true);
+};
+export const startScroll = () => {
+  if (!lenis) return;
+  oyentes(false);
+  lenis.start();
+  const d = pendiente;
+  pendiente = 0; dedo = null;
+  if (Math.abs(d) >= 1) lenis.scrollTo(lenis.scroll + d, conDedo ? { immediate: true, force: true } : {});
+};
 export function resetScroll() {
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
   else scrollTo(0, 0);

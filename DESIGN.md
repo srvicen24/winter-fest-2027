@@ -1769,3 +1769,50 @@ Lo dejé como estaba (1,2 s y el primer momento libre). Quitarlo del todo exige 
 
   A 320 × 568, 360 × 640 y 390 × 844, con movimiento y sin él, los dos quedan a la vista y se pueden pulsar.
 - **Las cifras del «después» varían de una tanda a otra.** En la segunda tanda de 40 bajadas, 30 salen limpias y las otras 10 tienen un fotograma de 50-57 ms, y uno de 69. Antes salían 82-139 ms en todas.
+
+## Ronda 24
+
+La lista de los dos críticos ciegos de la pasada 22 (7,5 y 7,6). La evidencia está en `.shots/pasada24-vuelta/`.
+
+**El primer gesto temprano en el teléfono.** Con el dedo a los 0,8 s de la carga, la primera bajada compilaba los degradados de la lona mientras el dedo se movía. Cada programa de la GPU tardaba 100-225 ms: el cónico de los haces, los radiales de las bombillas, el lineal de la sombra del paño y el del filo. Salían fotogramas de 180-364 ms. Hice cuatro cambios:
+- **Los degradados de la lona son imágenes.** Los haces (cian, ámbar y cabina), la bombilla, el filo y la sombra del paño son WebP sin pérdida en `src/assets/lona/luz/` (seis archivos, 59 KB entre todos). Los calculé píxel a píxel con la misma mezcla que Chrome. La diferencia con el dibujo de antes es de 2 niveles en el cuerpo de la luz. En la cresta de los haces, junto al vértice, llega a 150 niveles en el 0,4 % de los canales, porque Chrome tramaba el cónico. Chrome las pinta con el programa de imagen que la portada ya ha compilado. Las comparaciones, lado a lado: `mira/lado-*.png` y `mira/zoom-cabina-*.png`.
+- **El resplandor de la isla también es una imagen** (`resplandor-isla.webp`, 4,5 KB). A 360 × 640, con el dedo a los 0,8 s, la primera bajada compilaba su radial con antialias: 132-147 ms en 10 de 10 bajadas. Lo encontré quitándolo: sin él, ninguna. Con las animaciones CSS paradas, la captura de la isla difiere en 8-9 niveles a 360 y 1440. A 390 no tengo una comparación limpia: la isla flota, y dos capturas seguidas con la misma imagen difieren más (87-129 niveles) que la imagen frente al radial (40-71). Lado a lado, `mira/isla-par-390-hoja.png`. El visto bueno era para el haz y las bombillas; este cambio va más allá.
+- **Las muestras de la portada.** `calientaMuestras()` pinta la placa y el texto al tamaño de los rótulos de la sala, una máscara lineal, la bombilla con alfa, una foto gris y una girada.
+- **El precalentado de la sala corre a los 0,2 s de arrancar** en la primera carga, sin esperar a un momento libre. Antes llegaba a los ~1,65 s, después del dedo. Al llegar desde la 404 sigue esperando 1,2 s y el primer momento libre.
+
+Lo medí en el build final (paños a 48 px), con CPU 4x y cinco bajadas por caso (`loaf-movil-final-*.txt`): 390 × 844 y 360 × 640; con GPU y con SwiftShader; con el dedo a los 0,8 s y a los 3 s; y recargando a 120 px. Con el dedo a los 0,8 s, 18 de 20 bajadas salen limpias, sin ningún fotograma de más de 50 ms después del gesto. En la pasada 23 salían 361-364 ms. Las otras dos, a 360 × 640 (una con GPU y otra con SwiftShader), dan 644-650 ms. En las dos, antes del gesto solo hay un fotograma largo (791-800 ms) y no los tres de siempre: la carga fue lenta y su segundo fotograma largo, el de la entrada de la portada con el precalentado, cayó después del dedo. Con el dedo a los 3 s y recargando, 37 de 40 limpias; las otras tres, 64-68 ms.
+
+No he bajado los dos fotogramas largos de la carga: 640-870 ms (el primer pintado) y 520-660 ms (la entrada de la portada y el precalentado, que ahora caen juntos). En `carga.txt`, el segundo mide 564 ms a 390 (644 en la pasada 23). Al recargar a 120 px a 360 × 640 hay uno de 304-391 ms antes del gesto.
+
+**El cartel aguanta hasta que llega la tela.** Antes, cada rótulo se apagaba de 48 a 8 px antes de que llegara el canto de la lona. WINTER FEST va de borde a borde y desaparecía con 10 px de tela. Ahora cada rótulo sigue entero hasta que la tela lo tapa, y se apaga cuando le queda a la vista menos de la mitad de su ancho (del 55 al 25 %). Así no queda una sílaba sola en la rendija. Al final, cuando la rendija mide menos del 30 % del ancho, lo que queda en ella se apaga con ella, hasta el 14 %. Sin ese paso, a 1440 quedaban en una rendija de unos 70 px «Primera edición», media palabra de NAVARES y «Jota · Saydu» (`mira/rendija-d.png`, sin y con). Antes del 30 % no cambia nada: los fotogramas de `mira/rendija-m.png` a 390 salen iguales con y sin él.
+
+**El relevo de retratos.** Entre la foto que se va y la que llega pasa una franja de hielo opaca, del blanco al cian, con la esquirla del retrato nuevo. El hielo va 8 puntos del marco por delante de lo abierto y la foto nueva, 4 por detrás. Entre las dos queda siempre un canto de hielo de 12 puntos a cada lado. Cada toma enseña una sola cara, cortada por el hielo. A las fotos solo las recorto y las muevo.
+
+| Pieza | Papel | Empieza | Dura | Movimiento | Relación |
+|---|---|---|---|---|---|
+| Retrato nuevo | Protagonista | 0 | 0,9 s, expo.out | franja que se abre desde la grieta, 4 puntos por detrás | manda |
+| Hielo | Apoyo | 0 | la misma | franja 8 puntos por delante de lo abierto | a la vez: el mismo tween |
+| Mitades del viejo | Apoyo | 0 | la misma | se apartan al 35 % y se apagan | a la vez |
+
+**La T de FEST en el teléfono.** Por debajo de 480 px, la T va entera. Partida, su trozo suelto quedaba a 16 px del borde y se leía como astillas. El rótulo, además, es un 3 % más estrecho: a 390 quedan 25 px de margen a cada lado.
+
+**La compra rodea el rótulo.** En el vuelo entre la cabecera y la taquilla, la compra se aparta a la derecha mientras está a la altura de WINTER FEST. Su borde izquierdo queda a 16 px de la T. Entra en el desvío de forma gradual, en los 48 px de antes y de después, y solo se desvía si cabe entera a la derecha.
+
+**Rosee M al final del line-up.** El marco fijo aguanta medio marco más. Lo sostiene el relleno de la fila de «Y con», porque un sticky no sale de su celda de la rejilla. Mientras lees los once nombres, el retrato sigue entero bajo la cabecera, y después sale.
+
+**Copas en la mesa.** «Y para comer: bocadillos, montaditos y hamburguesas.» va en cuatro líneas que se reparten el alto del título. «Y para comer:», en el gris azulado de la paleta, tiene la mayúscula a la altura de la de «Copas a». «y hamburguesas.» se apoya en la línea de base del «4 €». La columna empieza donde los nombres del line-up, en la columna 7. En el teléfono la frase sigue en línea.
+
+**La lona abierta en el teléfono.** Al abrirse sale entera, un 1,5 % más allá del borde. Antes dejaba 20-27 px de tela y cuerda a cada lado. En la portada, antes de cerrar, cada paño espera 48 px fuera de la pantalla. Pegado al borde, asomaba 1 px de su canto con la cuerda, y su sombra (36 px de desenfoque) oscurecía los ~30 px del borde.
+
+**La barra a 320.** La compra se salía 6 px de su caja. Con 13 px menos de relleno, entre la caja y la píldora y en la píldora misma, queda a 6 px del borde por arriba, por abajo y por la derecha.
+
+**El fantasma del precalentado.** El cartel de la sala («19:30», «11 DJs») difería en 1-3 niveles, por debajo de lo que el ojo distingue. Los 141 niveles de la medida salían del borde de la portada: el canto de la tela asomaba 1 px y se apagaba durante el precalentado. Con el paño 8 px fuera quedaban 32 niveles en los 20 px de cada borde, de su sombra. Con 48 px, el precalentado cambia 3-4 niveles como mucho, a 390 × 844 y 360 × 640, recargando a 0, 60 y 120 px (`calor-visible.txt`). La franja de 18 niveles que salía a 360 también se va. En reposo, el borde de la portada pierde esa sombra: a 390, hasta 33 niveles en los 20 px de cada lado; a 1440, 7-8 niveles de media (`mira/borde-lado.png`, `mira/borde-lado-1440.png`). El filo, que ya es una imagen, se precalienta al 0,4 % como la sala. El caso de 390 recargando a 240 px da 208 niveles también sin precalentado: es el rótulo de la sala, que entra con su animación.
+
+**El scroll durante el cambio de página.** El cambio para el scroll unos 140 ms. Ahora anoto lo que el visitante baja en ese rato con la rueda o con el dedo. Al quedar colocada la página nueva, Lenis lo recorre. Con el dedo lo aplica de golpe, porque el dedo sigue en la pantalla. Los oyentes son pasivos y solo están puestos mientras el scroll está parado.
+
+**La 404 en la tableta de pie.**
+- De 600 a 767 px, coloco la flor como en la tableta, con el cuerpo del titular de aquí. A 700 × 1000, su punta queda a 58 px de la tilde de PÁGINA (antes, a 1 px).
+- De 1024 a 1400 px de pie, la 404 usa la composición de la tableta. A 1024 × 1366, la flor baja junto al titular.
+- En toda la tableta, coloco la punta a 28 px de la tilde. Con 40 px fijos hasta la caja, a 1200 × 1600 quedaban 19 px hasta la tilde. Ahora quedan entre 40 y 58 px de 600 a 1400 de ancho, y `p23-404t` exige 24 o más.
+
+**og:url en la 404.** Apunta a la portada. Quien comparte un enlace roto ve la vista previa de la página que existe, con la misma imagen y el mismo título. La 404 sigue sin canonical y con noindex.
