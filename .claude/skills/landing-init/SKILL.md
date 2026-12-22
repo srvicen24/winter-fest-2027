@@ -33,8 +33,16 @@ the landing page itself is a separate matter: it is whatever answer 1.5 gives.
   ways forward: update the kit first (the install command in the kit's README, or
   `claude plugin update landing-agent`), or `update --latest`, which ignores the lock and takes each
   source's newest commit, untested with this kit. When the kit version changed, also rewrite the
-  playbook, the `CLAUDE.md` block and the `/landing-*` commands from the current
-  `references/project-files.md` (step 7, from the existing brief, which you do not touch), and add
+  playbook, the `CLAUDE.md` block, the `/landing-*` commands and the `landing-*` agents (with the
+  models of the `agentTier` in `state.json` and the exceptions in the brief's "Models") from the
+  current `references/project-files.md` (step 7, from the existing brief, which you do not touch).
+  Balanced ("Equilibrado"), a tier the kit no longer has, becomes Maximum in `state.json` and in the
+  "Models" line of the brief, the only line of it that `update` may change;
+  tell the user. With the taste lead, first look in `.taste-skill/` for `build.json`, `build.done.json` or
+  `gate.json`: a project that has one is a 2.5 build and gets the texts for it (`routing.md`, "Taste: which process"),
+  so its page keeps its gate. Before rewriting, compare each agent's `model` and `effort` with what the project's
+  current playbook records: a difference was made by hand, so list those in one question; the rest
+  take the new table without asking. Also add
   to `.landing/progress.md` what its template now has, keeping the state it records.
 - **`add <group>`:** read `.landing/state.json`, add the group, run `install` with the full list,
   then redo steps 6 and 7 for what the new group changes, including the agent it calls for, with
@@ -66,10 +74,12 @@ inferred from the repository or from the message that started this run: the look
 (round 3) is asked only after the user has answered them. Do not start with how the site should
 look.
 
-Rounds 1 and 2 are open questions: write them as a numbered list in a normal message and wait for
-the reply. Do not use AskUserQuestion for them; it only offers fixed options and loses the answer.
-Use AskUserQuestion, when it is available, for the rounds whose questions are options (3 and
-later); otherwise number those too and wait.
+Ask one question at a time: put it, stop, and wait for the answer before the next. A list of
+questions gets a line for the easy ones and nothing for the rest; one question gets a real answer,
+and the next can build on it. Rounds 1 and 2 are open questions, each a normal message. Do not use
+AskUserQuestion for them; it only offers fixed options and loses the answer. The rounds whose
+questions are options (3 and later) take one AskUserQuestion call per question when it is
+available; otherwise a normal message with the options numbered.
 
 The interview is done when every field of the brief is either answered or written down as an open
 item the user chose to leave open. Do not invent an answer to close a field.
@@ -85,6 +95,9 @@ Groups `marketing`, `legal` and `git` are the support roles (`routing.md`, "Supp
 María, Laura, and Gema with Gloria. They are on by default; leave `git` out when the project is
 not a git repository, and any of them when the user says no.
 
+Group `polish` installs `unslop`, the final polish before `jury` at QA (`routing.md`, "Polish").
+It is on by default with either lead; leave it out when the user says no.
+
 `node $KIT/scripts/landing.mjs groups` lists every group. `always` groups are added for you. Exactly
 one `lead-*` group is installed: the two leads give opposite instructions and must never both be in
 a project.
@@ -96,7 +109,8 @@ node $KIT/scripts/landing.mjs preflight --groups <comma list>
 ```
 
 Report every row that is not `ok` and every note. A missing tool does not stop the install: say what
-will not work until it is there. Never install Python, ffmpeg, Blender, the Higgsfield CLI or a browser yourself, never log in to an
+will not work until it is there. If the brief says 3D Builds, check yourself that this session can see that
+artifact type; the script cannot. Never install Python, ffmpeg, Blender, the Higgsfield CLI or a browser yourself, never log in to an
 account for the user, and never ask for or handle an API key; the user enters keys in the tool that
 needs them.
 
@@ -161,8 +175,8 @@ skills only they can start, with the command for each; the agents written, each 
 the support roles by name (María, Laura, Gema, Gloria) with what each is for;
 that `landing-referencias` (or `/landing-referencias`) finds published sites to guide the page or
 one part of it, and runs before step 1 if the brief has no references;
-and that the main session's model is theirs to pick in the app (Fable for the Maximum tier). If
-the account turns out to have no Fable, they can ask in any session for another tier: the `model`
+and that the main session's model is theirs to pick in the app (Opus for the Maximum tier). They
+can ask in any session for the other tier: the `model`
 and `effort` lines of the `landing-*` agents change to that tier's and `agentTier` with them. Say that the interview's answers could not be checked against a built page yet, and
 that a restart may be needed for the new skills and agents to load.
 
@@ -172,9 +186,10 @@ Do not start building. The user starts the build.
 
 - **One lead per project.** The installer stops if the other lead is already in `.claude/skills`. To change lead, ask the user, remove that one folder, and run the install again.
 - **Every question in `interview.md` is asked.** Each one decides a skill, a group, a brief field
-  the lead reads, or a file you write, which is why it is there. You may merge two into one
-  sentence or turn one into a confirmation of what you found; you may not drop one because you
-  think you know the answer. Do not add questions of your own that decide nothing.
+  the lead reads, or a file you write, which is why it is there. Each is asked on its own, one per
+  message. You may turn one into a confirmation of what you found or of what an earlier answer
+  already said; you may not drop one because you think you know the answer. Do not add questions
+  of your own that decide nothing.
 - **The brief records, it does not embellish.** The user's words for what they sell and to whom go in
   as said. No invented customers, numbers, awards or testimonials.
 - **Third-party skills are prompts that run with the agent's permissions.** Install only what is in

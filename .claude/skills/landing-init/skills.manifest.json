@@ -28,6 +28,11 @@
       "why": "Blind scoring of the built site from screenshots and measurements.",
       "skills": [{ "name": "jury", "source": "juliobsz/skills" }]
     },
+    "polish": {
+      "mode": "default-on",
+      "why": "Final polish at QA: unslop (Damir Sokolovsky, @heydamir, CC BY 4.0) audits the built page for AI-looking signs and fixes them in polish mode, inside the lead's direction.",
+      "skills": [{ "name": "unslop", "source": "heydamir/unslop" }]
+    },
     "iterate": {
       "mode": "default-on",
       "why": "Impeccable, for iterating on a first version when the user asks for it by name.",
@@ -138,7 +143,7 @@
         { "name": "blender-sculpting", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-retopology-uv", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-pbr-materials", "source": "EL4CTEO/blender-skills" },
-        { "name": "blender-texturing", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-camera-framing", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-texture-baking", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-geometry-nodes", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-character-rigging", "source": "EL4CTEO/blender-skills" },
@@ -154,13 +159,37 @@
         { "name": "blender-environment-kits", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-video-editing", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-simulation", "source": "EL4CTEO/blender-skills" },
-        { "name": "blender-time-of-day", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-compositing", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-weather-fx", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-addon-development", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-pipeline-automation", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-asset-qa", "source": "EL4CTEO/blender-skills" },
-        { "name": "blender-workflow-recipes", "source": "EL4CTEO/blender-skills" },
+        { "name": "blender-gaussian-splats", "source": "EL4CTEO/blender-skills" },
         { "name": "blender-to-web", "source": "cth9191/blender-to-web" }
+      ]
+    },
+    "threejs": {
+      "mode": "ask",
+      "why": "Light 3D without Blender: a live Three.js scene or object built from code, from a model Claude makes in 3D Builds, or from a .glb that already exists, and an exploded view of how a product is put together. The scene, the check in real browsers, and current three.js API references.",
+      "requires": ["python>=3"],
+      "skills": [
+        { "name": "threejs-scene", "source": "Moh4696/open-3d-skills" },
+        { "name": "exploded-view", "source": "Moh4696/open-3d-skills" },
+        { "name": "site-check", "source": "Moh4696/open-3d-skills" },
+        { "name": "threejs-fundamentals", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-geometry", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-materials", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-textures", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-lighting", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-animation", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-interaction", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-loaders", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-exporters", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-asset-pipeline", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-shaders", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-postprocessing", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-performance", "source": "cloudai-x/threejs-skills" },
+        { "name": "threejs-react-three-fiber", "source": "cloudai-x/threejs-skills" }
       ]
     },
     "3d-direction": {

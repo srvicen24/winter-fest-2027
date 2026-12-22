@@ -260,7 +260,7 @@ function preflight(plan) {
     const v = probe('python3') ?? probe('python');
     const m = v?.match(/(\d+)\.(\d+)/);
     const needs310 = plan.groups.includes('scroll-video');
-    const users = [needs310 ? 'oil-motion' : null, plan.groups.includes('scroll-world') ? 'scroll-world, with Pillow' : null, plan.groups.includes('higgsfield') ? 'higgsfield-brandkit, higgsfield-faceless-video' : null].filter(Boolean).join('; ');
+    const users = [needs310 ? 'oil-motion' : null, plan.groups.includes('scroll-world') ? 'scroll-world, with Pillow' : null, plan.groups.includes('higgsfield') ? 'higgsfield-brandkit, higgsfield-faceless-video' : null, plan.groups.includes('threejs') ? 'site-check, with Playwright and Pillow' : null].filter(Boolean).join('; ');
     rows.push({ tool: 'python', found: v, ok: !!m && (Number(m[1]) > 3 || !needs310 || Number(m[2]) >= 10), need: `${needs310 ? '3.10+' : '3'} (${users})` });
   }
   if (plan.requires.includes('git')) {
@@ -287,7 +287,8 @@ function preflight(plan) {
   if (plan.groups.includes('higgsfield')) notes.push('Higgsfield generates with the user\'s own account and credits: the user runs `higgsfield auth login` and `higgsfield workspace set <id>` themselves. Its skills install the CLI with a curl script when it is missing; the kit does not, the user installs it with npm.');
   if (plan.groups.includes('higgsfield')) notes.push('higgsfield-faceless-video also needs ffmpeg and ffprobe, and faster-whisper in Python for subtitles; higgsfield-brandkit needs ImageMagick, rsvg-convert and LibreOffice only for logo export and the PDF or PPTX brandbook. The skills check these before the stage that needs them.');
   if (plan.groups.includes('3d')) notes.push('The blender-* skills run Blender in the background from the command line; no MCP server is needed. A live 3D object needs a WebGL 2 browser.');
-  if (plan.groups.includes('3d')) notes.push('blender-to-web has no licence file: its reference project is for reading, not for shipping in a client site.');
+  if (plan.groups.includes('3d')) notes.push('blender-to-web is MIT: keep its licence notice with any of its code that ships in a client site.');
+  if (plan.groups.includes('threejs')) notes.push('site-check needs `pip install playwright pillow` and `python3 -m playwright install chromium webkit`; the user runs them. The Three.js skills need no Blender, only a WebGL 2 browser. Moh4696/open-3d-skills and cloudai-x/threejs-skills are MIT: keep the licence notice with any of their code that ships.');
   if (plan.groups.includes('lead-taste')) notes.push('design-taste-frontend checks pages in Chrome, Edge or Chromium: one must be installed.');
   if (plan.groups.includes('scroll-video')) notes.push('oil-motion generates keyframes and video through ZenMux; the user enters that key themselves. Existing footage needs no key.');
   if (plan.groups.includes('scroll-world')) notes.push('scroll-world generates paid stills on Higgsfield and the video chain on Monid by default (about 27 USD for six scenes at 1080p). The user installs both CLIs and signs in themselves (higgsfield auth login, a Monid key); it shows its estimate before generating. It does not use Blender.');

@@ -190,8 +190,8 @@
       "sourceType": "github"
     },
     "landing-init": {
-      "commit": "51c3abf931e5ef22f6805e8ea3dcfd01c32fdd58",
-      "computedHash": "13180b861d0f27591e7bb7f7afe6ddba1eb311ea4d5542e4aef9b30759d53077",
+      "commit": "92d3c3f29f4c13f32656ca07262986af5edf7f37",
+      "computedHash": "2d8c053fb784aeda1e831cdd5d42c4cf98bc46e94e2e2745d04513d457c71b58",
       "installMode": "copy",
       "skillPath": "skills/landing-init/SKILL.md",
       "source": "EnParo/landing-agent",

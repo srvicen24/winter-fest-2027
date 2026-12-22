@@ -8,17 +8,23 @@ answer it yourself.
 **The order is the point.** Rounds 1 and 2 are about the business and its real material. They come
 first because everything after them depends on them, and because a page designed without them is
 generic. Do not open with how the page should look, and do not ask round 3 until the user has
-replied to rounds 1 and 2.
+answered every question of rounds 1 and 2.
 
-**How to ask.**
+**How to ask.** One question per message: put it, stop, and wait for the answer before the next.
+Asked many at a time, the user answers the easy ones in a line and leaves the rest; asked singly,
+each gets a real answer and the next question can be put in the light of it. The interview is long
+this way, so open each round by saying which one it is and what it is about, and keep each message
+to the question and what the user needs to answer it.
 
-- Rounds 1 and 2 are open questions. Send each round as one normal message with its questions
-  numbered, one line each, with what you already found written under the question it answers. Then
-  stop and wait. Never use AskUserQuestion for these rounds: it forces fixed options.
-- Rounds 3 to 5 are choices. With AskUserQuestion: at most four questions a call, two to four
-  options each, the recommended option first, as many calls as the round needs. Without it: number
-  the questions, give the recommendation under each, and wait.
-- A short or partial reply is not the end of a round. Ask once more for what is missing, saying why
+- Rounds 1 and 2 are open questions. Each is a normal message: the question, and under it what you
+  already found, as the answer you propose. Never use AskUserQuestion for these rounds: it forces
+  fixed options.
+- Rounds 3 to 5 are choices. With AskUserQuestion: one question a call, two to four options, the
+  recommended option first. Without it: a normal message with the options numbered and the
+  recommendation under them.
+- A reply that also answers a later question does not remove that question. When its turn comes,
+  put it as a one-line confirmation of what the user said, and take their yes or their correction.
+- A short or partial reply does not close a question. Ask once more for what is missing, saying why
   it matters. If the user then says they do not know or do not want to say, write it under "Open
   items" in the brief and move on. "None" is a valid answer (no references, no logo): record it.
 
@@ -29,7 +35,7 @@ below are the source, not the wording.
 
 ## Round 1: the business, its context and the intention
 
-Open questions, in one message. These fill the brief, and both leads read them.
+Open questions, one at a time. These fill the brief, and both leads read them.
 
 | # | Question | Decides |
 |---|---|---|
@@ -37,7 +43,7 @@ Open questions, in one message. These fill the brief, and both leads read them.
 | 1.1 | What is sold, in the user's own words? | brief: Offer |
 | 1.2 | Who buys it, and in what situation do they arrive at the page? | brief: Buyer |
 | 1.3 | What is the one action the page exists for? (Book, Order, Start a trial, Call, Get directions) | brief: Main action |
-| 1.4 | Which kind of business is it? Software/SaaS/AI · a game · hardware or a tech device · a physical product or brand · a service where people are hired · a place people come to · a portfolio, studio or personal site · a launch or campaign | brief: Kind; the lead; which effects are allowed |
+| 1.4 | Which kind of business is it? Software/SaaS/AI · a game · hardware or a tech device · a physical product or brand · a service where people are hired · a place people come to · a portfolio, studio or personal site · a launch or campaign | brief: Kind; the lead |
 | 1.5 | Which language or languages is the page in? This is the visitors' language, not the one the team works in, which is always Spanish | brief: Language; copy |
 | 1.6 | One page or several? If several, which? | brief: Pages; stack |
 | 1.7 | Why this page, and why now? What has to happen for it to count as a success: enquiries, sales, bookings, sign-ups, being taken seriously, a launch date? | brief: Goal; what the page is built around and what QA checks |
@@ -51,8 +57,8 @@ lead sources, listed in the brief so the client knows what to supply.
 
 | # | Question | Decides |
 |---|---|---|
-| 2.1 | Logo and brand: is there a logo file and a brand guide? Fixed colours? Where are they? | brief: Brand; the palette is dealt or taken |
-| 2.1b | Typefaces: does the brand have its own fonts (which, and are the files or the licence at hand)? If not, any preference or dislike: serif or sans, classic or technical, a font seen somewhere and liked? | brief: Brand, Type; the type is dealt or taken |
+| 2.1 | Logo and brand: is there a logo file and a brand guide? Fixed colours? Where are they? | brief: Brand; whether the palette is the brand's or the lead's |
+| 2.1b | Typefaces: does the brand have its own fonts (which, and are the files or the licence at hand)? If not, any preference or dislike: serif or sans, classic or technical, a font seen somewhere and liked? | brief: Brand, Type; whether the type is the brand's or the lead's |
 | 2.1c | Colours or looks to stay away from, and anything the brand must never look like | brief: Brand, Avoid |
 | 2.2 | Photographs: of the product, the people, the place, the work? How many, where? | brief: Assets; whether stand-ins are searched |
 | 2.3 | Product screens, a demo, CAD renders, key art? | brief: Assets; the lead's client slots |
@@ -72,7 +78,7 @@ references. Ask whether it is right. Round 3 starts on the user's yes.
 
 ## Round 3: ambition and motion
 
-These choose the lead and the media groups. Ask them together; they are options, not free text.
+These choose the lead and the media groups. They are options, not free text.
 
 This is where rounds 1 and 2 pay off. Every recommendation here is drawn from what the user said
 there, and says so in a few words: "Sober and clear, because your buyers are purchasing managers
@@ -84,11 +90,11 @@ do not let you choose, say which answer is missing and ask for it.
 |---|---|---|---|
 | 3.1 | How should the page come across? | **Sober and clear**: says what is sold, shows the real thing · **Expressive**: one signature moment, strong art direction · **A show**: the page is the experience | the lead |
 | 3.2 | Motion while scrolling? | **Quiet**: a hero entrance, hover and press, one or two moments · **Choreographed**: sections that hand over to each other · **A scroll-driven sequence**: frames advance with the scrollbar (a product turning, coming apart, a camera move) · **A flight through a generated world**: the camera dives into one scene after another with no cuts; the scenes and the flight are generated with AI and paid per clip | the lead; group `scroll-video` or `scroll-world` |
-| 3.3 | Video on the page? | **None** · **A film the visitor plays** (in a frame, with a poster) · **A background video** that loops behind the hero or a section | the lead; group `video` |
+| 3.3 | Video on the page? | **None** · **A film the visitor plays** (in a frame, with a poster) · **A background video** that loops behind the hero or a section | group `video` |
 | 3.4 | 3D, WebGL or shader effects? | **No** · **If it serves the subject** · **Yes, it is the point** | the lead |
 | 3.5 | Does the page need to explain how something works (a mechanism, a pipeline, a system)? | **No** · **A simple diagram** · **An interactive isometric figure** | group `figure` |
 | 3.6 | A loader and transitions between pages? | **No** · **Yes** | the lead |
-| 3.7 | A 3D model of the product or subject, made in Blender? | **No** · **Pictures rendered from it**: stills, a turntable, or the frames of a scroll sequence · **A live 3D object in the page**: it turns, reacts to the pointer, comes apart | group `3d`; the lead |
+| 3.7 | A 3D object or scene of the product or subject? | **No** · **Pictures rendered in Blender**: stills, a turntable, or the frames of a scroll sequence · **A light live object in Three.js**: built from code, modelled by Claude in 3D Builds, or from a file that exists; it turns, reacts to the pointer, comes apart; no Blender · **A live object modelled in Blender**: a detailed or photoreal model made here, then shown live in the page | group `3d` or `threejs`; the lead |
 | 3.8 | Images or clips generated with AI on the team's Higgsfield account, for what round 2 left missing? It spends the account's credits | **No** · **From the client's own material**: product shots, scenes or clips made from their real photographs · **Also from nothing**: scenes, a hero image or footage that do not exist yet | group `higgsfield` |
 
 Recommend 3.8 from what round 2 found: "no" when the client's photographs cover the page, "from the
@@ -96,6 +102,16 @@ client's own material" when they exist but fall short, "also from nothing" when 
 nothing. The lead does not change the recommendation (`routing.md`, "Media"). Recommend it too
 when 2.1 left the brand without logo, colours or type, for `higgsfield-brandkit`'s advice, or when
 3.3 wants a narrated film and no footage exists.
+
+Recommend 3.7 from the subject. **Three.js** when the object can be drawn from simple forms (a
+product of boxes, cylinders and sweeps, a building, a landscape, an abstract piece), when a `.glb`
+already exists, or when the point is to show how a product comes apart: it is lighter, needs no
+Blender and stays code in the project. It is also the answer for a real object with parts and
+measurements (a device, a machine, furniture, packaging) that has no model yet: Claude can model it in
+3D Builds (4.24). **Blender** when a detailed or photoreal model has to be made
+(organic shapes, a character, fabric, a product whose finish sells it) or when the answer is
+pictures. Say what the other option would give. One of the two per project: if the user later
+needs both, add the other group with `add`.
 
 ## Round 4: what the round 3 answers open
 
@@ -136,7 +152,7 @@ here and in rounds 1 and 2, so the skill does not ask again; say that it does no
 |---|---|---|
 | 4.9 | What idea must the figure make clear, and what does the visitor do to it? | brief: Media / Figure |
 
-**If 3.7 is rendered pictures or a live object** (`blender-core` and the `blender-*` skills, `blender-to-web`):
+**If 3.7 is pictures rendered in Blender or a live object modelled in Blender** (`blender-core` and the `blender-*` skills, `blender-to-web`):
 
 | # | Question | Decides |
 |---|---|---|
@@ -146,6 +162,16 @@ here and in rounds 1 and 2, so the skill does not ask again; say that it does no
 | 4.13 | What does a phone, or a visitor with reduced motion, see instead: the same object, or a still? | brief; performance budget |
 | 4.14 | Is there a named look or a camera language to hit? Photoreal, stylised, minimalist, isometric, brutalist, neon retro, Frutiger Aero, an architectural visualisation, cinematic camera moves, a graded and composited render; or a narrower style: anime, manga, cartoon, comic, pixel art, voxel, low-poly, painterly, noir, a horror or fantasy world | brief: Media / 3D, Look |
 | 4.15 | Install the look and camera guides with the Blender skills? Recommend yes to both: they are short, they only load when a look is named, and the look often changes mid-project. **Both** · **Only the common ones** · **None** | groups `3d-direction` (the common looks and camera) and `3d-styles` (the narrower styles, moods and worlds) |
+
+**If 3.7 is a light live object in Three.js** (`threejs-scene`, `exploded-view`, `site-check` and
+the `threejs-*` references):
+
+| # | Question | Decides |
+|---|---|---|
+| 4.24 | What is the object or scene, and where does its model come from? **Built from code in Three.js**: simple forms, a landscape, an abstract piece · **Modelled by Claude in 3D Builds**: a real object with parts and measurements, made as CAD in an artifact of the user's claude.ai account, reviewed there and exported to the project · **A file that exists**: a `.glb` or an STL (a STEP file goes through 3D Builds first). Offer 3D Builds only if this session can see that artifact type (look for it before asking), and ask for the measurements, photographs or drawings the user has. An organic or photoreal model that does not exist is Blender's job: offer to change 3.7 | brief: Media / 3D, Made with and Model; whether the main session makes the model in 3D Builds |
+| 4.25 | What does the visitor do to it: drag to turn, hover or click a part, take it apart (an exploded view with the parts named, by a slider or by the scroll), or nothing? Does it stay with the page while scrolling? | brief: Media / 3D; whether `exploded-view` is used |
+| 4.26 | What does a phone, or a visitor with reduced motion, see instead: the same scene, lighter, or a still? | brief; performance budget |
+| 4.27 | Which light and finish? Studio light on a plain background (the usual for a product) · daylight · golden hour · night · flat colours | brief: Media / 3D, Look |
 
 **If 3.8 is not "no"** (`higgsfield-generate`, `higgsfield-product-photoshoot`, `higgsfield-soul-id`):
 
@@ -167,7 +193,7 @@ The recommended stack depends on the lead, so this round comes after the lead is
 | 5.3 | Where is it deployed, and on which domain? | brief: Delivery |
 | 5.4 | Where does the form or the main action send people or data? | brief: Delivery |
 | 5.5 | Impeccable's design detector can run after every UI edit and at the end of each turn. On, or only when Impeccable is asked for by name? Recommend off: the lead already has its own checks | `detectorHook` |
-| 5.6 | Which models do the project's subagents (designer, motion, 3D, video, images, tester, critic, and María for marketing) run on? **Maximum**: Fable on the creative work, the most capable and twice the price of Opus · **Balanced**: Opus on the creative work · **Saving**: Opus only for the critic and Laura, Sonnet for the rest. Laura (legal) stays on Opus and Gema and Gloria (git) on Haiku and Sonnet in every tier. Recommend Maximum when the team's account has Fable, Balanced when it does not or nobody knows. Say that the main session's model is chosen in the app, not here | brief: Models; the `model` and `effort` of each `.claude/agents/landing-*.md`; `agentTier` |
+| 5.6 | Which models do the project's subagents (designer, motion, 3D, video, images, tester, critic, and María for marketing) run on? **Maximum**: Opus on the creative work, the references and María, at high effort for the build, 3D, video and images · **Saving**: Opus only for the critic and Laura, Sonnet for the rest. Laura (legal) stays on Opus and Gema and Gloria (git) on Haiku and Sonnet in both tiers. Recommend Maximum unless the user puts cost first. Say that the main session's model is chosen in the app, not here | brief: Models; the `model` and `effort` of each `.claude/agents/landing-*.md`; `agentTier` |
 
 ## After the last round
 
