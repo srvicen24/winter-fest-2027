@@ -4,11 +4,11 @@
 // el tramo central con los mismos ángulos que en escritorio.
 // El trazo sale de src/data/grieta.ts: los fondos de hielo se recortan con el mismo.
 import { caja, trazoDe, type Variante } from '../data/grieta';
-interface Props { variante?: Variante }
-const { variante = 'a' } = Astro.props;
+interface Props { variante?: Variante; estatica?: boolean }
+const { variante = 'a', estatica = false } = Astro.props;
 const d = trazoDe(variante);
 ---
-<div class:list={['grieta', variante !== 'a' && `grieta--${variante}`]} aria-hidden="true" data-cruje>
+<div class:list={['grieta', variante !== 'a' && `grieta--${variante}`]} aria-hidden="true" data-cruje={estatica ? undefined : ''}>
   <svg viewBox={caja} preserveAspectRatio="xMidYMid slice" focusable="false">
     <path class="grieta__linea" d={d} />
     <path class="grieta__luz" d={d} />

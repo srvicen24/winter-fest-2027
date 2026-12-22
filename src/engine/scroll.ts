@@ -90,6 +90,9 @@ export const onScroll = (fn: (s: ScrollState) => void) => {
   return () => listeners.delete(fn);
 };
 export const scrollState = () => state;
+/** Ronda 29: la página quieta mientras el menú del teléfono está abierto. `html.menu-abierto` (site.css) la corta también
+ *  sin Lenis (movimiento reducido). */
+export const bloqueaScroll = (v: boolean) => { if (v) lenis?.stop(); else lenis?.start(); };
 // Ronda 24: el cambio de página para el scroll unos 140 ms (de la salida a la página nueva en su sitio). Lo
 // que el visitante baje en ese rato, con la rueda o con el dedo, no se pierde: se apunta y, en cuanto la
 // página nueva está colocada, Lenis lo recorre como si llegara en ese momento. Los oyentes son pasivos y solo

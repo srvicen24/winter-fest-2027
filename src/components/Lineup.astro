@@ -1,71 +1,30 @@
 ---
-// 3 Line-up (la ficha). La portada ya presenta a los cuatro por la cara; aquí se les ve de cuerpo:
-// el plano abierto de prensa de cada uno (la chaqueta, los brazos, las manos, las gafas), grande,
-// en el tratamiento frío del cartel, recortado en esquirla (una forma por DJ: trozos del mismo
-// hielo) y con un filo de luz en el canto (.filo). Y los once nombres juntos, en una columna.
-// Móvil y sin JS: una ficha grande por DJ, alternando de lado. Escritorio con JS: el retrato
-// ocupa la mitad izquierda, fijo, y cambia con el scroll, con el puntero o con el teclado.
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import { djPhoto } from '../data/media';
-import { bordeFijo, caja, linea, ramas } from '../data/grieta';
-
 const { lineup } = site;
 const cabezas = lineup.headliners.map((dj) => ({ ...dj, photo: djPhoto(dj.slug) }));
-// La línea bajo cada nombre es una grieta sin romper: el mismo trazo que corta las secciones
-// (src/data/grieta.ts), en espejo de una fila a otra. Se quiebra bajo el nombre que está puesto
-// y se enciende al señalarlo (site.css). Decorativa.
-const trazo = `${linea} ${ramas}`;
-const espejo = ['a', 'b', 'c'];
 ---
-<section class="seccion lineup" id="lineup" aria-labelledby="lineup-titulo" style={bordeFijo}>
-  <div class="rejilla" data-lineup-fija>
-    <div class="lineup__cab">
-      <h2 class="display lineup__titulo" id="lineup-titulo">{lineup.heading}</h2>
-    </div>
-
-    <div class="lineup__cuerpo">
-    <ol class="lineup__lista" data-lineup>
-      {cabezas.map((dj, i) => (
-        <li class:list={['dj', { 'is-activo': i === 0 }]} data-dj>
-          <h3 class="display dj__nombre">{dj.name}</h3>
-          {dj.photo && (
-            <div class:list={['filo dj__mini', `duotono--e${(i % 4) + 1}`]}>
-              <figure class="duotono">
-                <Image src={dj.photo} alt={dj.alt} widths={[320, 480, 640, 800]} sizes="(max-width: 767px) 59vw, 1px" width={640} height={800} quality={62} loading="lazy" />
-              </figure>
-            </div>
-          )}
-          <div class:list={['dj__grieta', `dj__grieta--${espejo[i % espejo.length]}`]} aria-hidden="true">
-            <svg viewBox={caja} preserveAspectRatio="none" focusable="false">
-              <path class="dj__linea" d={trazo} />
-              <path class="dj__halo" d={trazo} />
-              <path class="dj__luz" d={trazo} />
-            </svg>
-          </div>
-        </li>
-      ))}
-    </ol>
-
-    <div class="lineup__marco" data-lineup-marco>
-      {cabezas.map((dj, i) => dj.photo && (
-        <div class:list={['lineup__cara', { 'is-activa': i === 0 }]} data-cara aria-hidden={i !== 0}>
-          <div class:list={['filo', `duotono--e${(i % 4) + 1}`]}>
+<section class="seccion lineup" id="lineup" aria-labelledby="lineup-titulo">
+  <h2 class="display lineup__titulo" id="lineup-titulo">{lineup.heading}</h2>
+  <ul class="lineup__lista">
+    {cabezas.map((dj, i) => (
+      <li class="dj">
+        {dj.photo && (
+          <div class:list={['filo dj__mini', `duotono--e${i + 1}`]}>
             <figure class="duotono">
-              <Image src={dj.photo} alt={dj.alt} widths={[640, 960, 1280]} sizes="(min-width: 768px) 46vw, 1px" quality={62} loading="lazy" decoding="sync" />
+              <Image src={dj.photo} alt={dj.alt} widths={[320, 480, 640, 800, 960]}
+                sizes="(max-width: 767px) 46vw, (max-width: 1440px) 22vw, 310px"
+                width={640} height={800} quality={62} loading="lazy" />
             </figure>
           </div>
-        </div>
-      ))}
-    </div>
-
-    <div class="lineup__resto">
-      <p class="meta">{lineup.withLabel}</p>
-      <ul class="lineup__mas">
-        {lineup.more.map((name) => <li>{name}</li>)}
-      </ul>
-    </div>
-
-    </div>
-  </div>
+        )}
+        <h3 class="display dj__nombre">{dj.name}</h3>
+      </li>
+    ))}
+  </ul>
+  <p class="display lineup__ycon">{lineup.withLabel}</p>
+  <ul class="display lineup__mas">
+    {lineup.more.map((name) => <li>{name}</li>)}
+  </ul>
 </section>

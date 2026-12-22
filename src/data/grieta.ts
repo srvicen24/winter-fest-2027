@@ -13,9 +13,6 @@ const PUNTOS: [number, number][] = [
 
 export const caja = `0 0 ${ANCHO} ${ALTO}`;
 export const linea = PUNTOS.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
-/** Ronda 23: el mismo trazo para recortar (el cambio de retrato del line-up, src/motion/ui.ts): x en % del
- *  ancho y la separación del eje en fracción del alto de la caja (de -0,2 a 0,16). */
-export const crestas = PUNTOS.map(([px, py]): [number, number] => [Math.round((px / ANCHO) * 1000) / 10, (py - ALTO / 2) / ALTO]);
 export const ramas = 'M395 21 L428 4 M655 17 L640 2 M770 33 L806 52 L838 47 M1020 37 L1046 55';
 /** Ronda 27: las ramas de la grieta encendida de la portada, más cortas que las de las secciones: enteras cruzaban
  *  «Francis Alarte» a 1024 × 768 y el contorno de la taquilla a 1440 × 900. En el teléfono se ve el tramo
@@ -55,10 +52,6 @@ const puntos = (v: Variante) =>
     .map(([x, y]): [number, number] => (v === 'b' ? [ANCHO - x, y] : v === 'c' ? [x, ALTO - y] : [x, y])).sort((p, q) => p[0] - q[0]);
 
 const x = (n: number) => `calc(50% + ${n - ANCHO / 2} * var(--gs))`;
-
-/** Ronda 28: el recorte del line-up cuando se queda fijo (site.css, .lineup--fija). La sección mide --tramo de más por
- *  abajo y lo que se ve de ella acaba en el trazo de la grieta que la sigue, que sube con la página. */
-export const bordeFijo = `--borde: polygon(-5% -200px, 105% -200px, ${puntos('a').reverse().map(([px, py]) => `${x(px)} calc(100% - var(--tramo, 0px) + ${py} * var(--gs))`).join(', ')})`;
 
 /** El `style` de un fondo que llega hasta la grieta de arriba, la de abajo o las dos: sube o baja
  *  el alto del corte y se recorta por el trazo. Sin grieta en un lado, ese borde queda recto. */

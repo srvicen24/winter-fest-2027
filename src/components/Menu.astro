@@ -1,0 +1,23 @@
+---
+// El menú del teléfono (ronda 29, Vicente): por debajo de 768 px y en el teléfono tumbado. Una placa de hielo que baja de
+// la cabecera con el canto roto; debajo sigue la barra de compra. Lo abre y lo cierra src/motion/menu.ts.
+// Sin JS, «Menú» es un ancla a la placa y se abre con :target (site.css): los mismos enlaces, sin script.
+import { site } from '../data/site';
+interface Props { base: string }
+const { base } = Astro.props;
+const { menu } = site;
+---
+<div class="menu__velo" data-menu-velo aria-hidden="true"></div>
+<nav class="menu" id="menu" aria-label="Todo el menú" data-menu>
+  <div class="menu__placa">
+    <ul class="menu__lista">
+      {menu.links.map((l) => <li><a class="enlace menu__enlace" href={`${base}${l.href}`}>{l.label}</a></li>)}
+    </ul>
+    <ul class="menu__otros">
+      {menu.more.map((l) => (
+        <li><a class="enlace enlace--fijo" href={l.href} {...('fuera' in l ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span>{'fuera' in l && <span class="solo-lector"> ({l.fuera})</span>}</a></li>
+      ))}
+      <li class="menu__cierra"><a class="enlace enlace--fijo" href="#">{menu.close}</a></li>
+    </ul>
+  </div>
+</nav>

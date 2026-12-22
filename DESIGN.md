@@ -2072,16 +2072,16 @@ El tope del check es 42 %. A 1024 × 768 han salido 42, 41 y 31 % en tres pasada
 - A 320 px la letra baja un punto para que «El Colmado de María José» quepa en una línea y la banda no corte el número.
 - El teléfono es un enlace `tel:` de 48 px de alto. Al señalarlo cruje su línea y se queda en azul noche, porque el cian no se lee sobre la banda.
 - Es una lista de definiciones (`dt` el pueblo, `dd` cada local) con su `h3`. Nada se mueve: es un dato que se busca.
-- El menú gana «Puntos de venta» desde 768 px. En el teléfono, el nombre, los dos enlaces y la pausa ya llenan la cabecera, y la lista queda justo debajo de la compra.
+- El menú gana «Puntos de venta» y «Cómo llegar» desde 768 px. Entre 768 y 879, si la compra está en la cabecera, se queda fuera «Puntos de venta». En el teléfono, el nombre, los dos enlaces y la pausa ya llenan la cabecera, y la lista queda justo debajo de la compra.
 - Textos: «Ya a la venta en Fourvenues y en persona» y «¿Dudas con tu compra en Fourvenues? Contacta con su soporte.». La descripción para buscadores nombra los puntos de venta y pierde «Carpa Festera» para caber en 156 caracteres. El JSON-LD no cambia: su oferta apunta a Fourvenues y no dice que sea la única.
 
-**De Entradas al pie.** El fondo de Entradas llega hasta la grieta que abre el pie y ese es su borde. Con los puntos de venta debajo, la compra gigante queda fuera de la pantalla al final de la página en los veinte tamaños medidos (`fin28.txt`); si alguna vez cabe, deja 24 px bajo la cabecera. La barra del teléfono y de la tableta de pie sigue ahí, así que el pie le guarda sitio y la línea legal acaba encima (`fin25.txt`).
+**El final de la página.** El fondo de Entradas llega hasta la grieta que abre el mapa (variante a), y el mapa, hasta la que abre el pie (b). Con los puntos de venta debajo, la compra gigante queda fuera de la pantalla al final de la página en los veinte tamaños medidos (`fin28.txt`); si alguna vez cabe, deja 24 px bajo la cabecera. La barra del teléfono y de la tableta de pie sigue ahí, así que el pie le guarda sitio y la línea legal acaba encima (`fin25.txt`).
 
 **La lona.** La mancha ámbar era un resplandor que iba por delante de los paños. Lo he quitado, con su imagen.
 
 **El cambio de página.**
 - El botón de pausa llega ya puesto en la página nueva: ni él ni el menú se mueven un píxel, en los dos sentidos y en cuatro tamaños (`pausa28.txt`).
-- El hueco de la primera ida venía de la grieta encendida de la portada. Llevaba dos sombras encadenadas en un filtro y la GPU compilaba un programa para ellas. Con una sombra en el trazo y otra en su caja el dibujo es el mismo y el hueco baja de ~150 a 69 ms a 1440, y de ~127 a 59 a 390 (`ida28.txt`, `luz28.txt`). A 1,4 s del clic, con la portada ya a la vista, queda un fotograma de 80 a 110 ms: el precalentado de la lona, que la ronda 27 ya tenía.
+- El hueco de la primera ida venía de la grieta encendida de la portada. Llevaba dos sombras encadenadas en un filtro y la GPU compilaba un programa para ellas. Con una sombra en el trazo y otra en su caja el dibujo es el mismo y el hueco baja de ~150 a 75 ms a 1440, y de ~127 a 63 a 390 (`ida28.txt`, `luz28.txt`). A 1,4 s del clic, con la portada ya a la vista, queda un fotograma de 80 a 110 ms: el precalentado de la lona, que la ronda 27 ya tenía.
 - La rueda que gira entre el cambio de DOM y el arranque de la página nueva se perdía. Salió 1 de 30 veces y `p28-rueda-hueco.mjs` lo repite a propósito: ahora 400 px acaban en 400.
 
 **El arranque.** La misma sombra de la grieta explica lo que empeoró la ronda 27. Los tres builds, alternados, diez cargas en caliente cada uno (`arranque-ab.txt`):
@@ -2099,7 +2099,35 @@ El tope del check es 42 %. A 1024 × 768 han salido 42, 41 y 31 % en tres pasada
 
 **Sin JS,** la taquilla dice «9 ene 19:30», sin el punto que quedaba solo en la segunda línea.
 
+**La placa** (petición de Vicente: que la web de la Tapa y los autobuses destaquen). `src/components/Placa.astro`. Cada una va en su fila de «El día»: la Tapa en la de las 14:00 y los autobuses en la de las 19:30.
+- Es una losa recta azul (`#174273`) con el canto derecho en cian, donde va la flecha. La compra es redonda y en escarcha: no comparten forma ni color.
+- Al señalarla, con el teclado o al pulsar, el canto se parte por su grieta y se aparta 7 px.
+- El título sale del ancho de su columna, así «Autobuses de ida y vuelta» cabe en una línea de 320 a 1920.
+
+**El mapa** (petición de Vicente). Sección «Cómo llegar», entre Entradas y el pie, de grieta a grieta. `src/components/Mapa.astro`.
+- El plano es propio: `scripts/mapa.mjs` lee `material/mapa/navares.osm` y escribe `src/data/mapa.ts` (unos 4 KB de trazos) en metros desde el Salón Social, con la longitud corregida por el coseno de la latitud. No hay teselas, marcos ni cookies de terceros.
+- El encuadre enseña el pueblo entero y la RM-C16 por los dos lados, que es por donde se entra. Rótulos: «RM-C16» y «Carpa Festera». Los datos no traen nombres de calles, y no pongo ninguno.
+- Los rótulos son HTML encima del SVG: a 320 no encogen con el plano.
+- El plano entero es un enlace a Google Maps, el mismo que «Abrir en Google Maps». Al señalar el plano crece el rombo de la carpa y se enciende el rótulo; la línea cruje al señalar el texto. «© OpenStreetMap» es otro enlace, encima.
+- «Cómo llegar» nombra solo esta sección. Llegan a ella el menú y, en «El día», el propio lugar de la fiesta.
+
+**Copas.** La frase de la comida sale de la página. Lo de comer ese día es la Fiesta de la Tapa, que está justo encima con su hora, su precio y su placa; repetirla aquí sobraba. En la mesa, «Copas a 4 €» es una línea bajo la guirnalda, que ahora cuelga de lado a lado. La cifra baja de 453 a 194 px a 1440.
+
+**La autoría.** «Desarrollado por Vicente Marín y» y la firma de Kigumi: símbolo de 48 px, nombre y dominio en un solo enlace. El símbolo es el archivo oficial, sin recolorear ni efectos.
+
+**La marca y las anclas.** `#inicio` llevaba a la caja de la portada, que es `sticky` y con la página bajada ya no está arriba: la marca y «Volver arriba» se quedaban en la carpa. Ahora van al píxel 0. Y con Intro, algunas anclas acababan arriba del todo, porque Lenis medía antes de enterarse del salto del navegador; a 1440, `#entradas` fallaba 11 de 12 veces. Ahora llegan siempre (`inicio28.txt`, `intro28.txt`).
+
 ### Coreografía de lo que cambia
+
+**La placa y el mapa.**
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Canto de la placa, con su flecha | Protagonista | al señalar | 140 ms; vuelve en 450 | 7 px y 1,2 grados | Es el gesto entero |
+| RM-C16 encendida | Protagonista | con el mapa al 62 % de la pantalla | 900 ms, una vez | `clip-path` desde los dos bordes hacia la carpa | - |
+| Halo de la carpa | Apoyo | 720 ms | 600 ms | opacidad y escala | Se solapa con la llegada de la luz |
+
+Quietos: los textos de las placas, las calles, los campos, los rótulos, el símbolo de Kigumi y «Copas a 4 €». Son transiciones CSS con destino: salir a medias vuelve desde donde esté.
 
 **El final del line-up** (`site.css`, `lineup--fija`). Lo mueve el scroll.
 
@@ -2118,14 +2146,76 @@ El tope del check es 42 %. A 1024 × 768 han salido 42, 41 y 31 % en tres pasada
 
 Lo que ha dejado de moverse: el retrato de Rosee M (tenía su propio reloj al lado del scroll), la compra en apaisado y el botón de pausa.
 
-Comprobación de sensación: en una grabación, el momento en que la grieta alcanza el nombre de Rosee M, y el relevo de retratos pasando el ratón deprisa por los cuatro nombres.
+Comprobación de sensación: en una grabación, el momento en que la grieta alcanza el nombre de Rosee M, y el relevo de retratos pasando el ratón deprisa por los cuatro nombres. En el mapa, el fotograma en que las dos mitades de la luz llegan a la carpa: el halo tiene que abrirse con ellas. En la placa, entrar y salir deprisa: el canto vuelve sin saltos.
 
 ### Rendimiento
 
 | Elemento | Causa | Antes | Ahora |
 | --- | --- | --- | --- |
 | Grieta del nombre | degradado nuevo para la GPU | 225-264 ms | 22 ms |
-| Grieta de la portada | dos sombras en un filtro | ~150 ms | 69 ms |
+| Grieta de la portada | dos sombras en un filtro | ~150 ms | 75 ms |
 | Final del line-up | `clip-path` fijo en la sección | - | 60 FPS en `shoot` |
+| Luz de la RM-C16 | `clip-path` una vez, sobre un solo trazo | - | fotograma peor, 4 ms (7 con CPU 4x) |
 
 Todo está medido en Chrome de escritorio. Falta un teléfono real.
+
+## Ronda 29
+
+Lo que Vicente pidió: el tirón de la carpa y el menú, que vio con su móvil; los siete DJs secundarios, en la portada y en el line-up; y el titular de Entradas. La evidencia está en `.shots/pasada29-vuelta/`.
+
+**La carpa.** Vicente rechazó tres planteamientos: atada al scroll en poco recorrido (tirones), atada con suavizado («demasiado rápida, no se aprecia nada») y con reloj propio, de 2,36 a 7 s («rompe el scroll entero»). La causa común: la escena se quedaba fija y la tela no iba con la página. La versión buena es de Astra (`.shots/codex/astra-todo.md`):
+- La carpa es una sección normal. Nada se fija y nada tapa la portada: entra desde abajo con los paños juntos y se abren mientras aparece. Si el dedo para, paran; si vuelve, se cierran.
+- La tela se mueve solo en CSS, con `animation-timeline: view()` sobre `.lona__escenario` (de `entry 6%` a `entry 96%`). Donde el navegador no lo admite, sin JS y con movimiento reducido, queda abierta y legible.
+- `lona.ts` solo mueve la isla y los focos en reposo. Ya no hay `--lectura`, relevo de portada y sala ni tramos de scroll.
+- En la mesa, la compra pasa a la cabecera cuando deja de caber entera en la portada.
+- Se quita la animación de la grieta en la hora: coincidía con hasta 134 ms de trabajo de GPU en la primera bajada.
+- Con toques reales y CPU 4x, cinco gestos: el fotograma peor, 43 ms, y ninguno con la tela en marcha y el scroll parado. Falta el teléfono real.
+
+**El menú del teléfono.** Un botón «Menú» en lugar de los dos enlaces, por debajo de 768 px y con el teléfono tumbado (500 px de alto o menos). `src/components/Menu.astro`, `src/motion/menu.ts`.
+- Una placa azul baja de la cabecera con el canto roto y encendido en cian, como las grietas. Lleva los cinco sitios de la página en Anton y, debajo y más pequeños, la Fiesta de la Tapa y los autobuses.
+- La barra de compra queda por encima del velo y se puede pulsar. Tumbado, la compra sigue en la cabecera y los enlaces van en dos columnas.
+- El foco da la vuelta por la cabecera, los enlaces y la compra. Cierran Escape, pulsar fuera y cualquier enlace. Lo de detrás es inerte y no se mueve.
+- Sin JS, «Menú» es un ancla y la placa se abre con `:target`.
+- Textos con stop-slop: 45/50 (directo 9, ritmo 8, confianza 10, autenticidad 9, densidad 9).
+
+**Los siete.** Vicente los veía apartados, pequeños y fuera de la pantalla demasiado pronto.
+- Van justo debajo de los cuatro, en Anton y azul hielo, a unos dos tercios de su cuerpo: la jerarquía del cartel de puntos de venta. En la mesa, una línea de Javi Boss a Rosee M. En el teléfono, dos (3 + 4) de margen a margen.
+- «Y con» pasa de 14 px a 23 en el teléfono y 30 en la mesa, en cian, metido en la grieta encendida. La grieta separa ahora a los cuatro de los siete.
+- Debajo del rótulo queda la fecha con el lugar en dos líneas. En la mesa van a la izquierda y la compra a la derecha, en la misma fila.
+- En el teléfono bajo el montaje de retratos encoge hasta un 28 % (antes, un 15 %). A cambio, a 390 × 664 se ven los once, la fecha, el lugar y la compra al abrir.
+- Se van con la portada, como el resto de la página: ninguna tela los tapa. Las dos últimas columnas de la tabla son de la carpa anterior.
+
+| Pantalla | Los cuatro | Los siete: antes y ahora | «Y con»: antes y ahora | Enteros al bajar: antes | Ahora |
+| --- | --- | --- | --- | --- | --- |
+| 320x568 | 20.9 px | 15 y 15.5 | 14 y 18.9 | de 90 a 225 px | de 0 a 95 px |
+| 360x640 | 23.5 px | 15 y 17.4 | 14 y 21.2 | de 100 a 240 px | de 0 a 100 px |
+| 390x664 | 25.5 px | 16 y 18.9 | 14 y 23 | de 110 a 250 px | de 0 a 100 px |
+| 390x788 | 27.5 px | 16 y 18.9 | 14 y 23 | de 35 a 180 px | de 0 a 110 px |
+| 390x844 | 27.5 px | 16 y 18.9 | 14 y 23 | de 0 a 45 px | de 0 a 110 px |
+| 768x1024 | 40 px | 16.5 y 27.5 | 14 y 27.5 | de 0 a 55 px | de 0 a 140 px |
+| 667x375 | 15 px | 13 y 13 | 14 y 14 | de 170 a 280 px | de 0 a 100 px |
+| 1024x768 | 39.5 px | 13 y 22 | 14 y 21.3 | de 0 a 35 px | de 0 a 115 px |
+| 1280x720 | 37.2 px | 13.6 y 24.8 | 14 y 24 | de 0 a 30 px | de 0 a 110 px |
+| 1440x900 | 46.5 px | 17 y 31 | 14 y 30 | de 0 a 35 px | de 0 a 115 px |
+| 1920x1080 | 55.8 px | 20.4 y 37.2 | 14 y 36 | de 0 a 40 px | de 0 a 120 px |
+
+**El line-up, un solo cartel** (Astra). La versión en dos actos, con una pantalla fija para los siete, no le gustó a Vicente: separaba demasiado los dos grupos y alargaba la página.
+- Los cuatro retratos juntos, en dos filas en el teléfono y una en la mesa, con el nombre en el pie. Los siete, justo debajo de «Y con», en la misma letra: unos 45 px a 390 (antes 28) y 59 a 1440 (antes 48).
+- Nada se queda fijo ni cambia con el scroll.
+- De la sección a El día hay 1085 px a 390 × 844 (antes, 1782) y 853 a 1440 × 900 (antes, 1140).
+- Solo nombres para los siete, sin hueco para fotos.
+
+**Entradas.** El titular es «Entradas» (Vicente: sin «promocionales»), de 36 a 48 px en el teléfono y de 64 a 96 en la mesa. La píldora sigue siendo el doble de alta.
+
+### Coreografía
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Tela | Protagonista | con la carpa al 6 % de su entrada | lo que tarde en entrar | los paños se separan y se inclinan | Va con la página |
+| Placa del menú | Protagonista | al pulsar | 360 ms; al cerrar, 200 | baja por `clip-path` | - |
+| Velo | Decoración | al pulsar | igual | funde | Junto con la placa |
+| Trazos del botón | Apoyo | al pulsar | 140 ms | se cruzan | Junto con la placa |
+
+Lo que no se mueve: los enlaces del menú, que llegan con la placa y sin escalonar, porque una placa que entra ya es una entrada; y la barra de compra, que tiene que poder pulsarse siempre.
+
+Comprobación de sensación, con el dedo en un teléfono de verdad: un gesto rápido sobre la portada, y si la carpa sube con la página sin separarse del dedo.

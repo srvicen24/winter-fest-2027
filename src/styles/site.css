@@ -390,28 +390,25 @@ html.js .cabecera__izq { position: fixed; }
   transition: opacity 0.3s var(--ease-soft);
 }
 html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
+@media (hover: none), (pointer: coarse) { html.js .cabecera__izq[style*='--banda']::before { opacity: var(--banda); transition: none; } }
 
 /* Relevo atómico entre cartel y cabecera: ninguna píldora entra a medias. */
 .cabecera__der {
-  position: absolute;
+  position: fixed;
   z-index: var(--z-header);
   top: clamp(8px, 1.2vw, 16px);
   right: var(--gutter);
   display: none;
 }
-html.js .cabecera__der { position: fixed; }
 /* En una pantalla más alta que ancha (tableta de pie) la compra es la barra fija, como en el
    teléfono: ver "1 Portada". */
 @media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .cabecera__der { display: block; } }
-/* Mostrar la fija solo si se le ha cedido la compra, también durante el telón. */
-html:not(.compra-fija):not(.placas-cerradas) .cabecera--inicio .cabecera__der { display: none; }
+/* Sin el relevo de JS, la compra se queda en la cabecera. */
+html:not(.js, .intro-css) .hero__compra { display: none; }
+html:is(.js, .intro-css):not(.compra-fija):not(.placas-cerradas) .cabecera--inicio .cabecera__der { display: none; }
 /* El hueco permanece para que la medida de la franja nunca dependa del relevo. La caja de la
    compra (con la cuenta) se va entera: no queda un marco vacío. */
 html.compra-fija .hero__taquilla { visibility: hidden; }
-html.compra-fija .hero__compra .pill {
-  visibility: hidden;
-  translate: 0 -200vh;
-}
 .marca {
   position: relative;
   display: inline-flex;
@@ -524,6 +521,55 @@ html.motion .ambiente:active { transform: scale(0.9); }
 @media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px) {
   .cabecera__izq { right: 0; gap: 0.5rem; }
   .cabecera__nav { margin-left: auto; }
+}
+
+/* ---------- Menú del teléfono (ronda 29) ----------
+   Una placa de hielo que baja de la cabecera con el canto de abajo roto y encendido (el mismo golpe que las grietas:
+   clip-path). Todo llega con ella: sin escalonar. Queda por debajo de la cabecera y de la barra de compra. */
+.menu, .menu__velo, .menu__boton { display: none; }
+.menu__boton { position: relative; align-items: center; gap: 0.6rem; min-height: 44px; padding-inline: 0.5rem; margin-inline: -0.25rem 0; font-size: var(--t-s); font-weight: 700; -webkit-user-select: none; user-select: none; }
+/* Dos trazos que se cruzan al abrir, con el crujido. */
+.menu__boton i { position: relative; width: 20px; height: 12px; }
+.menu__boton i::before, .menu__boton i::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: currentColor; transition: translate var(--crack) var(--ease-crack), rotate var(--crack) var(--ease-crack); }
+.menu__boton i::before { top: 1px; rotate: -4deg; }
+.menu__boton i::after { bottom: 1px; }
+.menu__boton[aria-expanded='true'] i::before { translate: 0 4px; rotate: 45deg; }
+.menu__boton[aria-expanded='true'] i::after { translate: 0 -4px; rotate: -45deg; }
+.menu__boton:is(:focus-visible, :active, [aria-expanded='true']) { color: var(--c-accent); }
+@media (hover: hover) and (pointer: fine) { .menu__boton:hover { color: var(--c-accent); } .menu__boton:hover i::before { rotate: 8deg; } .menu__boton[aria-expanded='true']:hover i::before { rotate: 45deg; } }
+@media (max-width: 767px), (max-height: 500px) {
+  .cabecera__nav { display: none; }
+  html.js button.menu__boton, html:not(.js) .menu__boton--ancla { display: inline-flex; }
+  .menu {
+    --alto: calc(44px + 2 * clamp(8px, 1.2vw, 16px)); /* la cabecera */
+    --roto: polygon(0 0, 100% 0, 100% calc(100% - 20px), 84% calc(100% - 7px), 70% calc(100% - 24px), 55% calc(100% - 3px), 41% calc(100% - 18px), 25% calc(100% - 5px), 11% calc(100% - 22px), 0 calc(100% - 9px));
+    display: block; position: fixed; z-index: calc(var(--z-header) - 1); top: 0; left: 0; right: 0;
+    background: var(--c-accent); padding-bottom: 2px; visibility: hidden;
+    clip-path: polygon(0 0, 100% 0, 100% 0, 84% 7px, 70% 0, 55% 9px, 41% 2px, 25% 8px, 11% 0, 0 6px);
+    transition: clip-path 0.2s var(--ease-soft), visibility 0s 0.2s;
+  }
+  .menu__placa { max-height: calc(100dvh - 2px); overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--alto) + 0.5rem) max(var(--gutter), env(safe-area-inset-right, 0px)) 2.4rem max(var(--gutter), env(safe-area-inset-left, 0px)); background: #0a2347; clip-path: var(--roto); }
+  .menu__velo { display: block; position: fixed; z-index: calc(var(--z-header) - 2); inset: 0; background: rgb(3 17 39 / 0.78); opacity: 0; visibility: hidden; transition: opacity 0.2s var(--ease-soft), visibility 0s 0.2s; }
+  html.menu-abierto { overflow: hidden; }
+  html.menu-abierto .menu, html:not(.js) .menu:target { visibility: visible; clip-path: var(--roto); transition: clip-path 0.36s var(--ease-crack), visibility 0s; }
+  html.menu-abierto .menu__velo { opacity: 1; visibility: visible; transition: opacity 0.36s var(--ease-soft), visibility 0s; }
+  html.js.menu-abierto .cabecera__izq.cabecera__izq::before { opacity: 0; } /* la banda es la propia placa */
+  html:not(.motion) :is(.menu, .menu__velo) { transition: none !important; }
+  .menu__lista { display: grid; }
+  .menu__enlace { display: flex; width: 100%; min-height: 3.5rem; font-family: var(--f-display); font-weight: 400; font-size: clamp(1.875rem, 9.4vw, 2.5rem); line-height: 1; letter-spacing: 0.01em; word-spacing: 0.04em; text-transform: uppercase; }
+  .menu__enlace::before, .menu__enlace::after { top: calc(100% - 9px); }
+  .menu__otros { display: grid; margin-top: 0.5rem; }
+  .menu__otros .enlace { min-height: 48px; }
+  html.js .menu__cierra { display: none; }
+}
+/* A la derecha, junto a la pausa; tumbado, tras la marca (a la derecha va la compra). */
+@media (max-width: 767px) and (min-height: 501px) { .menu__boton { margin-left: auto; } }
+@media (max-width: 767px) and (max-height: 640px) { .menu__enlace { min-height: 3.1rem; } }
+/* Tumbado: los cinco a la izquierda y los secundarios a la derecha; cabe sin desplazarse a 375 y a 320 de alto casi entero. */
+@media (max-height: 500px) {
+  .menu__placa { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); padding-top: calc(var(--alto) + 0.1rem); padding-bottom: 2rem; }
+  .menu__enlace { min-height: 48px; font-size: 1.75rem; }
+  .menu__otros { align-content: start; margin-top: 0; }
 }
 
 /* ---------- 1 Portada (cartel de cine) ----------
@@ -659,20 +705,21 @@ html.motion .ambiente:active { transform: scale(0.9); }
 .hero__ficha { margin-top: calc(24 * var(--k)); }
 .hero__cuando { display: block; font-size: calc(27 * var(--k)); line-height: 1; white-space: nowrap; }
 .hero__barra { margin-inline: 0.35em; }
-.hero__donde { margin-top: calc(13 * var(--k)); font-size: max(0.9375rem, calc(16 * var(--k))); line-height: 1.38; color: var(--c-frost); }
-.hero__donde span { display: block; }
-.hero__carpa { font-weight: 700; font-size: 1.14em; color: var(--c-fg); }
-.hero__donde .hero__coma,
-.hero__donde .hero__punto { display: none; }
-/* Los créditos: un filete con «Y con» en el centro y los siete debajo, 2 + 2 + 3. */
-.hero__creditos { position: relative; width: 100%; margin-top: calc(17 * var(--k)); }
+/* Ronda 29: el lugar en dos líneas (la carpa con el municipio y, debajo, la Tapa), para dar sitio a los siete. */
+.hero__donde { margin-top: calc(10 * var(--k)); font-size: max(0.875rem, calc(15 * var(--k))); line-height: 1.36; color: var(--c-frost); }
+.hero__tras { display: block; }
+.hero__carpa { font-weight: 700; color: var(--c-fg); }
+.hero__punto { display: none; }
+/* Los siete (ronda 29): justo debajo de los cuatro y en su letra, en azul hielo y a unos dos tercios de su cuerpo, la
+   proporción del cartel de puntos de venta. «Y con» va en la grieta, en cian. En el teléfono, 3 + 4. */
+.hero__creditos { --yc: calc(23 * var(--k)); position: relative; width: 100%; margin-top: calc(-3 * var(--k)); }
 /* Ronda 27: la grieta encendida (aprobada por Vicente): el hielo que se rompe se ve antes del primer scroll.
    Es la línea que ya separaba los créditos, con el trazo y la luz de la grieta del cambio de página. No se
    mueve: está así desde el primer pintado, con o sin movimiento reducido. Va en su capa (will-change): la luz
    se pinta una vez. En el teléfono ocupa el sitio del filete de «Y con», a su altura y de borde a borde, con un
    hueco en el centro para las dos palabras (--hueco, en el cuerpo de .meta). Pasa por debajo del lugar, lejos
    de la fecha. */
-.hero__grieta { --hueco: 3.7em; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); top: 0.75em; height: var(--grieta); translate: 0 -50%; font-size: var(--t-s); pointer-events: none; will-change: transform;
+.hero__grieta { --hueco: calc(var(--yc) * 1.5); position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); top: calc(var(--yc) / 2); height: var(--grieta); translate: 0 -50%; font-size: var(--t-s); pointer-events: none; will-change: transform;
   /* El hueco se abre en degradado (1 em): con un recorte recto la luz acababa en un canto vertical. La máscara
      mide el trazo y su luz por arriba y por abajo (el relleno de 14 px). */
   padding-block: 14px; box-sizing: content-box;
@@ -684,25 +731,24 @@ html.motion .ambiente:active { transform: scale(0.9); }
 .hero__grieta { filter: drop-shadow(0 0 12px rgb(98 229 255 / 0.5)); }
 .hero__grieta path { fill: none; stroke: rgb(150 236 255 / 0.95); stroke-width: 1.6px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
 .hero__ramas--mesa { display: none; }
-.hero__ycon { display: flex; align-items: center; gap: 1em; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--c-accent); }
-.hero__ycon::before,
-.hero__ycon::after { content: ''; flex: 1; height: 1px; } /* el filete es ahora la grieta (.hero__grieta) */
-.hero__mas { margin-top: calc(7 * var(--k)); font-weight: 700; font-size: max(0.9375rem, calc(16 * var(--k))); line-height: 1.38; }
+.hero__ycon { font-family: var(--f-display); font-weight: 400; font-size: var(--yc); line-height: 1; letter-spacing: 0.06em; text-indent: 0.06em; text-transform: uppercase; color: var(--c-accent); }
+.hero__mas { margin-top: calc(6 * var(--k)); font-family: var(--f-display); font-weight: 400; font-size: calc(18.9 * var(--k)); line-height: 1.28; letter-spacing: 0.01em; text-transform: uppercase; color: var(--c-frost); }
 .hero__mas li { display: inline; white-space: nowrap; }
-.hero__mas li:nth-child(2n)::before,
-.hero__mas li:last-child::before { content: '·'; margin-inline: 0.7em; color: var(--c-accent); }
-.hero__mas li:nth-child(2)::after,
-.hero__mas li:nth-child(4)::after { content: '\A'; white-space: pre; }
+.hero__mas li:nth-child(n + 2)::before { content: '·'; margin-inline: 0.32em; color: var(--c-accent); }
+.hero__mas li:nth-child(4)::before { content: none; }
+.hero__mas li:nth-child(3)::after { content: '\A'; white-space: pre; }
+.hero__titulo { margin-top: calc(12 * var(--k)); }
 /* En el teléfono la compra de la portada es la barra fija de abajo. */
 .hero__taquilla { display: none; }
 /* A 390 × 844 el último crédito termina diez píxeles antes del velo. */
 @media (max-width: 767px) and (max-aspect-ratio: 499/1000) {
   .hero { padding-bottom: calc(var(--barra-caja) + var(--barra-bajo) + var(--barra-velo) + 10px); }
-  .hero__ficha { margin-top: calc(20 * var(--k)); }
-  .hero__donde { margin-top: calc(10 * var(--k)); }
-  .hero__creditos { margin-top: calc(12 * var(--k)); }
-  .hero__mas { margin-top: calc(5 * var(--k)); }
+  .hero__navares { margin-top: calc(10 * var(--k)); }
+  .hero__ficha { margin-top: calc(14 * var(--k)); }
+  .hero__donde { margin-top: calc(8 * var(--k)); }
 }
+/* A 320 el lugar sigue en dos líneas. */
+@media (max-width: 345px) { .hero__donde { font-size: 0.8125rem; } }
 .hero__cuenta { font-weight: 700; font-size: var(--t-s); font-variant-numeric: tabular-nums; color: var(--c-frost); white-space: nowrap; }
 .hero__cuenta:empty { display: none; }
 
@@ -713,7 +759,9 @@ html.motion .ambiente:active { transform: scale(0.9); }
    cierran: la fecha y las tres líneas del lugar quedan por encima del velo de la barra. Las fotos,
    al no llegar ya a los bordes, se deshacen en la noche por los lados (--orilla). */
 @media (max-width: 767px) and (min-aspect-ratio: 1/2) and (orientation: portrait), (max-width: 767px) and (min-aspect-ratio: 1/2) and (min-height: 501px) {
-  .hero { --kc: clamp(100vw / 390 * 0.85, (100svh - 10.5rem - 152 * var(--k)) / 400, 100vw / 390); }
+  /* Ronda 29: con los siete arriba el montaje cede un poco más (hasta un 28 %), y ni la fecha ni el lugar bajan de la barra. */
+  .hero { --kc: clamp(100vw / 390 * 0.72, (100svh - 7.6rem - 247 * var(--k)) / 400, 100vw / 390); padding-bottom: calc(var(--barra-caja) + var(--barra-bajo) + var(--barra-velo) + 8px); }
+  .cartel__nombre { font-size: max(27.5 * var(--k), 25.5 * 100vw / 390); }
   .cartel { --k: var(--kc); }
   .cartel__foto img {
     /* Ronda 28: se deshace en más ancho (hasta 60 px de la mesa): en 38 px, a 320, se leía el canto de la caja. */
@@ -721,19 +769,12 @@ html.motion .ambiente:active { transform: scale(0.9); }
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--orilla), #000 calc(100% - var(--orilla)), transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0, #000 var(--orilla), #000 calc(100% - var(--orilla)), transparent 100%);
   }
-  .hero__bloque { margin-top: calc(9 * var(--k)); }
-  .hero__navares { margin-top: calc(10 * var(--k)); }
-  .hero__ficha { margin-top: calc(15 * var(--k)); }
-  .hero__donde { margin-top: calc(9 * var(--k)); }
-  /* Ronda 23: un punto menos (y el interlineado 1,3): a 320 × 568 y 390 × 664 la última línea del lugar
-     acababa 1 px dentro de la barra. */
-  .hero__donde { font-size: max(0.875rem, calc(15 * var(--k))); line-height: 1.3; }
-  /* «Y con» empieza ya detrás de la barra (el alto de su velo más abajo): no queda una etiqueta a
-     medio apagar entre el lugar y la barra. */
-  .hero__creditos { margin-top: calc(12 * var(--k) + var(--barra-velo)); }
-  /* Ronda 27: aquí «Y con» queda detrás de la barra y la grieta, a su altura, no se veía en reposo. Va entera
-     (sin hueco) entre el lugar y la barra: su eje, 17 px por debajo de la última línea del lugar. */
-  .hero__grieta { top: calc(17px - 12 * var(--k) - var(--barra-velo)); mask-image: none; }
+  .hero__titulo { margin-top: calc(9 * var(--k)); }
+  .hero .hero__rotulo { width: calc(322 * var(--k)); height: calc(59 * var(--k)); }
+  .hero__navares { margin-top: calc(9 * var(--k)); font-size: calc(13.5 * var(--k)); }
+  .hero__ficha { margin-top: calc(13 * var(--k)); }
+  .hero__cuando { font-size: calc(26 * var(--k)); }
+  .hero__donde { margin-top: calc(7 * var(--k)); line-height: 1.3; }
 }
 /* TABLETA DE PIE. El montaje de retratos tiene su propia escala (--kc): ocupa el 80 % del ancho,
    o lo que deje el alto una vez descontados el bloque de texto y la barra (a 768 × 1024, el 79 %).
@@ -742,7 +783,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
 @media (min-width: 768px) and (max-aspect-ratio: 999/1000) {
   .hero {
     --k: min(100vw / 390, 100svh / 930);
-    --kc: min(80vw / 390, (100svh - 8.1rem - 262 * var(--k)) / 400);
+    --kc: min(80vw / 390, (100svh - 9.6rem - 262 * var(--k)) / 400);
     /* Ronda 27: el velo de la barra (28 px) también cuenta: «Jota · Saydun · DJ Llamas» acababa 14-15 px dentro
        de él a 768 × 1024, 820 × 1180 y 1024 × 1366. */
     padding-bottom: calc(var(--fin) + 16px);
@@ -770,13 +811,8 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__bloque { padding-inline: max(var(--gutter), calc(50% - 195 * var(--kc))); margin-top: calc(10 * var(--k)); }
   .hero__navares { margin-top: calc(12 * var(--k)); }
   .hero__ficha { margin-top: calc(16 * var(--k)); }
-  .hero__donde { margin-top: calc(10 * var(--k)); }
-  .hero__donde :is(.hero__carpa, .hero__coma, .hero__lugar) { display: inline; }
-  .hero__carpa { font-size: 1em; }
-  .hero__creditos { margin-top: calc(14 * var(--k)); }
-  .hero__mas { font-size: max(0.9375rem, calc(15 * var(--k))); }
-  .hero__mas li:nth-child(2)::after { content: none; }
-  .hero__mas li:nth-child(3)::before { content: '·'; margin-inline: 0.7em; color: var(--c-accent); }
+  .hero__mas { font-size: calc(25 * var(--k)); }
+  .hero__creditos { --yc: calc(25 * var(--k)); }
 }
 /* Ronda 20: el teléfono apaisado (alto de 500 px o menos) lleva la composición de la mesa: los
    cuatro retratos en fila, la compra en la cabecera y la lona de la mesa (ver más abajo). */
@@ -805,71 +841,22 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .cartel__edicion { top: calc(84 * var(--k)); font-size: max(0.6875rem, calc(13 * var(--k))); }
   .cartel__isla { left: calc(602.5 * var(--k)); top: calc(277 * var(--k)); width: calc(235 * var(--k)); }
   .cartel__nombre { left: calc(var(--xd) * var(--k)); top: calc((var(--yd) - 4) * var(--k)); font-size: calc(46.5 * var(--k)); }
-  .hero__bloque { margin-top: calc(21 * var(--k)); }
   .hero__rotulo { width: calc(894 * var(--k)); height: calc(135 * var(--k)); }
-  .hero__navares { margin-top: calc(24 * var(--k)); font-size: max(0.8125rem, calc(22 * var(--k))); letter-spacing: 0.5em; text-indent: 0.5em; }
-  .hero__ficha { margin-top: calc(28 * var(--k)); }
-  .hero__cuando { font-size: calc(38 * var(--k)); }
-  .hero__donde { margin-top: calc(14 * var(--k)); font-size: max(0.9375rem, calc(18 * var(--k))); }
-  .hero__donde span { display: inline; }
-  .hero__donde .hero__coma { display: inline; }
-  .hero__donde .hero__punto { display: inline; margin-inline: 0.9em; color: var(--c-accent); }
-  .hero__carpa { font-size: 1em; }
-  /* Ronda 20: bajo los retratos había cuatro pisos de texto del mismo peso (rótulo, NAVARES, fecha,
-     lugar) y ninguno mandaba. Ahora son dos grupos: el rótulo con NAVARES pegado debajo, y la fecha,
-     más grande, con el lugar en una línea más pequeña y más apagada justo debajo. Entre los dos, aire. */
-  .hero__navares { margin-top: calc(14 * var(--k)); }
-  .hero__ficha { margin-top: calc(36 * var(--k)); }
-  .hero__cuando { font-size: calc(46 * var(--k)); }
-  .hero__donde { margin-top: calc(8 * var(--k)); font-size: max(0.875rem, calc(15 * var(--k))); }
-  /* El filete y, debajo, una sola fila: «Y con» y los siete a la izquierda, la compra a la derecha. */
-  .hero__creditos {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: calc(24 * var(--k));
-    /* El ancho de la pantalla, no el de la escala: si sobra ancho (1280 × 720), la fila lo usa y
-       los siete caben en una línea. */
-    width: min(100%, 87.5vw);
-    margin-top: calc(24 * var(--k));
-    padding-top: calc(16 * var(--k));
-    position: relative;
-  }
-  /* Ronda 19: el filete de 1 px es la grieta de las secciones (Grieta.astro, el mismo trazo), a la
-     altura de la fila, como la línea de cada nombre del line-up. Va centrada sobre donde estaba el
-     filete y en su tinta. */
-  /* Ronda 27: encendida y de borde a borde (sale de la fila por los dos lados), sin el recorte. */
-  .hero__grieta { left: 0; right: 0; top: 0; mask-image: none; }
+  /* Ronda 20: dos grupos: el rótulo con NAVARES pegado debajo, y la fecha con el lugar. */
+  .hero__navares { margin-top: calc(14 * var(--k)); font-size: max(0.8125rem, calc(22 * var(--k))); letter-spacing: 0.5em; text-indent: 0.5em; }
+  .hero__titulo { margin-top: calc(18 * var(--k)); }
+  /* Ronda 29: los siete en una línea que va de Javi Boss a Rosee M, a dos tercios de sus letras, con «Y con» encima, en
+     la grieta. Debajo del rótulo, una fila: la fecha y el lugar a la izquierda y la compra a la derecha. */
+  .hero__creditos { --yc: max(15px, calc(30 * var(--k))); margin-top: calc(-2 * var(--k)); }
   .hero__ramas--mesa { display: inline; }
   .hero__ramas--movil { display: none; }
-  /* will-change: su propia capa, pequeña (ancho × 56 px). Sin ella, con el rasterizador Ganesh el primer
-     pintado de la portada tardaba ~90 ms más (hueco en el cambio desde el 404: 155-165 ms frente a 70). */
-  /* Las ramas son cortas (ramasPortada, data/grieta.ts): enteras rozaban «Caravaca de la Cruz» (a 5 px) y el
-     contorno de la taquilla a 1440, y cruzaban los nombres de la fila de créditos por debajo de 1280. */
-  /* Si no caben en una línea, los siete parten en dos dentro de su columna, repartidos (4 + 3, no
-     6 + 1): la compra no baja. */
-  .hero__elenco { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: calc(22 * var(--k)); text-align: left; }
-  .hero__ycon { flex: none; }
-  .hero__ycon::before,
-  .hero__ycon::after { content: none; }
-  /* En línea y con salto: el punto va pegado a la izquierda de cada nombre, en su hueco. La lista
-     se sale por la izquierda justo un hueco y se recorta ahí: el punto del primero de cada línea
-     queda fuera. Como texto (los nombres son cajas en línea), el navegador reparte las líneas
-     (text-wrap: balance) cuando no caben en una: nunca queda un nombre solo abajo. */
-  .hero__mas {
-    --hueco: max(0.875rem, calc(19 * var(--k)));
-    flex: 1;
-    min-width: 0;
-    display: block;
-    text-wrap: balance;
-    margin-top: 0;
-    margin-left: calc(-1 * var(--hueco));
-    clip-path: inset(-0.5em -1em -0.5em var(--hueco));
-    font-size: max(0.8125rem, calc(17 * var(--k)));
-  }
-  .hero__mas li { display: inline-flex; }
-  .hero__mas li:nth-child(n)::after { content: none; }
-  .hero__mas li:nth-child(n)::before { content: '·'; flex: none; width: var(--hueco); margin: 0; text-align: center; color: var(--c-accent); }
+  .hero__mas { margin-top: calc(9 * var(--k)); font-size: max(0.9375rem, calc(31 * var(--k))); line-height: 1.2; white-space: nowrap; }
+  .hero__mas li:nth-child(3)::after { content: none; }
+  .hero__mas li:nth-child(4)::before { content: '·'; }
+  .hero__base { display: flex; align-items: center; justify-content: space-between; gap: calc(24 * var(--k)); width: min(100%, max(87.5vw, 1344 * var(--k))); margin-top: calc(26 * var(--k)); }
+  .hero__ficha { margin-top: 0; text-align: left; }
+  .hero__cuando { font-size: calc(46 * var(--k)); }
+  .hero__donde { margin-top: calc(8 * var(--k)); font-size: max(0.875rem, calc(17 * var(--k))); }
   /* La cuenta atrás cuelga sobre el filete, encima de la compra. */
   /* La cuenta va con la compra, en la misma caja: una píldora con filo de hielo que lleva la cuenta
      a la izquierda y el botón a la derecha, como la barra fija del teléfono. La cuenta parte en dos
@@ -896,7 +883,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
      fecha y el lugar sigan en la primera pantalla: 40 % del alto como mucho, y nunca más que lo que
      dejan la franja y el bloque de abajo (~175 px), con un 30 % como suelo (568 × 320). La franja mide
      lo que la compra de la cabecera (8 + 50 px) y 6 px de aire. */
-  .hero { --kc: calc(min(40svh, max(100svh - 239px, 30svh)) / 450); }
+  .hero { --kc: calc(min(40svh, max(100svh - 247px, 28svh)) / 450); }
   .cartel { margin-top: 64px; }
   /* A esta escala el montaje (1980 unidades) es más estrecho que la pantalla y la franja lo deja
      con un canto recto arriba: se deshace en la noche por los lados y por arriba. */
@@ -908,19 +895,26 @@ html.motion .ambiente:active { transform: scale(0.9); }
   }
   /* Las dos partes del lugar no se parten por dentro: si no caben en una línea, la segunda baja entera. */
   .hero__donde :is(.hero__carpa, .hero__lugar, .hero__tras) { white-space: nowrap; }
-  /* Ronda 21: «Y con» y los siete asomaban cortados por abajo. Ahora la fila de créditos empieza justo
-     después de la primera pantalla: el rótulo y la ficha van arriba, y la portada mide una pantalla más
-     lo que ocupa esa fila, que se lee con el scroll antes de que llegue la tela (lona.ts, «corto»). */
-  .hero { min-height: calc(100svh + var(--cred, 6rem)); }
+  /* Ronda 29: con los siete bajo los retratos cabe todo en la primera pantalla. */
   .hero__bloque { justify-content: flex-start; }
-  .hero__creditos { margin-top: auto; }
+  .hero__creditos { --yc: 14px; margin-top: 0; }
+  .hero__mas { margin-top: 3px; font-size: 13px; }
+  .hero__titulo { margin-top: 7px; }
+  .hero .hero__rotulo { width: 350px; height: 53px; }
+  .hero__navares { margin-top: 6px; }
+  .hero__base { justify-content: center; margin-top: 9px; }
+  .hero__ficha { text-align: center; }
+  .hero__cuando { font-size: 22px; }
+  .hero__donde { margin-top: 4px; }
+  .hero__donde .hero__tras { display: inline; }
+  .hero__donde .hero__punto { display: inline; margin-inline: 0.7em; color: var(--c-accent); }
   /* Ronda 28: aquí la compra no se mueve de la cabecera. Bajaba volando a la taquilla cuando la fila de créditos
      asomaba y volvía a subir al seguir: al invertir el scroll saltaba 357 px entre dos fotogramas (rueda-gpu-667). Sin
      la taquilla, los siete nombres tienen la fila entera. */
   .hero__taquilla { display: none; }
   html .cabecera--inicio .cabecera__der { display: block !important; }
   /* Ronda 22: los rótulos del cartel no bajan de 12 px (a 568 × 320 los nombres quedaban en ~10). */
-  .cartel__nombre { font-size: max(12px, calc(46.5 * var(--k))); }
+  .cartel__nombre { font-size: max(15px, calc(46.5 * var(--k))); }
   /* Ronda 28: 8-10 px más arriba, por encima del pelo de Dany BPM y Di Carlo. */
   .cartel__edicion { top: calc(58 * var(--k)); font-size: max(12px, calc(13 * var(--k))); }
 }
@@ -929,32 +923,8 @@ html.motion .ambiente:active { transform: scale(0.9); }
 @media (orientation: landscape) and (max-height: 360px) {
   .cabecera__nav { display: none; }
 }
-/* Por debajo de 700 px de ancho (568 × 320) los siete se apilaban en una columna estrecha junto a la
-   compra: van en su fila, a todo el ancho, y la compra debajo, al centro, como en 1024 × 768. */
-/* Ronda 21: a 340 px de alto o menos (568 × 320) el lugar ocupa dos líneas y la segunda se cortaba en el
-   borde: baja con los créditos, después de la primera pantalla (rótulo y fecha arriba). */
-@media (orientation: landscape) and (max-height: 340px) {
-  .hero { --cred: 14rem; }
-  .hero__ficha { display: contents; }
-  .hero__cuando { margin-top: calc(36 * var(--k)); }
-  .hero__donde { margin-top: auto; }
-  .hero__creditos { margin-top: calc(24 * var(--k)); }
-}
-@media (max-width: 699px) and (orientation: landscape) and (max-height: 500px) {
-  .hero { --cred: 11rem; }
-  .hero__creditos { flex-wrap: wrap; justify-content: center; row-gap: calc(14 * var(--k)); }
-  .hero__elenco { flex: 1 0 100%; justify-content: center; }
-  .hero__mas { flex: 0 1 auto; }
-}
-/* Donde sobra alto y falta ancho (1024 × 768, 1180 × 820), «Y con» y los siete van en su propia
-   fila, a todo el ancho y en una línea, y la caja de la cuenta y la compra debajo, al centro. */
-@media (min-width: 768px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
-  /* --fila: lo que añade la fila de los créditos (una línea de nombres y el hueco). */
-  .hero { --fila: calc(max(22px, 24 * var(--k)) + 14 * var(--k)); --kmin: 0.9; }
-  .hero__creditos { flex-wrap: wrap; justify-content: center; row-gap: calc(14 * var(--k)); }
-  .hero__elenco { flex: 1 0 100%; justify-content: center; }
-  .hero__mas { flex: 0 1 auto; }
-}
+/* 568 × 320: los nombres, a 12 px, sin tocarse. */
+@media (orientation: landscape) and (max-height: 360px) { .hero :is(.cartel__nombre, .hero__mas) { font-size: 12px; } }
 
 /* ENTRADA DE LA PORTADA, en el verbo del concepto: crujir y soltarse. Va en CSS para que todo se
    pinte con el primer fotograma, sin esperar al script; las fotos (el LCP), la ficha (fecha y
@@ -1078,300 +1048,79 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
 }
 .filo > .duotono { width: 100%; height: 100%; }
 
-/* ---------- 3 Line-up (la ficha) ---------- */
-/* El ancla aterriza con el título a un palmo de la cabecera: el scroll-padding de <html> (4,5 rem)
-   menos 2,5 rem deja el borde de la sección 2 rem bajo el borde de la pantalla, tapado por la barra. */
-.lineup { padding-block: calc(var(--u) * 7) var(--fin); scroll-margin-top: -2.5rem; }
-.lineup__cab { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: calc(var(--u) * 4); }
-.lineup__titulo { font-size: var(--t-xl); line-height: 1; }
-.lineup__cuerpo { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
-.lineup__lista { grid-column: 1 / -1; }
-/* En el teléfono cada DJ es una ficha: el retrato grande y, montado sobre su borde de abajo, el
-   nombre. Alternan de lado, como dos columnas de un cartel. */
-.dj {
-  display: grid;
-  justify-items: start;
-  padding-block: 1.4rem 1rem;
-  border-top: 1px solid var(--c-line);
+/* ---------- 3 Line-up ---------- */
+.lineup {
+  width: min(100% - var(--gutter) * 2, 1200px);
+  margin-inline: auto;
+  padding-block: clamp(24px, 3vw, 44px);
+  text-align: center;
+  container-type: inline-size;
 }
-.dj:nth-child(even) { justify-items: end; text-align: right; }
-.dj:last-child { border-bottom: 1px solid var(--c-line); }
+.lineup__titulo { font-size: 15cqi; margin-bottom: .42em; }
+.lineup__lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6cqi 3cqi;
+}
+.dj__mini { aspect-ratio: 4 / 5; }
+.dj__mini .duotono img {
+  mask-image: linear-gradient(#000 56%, rgb(0 0 0 / .3) 80%, rgb(0 0 0 / .08));
+}
 .dj__nombre {
   position: relative;
-  z-index: 1;
-  margin-top: -0.62em;
-  font-size: clamp(3.5rem, 18vw, 8.5rem);
-  line-height: 0.9;
-  white-space: nowrap;
-  text-shadow: 0 0.03em 0.4em rgb(3 17 39 / 0.75);
+  margin-top: -.56em;
+  font-size: 11cqi;
+  line-height: 1;
+  text-shadow: 0 .04em .25em var(--c-bg);
 }
-.dj__mini { order: -1; width: min(59vw, 26rem); aspect-ratio: 4 / 5; }
-/* El nombre monta sobre el pie de la foto. Ahí la foto se deshace en su placa de hielo en sombra
-   (el fondo negro de .duotono bajo sus dos capas): el nombre, que es claro, no cae nunca sobre una
-   chaqueta blanca (medido: sobre la foto de Javi Boss y la de Di Carlo el contraste bajaba a 1,2:1). */
-.dj__mini .duotono img {
-  -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.3) 80%, rgb(0 0 0 / 0.08) 100%);
-  mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.3) 80%, rgb(0 0 0 / 0.08) 100%);
+.lineup__ycon {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  color: var(--c-accent);
+  font-size: 7.5cqi;
+  letter-spacing: .06em;
+  margin: 1.15em 0 .75em;
 }
-/* La línea de cada fila es hielo sin romper, y se rompe bajo el nombre que está puesto (is-activo:
-   el que cruza el centro de la pantalla o el que se señala; lo pone src/motion/ui.ts). Con JS la
-   línea ya no es un borde: es un filete recto (::after) y, encima, la grieta (el trazo de los
-   cortes entre secciones, a la escala de la fila). Al activarse la fila el filete se recoge hacia
-   la derecha y la grieta se dibuja desde la izquierda, a la vez y con el golpe seco, y la luz de
-   la fiesta la recorre y se apaga, como en los cortes. Al dejar de estarlo vuelve el filete, sin
-   animación. Sin JS quedan los bordes rectos de arriba. */
-.dj { position: relative; }
-.dj__grieta { display: none; }
-html.js .dj,
-html.js .dj:last-child { border: 0; }
-html.js .lineup__lista { border-top: 1px solid var(--c-line); }
-html.js .dj::after {
+.lineup__ycon::before, .lineup__ycon::after {
   content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: var(--c-line);
-  clip-path: inset(0 0 0 0);
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--c-accent));
+  transform: skewY(2deg);
 }
-/* El alto de la grieta de cada fila: va centrada en el borde de abajo de la fila. */
-html.js .dj { --gh: clamp(16px, 1.9vw, 28px); }
-/* Ronda 23: se descubre desde la izquierda con dos translate, no con un recorte clip-path. La caja
-   (overflow: clip, un recorte recto) entra desde la izquierda y la grieta, dentro, sale hacia la derecha
-   lo mismo: la grieta no se mueve y la ventana que la deja ver avanza. Con clip-path la GPU compilaba
-   sus programas de máscara la primera vez que la página llegaba al line-up en el teléfono (~85 ms).
-   Los 8 px de arriba y abajo dejan sitio al halo. */
-html.js .dj__grieta {
-  display: block;
-  position: absolute;
-  inset: auto 0 calc(var(--gh) / -2 - 8px);
-  height: calc(var(--gh) + 16px);
-  padding-block: 8px;
-  box-sizing: border-box;
-  pointer-events: none;
-  overflow: clip;
-  translate: calc(-100% - 24px) 0;
-}
-/* (24 px de más: el trazo asoma un poco por la izquierda de su caja y no debe verse en reposo) */
-html.js .dj__grieta svg { translate: calc(100% + 24px) 0; }
-.dj__grieta svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.dj__grieta--b svg { scale: -1 1; }
-.dj__grieta--c svg { scale: 1 -1; }
-.dj__grieta path { fill: none; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
-.dj__linea { stroke: rgb(207 232 255 / 0.6); stroke-width: 1px; }
-.dj__halo { stroke: var(--c-accent); stroke-width: 7px; opacity: 0; transition: opacity 0.6s var(--ease-soft); }
-.dj__luz { stroke: var(--c-accent); stroke-width: 1.5px; opacity: 0; }
-html.js .dj.is-activo::after { clip-path: inset(0 0 0 100%); }
-html.js .dj.is-activo .dj__grieta,
-html.js .dj.is-activo .dj__grieta svg { translate: 0 0; }
-html.motion .dj.is-activo::after { transition: clip-path 0.5s var(--ease-crack); }
-html.motion .dj.is-activo .dj__grieta,
-html.motion .dj.is-activo .dj__grieta svg { transition: translate 0.5s var(--ease-crack); }
-html.motion .dj:not(.is-activo) .dj__luz { opacity: 1; }
-html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0.3s; }
-.lineup__marco { display: none; }
-.lineup__resto { grid-column: 1 / -1; margin-top: calc(var(--u) * 6); display: grid; gap: calc(var(--u) * 1.5); }
-/* La esquirla que separa los nombres va pegada al nombre que la sigue (::before, sin corte de
-   línea entre los dos). La lista se sale por la izquierda justo el ancho de una esquirla y se
-   recorta ahí: la del primer nombre de cada línea queda fuera. Ninguna línea empieza ni acaba en
-   esquirla, se parta por donde se parta. Los nombres van en línea, como texto, para que el
-   navegador reparta las líneas (text-wrap: balance) y no quede un nombre solo en la última. */
+.lineup__ycon::after { scale: -1 1; }
 .lineup__mas {
-  --sep: 0.32em;
-  --sep-aire: 0.42em;
-  text-wrap: balance;
-  margin-left: calc(-1 * (var(--sep) + 2 * var(--sep-aire)));
-  clip-path: inset(-0.5em -1em -0.5em calc(var(--sep) + 2 * var(--sep-aire)));
-  font-family: var(--f-display);
-  font-weight: 400;
-  font-size: var(--t-l);
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 12.5cqi;
+  line-height: 1.24;
+  gap: .08em .7em;
 }
-.lineup__mas li { display: inline-flex; align-items: center; white-space: nowrap; }
+.lineup__mas li { position: relative; }
+/* En móvil solo Jota y Saydun comparten línea. En escritorio los siete
+   forman dos filas centradas, tres arriba y cuatro abajo. */
+@media (width < 768px) {
+  .lineup__mas li:nth-child(-n+4), .lineup__mas li:last-child { width: 100%; }
+  .lineup__mas li:nth-child(6)::before { content: ''; }
+}
 .lineup__mas li::before {
-  content: '';
-  flex: none;
-  width: var(--sep);
-  height: 0.42em;
-  margin-inline: var(--sep-aire);
-  background: var(--c-muted);
-  clip-path: polygon(40% 0, 100% 30%, 70% 100%, 0 62%);
+  position: absolute;
+  left: -.43em;
+  top: 42%;
+  width: .16em;
+  height: .21em;
+  transform: skew(-18deg);
+  background: var(--c-accent);
 }
-
-/* En el teléfono la lista sigue en línea, con la esquirla de la mesa, y con el cuerpo justo para
-   que quepan dos nombres por línea (el más largo, «Sergio Sánchez · Gaby Reales», en 320 px):
-   text-wrap: balance reparte el resto. Antes iba en columna, un nombre por línea, y dejaba media
-   pantalla vacía a la derecha (ronda 13). */
-@media (max-width: 559px) {
-  .lineup__mas { font-size: min(var(--t-l), 6.4vw); line-height: 1.3; }
-}
-
-/* Ronda 23: desde 768 px, no desde 900: a 768 × 1024 la ficha del teléfono dejaba el retrato (~410 px)
-   a la izquierda, la mitad derecha vacía y la barra de compra encima del nombre. */
 @media (min-width: 768px) {
-  .lineup { padding-block: calc(var(--u) * 7) calc(var(--u) * 3); }
-  /* Sin JS, las cuatro fichas en dos columnas. */
-  .lineup__lista { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
-  .dj:nth-child(even) { justify-items: start; text-align: left; }
-  .dj__nombre { font-size: clamp(3.6rem, 7.2vw, 8.5rem); }
-  /* Con JS: la foto vive en un marco fijo que ocupa la mitad izquierda y cambia con el scroll; a
-     la derecha, los once nombres en una columna (los cuatro y, debajo, «Y con»). */
-  /* El rótulo y el primer retrato llegan en la misma línea. */
-  /* El marco: nunca más alto que la pantalla (menos la cabecera): en una ventana baja se estrecha. */
-  html.js .lineup { padding-top: calc(var(--u) * 5.5); --alto: min(100svh - 8rem, 47vw * 1.25); --marco-y: max(5.5rem, 50svh - var(--alto) / 2); --aire: calc(var(--u) * 6.75); }
-  html.js .lineup__cab { grid-column: 7 / 13; grid-row: 1; align-self: start; margin: 0; }
-  /* Ronda 27: en blanco, como en el teléfono y como los demás titulares de sección; el cian queda para los datos
-     (fecha, horas) y lo activo (el nombre puesto, su grieta). Antes era cian solo desde 768. */
-  html.js .lineup__titulo { font-size: clamp(2.4rem, 4vw, 4.5rem); }
-  html.js .lineup__cuerpo { grid-row: 1; }
-  html.js .lineup__lista { margin-top: calc(clamp(2.4rem, 4vw, 4.5rem) + var(--u) * 1.6); grid-column: 7 / 13; grid-row: 1; display: block; }
-  /* Abajo, al menos media grieta y 3 px: la grieta (que se dibuja y se enciende bajo el nombre
-     puesto) no entra en la caja del nombre. Pisaba sus 2 px de abajo y el contraste de esa franja
-     bajaba a 2,94:1 (ronda 11). */
-  html.js .dj { display: block; padding-block: 0.9rem max(0.6rem, calc(var(--gh) / 2 + 3px)); }
-  /* Ronda 28: también mira el alto: con el bloque fijo caben los cuatro nombres y «Y con» junto al retrato
-     (a 1440 × 900, 104 px; antes 119 y JAVI BOSS se quedaba partido bajo la cabecera). */
-  html.js .dj__nombre { margin-top: 0; text-shadow: none; font-size: clamp(4rem, min(8.3vw, max(7vw, 11.6svh)), 9.6rem); }
-  html.js .dj__mini { display: none; }
-  html.js .lineup__marco {
-    display: block;
-    grid-column: 1 / 7;
-    grid-row: 1 / span 2;
-    position: sticky;
-    top: var(--marco-y);
-    align-self: start;
-    width: calc(var(--alto) * 0.8);
-    height: var(--alto);
-  }
-  html.js .lineup__resto { grid-column: 7 / 13; grid-row: 2; }
-  /* Ronda 24: el marco se soltaba con la última fila y el retrato de Rosee M acababa cortado por el
-     cuello bajo la cabecera mientras «Y con» aún se leía (d-04). Ronda 25: el medio marco que se añadió
-     debajo de «Y con» dejaba la columna derecha vacía junto al retrato (422 px hasta la grieta). Ahora va
-     un cuarto de marco encima de «Y con»: la lista baja y acaba a la misma altura que el marco, que se
-     suelta un cuarto de marco antes. Debajo, 10,5 u (~150 px a 1440) hasta la grieta. Va en la fila de
-     «Y con»: el marco fijo no sale de su celda de la rejilla. */
-  /* Ronda 26: «Y con» entra justo debajo de Rosee M (antes, con un cuarto de marco encima, quedaban ~280 px
-     entre los dos y el cuadrante de abajo a la derecha salía vacío junto al retrato entero: d-03). La fila de
-     «Y con» acaba donde el marco: el marco se suelta cuando la última línea llega a su borde de abajo, y desde
-     ahí retrato, Rosee M y «Y con» salen juntos. Debajo, 6,75 u (~96 px a 1440) hasta la grieta. */
-  html.js .lineup { padding-bottom: var(--aire); }
-  /* Ronda 28: el final se queda quieto y la grieta siguiente lo tapa. Al soltarse el marco, cada arreglo cambiaba un
-     fallo por otro: un torso sin cara bajo la cabecera (ronda 26) o media pantalla vacía (ronda 27). Ahora, cuando
-     «Y con» llega al borde de abajo del marco, el bloque entero (retrato, nombres y «Y con») se queda fijo, y la
-     grieta y El día suben por delante: lo tapan de abajo arriba y lo último que se pierde es la cara. La sección mide
-     --tramo de más, con un margen negativo igual (la página no se alarga), y se recorta por el trazo de la grieta
-     (--borde, data/grieta.ts): la nieve se ve a los dos lados y nada se escribe en cada fotograma. El alto del bloque
-     (--bloque) lo mide src/motion/ui.ts, que pone la clase. */
-  html.js .lineup--fija {
-    --tramo: calc(var(--marco-y) + var(--alto) + var(--aire));
-    margin-bottom: calc(-1 * var(--tramo));
-    clip-path: var(--borde);
-  }
-  /* El tramo es contenido y no relleno: el sitio donde un elemento sticky puede quedarse no cuenta el relleno. */
-  html.js .lineup--fija::after { content: ""; display: block; height: var(--tramo); }
-  html.js .lineup--fija > .rejilla { position: sticky; top: calc(var(--marco-y) + var(--alto) - var(--bloque)); }
-  /* En una ventana baja (1280 × 720) no caben los cuatro: el que quedaría partido bajo la cabecera mientras el
-     bloque está fijo se apaga entero al llegar a ella (ui.ts). Con el foco del teclado, siempre a la vista. */
-  html.motion .lineup--fija :is(.dj, .lineup__cab) { transition: opacity 0.25s var(--ease-soft); }
-  html.js .lineup--fija .is-cortada:not(:focus-within) { opacity: 0; }
-  html.js .lineup__resto { margin-top: calc(var(--u) * 2.5); }
-  html.js .dj:not(.is-activo) .dj__nombre { color: var(--c-muted); }
-  /* Señalar la fila (o llegar a su nombre con el teclado: is-foco, de ui.ts) la enciende dentro
-     de su caja, no solo en el retrato del otro lado: la luz vuelve a la grieta en el mismo
-     fotograma y se queda mientras dure, y el nombre la recoge. Al irse, se apaga despacio. */
-  html.js .dj.is-activo.is-foco .dj__luz { opacity: 1; transition: none; }
-  html.js .dj.is-activo.is-foco .dj__halo { opacity: 0.24; transition: none; }
-  html.js .dj.is-activo.is-foco .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); }
-  @media (hover: hover) and (pointer: fine) {
-    html.js .dj.is-activo:hover .dj__luz { opacity: 1; transition: none; }
-    html.js .dj.is-activo:hover .dj__halo { opacity: 0.24; transition: none; }
-    html.js .dj.is-activo:hover .dj__nombre { text-shadow: 0 0 0.05em rgb(98 229 255 / 0.85), 0 0 0.26em rgb(98 229 255 / 0.42); }
-  }
-  /* Con marco, cada nombre es un botón (lo monta src/motion/ui.ts dentro del h3, solo desde 768 px
-     y con JS: en el móvil la foto va junto al nombre y un botón ahí no haría nada). Pone su
-     retrato en el marco, y aria-pressed dice cuál está puesto. No es un enlace y no lo parece:
-     sin línea, sin flecha y sin cursor de mano. Al señalarlo o enfocarlo, el nombre da el golpe
-     seco de lado; el que está puesto lleva una esquirla encendida en el margen (el estado no
-     depende solo del color), que con el golpe crece y gira. */
-  .dj__boton {
-    position: relative;
-    display: block;
-    padding: 0;
-    text-align: left;
-    cursor: default;
-    letter-spacing: inherit;
-    word-spacing: inherit;
-    line-height: inherit;
-    text-transform: inherit;
-    text-shadow: inherit; /* el navegador se lo quita a los botones: sin esto el nombre no recoge la luz */
-    transition: translate 0.35s var(--ease-soft);
-  }
-  .dj__boton::before {
-    content: '';
-    position: absolute;
-    /* Ronda 25: 26 px de aire hasta la letra (antes ~0,09 em, ~11 px a 1440): pegada a la J se leía
-       «-JAVI BOSS». Medido pintado (p25-rombo): 29-31 px activo y 26-27 con el foco del teclado (escala 1,5 y giro). */
-    left: calc(-0.11em - 26px);
-    top: calc(50% - 0.1em);
-    width: 0.11em;
-    height: 0.15em;
-    background: var(--c-accent);
-    clip-path: polygon(40% 0, 100% 30%, 70% 100%, 0 62%);
-    scale: 0;
-    transition: scale 0.3s var(--ease-soft), rotate 0.35s var(--ease-soft);
-  }
-  /* Ronda 25: de 768 a 1279 la columna empieza a 7-10 px del marco y el rombo caía sobre la foto, al otro lado
-     de su borde (rombo25-1024). La columna entera (rótulo, lista y «Y con») se aparta lo que ocupa el rombo con
-     su aire, para que los nombres no queden en escalón. */
-  @media (max-width: 1279px) { html.js :is(.lineup__titulo, .lineup__lista, .lineup__resto) { margin-inline-start: 34px; } }
-  .dj__boton[aria-pressed='true']::before { scale: 1; transition: scale var(--crack) var(--ease-crack), rotate var(--crack) var(--ease-crack); }
-  .dj__boton[aria-pressed='true']:focus-visible::before { scale: 1.5; rotate: 24deg; }
-  .dj__boton:focus-visible { outline-offset: 6px; translate: 0.05em 0; transition: translate var(--crack) var(--ease-crack); }
-  .dj__boton:active { translate: 0.07em 0; transition: translate var(--crack) var(--ease-crack); }
-  @media (hover: hover) and (pointer: fine) {
-    .dj__boton:hover { translate: 0.05em 0; transition: translate var(--crack) var(--ease-crack); }
-    .dj__boton:hover:active { translate: 0.07em 0; }
-    .dj__boton[aria-pressed='true']:hover::before { scale: 1.5; rotate: 24deg; }
-  }
-  .lineup__cara {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%);
-    /* La foto que sale no se mueve: se queda debajo, entera, hasta que la nueva la ha tapado, y
-       entonces se recoge de golpe. (Si se cerraba a la vez, entre las dos asomaba el fondo.) */
-    transition: clip-path 0s linear var(--cortina), opacity 0s linear var(--cortina);
-  }
-  .lineup__cara .filo { width: 100%; height: 100%; }
-  /* Ronda 24: la franja de hielo del relevo (src/motion/ui.ts): opaca, del frost al accent, con la forma
-     de la esquirla que entra. Va entre la foto que se va y la que llega. */
-  .lineup__hielo { position: absolute; inset: 0; pointer-events: none; }
-  .lineup__hielo i { position: absolute; inset: 0; background: linear-gradient(205deg, var(--c-fg) 0%, var(--c-frost) 38%, var(--c-accent) 100%); }
-  /* Ronda 26: el brillo del borde de la fractura, translúcido, por fuera de la placa (ui.ts). */
-  .lineup__hielo b { position: absolute; inset: 0; background: var(--c-accent); opacity: 0.38; }
-  /* Ronda 27: la grieta del nombre que se alarga hasta el marco al cambiar de DJ (ui.ts, chispa). */
-  .lineup__chispa {
-    position: absolute;
-    z-index: 2;
-    height: 3px;
-    /* Ronda 28: color liso. El degradado de tres paradas era un programa nuevo para la GPU: 211-264 ms en un solo
-       fotograma la primera vez que se cambiaba de DJ (retrato.txt). */
-    background: rgb(190 242 255);
-    box-shadow: 0 0 8px 1px rgb(98 229 255 / 0.9);
-    transform-origin: 100% 50%;
-    pointer-events: none;
-  }
-  /* Ronda 23: con movimiento, el cambio lo lleva src/motion/ui.ts (por la grieta, en el reloj de GSAP);
-     sin él, la cortinilla de CSS de abajo. */
-  html.motion .lineup__cara,
-  html.motion .lineup__cara.is-activa { transition: none; }
-  .lineup__cara.is-activa {
-    z-index: 1;
-    opacity: 1;
-    clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%);
-    transition: clip-path var(--cortina) var(--ease-out);
-  }
+  .lineup__titulo { font-size: 5.6cqi; }
+  .lineup__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6cqi; }
+  .dj__nombre { font-size: 5.4cqi; }
+  .lineup__ycon { font-size: 2.8cqi; margin: .95em 0 .6em; }
+  .lineup__mas { font-size: 4.95cqi; }
+  .lineup__mas li:not(:first-child, :nth-child(4))::before { content: ''; }
 }
 
 /* ---------- 4 El día entero (datos) ---------- */
@@ -1520,10 +1269,7 @@ html.motion .dj.is-activo .dj__luz { transition: opacity 1.4s var(--ease-soft) 0
 /* La placa de Entradas llega hasta el filete del pie: entre los dos no queda una franja lisa. */
 .entradas { padding-block: calc(var(--u) * 6) 1.5rem; }
 @media (max-width: 479px) { .entradas { padding-top: 33px; } } /* ronda 25: ver .barra */
-.entradas__titulo { grid-column: 1 / -1; font-size: var(--t-l); line-height: 1; }
-@media (min-width: 768px) {
-  .entradas__titulo { font-size: clamp(2.25rem, 1.3rem + 3vw, 4.5rem); }
-}
+.entradas__titulo { grid-column: 1 / -1; font-size: clamp(3rem, 1.9rem + 4.6vw, 6rem); line-height: 1; } /* ronda 29: una sola palabra, «Entradas»: gana cuerpo */
 .entradas__venta { grid-column: 1 / -1; color: var(--c-accent); font-weight: 700; margin-block: var(--u) calc(var(--u) * 3); }
 /* Ronda 28: en el teléfono, 3 px más: al final de la página la compra quedaba a 22-23 px de la cabecera (p28-fin). */
 @media (max-width: 767px) { .entradas__venta { margin-bottom: calc(var(--u) * 3 + 3px); } }
@@ -1849,8 +1595,8 @@ html { scroll-padding-bottom: calc(var(--barra-caja) + var(--barra-bajo) + var(-
 .grieta__luz { stroke: var(--c-accent); stroke-width: 1.5px; opacity: 0; }
 .grieta--b svg { scale: -1 1; }
 .grieta--c svg { scale: 1 -1; }
-html.motion .grieta { clip-path: inset(0 100% 0 0); }
-html.motion .grieta .grieta__luz { opacity: 1; }
+html.motion .grieta[data-cruje] { clip-path: inset(0 100% 0 0); }
+html.motion .grieta[data-cruje] .grieta__luz { opacity: 1; }
 html.motion .grieta.is-rota { clip-path: inset(0 0 0 0); transition: clip-path 0.5s var(--ease-crack); }
 html.motion .grieta.is-rota .grieta__luz { opacity: 0; transition: opacity 1.4s var(--ease-soft) 0.3s; }
 

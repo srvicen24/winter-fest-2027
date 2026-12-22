@@ -64,7 +64,7 @@ const puntos = [
       <div class="lona__cartel">
         <time datetime={event.start}>
           <span class="fecha lona__dia">{dia}</span>
-          <span class="display nums lona__hora"><span class="rota rota--hora" data-t={hora}><span class="rota__a">{hora}</span></span></span>
+          <span class="display nums lona__hora"><span class="rota rota--hora is-rota" data-t={hora}><span class="rota__a">{hora}</span></span></span>
         </time>
         <p class="lona__lugar">{event.venue}</p>
         <h2 id="noche"><strong>{total} DJs</strong> <span>{thaw.statement}</span></h2>
@@ -82,8 +82,6 @@ const puntos = [
         </div>
       ))}
     </div>
-    {/* Ronda 18: el borde de abajo. Cuando el escenario sube, la foto y la tela se funden con la noche
-        y la grieta de los cortes marca el paso al line-up (lo enciende src/motion/lona.ts). */}
-    <div class="lona__borde" aria-hidden="true"><Grieta variante="c" /></div>
+    <div class="lona__borde" aria-hidden="true"><Grieta variante="c" estatica /></div>
   </div>
 </section>

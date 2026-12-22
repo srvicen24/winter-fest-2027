@@ -60,6 +60,21 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
   </div>
 
   <div class="hero__bloque">
+    {/* Ronda 29 (Vicente): los siete van con los cuatro, no al pie: son el mismo reparto, como en su cartel de puntos de
+        venta. «Y con» se mete en la grieta encendida, que pasa a separar los cuatro de los siete. */}
+    <div class="hero__creditos">
+      {/* Ronda 19: en la mesa la fila de créditos no se separa del titular con un filete recto sino con
+          la grieta de las secciones, igual que allí: el mismo trazo al mismo alto (--grieta), recortado y no
+          estirado. Estirado, el rasterizador Ganesh tardaba ~80 ms más en pintar la portada.
+          Ronda 27: encendida, como la del cambio de página, también en el teléfono (aprobada por Vicente). */}
+      <div class="hero__grieta" aria-hidden="true"><svg viewBox={caja} preserveAspectRatio="xMidYMid slice" focusable="false"><path d={linea} /><path class="hero__ramas--mesa" d={ramasPortada.mesa} /><path class="hero__ramas--movil" d={ramasPortada.movil} /></svg></div>
+      <div class="hero__elenco">
+        <p class="meta hero__ycon" id="hero-ycon">{lineup.withLabel}</p>
+        <ul class="hero__mas" aria-labelledby="hero-ycon">
+          {lineup.more.map((name) => <li>{name}</li>)}
+        </ul>
+      </div>
+    </div>
     {/* El <h1> solo lleva el nombre («Navares Winter Fest», una vez) y el rótulo dibujado, que es
         adorno. «NAVARES» en letra espaciada repite una palabra del nombre: va fuera del título y
         sin leerse, para que el título no diga «Navares» dos veces. */}
@@ -76,6 +91,7 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
       </h1>
       <p class="hero__navares" aria-hidden="true">{hero.place}</p>
     </div>
+    <div class="hero__base">
     <div class="hero__ficha">
       <time class="fecha nums hero__cuando" datetime={event.start}>{dia} <span class="hero__barra" aria-hidden="true">/</span> {hora}</time>
       <p class="hero__donde">
@@ -84,18 +100,6 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
         <span class="hero__tras">{hero.after}</span>
       </p>
     </div>
-    <div class="hero__creditos">
-      {/* Ronda 19: en la mesa la fila de créditos no se separa del titular con un filete recto sino con
-          la grieta de las secciones, igual que allí: el mismo trazo al mismo alto (--grieta), recortado y no
-          estirado. Estirado, el rasterizador Ganesh tardaba ~80 ms más en pintar la portada.
-          Ronda 27: encendida, como la del cambio de página, también en el teléfono (aprobada por Vicente). */}
-      <div class="hero__grieta" aria-hidden="true"><svg viewBox={caja} preserveAspectRatio="xMidYMid slice" focusable="false"><path d={linea} /><path class="hero__ramas--mesa" d={ramasPortada.mesa} /><path class="hero__ramas--movil" d={ramasPortada.movil} /></svg></div>
-      <div class="hero__elenco">
-        <p class="meta hero__ycon" id="hero-ycon">{lineup.withLabel}</p>
-        <ul class="hero__mas" aria-labelledby="hero-ycon">
-          {lineup.more.map((name) => <li>{name}</li>)}
-        </ul>
-      </div>
       <div class="hero__taquilla">
         <p class="hero__cuenta" data-cuenta>{/* ronda 28: en dos líneas, sin el punto que las separa en una */ cuentaEstatica.replace(' · ', ' ')}</p>
         <div class="hero__compra" data-compra-en-pagina><Pill class="pill--hero" href={site.buy.href} label={site.buy.label} /></div>

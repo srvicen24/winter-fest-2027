@@ -66,7 +66,7 @@ El material de `material/dj/` pesa unos 6 GB y no se versiona: la página usa co
 - Sábado 9 de enero de 2027, desde las 19:30, en la Carpa Festera de Navares (Caravaca de la Cruz).
 - Line-up: Javi Boss, Dany BPM, Di Carlo y Rosee M; con Sergio Sánchez, Gaby Reales, Francis Alarte,
   DJ Requena, Jota, Saydun y DJ Llamas.
-- Entradas promocionales ya a la venta en Fourvenues; dudas de la compra, con el soporte de Fourvenues.
+- Entradas ya a la venta en Fourvenues (Vicente, 2026-12-22: sin «promocionales»); dudas de la compra, con el soporte de Fourvenues.
 - Venta física de entradas (Vicente, 2026-12-22, de su cartel `carteles/puntos-de-venta/`):
   Navares: Peluquería Mari y Horno de Navares · Barranda: Cafetería Zeus · Archivel: Pub El Gallinero ·
   Caravaca: Freedom y El Colmado de María José · Cehegín: Clave · Murcia y alrededores: RRPP Jose,

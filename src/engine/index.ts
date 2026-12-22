@@ -14,7 +14,7 @@ import { playEnter, playLeave } from './transition';
 import { prefersReducedMotion } from './env';
 
 export { setTransition } from './transition';
-export { cambiaPagina, onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from './scroll';
+export { bloqueaScroll, cambiaPagina, onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from './scroll';
 export { ease, CRACK, enLibre, isTouch, isMobile, prefersReducedMotion } from './env';
 
 /** `paso`: a esta página se ha llegado por navegación interna (no es la primera carga). */

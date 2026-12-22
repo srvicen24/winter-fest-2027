@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/site';
 import Pill from './Pill.astro';
+import Menu from './Menu.astro';
 interface Props { home?: boolean }
 const { home = true } = Astro.props;
 const base = home ? '' : '/';
@@ -11,6 +12,9 @@ const base = home ? '' : '/';
     <nav class="cabecera__nav" aria-label="Principal">
       {site.nav.map((item) => <a class:list={['enlace', { 'cabecera__ancho': 'ancho' in item, 'cabecera__cede': 'cede' in item }]} href={`${base}${item.href}`}>{item.label}</a>)}
     </nav>
+    {/* Ronda 29: en el teléfono, un solo botón. Sin JS es un ancla (Menu.astro). */}
+    <button class="menu__boton" type="button" aria-expanded="false" aria-controls="menu" data-menu-boton><span>{site.menu.label}</span><i aria-hidden="true"></i></button>
+    <a class="menu__boton menu__boton--ancla" href="#menu"><span>{site.menu.label}</span><i aria-hidden="true"></i></a>
     <button class="ambiente" type="button" data-ambiente aria-label={site.ambient.label} aria-pressed="false" data-ayuda={site.ambient.pause} hidden>
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M2 2h28v21l-7 7H2Z" fill="none" stroke="currentColor" />
@@ -19,6 +23,7 @@ const base = home ? '' : '/';
       </svg>
     </button>
   </div>
+  <Menu base={base} />
   <div class="cabecera__der" transition:persist="compra-escritorio">
     <Pill href={site.buy.href} label={site.buy.label} />
   </div>

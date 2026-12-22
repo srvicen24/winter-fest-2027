@@ -33,12 +33,9 @@ html.luces .haces--cielo {
 }
 
 /* 2 · La lona. Sin JS y con movimiento reducido queda una lámina abierta. */
-.lona { --techo:clamp(60px, 44px + 2.4vw, 76px); --suelo:0px; position:relative; }
-/* Ronda 26: sin movimiento la lona no se fija bajo la cabecera, así que la reserva de arriba no hace falta:
-   al pasar por ella quedaba una franja azul vacía de ~35 px entre la cabecera y la sala (reducido-m). */
-html:not(.motion) .lona { --techo:0px; }
-.lona__escenario { position:relative; height:100svh; overflow:clip; isolation:isolate; }
-.lona__sala { position:absolute; inset:var(--techo) 0 var(--suelo); overflow:hidden; background:#051831; }
+.lona { position:relative; }
+.lona__escenario { position:relative; height:clamp(360px, 76svh, 960px); overflow:clip; isolation:isolate; }
+.lona__sala { position:absolute; inset:0; overflow:hidden; background:#051831; }
 .lona__interior,.lona__fondo,.lona__techo,.lona__fila,.lona__panos { position:absolute; inset:0; }
 .lona__interior { background:radial-gradient(ellipse at center bottom,#11508d, #031127 70%); }
 .lona picture,.lona img { display:block; width:100%; height:100%; }
@@ -52,9 +49,9 @@ html:not(.motion) .lona { --techo:0px; }
   mix-blend-mode:screen;
 }
 .lona__fila--1 { display:none; }
-.lona__panos { display:none; }
+.lona__panos { pointer-events:none; }
 .lona__pano {
-  position:absolute; top:var(--techo); bottom:0; width:65%; overflow:clip;
+  position:absolute; top:0; bottom:0; width:65%; overflow:clip;
   transform-origin:50% 0; will-change:transform; box-shadow:0 0 36px #010817d9; background:#06152d;
 }
 .lona .lona__pano img { object-fit:cover; object-position:right center; }
@@ -67,14 +64,36 @@ html:not(.motion) .lona { --techo:0px; }
   content:''; position:absolute; inset:0; pointer-events:none;
   background:url('../assets/lona/luz/pano-sombra.webp') 0 0 / 100% 100%;
 }
-.lona__pano:first-child { left:0; translate:-100% 0; }
-.lona__pano:nth-child(2) { right:0; translate:100% 0; }
+/* Cada paño llega desde su lado hasta la costura, con 2px de solape.
+   La postura de reposo enmarca la sala y deja libre todo el texto. */
+.lona__pano:first-child { right:calc(50% - 1px); --x:-31vw; --sesgo:-7deg; }
+.lona__pano:nth-child(2) { left:calc(50% - 1px); --x:31vw; --sesgo:7deg; }
+.lona__pano { transform:translateX(var(--x)) skewX(var(--sesgo)); }
+
+/* Una sola apertura cuando la carpa sube por el borde inferior. La referencia
+   es el escenario, no la tela que se desplaza. Sin soporte queda abierta. */
+@keyframes abre-lona {
+  from { transform:translateX(0) skewX(0); }
+  to { transform:translateX(var(--x)) skewX(var(--sesgo)); }
+}
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+  html.motion .lona__escenario { view-timeline-name:--carpa; view-timeline-inset:0; }
+  /* Propiedades separadas para que el minificador no incorpore el nombre
+     de la línea de tiempo al atajo animation. */
+  html.motion .lona__pano {
+    animation-name:abre-lona;
+    animation-timing-function:cubic-bezier(.32,.08,.51,1);
+    animation-fill-mode:both;
+    animation-timeline:--carpa;
+    animation-range:entry 6% entry 96%;
+  }
+}
 .haces--cabina .haces__fila { height:42%; bottom:19.5%; }
 .haces--cabina i { background-image:url('../assets/lona/luz/haz-cabina.webp'); width:19%; margin-left:-9.5%; }
 .haces--cabina i:nth-child(-n+2) { left:46%; }
 .haces--cabina i:nth-child(n+3) { left:54%; }
 .lona__cartel {
-  position:absolute; top:52%; left:0; right:0; translate:0 -50%;
+  position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
   text-align:center; color:var(--c-fg); text-shadow:0 2px 6px #031127,0 0 25px #031127b3;
 }
 /* Una sola voz para las cifras (ronda 15): la fecha va en la cursiva de la marca y de la portada,
@@ -94,53 +113,24 @@ html:not(.motion) .lona { --techo:0px; }
   width:fit-content; margin-inline:auto; padding:.08em .5em; border-radius:999px;
   background:rgb(3 17 39 / .93); box-shadow:0 0 .9em .55em rgb(3 17 39 / .93);
 }
-html:is(.motion,.intro-css) .umbral { display:grid; grid-template-columns:100%; }
-html:is(.motion,.intro-css) .umbral > * { grid-area:1/1; }
-html:is(.motion,.intro-css) .umbral .hero { position:sticky; top:calc(-1 * var(--lectura,0px)); align-self:start; }
-html:is(.motion,.intro-css) .lona { height:calc(150svh + var(--lectura,0px)); pointer-events:none; } /* ronda 18: 185 → 150 (recorrido de 0,5 H) */
-html:is(.motion,.intro-css) .lona__escenario { position:sticky; top:0; }
-html:is(.motion,.intro-css) .lona__sala { opacity:0; }
-html.motion .lona__panos { display:block; }
-/* Ronda 21: el precalentado de la GPU (src/motion/lona.ts): medio segundo, con la portada quieta,
-   la sala con sus bombillas encendidas, los paños en su sitio y el filo se pintan al 0,4 %. */
-/* Las fotos, en una tira de 4 px: la GPU compila lo mismo, pero no cuentan como el elemento más grande
-   (LCP; enteras lo pasaban de ~1,4 a ~4,4 s en el teléfono). */
-html.motion .lona.is-calienta img { clip-path:inset(0 calc(50% - 2px)); }
-html.motion .lona.is-calienta .lona__sala { opacity:.004 !important; }
-html.motion .lona.is-calienta .lona__fila i { opacity:1 !important; }
-html.motion .lona.is-calienta .lona__panos { opacity:.004; }
-html.motion .lona.is-calienta .lona__pano { translate:0 0; }
-/* Ronda 23: y los rótulos de la sala, que siguen dentro de ella (al 0,4 %). Sus placas de noche (una sombra
-   desenfocada sobre una píldora) y su sombra de texto son máscaras desenfocadas: la GPU compilaba sus
-   programas (~35-43 ms cada uno) en la primera bajada del teléfono, al aparecer la fecha (60-72 ms). */
-html.motion .lona.is-calienta :is(.lona__dia, .lona__hora, .lona__lugar, h2) { opacity:1 !important; }
-/* El suelo de la sala se funde con la página para el paso al line-up. Va en la sala, no en el
-   escenario: mientras se ve la portada (sala apagada) no oscurece los créditos ni la compra. */
-html.motion .lona__sala::after {
-  content:''; position:absolute; inset:auto 0 0; height:15%;
-  background:linear-gradient(transparent,var(--c-bg));
+.lona__escenario::after {
+  content:''; position:absolute; inset:0 0 auto; height:7%; pointer-events:none;
+  background:linear-gradient(var(--c-bg), transparent);
 }
-/* Ronda 18: el borde de abajo del escenario. La foto acababa en recto contra el line-up (d-03), cuando
-   las demás secciones se separan con la grieta. Los últimos 120 px (foto y tela) se funden con la
-   noche y la grieta de los cortes queda en el borde. Con movimiento, solo se enciende cuando el
-   escenario empieza a subir (src/motion/lona.ts): durante el tramo fijo no oscurece la sala. */
 .lona__borde {
-  position:absolute; left:0; right:0; bottom:var(--suelo); height:120px; pointer-events:none;
+  position:absolute; inset:auto 0 0; height:18%; pointer-events:none;
   display:flex; align-items:flex-end; background:linear-gradient(transparent, var(--c-bg));
 }
 .lona__borde .grieta { flex:none; width:100%; }
-html.motion .lona__borde { opacity:0; }
-/* Ronda 16: el titular y el primer retrato del line-up arrancaban pegados al borde de la lona.
-   Quedan 56 px por debajo del suelo de la sala. */
-html.motion .umbral + .lineup { margin-top:-5svh; padding-top:calc(clamp(30px,5svh,60px) + 56px); }
 @media (orientation:portrait),(max-width:767px) and (min-height:501px) {
-  .lona { --suelo:calc(var(--barra-caja) + var(--barra-bajo) + env(safe-area-inset-bottom,0px)); }
-  html:is(.motion,.intro-css) .lona { height:calc(150svh + var(--lectura,0px)); }
+  /* Aprovecha el margen que deja la barra de compra al pie de la portada. */
+  .lona { margin-top:calc(-.7 * var(--barra-caja)); }
+  .lona__escenario { height:clamp(460px, 81svh, 940px); }
+  .lona__pano:first-child { --x:-41vw; --sesgo:-3deg; }
+  .lona__pano:nth-child(2) { --x:41vw; --sesgo:3deg; }
   .lona__fila--0 { display:none; }
   .lona__fila--1 { display:block; }
   .lona__fila i { width:17%; }
-  .lona__pano { bottom:var(--suelo); }
-  .lona__cartel { top:49%; }
   .lona__lugar { font-size:clamp(.75rem,3.55vw,1.35rem); letter-spacing:.075em; }
   /* Ronda 18: más estrechas (líneas de 0,7 em; la hora a 26vw, antes 32), para que entren con la
      apertura de la tela y no cuando ya está abierta del todo. */
@@ -150,6 +140,4 @@ html.motion .umbral + .lineup { margin-top:-5svh; padding-top:calc(clamp(30px,5s
   .lona h2 { font-size:clamp(.9375rem,4vw,1.3rem); }
   .haces--cabina .haces__fila { bottom:21.6%; height:26%; }
   .haces--cabina i { width:29%; margin-left:-14.5%; }
-  html.motion .lona__sala::after { height:10%; }
-  html.motion .umbral + .lineup { margin-top:calc(-1 * var(--barra-caja)); padding-top:clamp(30px,5svh,60px); }
 }

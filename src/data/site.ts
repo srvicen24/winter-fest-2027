@@ -44,11 +44,27 @@ export const site = {
   nav: [
     { label: 'Line-up', href: '#lineup' },
     { label: 'El día', href: '#dia' },
-    // Ronda 28: desde 768 px; en el teléfono el menú no tiene sitio para más (site.css) y al mapa se baja desde el lugar,
-    // en la fila de las 19:30. «Cómo llegar» lleva siempre al mapa de la página; a Google se va desde él.
+    // Ronda 28: la cabecera, desde 768 px (en el teléfono, `menu`). «Cómo llegar» lleva siempre al mapa de la página; a Google se va desde él.
     { label: 'Puntos de venta', href: '#puntos-de-venta', ancho: true, cede: true },
     { label: 'Cómo llegar', href: '#como-llegar', ancho: true },
   ],
+
+  // Ronda 29: el menú del teléfono. Los dos últimos, secundarios, salen de la página.
+  menu: {
+    label: 'Menú',
+    close: 'Cerrar',
+    links: [
+      { label: 'Line-up', href: '#lineup' },
+      { label: 'El día', href: '#dia' },
+      { label: 'Entradas', href: '#entradas' },
+      { label: 'Puntos de venta', href: '#puntos-de-venta' },
+      { label: 'Cómo llegar', href: '#como-llegar' },
+    ],
+    more: [
+      { label: 'Fiesta de la Tapa', href: TAPA_URL },
+      { label: 'Autobuses: WhatsApp', href: BUS_URL, fuera: 'grupo de los autobuses de ida y vuelta; se abre en otra pestaña' },
+    ],
+  },
 
   hero: {
     brand: ['Winter', 'Fest'],
@@ -107,7 +123,7 @@ export const site = {
   },
 
   tickets: {
-    heading: 'Entradas promocionales',
+    heading: 'Entradas',
     availability: 'Ya a la venta en Fourvenues y en persona',
     support: '¿Dudas con tu compra en Fourvenues? Contacta con su soporte.',
     // Ronda 28: la venta física, del cartel de Vicente (carteles/puntos-de-venta). Nombres exactos. Sin direcciones,

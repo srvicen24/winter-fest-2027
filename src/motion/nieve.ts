@@ -3,7 +3,6 @@
 // ahorro de datos ni sin WebGL: la página está completa sin ella.
 import { gsap } from 'gsap';
 import { isMobile, scrollState } from '../engine';
-import { lona } from './lona';
 import { idle } from './idle';
 
 const vertex = /* glsl */ `
@@ -128,7 +127,7 @@ export async function startNieve() {
     uniforms.uWind.value = idle.x;
     // Nevada cerrada en la portada; al soltarse el hielo afloja y deja leer el resto.
     const below = gsap.utils.clamp(0, 1, (s.y / vh - 2.6) / 1.2);
-    uniforms.uAmount.value = 1 - 0.25 * lona.open - 0.3 * below;
+    uniforms.uAmount.value = 1 - 0.25 * gsap.utils.clamp(0, 1, s.y / vh) - 0.3 * below;
     renderer.render({ scene: mesh });
   });
 }
