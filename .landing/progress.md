@@ -1,8 +1,30 @@
 # Progreso: Navares Winter Fest 2027
 
-Actualizado: 2026-12-22 · Paso actual: 5 QA · Siguiente acción: ronda 27 con Opus en marcha; al terminar, pasada 26 con los dos críticos. Falta el login de Google para Search Console.
+Actualizado: 2026-12-22 · Paso actual: 5 QA · Siguiente acción: comprobar la publicación de las rondas 27 y 28 (Vicente, 22-dic: «Publica en cuanto puedas»); después, `/landing-init update` y pasada 27 con los dos críticos.
 - 2026-12-22: Vicente: «A las propuestas todo sí». Aprueba el borde sin la sombra de los paños y la grieta encendida sobre la fecha. Rondas 24-26 subidas a la rama que despliega (3b43299..5bbc280); la grieta va en la ronda 27.
-- Search Console: el login del 22-dic no se completó (el comando iba sin comillas y PowerShell lo parte; en el tercer intento faltó aceptar cloud-platform). Pendiente de repetir.
+- Search Console: hecho el 22-dic. Con permiso de Vicente se activaron Search Console API y Site Verification API en cashup-512513. La propiedad de dominio `sc-domain:fiestadelatapanavares.es` ya estaba verificada y cubre el subdominio. Sitemap `https://winterfest.fiestadelatapanavares.es/sitemap-index.xml` enviado a las 10:56, pendiente de que Google lo lea; la portada aún no consta en Google. Vicente ha pulsado «Solicitar indexación» el 22-dic. Queda volver a mirar el estado.
+- 2026-12-22: ronda 27 hecha, en el commit local 27735da, sin subir (los agentes con Opus 5.6, en 81ebcbd). Build limpio, audit 0/0, contraste 0 NO PASA, `final.ps1` a 0 (`paso-cont` dio 1 por faltar una carpeta; repetido aparte, 0).
+  - Hecho: grieta encendida en la portada (mesa y teléfono), salida de Rosee M con la fractura, grieta del nombre hasta el marco, la lona cierra a los 61 px (antes 97), velo de la barra a 14 px, fecha del pie de margen a margen, dedo en el cambio de página 10 de 10 en el sintético, «LINE-UP» blanco.
+  - La grieta tiene las ramas más cortas que en la propuesta que vio Vicente, para no cruzar texto. A 1280 × 720 la compra gigante baja a 82 px de alto por la fecha del pie.
+  - Abierto: el arranque mide algo más (caliente 171-175 ms a 390 y 212-225 a 1440); un hueco de 239 ms en 1 de 3 vueltas de la 404 a la portada; falta el teléfono real.
+  - Pasada 26 montada (1116 archivos) y críticos lanzados.
+  - landing-critico (Opus 5.6) puntúa la pasada 26 con 7,82: Diseño 7,7, Usabilidad 8,1, Creatividad 7,9, Contenido 7,3; Markup 8,7, SEO 8,5, Accesibilidad y WPO 8,3, Animaciones 8, Responsive 7,8. Su lista:
+    1. la retirada de Rosee M (ronda 27) deja media pantalla vacía en d-04, peor a 1920; con movimiento reducido compone mejor;
+    2. tilde de «PÁGINA» cortada en la 404 y la primera línea ~13 px alta;
+    3. corte recto entre Entradas y el pie;
+    4. bordes de la foto de portada a la vista a 320 y 768;
+    5. la banda de «Primera edición» sobre las cabezas en el móvil;
+    6. mancha ámbar suelta al abrir la lona;
+    7. el menú salta en el cambio de página (falta el hueco del botón de pausa);
+    8. precio, cierre y líneas por DJ (no publicables);
+    9. el soporte de Fourvenues no parece enlace (falta la URL);
+    10. la compra gigante a 1-2 px de la cabecera al final;
+    11. la grieta de la T no se ve en el móvil (se quitó a propósito en la ronda 24);
+    12. arranque;
+    13. punto huérfano antes de «19:30» sin JS.
+  - Astra puntúa la pasada 26 con 7,75 (Diseño 8, Usabilidad 7,5, Creatividad 8, Contenido 7; técnicas 8 salvo Animaciones 7; `.shots/codex/critica-p26.md`). Coincide en el vacío de Rosee M y añade: fotogramas de 211-232 ms al cambiar rápido de DJ, bandas de la fractura gruesas, salto de 357 px de la compra a 667 × 375, y «Y con» en el velo a 320.
+  - Ronda 28 con Opus 5.6, lanzada el 22-dic, con las dos listas juntas. Evidencia en `.shots/pasada28-vuelta/`. La misma ronda añade la venta física del cartel de Vicente (22-dic; datos en el brief).
+   - Kit `landing-agent` en 1.7.0 (22-dic; solo `landing-init`, sin commit). Vicente aprueba `/landing-init update` **al acabar la ronda 28**, nunca con el diseñador en marcha. Después, comprobar que los agentes `landing-*` siguen en `claude-opus-5-6` y que el playbook y `CLAUDE.md` dicen 1.7.0.
 - 2026-12-22: ronda 25 hecha, en el commit 30382be, subido el 22-dic. Build limpio; `final.ps1` todo a 0 salvo `loaf-movil` (con GPU, 30 de 30 bajadas limpias; con SwiftShader, 360 con el dedo a 0,8 s da 3 de 5).
   - Hecho: final del line-up a 149 px a 1440, comida en un párrafo alineado con el «4 €», el vuelo de la compra ya no cruza a Rosee M, rótulos enteros al recargar a 240 px, guirnalda quieta en copas, hover de enlaces de texto con la grieta dibujada, rombo a 29-31 px, la lona no corta palabras, la 404 sin og:url, la taquilla quieta en el arranque (el fallo era `sync` antes de crear todos los triggers).
   - Sin cumplir: ningún fotograma de más de 100 ms en el primer 1,5 s; una página vacía ya da ~300 ms en ese navegador.

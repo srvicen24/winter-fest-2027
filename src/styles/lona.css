@@ -4,6 +4,9 @@
 .haces { mix-blend-mode:screen; overflow:clip; display:none; }
 html.motion .haces { display:block; }
 .haces--cielo { opacity:0; }
+/* Ronda 28: la máscara del teléfono se apaga hacia los dos lados (p28-sombra.mjs). Donde el montaje es más estrecho
+   que la pantalla (320, 360, la tableta de pie), los haces se cortaban en recto en su borde: 26 niveles de salto en
+   x = 679 a 768 × 1024, y 3,6 sin ellos (p28-bordes). */
 html.luces .haces--cielo {
   mask: url('../assets/lona/sombra-m.png') center / 100% 100% no-repeat luminance;
 }
@@ -36,13 +39,13 @@ html.luces .haces--cielo {
 html:not(.motion) .lona { --techo:0px; }
 .lona__escenario { position:relative; height:100svh; overflow:clip; isolation:isolate; }
 .lona__sala { position:absolute; inset:var(--techo) 0 var(--suelo); overflow:hidden; background:#051831; }
-.lona__interior,.lona__fondo,.lona__techo,.lona__fila,.lona__panos,.lona__filo { position:absolute; inset:0; }
+.lona__interior,.lona__fondo,.lona__techo,.lona__fila,.lona__panos { position:absolute; inset:0; }
 .lona__interior { background:radial-gradient(ellipse at center bottom,#11508d, #031127 70%); }
 .lona picture,.lona img { display:block; width:100%; height:100%; }
 .lona__techo { mask-image:linear-gradient(black 44%,transparent 51%); transform-origin:50% 0; }
 .lona__fondo { transform-origin:50% 80%; }
-/* Ronda 24: la bombilla y el filo también son imágenes (los mismos degradados, ver .haces i): el radial de
-   cinco paradas costaba ~220 ms girado y ~115 recto, y el filo, ~125. */
+/* Ronda 24: la bombilla también es una imagen (el mismo degradado, ver .haces i): el radial de cinco paradas
+   costaba ~220 ms girado y ~115 recto. */
 .lona__fila i {
   position:absolute; width:7.6%; aspect-ratio:1; translate:-50% -50%;
   background:url('../assets/lona/luz/bombilla.webp') 0 0 / 100% 100%;
@@ -66,11 +69,6 @@ html:not(.motion) .lona { --techo:0px; }
 }
 .lona__pano:first-child { left:0; translate:-100% 0; }
 .lona__pano:nth-child(2) { right:0; translate:100% 0; }
-/* Ronda 22: en su propia capa (will-change): la opacidad la pone el compositor y el degradado se pinta
-   entero. Con la opacidad dentro del pintado la GPU compilaba otro programa (el degradado por un alfa
-   parcial): ~120 ms la primera vez, con la página quieta o en plena bajada. */
-.lona__filo { top:var(--techo); width:15%; margin:auto; opacity:0; will-change:opacity;
-  background:url('../assets/lona/luz/filo.webp') 0 0 / 100% 100%; }
 .haces--cabina .haces__fila { height:42%; bottom:19.5%; }
 .haces--cabina i { background-image:url('../assets/lona/luz/haz-cabina.webp'); width:19%; margin-left:-9.5%; }
 .haces--cabina i:nth-child(-n+2) { left:46%; }
@@ -116,14 +114,6 @@ html.motion .lona.is-calienta .lona__pano { translate:0 0; }
    desenfocada sobre una píldora) y su sombra de texto son máscaras desenfocadas: la GPU compilaba sus
    programas (~35-43 ms cada uno) en la primera bajada del teléfono, al aparecer la fecha (60-72 ms). */
 html.motion .lona.is-calienta :is(.lona__dia, .lona__hora, .lona__lugar, h2) { opacity:1 !important; }
-/* El filo de luz entre los paños: su degradado también se precalienta. Ronda 22: va en su capa (ver
-   .lona__filo) y su opacidad la pone el compositor; antes era otro programa de la GPU (~125 ms) y el
-   precalentado daba un fotograma de ~130 ms a los 1,4 s de llegar a la portada. */
-/* Ronda 24: el filo ya es una imagen (filo.webp, programa de imagen que la portada ya ha compilado): al 0,4 %,
-   como la sala; al 50 % sobraba. Los 141 niveles del borde izquierdo a 390 × 844 durante el precalentado
-   (calor-dif) no eran el filo: eran el canto y la sombra del paño, que asomaban por el borde y se apagaban
-   con los paños al 0,4 %. Lo arregla lona.ts, que deja los paños 48 px fuera de la pantalla. */
-html.motion .lona.is-calienta .lona__filo { opacity:.004 !important; }
 /* El suelo de la sala se funde con la página para el paso al line-up. Va en la sala, no en el
    escenario: mientras se ve la portada (sala apagada) no oscurece los créditos ni la compra. */
 html.motion .lona__sala::after {

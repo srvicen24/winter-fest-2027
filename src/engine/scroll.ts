@@ -57,17 +57,23 @@ function onAnchorClick(e: MouseEvent) {
   if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
   const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
   if (!target) return;
+  // Ronda 28: el inicio es el píxel 0, no la caja de la portada: con movimiento la portada es sticky (lona.css) y,
+  // bajada la página, su caja ya no está arriba del todo. La marca y «Volver arriba» se quedaban en la carpa (y = 378 a
+  // 1440 × 900, 359 a 390 × 844; p28-inicio).
+  const destino = target.id === 'inicio' ? 0 : target;
   const teclado = e.detail === 0;
   const desde = antes;
   requestAnimationFrame(() => {
     if (!lenis) return;
     // Con el teclado (Intro sobre el enlace, el salto al contenido) no hay viaje: llega al momento.
-    if (teclado) return void scrollToTarget(target, true);
+    // Ronda 28: el salto del navegador ya ha movido la página y Lenis puede no saberlo todavía; suma la caja del ancla
+    // a su scroll viejo y acababa en 0 (Intro en #entradas a 1440 × 900: 11 de 12; p28-intro). Primero se pone al día.
+    if (teclado) { lenis.scrollTo(window.scrollY, { immediate: true, force: true }); return void scrollToTarget(destino, true); }
     if (Math.abs(window.scrollY - desde) > 1) {
       window.scrollTo({ top: desde, behavior: 'instant' });
       lenis.scrollTo(desde, { immediate: true, force: true });
     }
-    scrollToTarget(target);
+    scrollToTarget(destino);
   });
 }
 
@@ -135,6 +141,7 @@ const oyentes = (pon: boolean) => {
 // empezara en ella.
 export const stopScroll = () => {
   if (!lenis) return;
+  window.removeEventListener('wheel', retieneRueda, { capture: true });
   pendiente = 0; dedo = null; conDedo = false; scrollVivo = false;
   sueltaDedo();
   // En una pantalla táctil Lenis sí se para desde el clic, como en la ronda 25: si el dedo movía la página que se
@@ -149,17 +156,28 @@ export const stopScroll = () => {
   if (tocaTodo) { lenis.stop(); document.documentElement.style.setProperty('touch-action', 'none'); }
   oyentes(true);
 };
-/** El cambio de DOM: deja de apuntar (lo que venga después ya mueve la página nueva) y corta el viaje de
+// Ronda 28: entre el cambio de DOM y el arranque de la página nueva (dos vueltas del reloj) la rueda se sigue
+// apuntando, y Lenis no la ve: aún tiene las medidas de la página vieja (la 404 no tiene recorrido) y syncScroll
+// cortaba su viaje. Una rueda de 400 px en ese hueco acababa en 206 o en 0 (p28-rueda-hueco).
+const retieneRueda = (e: WheelEvent) => {
+  if (e.ctrlKey) return; // el zoom del panel táctil
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  anotaRueda(e);
+};
+/** El cambio de DOM: la rueda pasa a retenerse hasta que la página nueva arranca, y se corta el viaje de
  *  Lenis en curso, para que no siga hacia un destino de la página vieja cuando el router ponga el scroll. */
 export const cambiaPagina = () => {
   if (!lenis) return;
   oyentes(false);
+  window.addEventListener('wheel', retieneRueda, { capture: true, passive: false });
   // Parado (pantalla táctil) no hay viaje que cortar: se deja como en la ronda 25.
   if (!lenis.isStopped) lenis.scrollTo(lenis.scroll, { immediate: true, force: true });
 };
 export const startScroll = ({ aplica = true }: { aplica?: boolean } = {}) => {
   if (!lenis) return;
   oyentes(false);
+  window.removeEventListener('wheel', retieneRueda, { capture: true });
   document.documentElement.style.removeProperty('touch-action');
   lenis.start();
   const d = pendiente;

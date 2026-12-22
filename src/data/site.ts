@@ -15,8 +15,8 @@ export const site = {
   lang: 'es',
   title: 'Navares Winter Fest · 9 de enero de 2027 · DJs y entradas',
   description:
-    // Ronda 23: 155 caracteres (Google corta hacia los 160).
-    '9 de enero de 2027, 19:30: Javi Boss, Dany BPM, Di Carlo, Rosee M y 7 DJs más en la Carpa Festera de Navares (Caravaca de la Cruz). Entradas en Fourvenues.',
+    // Ronda 23: hasta 160 caracteres (Google corta ahí). Ronda 28: 156, con los puntos de venta.
+    '9 de enero de 2027, 19:30: Javi Boss, Dany BPM, Di Carlo, Rosee M y 7 DJs más en Navares (Caravaca de la Cruz). Entradas en Fourvenues y en puntos de venta.',
   themeColor: '#031127',
 
   buy: {
@@ -27,8 +27,11 @@ export const site = {
   event: {
     start: '2027-01-09T19:30:00+01:00',
     venue: 'Carpa Festera de Navares',
-    // Ronda 23 (brief): dónde está la carpa, para el mapa y el JSON-LD. Sin calle ni código postal.
+    // Dónde está la carpa, para el mapa y el JSON-LD (brief; la calle y el punto, 2026-12-22).
     place: 'Carpa Festera, Salón Social de Navares',
+    building: 'Salón Social de Navares',
+    street: 'Ctra. Granada, 6',
+    postalCode: '30410',
     hamlet: 'Navares',
     map: MAPA_URL,
     organizer: { name: 'Peñas de Navares', url: 'https://fiestadelatapanavares.es/' },
@@ -41,6 +44,10 @@ export const site = {
   nav: [
     { label: 'Line-up', href: '#lineup' },
     { label: 'El día', href: '#dia' },
+    // Ronda 28: desde 768 px; en el teléfono el menú no tiene sitio para más (site.css) y al mapa se baja desde el lugar,
+    // en la fila de las 19:30. «Cómo llegar» lleva siempre al mapa de la página; a Google se va desde él.
+    { label: 'Puntos de venta', href: '#puntos-de-venta', ancho: true, cede: true },
+    { label: 'Cómo llegar', href: '#como-llegar', ancho: true },
   ],
 
   hero: {
@@ -77,20 +84,18 @@ export const site = {
         time: '14:00',
         name: 'XXIX Fiesta de la Tapa de Navares',
         detail: 'Tapa y quinto por 2 €.',
-        links: [{ label: 'Ir a la web de la Tapa', href: TAPA_URL }],
+        // Ronda 28 (Vicente): la web de la Tapa y los autobuses, a la vista. Van en una placa (Placa.astro).
+        placa: { titulo: 'Ir a la web de la Tapa', texto: 'fiestadelatapanavares.es', href: TAPA_URL },
       },
       {
         time: '19:30',
         name: 'Navares Winter Fest',
         detail: 'En la Carpa Festera, en el Salón Social de Navares.',
-        // Ronda 23: el mapa del Salón Social y los autobuses, que se organizan en un grupo de WhatsApp (sin
-        // horarios ni paradas: brief). Cada uno cabe en una línea a 320 px (el de los autobuses, 251 + la flecha
-        // de 288; con «de ida y vuelta» se partía en dos);
-        // lo que va entre paréntesis lo leen los lectores de pantalla.
-        links: [
-          { label: 'Cómo llegar al Salón Social', href: MAPA_URL, fuera: 'la Carpa Festera de Navares, en el mapa de Google; se abre en otra pestaña' },
-          { label: 'Autobuses ida y vuelta: WhatsApp', href: BUS_URL, fuera: 'grupo de WhatsApp de los autobuses de ida y vuelta; se abre en otra pestaña' },
-        ],
+        // Los autobuses se organizan en un grupo de WhatsApp (sin horarios, paradas ni precios: brief). El lugar
+        // baja al mapa del final. `fuera` y `lugarNota` los leen los lectores de pantalla.
+        placa: { titulo: 'Autobuses de ida y vuelta', texto: 'Entra en el grupo de WhatsApp', href: BUS_URL, fuera: 'se abre en otra pestaña' },
+        lugar: '#como-llegar',
+        lugarNota: 'ver en el mapa',
         current: true,
       },
     ],
@@ -99,19 +104,43 @@ export const site = {
   bar: {
     label: 'Copas a',
     price: '4 €',
-    text: 'Y para comer: bocadillos, montaditos y hamburguesas.',
   },
 
   tickets: {
     heading: 'Entradas promocionales',
-    availability: 'Ya a la venta en Fourvenues',
-    support: '¿Dudas con tu entrada? Contacta con el soporte de Fourvenues.',
+    availability: 'Ya a la venta en Fourvenues y en persona',
+    support: '¿Dudas con tu compra en Fourvenues? Contacta con su soporte.',
+    // Ronda 28: la venta física, del cartel de Vicente (carteles/puntos-de-venta). Nombres exactos. Sin direcciones,
+    // horarios, precios ni formas de pago: no los tenemos (brief).
+    inPerson: {
+      heading: 'Puntos de venta',
+      text: 'También puedes comprar en persona, en la comarca o en Murcia.',
+      towns: [
+        { town: 'Navares', shops: ['Peluquería Mari', 'Horno de Navares'] },
+        { town: 'Barranda', shops: ['Cafetería Zeus'] },
+        { town: 'Archivel', shops: ['Pub El Gallinero'] },
+        { town: 'Caravaca', shops: ['Freedom', 'El Colmado de María José'] },
+        { town: 'Cehegín', shops: ['Clave'] },
+      ],
+      phone: { town: 'Murcia y alrededores', name: 'RRPP Jose', label: '+34 629 913 696', href: 'tel:+34629913696' },
+    },
+  },
+
+  // Ronda 28 (Vicente): el mapa del final. La dirección va en `event`.
+  arrive: {
+    heading: 'Cómo llegar',
+    pin: 'Carpa Festera',
+    link: 'Abrir en Google Maps',
+    linkNote: 'el Salón Social de Navares; se abre en otra pestaña',
   },
 
   footer: {
     instagram: { label: '@fiestasnavares', href: 'https://www.instagram.com/fiestasnavares/', prefix: 'Instagram' },
     facebook: { label: 'Fiestas Navares', href: 'https://www.facebook.com/fiestas.navares/', prefix: 'Facebook' },
-    credit: { text: 'Web hecha por', name: 'Vicente Marín', href: 'https://www.instagram.com/01vicente01/' },
+    credit: {
+      text: 'Desarrollado por', name: 'Vicente Marín', href: 'https://www.instagram.com/01vicente01/', and: 'y',
+      studio: { name: 'Kigumi Software', domain: 'kigumisoftware.com', href: 'https://kigumisoftware.com/' },
+    },
     small: 'Navares Winter Fest 2027. Primera edición.',
     top: 'Volver arriba',
   },

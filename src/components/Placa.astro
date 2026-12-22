@@ -1,0 +1,16 @@
+---
+// Ronda 28. La placa: una losa de hielo que se pulsa. Destaca los dos enlaces que Vicente quiere a la vista en «El día» (la
+// web de la Tapa y el grupo de los autobuses) sin parecerse a la píldora de compra: rectos, en azul, con el trozo de la
+// derecha en cian. Al señalarla, con el teclado o al pulsar, ese trozo se parte y se aparta (site.css, «Placa»).
+interface Props { href: string; titulo: string; texto: string; fuera?: string }
+const { href, titulo, texto, fuera } = Astro.props;
+---
+<a class="placa" href={href} {...(fuera ? { target: '_blank', rel: 'noopener' } : {})}>
+  <span class="placa__losa" aria-hidden="true"></span>
+  <span class="placa__trozo" aria-hidden="true">↗</span>
+  <span class="placa__dice">
+    <span class="display placa__titulo">{titulo}</span>
+    <span class="placa__texto">{texto}</span>
+  </span>
+  {fuera && <span class="solo-lector"> ({fuera})</span>}
+</a>

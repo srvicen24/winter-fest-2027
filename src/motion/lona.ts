@@ -123,7 +123,6 @@ export function startLona() {
     const sala = root.querySelector<HTMLElement>('.lona__sala')!;
     const fondo = root.querySelector<HTMLElement>('.lona__fondo')!;
     const techo = root.querySelector<HTMLElement>('.lona__techo')!;
-    const filo = root.querySelector<HTMLElement>('.lona__filo')!;
     const panos = Array.from(root.querySelectorAll<HTMLElement>('.lona__pano'));
     const fila = root.querySelectorAll<HTMLElement>('.lona__fila');
     const rotulos = Array.from(root.querySelectorAll<HTMLElement>('.lona__dia, .lona__hora, .lona__lugar, h2'));
@@ -180,7 +179,9 @@ export function startLona() {
       if (!lectura) return;
       const sube = Math.min(Math.max(0, scroll), lectura);
       for (const r of rotulosCartel) {
-        const v = Math.round(tramo(r.y - sube - cab, 2, 26) * 100) / 100;
+        // Ronda 28: en reposo, entero: si nace a menos de 26 px de la cabecera, el tramo es esa distancia (la edición en
+        // apaisado, a 21 px, arrancaba al 80 % y algún píxel bajaba a 4,15:1).
+        const v = Math.round(tramo(r.y - sube - cab, 2, Math.min(26, Math.max(8, r.y - cab))) * 100) / 100;
         if (v !== r.v) { r.v = v; const t = telaDe.get(r.el)?.v ?? 1; r.el.style.opacity = String(Math.min(v, t < 0 ? 1 : t)); }
       }
     }
@@ -258,7 +259,8 @@ export function startLona() {
       const cerrada = p >= CIERRA;
       hero.style.opacity = cerrada ? '0' : '1';
       sala.style.opacity = cerrada ? '1' : '0';
-      filo.style.opacity = String(tramo(p,CIERRA-.025,ABRE)*(1-tramo(p,ABRE,ABRE+.1)));
+      // Ronda 28: sin el filo ámbar entre los paños. Iba por delante de la tela y, en cuanto se separaban, quedaba una
+      // mancha suelta en el centro de la sala (pin-1440-0.18). La luz que asoma por la rendija es la de la sala.
       // El canto de cada paño está a .504 · cerrar · ancho de su lado mientras la tela cierra.
       if (!cerrada) {
         const canto = .504 * cerrar * ancho;

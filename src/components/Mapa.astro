@@ -1,0 +1,44 @@
+---
+// 7 Cómo llegar (ronda 28, Vicente): el plano de Navares, propio, con los colores de la página. Los trazos salen de
+// OpenStreetMap (scripts/mapa.mjs → src/data/mapa.ts), en metros desde el Salón Social; --m son los píxeles por metro y
+// --px y --py, dónde cae la carpa en la sección. Sin teselas ni marcos de terceros. Solo se rotula lo que está en los datos.
+// La RM-C16 se enciende desde los dos lados hacia la carpa, una vez (data-cruje: src/motion/ui.ts; site.css, «Mapa»).
+import { site } from '../data/site';
+import { plano, recorte } from '../data/mapa';
+import { hastaLaGrieta } from '../data/grieta';
+const { arrive, event } = site;
+const caja = `${recorte.x} ${recorte.y} ${recorte.ancho} ${recorte.alto}`;
+const medidas = `--mx: ${recorte.x}; --my: ${recorte.y}; --mw: ${recorte.ancho}; --mh: ${recorte.alto}`;
+---
+<section class="seccion mapa" id="como-llegar" aria-labelledby="mapa-titulo" style={medidas} data-cruje="62">
+  <div class="mapa__plano" style={hastaLaGrieta({ arriba: 'a', abajo: 'b' })} aria-hidden="true">
+    <svg class="mapa__dibujo" viewBox={caja} focusable="false">
+      <path class="mapa__campos" d={plano.campos} />
+      <path class="mapa__pueblo" d={plano.pueblo} />
+      <path class="mapa__agua" d={plano.agua} />
+      <path class="mapa__acequias" d={plano.acequias} />
+      <path class="mapa__caminos" d={plano.caminos} />
+      <path class="mapa__accesos" d={plano.accesos} />
+      <path class="mapa__calles" d={plano.calles} />
+      <path class="mapa__via" d={plano.carretera} />
+    </svg>
+    <div class="mapa__luz"><svg class="mapa__dibujo" viewBox={caja} focusable="false"><path d={plano.carretera} /></svg></div>
+    <span class="mapa__rm">RM-C16</span>
+    <span class="mapa__punto"><i></i></span>
+    <span class="display mapa__carpa">{arrive.pin}</span>
+  </div>
+  <div class="rejilla">
+    <div class="mapa__texto">
+      <h2 class="display display--tildes mapa__titulo" id="mapa-titulo">{arrive.heading}</h2>
+      <address class="mapa__senas">
+        <strong>{arrive.pin}</strong>
+        <span>{event.building}</span>
+        <span>{event.street}</span>
+        <span>{event.postalCode} {event.hamlet}</span>
+      </address>
+      {/* El enlace cubre el plano entero (.mapa__todo): se pulsa el mapa o su texto y es el mismo destino. */}
+      <a class="mapa__ir" href={event.map} target="_blank" rel="noopener"><span class="mapa__todo" aria-hidden="true"></span><span class="enlace enlace--fijo">{arrive.link}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span></span><span class="solo-lector"> ({arrive.linkNote})</span></a>
+    </div>
+  </div>
+  <a class="mapa__osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap<span class="solo-lector"> (autores del plano; se abre en otra pestaña)</span></a>
+</section>

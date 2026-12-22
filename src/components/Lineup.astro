@@ -8,7 +8,7 @@
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import { djPhoto } from '../data/media';
-import { caja, linea, ramas } from '../data/grieta';
+import { bordeFijo, caja, linea, ramas } from '../data/grieta';
 
 const { lineup } = site;
 const cabezas = lineup.headliners.map((dj) => ({ ...dj, photo: djPhoto(dj.slug) }));
@@ -18,8 +18,8 @@ const cabezas = lineup.headliners.map((dj) => ({ ...dj, photo: djPhoto(dj.slug) 
 const trazo = `${linea} ${ramas}`;
 const espejo = ['a', 'b', 'c'];
 ---
-<section class="seccion lineup" id="lineup" aria-labelledby="lineup-titulo">
-  <div class="rejilla">
+<section class="seccion lineup" id="lineup" aria-labelledby="lineup-titulo" style={bordeFijo}>
+  <div class="rejilla" data-lineup-fija>
     <div class="lineup__cab">
       <h2 class="display lineup__titulo" id="lineup-titulo">{lineup.heading}</h2>
     </div>

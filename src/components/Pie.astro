@@ -6,6 +6,7 @@
 // línea de la portada ("Sáb 9 ene 2027 · 19:30"), sin la hora, para no repetir la línea entera.
 import { site } from '../data/site';
 import Grieta from './Grieta.astro';
+import kigumi from '../assets/kigumi/kigumi-simbolo-hueso.svg?url';
 interface Props { home?: boolean }
 const { home = true } = Astro.props;
 const { footer, hero } = site;
@@ -26,7 +27,14 @@ const dia = hero.when.split(' · ')[0];
     <time class="fecha nums pie__fecha" datetime={site.event.start.slice(0, 10)}><span class="rota rota--pie" data-t={dia} data-cruje><span class="rota__a">{dia}</span></span></time>
     <div class="pie__legal">
       <p>{footer.small}</p>
-      <p>{footer.credit.text} <a class="enlace enlace--fijo pie__credito" href={footer.credit.href} rel="noopener">{footer.credit.name}</a></p>
+      {/* Ronda 28: una sola autoría. El símbolo de Kigumi va tal cual (ni color ni grieta) y es decorativo: el enlace ya lo nombra. */}
+      <div class="pie__autoria">
+        <p>{footer.credit.text} <a class="enlace enlace--fijo pie__credito" href={footer.credit.href} rel="noopener">{footer.credit.name}</a> {footer.credit.and}</p>
+        <a class="kigumi" href={footer.credit.studio.href} rel="noopener">
+          <img src={kigumi} alt="" width="48" height="48" loading="lazy" decoding="async" />
+          <span class="kigumi__firma"><span class="kigumi__nombre">{footer.credit.studio.name}</span> <span class="enlace enlace--fijo kigumi__web">{footer.credit.studio.domain}</span></span>
+        </a>
+      </div>
       <a class="enlace" href={home ? '#inicio' : '/'}>{footer.top}</a>
     </div>
   </div>

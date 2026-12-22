@@ -1,5 +1,5 @@
 ---
-// 5 La barra (par asimétrico). Si existe un fondo de hielo generado, va detrás y llega hasta las
+// 5 La barra: «Copas a 4 €», sola (ronda 28: la comida de ese día es la Fiesta de la Tapa, que está justo encima). Si existe un fondo de hielo generado, va detrás y llega hasta las
 // grietas de arriba (variante b) y de abajo (c): las variantes son las de index.astro.
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
@@ -30,6 +30,5 @@ const cable = Array.from({ length: SENOS }, (_, s) => { const x0 = (100 / SENOS)
       <span class="display barra__rotulo">{bar.label}</span>
       <span class="display nums barra__precio">{precio}</span>
     </h2>
-    <p class="barra__texto">{bar.text}</p>
   </div>
 </section>

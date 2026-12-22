@@ -1,16 +1,17 @@
 ---
 // 6 Entradas (final): la píldora gigante. Su fondo sube hasta la grieta que la separa de la barra
-// (variante c, la de index.astro).
+// (variante c, la de index.astro) y, ronda 28, baja hasta la que abre el mapa (variante a, index.astro).
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import { fondos } from '../data/media';
 import { hastaLaGrieta } from '../data/grieta';
 import Pill from './Pill.astro';
 const { tickets } = site;
+const { inPerson } = tickets;
 const fondo = fondos[1];
 ---
 <section class:list={['seccion entradas', { 'con-fondo': fondo }]} id="entradas" data-entradas aria-labelledby="entradas-titulo">
-  {fondo && <Image class="fondo" style={hastaLaGrieta({ arriba: 'c' })} src={fondo} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="lazy" />}
+  {fondo && <Image class="fondo" style={hastaLaGrieta({ arriba: 'c', abajo: 'a' })} src={fondo} alt="" widths={[768, 1280, 1920]} sizes="(max-width: 767px) 768px, 100vw" loading="lazy" />}
   <div class="rejilla">
     <h2 class="display entradas__titulo" id="entradas-titulo">{tickets.heading}</h2>
     <p class="entradas__venta">{tickets.availability}</p>
@@ -22,6 +23,26 @@ const fondo = fondos[1];
       </div>
       <p class="entradas__datos">Aforo de {site.event.capacity} personas</p>
       <p class="entradas__soporte">{tickets.support}</p>
+    </div>
+    {/* Ronda 28: la venta física, la alternativa a Fourvenues. Una lista de definiciones: cada pueblo (dt) con sus
+        locales (dd), así el lector de pantalla los lee juntos. El teléfono es solo eso, un teléfono (el cartel no dice
+        WhatsApp). No se mueve nada: es un dato que se busca. */}
+    <div class="puntos" id="puntos-de-venta">
+      <h3 class="display puntos__titulo">{inPerson.heading}</h3>
+      <p class="puntos__texto">{inPerson.text}</p>
+      <dl class="puntos__lista">
+        {inPerson.towns.map(({ town, shops }) => (
+          <div class="puntos__fila">
+            <dt class="display puntos__pueblo">{town}</dt>
+            {shops.map((shop) => <dd class="puntos__local">{shop}</dd>)}
+          </div>
+        ))}
+        <div class="puntos__murcia">
+          <dt class="display puntos__pueblo">{inPerson.phone.town}</dt>
+          <dd class="puntos__local">{inPerson.phone.name}</dd>
+          <dd class="puntos__telefono"><a class="display nums enlace enlace--fijo puntos__tel" href={inPerson.phone.href}>{inPerson.phone.label}</a></dd>
+        </div>
+      </dl>
     </div>
   </div>
 </section>

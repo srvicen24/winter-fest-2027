@@ -67,7 +67,13 @@ El material de `material/dj/` pesa unos 6 GB y no se versiona: la página usa co
 - Line-up: Javi Boss, Dany BPM, Di Carlo y Rosee M; con Sergio Sánchez, Gaby Reales, Francis Alarte,
   DJ Requena, Jota, Saydun y DJ Llamas.
 - Entradas promocionales ya a la venta en Fourvenues; dudas de la compra, con el soporte de Fourvenues.
-- Copas a 4 €. Servicio de bocadillos, montaditos y hamburguesas.
+- Venta física de entradas (Vicente, 2026-12-22, de su cartel `carteles/puntos-de-venta/`):
+  Navares: Peluquería Mari y Horno de Navares · Barranda: Cafetería Zeus · Archivel: Pub El Gallinero ·
+  Caravaca: Freedom y El Colmado de María José · Cehegín: Clave · Murcia y alrededores: RRPP Jose,
+  +34 629 913 696. No se publican direcciones, horarios, precios ni formas de pago de estos puntos.
+- Copas a 4 €.
+- Comida: lo importante es la Fiesta de la Tapa (Vicente, 2026-12-22). La frase «bocadillos, montaditos y
+  hamburguesas» (del post de Instagram del 1 de diciembre) sale de la página; no se publica salvo que Vicente la pida.
 - Aforo: 1000 personas.
 - Ese mismo día, antes: XXIX Fiesta de la Tapa de Navares, desde las 14:00, tapa + quinto por 2 €.
 - Instagram: @fiestasnavares.
@@ -77,11 +83,17 @@ El material de `material/dj/` pesa unos 6 GB y no se versiona: la página usa co
 - Ubicación (Vicente, 2026-12-21: «la misma que la Tapa»): la Carpa Festera está en el Salón Social de
   Navares. Enlace de mapa, el mismo de la web de la Tapa:
   https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n+Social+Navares
+- Mapa propio al final de la página, con los colores del sitio (Vicente, 2026-12-22). Dirección: Ctra. Granada, 6,
+  30410 Navares, Murcia; punto 38.0359289, -1.9334617 (ficha de Google del Salón Social). Plano de OpenStreetMap en
+  `material/mapa/navares.osm`: su licencia obliga a mostrar «© OpenStreetMap».
+- Menú (Vicente, 2026-12-22): «Cómo llegar» baja al mapa de la página, desde 768 px; en el móvil se llega desde «El día».
+- Jerarquía (Vicente, 2026-12-22): más importancia al enlace de la web de la Tapa y al grupo de los autobuses.
 - Redes (las mismas de la web de la Tapa): Instagram @fiestasnavares
   (https://www.instagram.com/fiestasnavares/) y Facebook Fiestas Navares
   (https://www.facebook.com/fiestas.navares/).
 - Organiza: Peñas de Navares (como en la web de la Tapa).
-- Crédito del pie: «Web hecha por Vicente Marín», enlazado a https://www.instagram.com/01vicente01/
+- Crédito del pie (Vicente, 2026-12-22): «Desarrollado por» Vicente Marín y Kigumi Software, este enlazado a
+  https://kigumisoftware.com/ y con su logo (`src/assets/kigumi/kigumi-simbolo-hueso.svg`, sin alterar). Vicente Marín, enlazado a https://www.instagram.com/01vicente01/
   (Vicente, 2026-12-21, igual que en la web de la Tapa).
 - La web de la Tapa se enlaza en https://fiestadelatapanavares.es/ (Vicente, 2026-12-21: el dominio
   principal pasará a la web nueva, así que el enlace se deja ya apuntando ahí).

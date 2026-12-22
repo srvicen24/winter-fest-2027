@@ -2,6 +2,7 @@
 // 4 El día entero (datos): las dos horas reales del 9 de enero, una sobre otra. La de la Tapa
 // va entera; la de la fiesta, en accent y partida por una grieta (a esa hora se rompe el hielo).
 import { site } from '../data/site';
+import Placa from './Placa.astro';
 const { day } = site;
 ---
 <section class="seccion dia" id="dia" aria-labelledby="dia-titulo">
@@ -21,13 +22,13 @@ const { day } = site;
           </time>
           <div class="dia__que">
             <h3 class="dia__nombre">{row.name}</h3>
-            <p class="dia__detalle">{row.detail}</p>
-            {/* Los enlaces van bajo su dato, en la misma columna: las dos filas comparten columnas. */}
-            {row.links.map((link) => (
-              <a class="enlace enlace--fijo dia__enlace" href={link.href} {...('fuera' in link ? { target: '_blank', rel: 'noopener' } : {})}>
-                {link.label}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span>{'fuera' in link && <span class="solo-lector"> ({link.fuera})</span>}
-              </a>
-            ))}
+            <p class="dia__detalle">
+              {'lugar' in row
+                ? <a class="dia__lugar" href={row.lugar}>{row.detail.replace(/\.$/, '')}<span class="solo-lector"> ({row.lugarNota})</span><span class="dia__flecha" aria-hidden="true">&nbsp;<i>↓</i></span></a>
+                : row.detail}
+            </p>
+            {/* Lo que se pulsa va bajo su dato, en la misma columna: las dos filas comparten columnas. */}
+            <Placa {...row.placa} />
           </div>
         </li>
       ))}

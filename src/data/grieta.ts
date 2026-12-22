@@ -56,6 +56,10 @@ const puntos = (v: Variante) =>
 
 const x = (n: number) => `calc(50% + ${n - ANCHO / 2} * var(--gs))`;
 
+/** Ronda 28: el recorte del line-up cuando se queda fijo (site.css, .lineup--fija). La sección mide --tramo de más por
+ *  abajo y lo que se ve de ella acaba en el trazo de la grieta que la sigue, que sube con la página. */
+export const bordeFijo = `--borde: polygon(-5% -200px, 105% -200px, ${puntos('a').reverse().map(([px, py]) => `${x(px)} calc(100% - var(--tramo, 0px) + ${py} * var(--gs))`).join(', ')})`;
+
 /** El `style` de un fondo que llega hasta la grieta de arriba, la de abajo o las dos: sube o baja
  *  el alto del corte y se recorta por el trazo. Sin grieta en un lado, ese borde queda recto. */
 export function hastaLaGrieta({ arriba, abajo }: { arriba?: Variante; abajo?: Variante }): string {

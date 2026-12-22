@@ -97,7 +97,7 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
         </ul>
       </div>
       <div class="hero__taquilla">
-        <p class="hero__cuenta" data-cuenta>{cuentaEstatica}</p>
+        <p class="hero__cuenta" data-cuenta>{/* ronda 28: en dos líneas, sin el punto que las separa en una */ cuentaEstatica.replace(' · ', ' ')}</p>
         <div class="hero__compra" data-compra-en-pagina><Pill class="pill--hero" href={site.buy.href} label={site.buy.label} /></div>
       </div>
     </div>

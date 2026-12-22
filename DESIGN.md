@@ -2040,3 +2040,92 @@ Comprobación de sensación: en una grabación, los 120 ms entre la luz que sale
 | Grieta de la portada | - | quieta; su sombra se pinta una vez en su capa | el primer pintado |
 
 Las tres primeras corren en el hilo principal, como todo lo de GSAP; ninguna toca el layout ni anima una sombra. `shoot` mide 60 FPS en la mesa y en el teléfono frenado, con 17 ms de peor fotograma. Todo está medido en Chrome de escritorio; falta un teléfono real.
+
+## Ronda 28
+
+Los acabados que pidieron los dos críticos de la pasada 26 (7,82 y 7,75). La evidencia está en `.shots/pasada28-vuelta/`.
+
+**El final del line-up.** Sustituye a la retirada de Rosee M de la ronda 27, que dejaba media pantalla vacía. El retrato, los cuatro nombres y «Y con» se quedan quietos y la grieta de la sección siguiente sube y los tapa. Si un nombre va a quedar partido por la cabecera, se apaga antes. `p28-lineup.mjs` recorre el final cada 50 px y mide la franja vacía más grande y cuánto torso se ve sin cara:
+
+| Pantalla | Franja vacía mayor | Torso sin cara |
+| --- | --- | --- |
+| 1280 × 720 | 20 % | 0 % |
+| 1440 × 900 | 22 % | 0 % |
+| 1920 × 1080 | 17 % | 0 % |
+| 2560 × 1440 | 21 % | 0 % |
+| 1024 × 768 | 31-42 % | 0 % |
+
+El tope del check es 42 %. A 1024 × 768 han salido 42, 41 y 31 % en tres pasadas: es la pantalla más justa. Con la ronda 27 salía 91-92 % de vacío; con la 26, 47 % de torso.
+
+**La tilde de «PÁGINA».** No venía de las fuentes de reserva. El aire para la tilde estaba en la línea, dentro de la caja que SplitText usa de máscara: la caja la recortaba y la primera línea crecía 13 px. Ahora la máscara es un `clip-path` con aire por fuera. El título mide lo mismo partido que sin partir en siete tamaños (`tilde28.txt`).
+
+**El relevo de retratos.** El degradado de tres paradas de la grieta del nombre obligaba a la GPU a compilar otro programa en el primer cambio: de 225 a 264 ms. Con un color liso el fotograma más largo mide 22 ms, cambiando cada 120 ms (`retrato.txt`). Cada cambio quita la grieta del anterior. La fractura es más fina, con once grosores distintos y menos ramas.
+
+**La portada en el teléfono.**
+- La placa de «Primera edición» medía 336 px fijos y acababa en recto. Ahora se ciñe a las palabras y oscurece las cabezas 2,6 niveles de 255 como mucho (`placa28.txt`).
+- Los bordes verticales eran de los haces de luz, que no llevaban la máscara lateral de la foto. Su máscara se apaga ahora hacia los lados y la de la foto lo hace en más ancho. El salto entre columnas a 768 baja de 24 a 1,8 niveles; a 320, de 19,2 a 4,9 (`bordes28.txt`).
+- En apaisado la etiqueta sube hasta quedar sobre el pelo de Dany BPM y Di Carlo. Ahí nacía al 80 %, porque los rótulos se apagan a 26 px de la cabecera; ahora el apagado empieza al mover la página.
+
+**Los puntos de venta** (petición de Vicente, de su cartel `carteles/puntos-de-venta/`). Van dentro de Entradas, debajo de la compra en Fourvenues.
+- En el teléfono y la tableta, una fila por pueblo: el nombre en Anton cian y sus locales en Archivo. Desde 1100 px, los cinco pueblos comparten una franja bajo un filete de 3 px, para no repetir la columna doble del line-up y de «El día».
+- Murcia cierra en una banda clara con los lados inclinados, como en el cartel. A 1440 mide 88 px de alto y la compra, 195. A 390 mide 98 y la compra, 66: ahí la banda es más alta, y la distinguen de un botón su forma, sus tres textos y el número subrayado.
+- A 320 px la letra baja un punto para que «El Colmado de María José» quepa en una línea y la banda no corte el número.
+- El teléfono es un enlace `tel:` de 48 px de alto. Al señalarlo cruje su línea y se queda en azul noche, porque el cian no se lee sobre la banda.
+- Es una lista de definiciones (`dt` el pueblo, `dd` cada local) con su `h3`. Nada se mueve: es un dato que se busca.
+- El menú gana «Puntos de venta» desde 768 px. En el teléfono, el nombre, los dos enlaces y la pausa ya llenan la cabecera, y la lista queda justo debajo de la compra.
+- Textos: «Ya a la venta en Fourvenues y en persona» y «¿Dudas con tu compra en Fourvenues? Contacta con su soporte.». La descripción para buscadores nombra los puntos de venta y pierde «Carpa Festera» para caber en 156 caracteres. El JSON-LD no cambia: su oferta apunta a Fourvenues y no dice que sea la única.
+
+**De Entradas al pie.** El fondo de Entradas llega hasta la grieta que abre el pie y ese es su borde. Con los puntos de venta debajo, la compra gigante queda fuera de la pantalla al final de la página en los veinte tamaños medidos (`fin28.txt`); si alguna vez cabe, deja 24 px bajo la cabecera. La barra del teléfono y de la tableta de pie sigue ahí, así que el pie le guarda sitio y la línea legal acaba encima (`fin25.txt`).
+
+**La lona.** La mancha ámbar era un resplandor que iba por delante de los paños. Lo he quitado, con su imagen.
+
+**El cambio de página.**
+- El botón de pausa llega ya puesto en la página nueva: ni él ni el menú se mueven un píxel, en los dos sentidos y en cuatro tamaños (`pausa28.txt`).
+- El hueco de la primera ida venía de la grieta encendida de la portada. Llevaba dos sombras encadenadas en un filtro y la GPU compilaba un programa para ellas. Con una sombra en el trazo y otra en su caja el dibujo es el mismo y el hueco baja de ~150 a 69 ms a 1440, y de ~127 a 59 a 390 (`ida28.txt`, `luz28.txt`). A 1,4 s del clic, con la portada ya a la vista, queda un fotograma de 80 a 110 ms: el precalentado de la lona, que la ronda 27 ya tenía.
+- La rueda que gira entre el cambio de DOM y el arranque de la página nueva se perdía. Salió 1 de 30 veces y `p28-rueda-hueco.mjs` lo repite a propósito: ahora 400 px acaban en 400.
+
+**El arranque.** La misma sombra de la grieta explica lo que empeoró la ronda 27. Los tres builds, alternados, diez cargas en caliente cada uno (`arranque-ab.txt`):
+
+| Mediana | Ronda 26 | Ronda 27 | Ronda 28 |
+| --- | --- | --- | --- |
+| 1440, fotograma mayor | 193 ms | 195 ms | 193 ms |
+| 1440, suma de fotogramas largos | 271 ms | 410 ms | 270 ms |
+| 390, fotograma mayor | 133 ms | 148 ms | 107 ms |
+| 390, suma de fotogramas largos | 133 ms | 281 ms | 107 ms |
+
+**El teléfono apaisado.** La compra vive en la cabecera y no vuela: 0 px de salto al invertir el scroll (`rueda-gpu-667.txt`). La taquilla del cartel no se pinta ahí, y con ella se va la cuenta de días.
+
+**«Y con» a 320.** La página no cambia. La captura `m04-320` paraba siempre con la última línea a 500 px, dentro del velo de la barra. Ahora para con esa línea 24 px por encima. Una línea que pasa por detrás de una barra fija se apaga al llegar a ella.
+
+**Sin JS,** la taquilla dice «9 ene 19:30», sin el punto que quedaba solo en la segunda línea.
+
+### Coreografía de lo que cambia
+
+**El final del line-up** (`site.css`, `lineup--fija`). Lo mueve el scroll.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Grieta y «El día» | Protagonista | al fijarse el bloque | lo que dure el scroll | suben | - |
+| Retrato, nombres y «Y con» | Quietos | - | - | la grieta los tapa | Los arrastra la sección |
+
+**El cambio de página y la compra en apaisado.**
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Placas del cambio | Protagonista | con el clic | como en la ronda 27 | se separan por la grieta | - |
+| Pausa y menú | Quietos | - | - | ninguno | Ya están en la página nueva |
+| Compra a 667 × 375 | Quieta | - | - | ninguno | Fija en la cabecera |
+
+Lo que ha dejado de moverse: el retrato de Rosee M (tenía su propio reloj al lado del scroll), la compra en apaisado y el botón de pausa.
+
+Comprobación de sensación: en una grabación, el momento en que la grieta alcanza el nombre de Rosee M, y el relevo de retratos pasando el ratón deprisa por los cuatro nombres.
+
+### Rendimiento
+
+| Elemento | Causa | Antes | Ahora |
+| --- | --- | --- | --- |
+| Grieta del nombre | degradado nuevo para la GPU | 225-264 ms | 22 ms |
+| Grieta de la portada | dos sombras en un filtro | ~150 ms | 69 ms |
+| Final del line-up | `clip-path` fijo en la sección | - | 60 FPS en `shoot` |
+
+Todo está medido en Chrome de escritorio. Falta un teléfono real.
