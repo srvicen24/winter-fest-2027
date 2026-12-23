@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><title>Puntos de venta · Navares Winter Fest 2027</title>
-<!-- Formatos: cartel.html?f=post (1080×1350) · ?f=historia (1080×1920) · ?f=a4 (1080×1527) -->
+<!-- Formatos: cartel.html?f=post (1080×1350) · ?f=historia (1080×1920) · ?f=a4 (1080×1527)
+     Con &logos los cuatro cabezas llevan su logo oficial (../winter-fest/capas/logo-*.webp) en vez del nombre. -->
 <style>
 @font-face{font-family:Anton;src:url(../../public/fonts/anton-400-normal.woff2)}
 @font-face{font-family:Archivo;src:url(../../public/fonts/archivo-100_900-normal.woff2);font-weight:100 900}
@@ -24,6 +25,9 @@ h1{position:absolute;left:64px;right:64px;top:calc(var(--cab) - 28px);font:400 1
 .djs{position:absolute;left:64px;right:64px;bottom:calc(var(--h) - var(--cab) + 50px);text-align:center;font-family:Anton;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 18px #031127}
 .djs i{font-style:normal;color:#62E5FF}
 .cabezas{font-size:54px;line-height:1.24}
+.logos{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.logos img{display:block;filter:drop-shadow(0 2px 10px #031127) drop-shadow(0 0 5px #031127)}
+.con-logos .velo{background:linear-gradient(#0311 calc(var(--cab) - 250px),#031127d0 calc(var(--cab) - 165px),#031127f2 calc(var(--cab) - 120px),#031127d0 100%)}
 .resto{font-size:33px;line-height:1.24;color:#CFE8FF}
 .lista{margin-top:calc(var(--cab) + 199px - var(--sup));list-style:none;padding:0}
 .lista li{display:grid;grid-template-columns:300px 1fr;padding:var(--aire) 0;border-top:2px solid #62e5ff55;align-items:start}
@@ -44,7 +48,7 @@ h2{font:400 calc(var(--fila)*.76)/var(--fila) Anton;text-transform:uppercase;col
 <main>
  <div class="marca" id="rotulo"></div>
  <div class="djs">
-  <p class="cabezas"><span>Javi Boss <i>·</i> Dany BPM <i>·</i> Di Carlo <i>·</i> Rosee M</span></p>
+  <p class="cabezas"><span>Javi Boss <i>·</i> Dany BPM <i>·</i> Di Carlo <i>·</i> Rosée M</span></p>
   <p class="resto">Sergio Sánchez <i>·</i> Gaby Reales <i>·</i> Francis Alarte <i>·</i> DJ Requena<br>Jota <i>·</i> Saydun <i>·</i> DJ Llamas</p>
  </div>
  <h1><span>Puntos de venta</span></h1>
@@ -59,11 +63,13 @@ h2{font:400 calc(var(--fila)*.76)/var(--fila) Anton;text-transform:uppercase;col
  <div class="rrpp"><div><h2>Murcia y alrededores</h2><p>RRPP Jose</p></div><strong>+34 629 913 696</strong></div>
 </main>
 <script>
-document.body.className=new URLSearchParams(location.search).get('f')||'post';
+const q=new URLSearchParams(location.search),logos=q.has('logos');
+document.body.className=(q.get('f')||'post')+(logos?' con-logos':'');
+if(logos)document.querySelector('.cabezas').outerHTML='<div class="logos">'+[['Javi Boss','javi-boss',240],['Dany BPM','dany-bpm',216],['Di Carlo','di-carlo',240],['Rosée M','rosee-m',170]].map(([n,a,w])=>`<img src="../winter-fest/capas/logo-${a}.webp" alt="${n}" width="${w}">`).join('')+'</div>';
 window.listo=(async()=>{
  rotulo.innerHTML=await(await fetch('../../src/assets/cartel/winter-fest.svg')).text();
- await document.fonts.ready;
- for(const [q,t] of [['h1',159],['.dato',40],['.cabezas',54]]){const e=document.querySelector(q);e.style.fontSize=t*952/e.firstChild.getBoundingClientRect().width+'px'}
+ await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));
+ for(const [q,t] of [['h1',159],['.dato',40],['.cabezas',54]]){const e=document.querySelector(q);if(!e)continue;e.style.fontSize=t*952/e.firstChild.getBoundingClientRect().width+'px'}
  return [...document.fonts].map(f=>f.family+f.status).join()+' hueco '+(document.querySelector('.rrpp').offsetTop-document.querySelector('.lista').offsetTop-document.querySelector('.lista').offsetHeight)
 })()
 </script></body></html>
