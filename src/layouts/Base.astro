@@ -19,7 +19,7 @@ const { title = site.title, description = site.description, noindex = false, jso
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 // La ilustración sin texto se ofrece como imagen adicional del evento.
 const og = ogBase ? (await getImage({ src: ogBase, width: 1200, height: 630, format: 'jpg', fit: 'cover' })).src : '/og.jpg';
-const ogImage = new URL('/og-winter-2027.jpg', Astro.site ?? site.url).href;
+const ogImage = new URL('/og-winter-2027.jpg?v=2', Astro.site ?? site.url).href;
 const ogAlt = [site.name, site.hero.when, site.event.venue, site.event.locality, site.hero.castAlt].join('. ');
 const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site.url).href] } : null;
 ---

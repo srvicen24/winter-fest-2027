@@ -16,7 +16,7 @@ export const site = {
   title: 'Navares Winter Fest · 9 de enero de 2027 · DJs y entradas',
   description:
     // Ronda 23: hasta 160 caracteres (Google corta ahí). Ronda 28: 156, con los puntos de venta.
-    '9 de enero de 2027, 19:30: Javi Boss, Dany BPM, Di Carlo, Rosee M y 7 DJs más en Navares (Caravaca de la Cruz). Entradas en Fourvenues y en puntos de venta.',
+    '9 de enero de 2027, 19:30: Javi Boss, Dany BPM, Di Carlo, Rosée M y 7 DJs más en Navares (Caravaca de la Cruz). Entradas en Fourvenues y en puntos de venta.',
   themeColor: '#031127',
 
   buy: {
@@ -72,7 +72,7 @@ export const site = {
     edition: 'Primera edición',
     when: 'Sáb 9 ene 2027 · 19:30',
     after: 'Después de la XXIX Fiesta de la Tapa',
-    castAlt: 'Javi Boss, Dany BPM, Di Carlo y Rosee M, los cuatro retratos del cartel sobre un cielo de hielo',
+    castAlt: 'Javi Boss, Dany BPM, Di Carlo y Rosée M, los cuatro retratos del cartel sobre un cielo de hielo',
     islandAlt: 'La isla helada del cartel: flores de hielo sobre una roca nevada que flota en la noche',
   },
 
@@ -87,7 +87,7 @@ export const site = {
       { slug: 'javi-boss', name: 'Javi Boss', alt: 'Javi Boss, retrato de estudio con chaqueta plateada' },
       { slug: 'dany-bpm', name: 'Dany BPM', alt: 'Dany BPM, retrato de estudio con los brazos cruzados' },
       { slug: 'di-carlo', name: 'Di Carlo', alt: 'Di Carlo, retrato de estudio con las manos juntas' },
-      { slug: 'rosee-m', name: 'Rosee M', alt: 'Rosee M, retrato de estudio con gafas de sol' },
+      { slug: 'rosee-m', name: 'Rosée M', alt: 'Rosée M, retrato de estudio con gafas de sol' },
     ],
     withLabel: 'Y con',
     more: ['Sergio Sánchez', 'Gaby Reales', 'Francis Alarte', 'DJ Requena', 'Jota', 'Saydun', 'DJ Llamas'],
