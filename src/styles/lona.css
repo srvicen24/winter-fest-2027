@@ -96,24 +96,37 @@ html.luces .haces--cielo {
   position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
   text-align:center; color:var(--c-fg); text-shadow:0 2px 6px #031127,0 0 25px #031127b3;
 }
-/* Una sola voz para las cifras (ronda 15): la fecha va en la cursiva de la marca y de la portada,
-   la hora en la condensada de El día, en accent y partida por la misma grieta en el último cero. */
+/* Una sola voz para las cifras (ronda 15): la hora va en la condensada de El día, en accent y partida por la misma
+   grieta en el último cero. Ronda 40: la fecha ya no se pinta aquí (Lona.astro): está en la portada. */
 .lona__lugar { font-weight:700; font-size:clamp(.875rem,1.4vw,1.65rem); text-transform:uppercase; letter-spacing:.11em; }
-.lona__dia { display:flex; align-items:center; justify-content:center; gap:.6em; color:var(--c-fg); font-size:clamp(1.5rem,2.5vw,2.75rem); line-height:1; }
-.lona__dia::before,.lona__dia::after { content:''; width:1.6em; height:1px; background:var(--c-accent); }
 .lona__hora { display:block; font-size:min(17vw,24svh); line-height:1.04; letter-spacing:.02em; margin:.075em 0; color:var(--c-accent); } /* como .dia__hora: con -0,025 em el 3 y el 0 se tocaban (tinta) */
 .lona__lugar { color:var(--c-accent); }
-.lona h2 { font-size:clamp(1rem,1.6vw,1.75rem); margin-top:min(2.2svh,1em); font-weight:600; }
+.lona :is(h2, .lona__frase) { font-size:clamp(1rem,1.6vw,1.75rem); margin-top:min(2.2svh,1em); font-weight:600; }
 /* La barra es un adorno: `/ ''` la calla en el lector de pantalla. La primera declaración es para los navegadores que no lo admiten. */
+/* Ronda 40: «11 DJs» en el peso de los rótulos fuertes del sitio (800); strong heredaba «bolder» y era el único 900. */
+.lona h2 strong { font-weight:800; }
 .lona h2 span::before { content:'/'; content:'/' / ''; color:var(--c-accent); margin:0 .55em 0 .35em; }
-/* Ronda 16: el lugar (en accent) y «11 DJs» caen sobre los haces de la cabina, y en el peor
-   fotograma del barrido el píxel más claro bajo la letra daba 1,6:1. Cada línea lleva su placa de
-   noche, ceñida al texto y con el borde fundido (la sombra se abre 0,9 em): la luz pasa por los
-   lados y por encima, no por detrás de las letras. */
-.lona__lugar, .lona h2 {
-  width:fit-content; margin-inline:auto; padding:.08em .5em; border-radius:999px;
-  background:rgb(3 17 39 / .93); box-shadow:0 0 .9em .55em rgb(3 17 39 / .93);
-}
+/* Ronda 16: el lugar (en accent) y «11 DJs» caen sobre los haces de la cabina, y en el peor fotograma del barrido el
+   píxel más claro bajo la letra daba 1,6:1. Llevaban cada uno una placa de noche en píldora: la luz pasaba por los lados
+   y no por detrás de las letras, pero la placa, más oscura que la sala, se veía como una mancha.
+   Ronda 40: la misma placa, con la misma forma, va dentro del grupo de los haces y en negro (.lona__hueco: Lona.astro). El
+   grupo se mezcla en screen, y ahí el negro no pinta nada: apaga los haces en ese sitio y deja la sala como está. El texto
+   de verdad no lleva fondo; solo una sombra corta pegada a la letra. Contraste medido en DESIGN.md, ronda 40. */
+.lona__lugar, .lona :is(h2, .lona__frase) { width:fit-content; margin-inline:auto; padding:.08em .5em; }
+/* La frase cae sobre el resplandor de la cabina, que es de la foto y no de los haces (a 1280 × 720, hasta 0,17 de luminancia):
+   la sombra pegada a la letra es lo que la separa de él. Una sola sombra de 6 o de 9 px apenas tapa a 3 px de la letra (un 16 y
+   un 25 %): por eso van repetidas, cuatro y tres veces, hasta tapar el 85 %. */
+.lona__cartel :is(.lona__lugar, h2) { text-shadow:0 0 2px #031127, 0 0 4px #031127, 0 0 6px #031127, 0 0 6px #031127, 0 0 6px #031127, 0 0 6px #031127, 0 1px 9px #031127, 0 1px 9px #031127, 0 1px 9px #031127, 0 0 25px #031127b3; }
+/* Y un filo de noche por fuera de la letra, de una décima de su cuerpo (el trazo va centrado en el contorno y se pinta debajo del relleno). */
+.lona__cartel :is(.lona__lugar, h2) { -webkit-text-stroke:.19em #031127; paint-order:stroke fill; }
+.lona__hueco, .lona .lona__hueco > * { color:transparent; text-shadow:none; -webkit-text-stroke:0; }
+.lona__hueco > ::before { content:attr(data-t); content:attr(data-t) / ''; }
+.lona__hueco .lona__hora { visibility:hidden; }
+.lona__hueco :is(.lona__lugar, .lona__frase) { border-radius:999px; background:#000; box-shadow:0 0 .9em .55em #000; }
+/* La frase de verdad lleva la barra con sus márgenes y «11 DJs» en negrita: unos 0,8 em más de ancho. */
+.lona__hueco .lona__frase { padding-inline:.9em; }
+/* Y cae justo encima de la cabina, donde nacen los haces y más brillan: su hueco se abre un poco más, hacia abajo. */
+.lona__hueco .lona__frase { box-shadow:0 .2em .9em .8em #000; }
 .lona__escenario::after {
   content:''; position:absolute; inset:0 0 auto; height:7%; pointer-events:none;
   background:linear-gradient(var(--c-bg), transparent);
@@ -135,10 +148,14 @@ html.luces .haces--cielo {
   .lona__lugar { font-size:clamp(.75rem,3.55vw,1.35rem); letter-spacing:.075em; }
   /* Ronda 18: más estrechas (líneas de 0,7 em; la hora a 26vw, antes 32), para que entren con la
      apertura de la tela y no cuando ya está abierta del todo. */
-  .lona__dia { font-size:clamp(1.25rem,6.4vw,2rem); gap:.4em; }
-  .lona__dia::before,.lona__dia::after { width:.7em; }
   .lona__hora { font-size:min(26vw,17svh); margin:.13em 0; }
-  .lona h2 { font-size:clamp(.9375rem,4vw,1.3rem); }
+  .lona :is(h2, .lona__frase) { font-size:clamp(.9375rem,4vw,1.3rem); }
   .haces--cabina .haces__fila { bottom:21.6%; height:26%; }
   .haces--cabina i { width:29%; margin-left:-14.5%; }
+}
+
+/* Ronda 40 (probador) · Colores forzados. La sala es una foto con su texto encima: si el sistema le cambia los fondos,
+   la caja de la hora tapa los otros dos rótulos y el hueco de los haces deja de ser negro. Aquí todo conserva sus colores. */
+@media (forced-colors: active) {
+  .lona__escenario * { forced-color-adjust:none; }
 }

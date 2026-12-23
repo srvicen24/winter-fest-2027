@@ -2,7 +2,7 @@
 // 5 Entradas. Ronda 30 (Vicente: «se ve descomunal»): en la mesa, dos columnas, la compra en Fourvenues a la izquierda y los
 // puntos de venta a la derecha; en el teléfono, una detrás de otra. Su fondo sube hasta la grieta que la separa de El día
 // (variante c, la de index.astro) y, ronda 28, baja hasta la que abre el mapa (variante a, index.astro).
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import { site } from '../data/site';
 import { fondos } from '../data/media';
 import { hastaLaGrieta } from '../data/grieta';
@@ -10,9 +10,22 @@ import Pill from './Pill.astro';
 const { tickets } = site;
 const { inPerson } = tickets;
 const fondo = fondos[1];
+// Ronda 39: el fondo va en AVIF (a 1920 px, 68 KB) y, para quien no lo lea, en el WebP de siempre (132 KB). Se pinta al
+// 32 % sobre la noche: no se distinguen. Cada formato con su calidad, como en la lona.
+const ANCHOS = [768, 1280, 1920];
+const FONDO_SIZES = '(max-width: 767px) 768px, 100vw';
+const juego = async (format: 'avif' | 'webp', quality?: number) =>
+  Promise.all(ANCHOS.map((width) => getImage({ src: fondo, width, format, quality })));
+const [avif, webp] = fondo ? await Promise.all([juego('avif', 45), juego('webp')]) : [[], []];
+const srcset = (imgs: typeof avif) => imgs.map((img, i) => `${img.src} ${ANCHOS[i]}w`).join(', ');
 ---
 <section class:list={['seccion entradas', { 'con-fondo': fondo }]} id="entradas" data-entradas aria-labelledby="entradas-titulo">
-  {fondo && <Image class="fondo" style={hastaLaGrieta({ arriba: 'c', abajo: 'a' })} src={fondo} alt="" widths={[768, 1280, 1920]} sizes="(max-width: 767px) 768px, 100vw" loading="lazy" />}
+  {fondo && (
+    <picture>
+      <source type="image/avif" srcset={srcset(avif)} sizes={FONDO_SIZES} />
+      <img class="fondo" style={hastaLaGrieta({ arriba: 'c', abajo: 'a' })} src={webp[1].src} srcset={srcset(webp)} sizes={FONDO_SIZES} width={fondo.width} height={fondo.height} alt="" loading="lazy" decoding="async" />
+    </picture>
+  )}
   <div class="rejilla">
     <h2 class="display entradas__titulo" id="entradas-titulo">{tickets.heading}</h2>
     <p class="entradas__venta">{tickets.availability}</p>

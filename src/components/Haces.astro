@@ -12,4 +12,6 @@ const { cabina = false } = Astro.props;
       ))}
     </div>
   ))}
+  {/* Lo que vaya aquí se pinta dentro del grupo de luz (mezcla screen): en negro, apaga los haces y no oscurece el fondo. */}
+  <slot />
 </div>

@@ -5,7 +5,7 @@
 //   .dj.is-visible     solo giran los focos de los retratos en pantalla
 //   .lineup__mas       .is-apagado mientras espera y .is-encendido cuando le toca
 // Sin GSAP ni ScrollTrigger: IntersectionObserver. Lo llama onPage en setup.ts.
-import { prefersReducedMotion } from '../engine/env';
+import { enLibre, prefersReducedMotion } from '../engine/env';
 
 export function lineup() {
   const seccion = document.querySelector<HTMLElement>('.lineup');
@@ -13,14 +13,24 @@ export function lineup() {
   const djs = Array.from(seccion?.querySelectorAll<HTMLElement>('.dj') ?? []);
   if (!seccion || !mas || !djs.length || !('IntersectionObserver' in window)) return;
 
-  // Solo se solicitan las texturas al aproximarse a la sección.
-  const cerca = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
+  // Las texturas del hielo se piden al aproximarse a la sección o, ronda 39, con la página ya cargada (load: la portada
+  // y la carpa tienen lo suyo) y el hilo libre, lo que pase antes. Pedirlas solo al acercarse dejaba para mitad de la
+  // bajada el recálculo de estilos de toda la sección (.is-cerca cambia cinco variables que heredan todos) y el
+  // primer pintado con las imágenes recién llegadas; con mala conexión, además, el hielo llegaba después que la foto.
+  let sueltaLibre: (() => void) | undefined;
+  const pide = () => {
     seccion.classList.add('is-cerca');
     cerca.disconnect();
-  }, { rootMargin: '300px 0px' });
+    removeEventListener('load', cargada);
+    sueltaLibre?.();
+  };
+  const cargada = () => { sueltaLibre = enLibre(pide, 2000); };
+  const cerca = new IntersectionObserver(([e]) => { if (e.isIntersecting) pide(); }, { rootMargin: '300px 0px' });
   cerca.observe(seccion);
-  if (prefersReducedMotion()) return () => cerca.disconnect();
+  if (document.readyState === 'complete') cargada();
+  else addEventListener('load', cargada, { once: true });
+  const dejaCerca = () => { cerca.disconnect(); removeEventListener('load', cargada); sueltaLibre?.(); };
+  if (prefersReducedMotion()) return dejaCerca;
 
   let ultimo = 0; // cuándo empieza el último retrato lanzado (ms de performance.now)
   const relojes: number[] = [];
@@ -123,7 +133,7 @@ export function lineup() {
   return () => {
     removeEventListener('scroll', alSaltar);
     relojes.forEach(clearTimeout);
-    linea.disconnect(); nombres.disconnect(); vista.disconnect(); focos.disconnect(); cerca.disconnect();
+    linea.disconnect(); nombres.disconnect(); vista.disconnect(); focos.disconnect(); dejaCerca();
     seccion.classList.remove('is-vista');
     mas.classList.remove('is-apagado', 'is-encendido');
     djs.forEach((dj) => dj.classList.remove('is-helado', 'is-roto', 'is-directo', 'is-visible'));

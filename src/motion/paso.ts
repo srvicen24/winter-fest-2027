@@ -68,7 +68,7 @@ const ARRIBA = 8; // px de scroll hasta los que la portada cuenta como "arriba d
 // El marco de la isla (el de isla-recortada.png) en la pantalla: centro, ancho, giro, y cuánto
 // de la isla se ve (0 solo la esquirla del 404, 1 la isla entera).
 type Marco = { cx: number; cy: number; w: number; giro: number; entera: number };
-type Origen = { tipo: '404' | 'inicio'; marco: Marco; poligono: number[][] };
+type Origen = { tipo: '404' | 'inicio'; marco: Marco; poligono: number[][]; mella: number[][] };
 
 
 let tl: gsap.core.Timeline | null = null;
@@ -110,7 +110,10 @@ function compraDescubierta(c: HTMLElement) {
   for (const caja of document.querySelectorAll<HTMLElement>('[data-compra-en-pagina]')) {
     const el = caja.querySelector<HTMLElement>('.pill') ?? caja;
     const r = el.getBoundingClientRect();
-    if (r.width < 8 || r.top < 0 || r.bottom > window.innerHeight || getComputedStyle(el).visibility !== 'visible') continue;
+    // Ronda 40: la del cartel está oculta mientras la cabecera lleva la compra (compra-fija), que es justo lo que se espera
+    // aquí: su sitio cuenta aunque aún no se pinte. Sin esto nunca se daba por descubierta y el relevo esperaba al final.
+    const enRelevo = caja.matches('.hero__compra');
+    if (r.width < 8 || r.top < 0 || r.bottom > window.innerHeight || (!enRelevo && getComputedStyle(el).visibility !== 'visible')) continue;
     const puntos = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [r.left + r.width / 2, r.top + r.height / 2]];
     return !puntos.some(([x, y]) => placas.some((pl) => tapa(pl, x, y)));
   }
@@ -128,8 +131,10 @@ const partes = (c: HTMLElement) => ({
 function trozo404() {
   const el = document.querySelector<HTMLElement>('main [data-trozo]');
   if (!el) return null;
-  const poligono = el.dataset.trozo!.split(' ').map((p) => p.split(',').map(Number));
-  return { el, poligono };
+  const puntos = (s: string) => s.split(' ').map((p) => p.split(',').map(Number));
+  const poligono = puntos(el.dataset.trozo!);
+  // Ronda 40: la esquirla quieta lleva una muesca que deja fuera una punta de hoja suelta (Esquirla.astro).
+  return { el, poligono, mella: el.dataset.mella ? puntos(el.dataset.mella) : poligono };
 }
 function marcoDe(el: HTMLElement): Marco {
   const r = el.getBoundingClientRect(); // el centro de la caja es el del marco, esté girado o no
@@ -139,9 +144,9 @@ function marcoDe(el: HTMLElement): Marco {
 /** De dónde sale (o adónde llega) el trozo de isla en la página que hay ahora. */
 function sitio(): (Origen & { el?: HTMLElement }) | null {
   const t = trozo404();
-  if (t) return { tipo: '404', marco: marcoDe(t.el), poligono: t.poligono, el: t.el };
+  if (t) return { tipo: '404', marco: marcoDe(t.el), poligono: t.poligono, mella: t.mella, el: t.el };
   const i = window.scrollY < ARRIBA ? islaEnPortada() : null;
-  if (i) return { tipo: 'inicio', marco: { cx: i.x + i.w / 2, cy: i.y + i.h / 2, w: i.w, giro: 0, entera: 1 }, poligono: [] };
+  if (i) return { tipo: 'inicio', marco: { cx: i.x + i.w / 2, cy: i.y + i.h / 2, w: i.w, giro: 0, entera: 1 }, poligono: [], mella: [] };
   return null;
 }
 
@@ -181,12 +186,16 @@ function copia(id: string): HTMLElement {
 // Una sola imagen ya decodificada en el telón persistente. El contorno de
 // la esquirla se dilata desde un punto interior hasta rebasar el alfa.
 let corte: number[][] = [];
+// Ronda 40: y el contorno de la esquirla quieta, con su muesca. Vale mientras el trozo no ha empezado a crecer (k = 1): en
+// ese tramo es el mismo dibujo que la esquirla de la página, y el relevo entre los dos no cambia ni un píxel.
+let corteQuieto: number[][] = [];
 /** Pone el trozo de isla que cruza en un marco: centro, tamaño, giro y cuánta isla se ve. */
 function pinta(isla: HTMLElement, m: Marco, base: number) {
   gsap.set(isla, { x: m.cx, y: m.cy, xPercent: -50, yPercent: -50, scale: m.w / base, rotation: m.giro });
   const k = 1 + 6 * gsap.utils.clamp(0, 1, (m.entera - .28) / .48);
+  const contorno = m.entera <= .28 && corteQuieto.length ? corteQuieto : corte;
   isla.style.clipPath = !corte.length || m.entera >= .76 ? 'none' :
-    'polygon(' + corte.map(([x, y]) => (72 + (x-72)*k) + '% ' + (18 + (y-18)*k) + '%').join(',') + ')';
+    'polygon(' + contorno.map(([x, y]) => (72 + (x-72)*k) + '% ' + (18 + (y-18)*k) + '%').join(',') + ')';
 }
 
 /** Deja el telón como si no hubiera pasado nada. */
@@ -204,6 +213,7 @@ function recoge(c: HTMLElement) {
   gsap.set(p.luz, { opacity: 0 });
   gsap.set(p.isla, { display: 'none', opacity: 1 });
   corte = [];
+  corteQuieto = [];
   p.isla.style.removeProperty('clip-path');
   c.style.visibility = 'hidden';
   c.classList.remove('paso--trozo', 'paso--isla');
@@ -258,7 +268,7 @@ export function startPaso() {
       const lista = p.img.complete && p.img.naturalWidth > 0;
       const s = lista ? sitio() : null;
       if (!lista) p.img.loading = 'eager';
-      origen = s && { tipo: s.tipo, marco: s.marco, poligono: s.poligono };
+      origen = s && { tipo: s.tipo, marco: s.marco, poligono: s.poligono, mella: s.mella };
 
       html().classList.add('pasando', 'entrando');
       tapada(true);
@@ -282,6 +292,7 @@ export function startPaso() {
         p.img.decoding = 'sync';
         gsap.set(p.isla, { display: 'block', opacity: 1 });
         corte = origen.poligono;
+        corteQuieto = origen.mella;
         pinta(p.isla, origen.marco, base);
         // El trozo es el mismo dibujo que hay en la página, en el mismo sitio: el de la copia no se
         // pinta. Se oculta dos fotogramas después, cuando el que cruza ya se ha pintado encima.
@@ -321,7 +332,7 @@ export function startPaso() {
       const a = de ? sitio() : null;
       const cruza = de && a && a.tipo !== de.tipo ? a : null;
       const base = parseFloat(p.isla.dataset.base || '1');
-      if (cruza?.tipo === '404') corte = cruza.poligono;
+      if (cruza?.tipo === '404') { corte = cruza.poligono; corteQuieto = cruza.mella; }
       if (de && !cruza) gsap.set(p.isla, { display: 'none' });
       if (cruza?.el) { trozoOculto = cruza.el; cruza.el.style.visibility = 'hidden'; }
       if (!cruza) c.classList.remove('paso--trozo', 'paso--isla');

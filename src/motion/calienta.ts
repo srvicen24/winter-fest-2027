@@ -52,7 +52,9 @@ const TANDAS = [MUESTRAS];
 // y una imagen con transparencia, girada y a media luz (las bombillas y los haces). Juntas compilan en
 // paralelo. Devuelve con qué quitarlas antes de tiempo.
 const FOTO = 'data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQAgCdASoQABAAAsBMJbACdH8AGBwAWlbYAP724pGseY2xGEUnWctf9yZPWdx6HWBAG+L/pivz/tml5a6AAA==';
-const MUESTRAS_PORTADA = ['calienta__placa', 'calienta__luma', 'calienta__mascara', 'calienta__alfa calienta__girado', 'calienta__alfa'];
+// Ronda 39: y una capa propia a media luz y girada, como las piezas de hielo del line-up al asomar (will-change y
+// opacidad .89): el programa con que el compositor dibuja una capa translúcida costaba 40-47 ms en mitad de la bajada.
+const MUESTRAS_PORTADA = ['calienta__placa', 'calienta__luma', 'calienta__mascara', 'calienta__alfa calienta__girado', 'calienta__alfa', 'calienta__capa'];
 export function calientaMuestras(): () => void {
   const caja = document.createElement('div');
   caja.className = 'calienta calienta--portada';

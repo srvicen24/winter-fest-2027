@@ -1,6 +1,22 @@
 # Progreso: Navares Winter Fest 2027
 
-Actualizado: 2026-12-23 · Paso actual: 5 QA · rondas 30 a 38 juntas y vistas por Vicente en local («Lo veo bien») · Siguiente acción: los dos críticos sobre `.shots/pasada37` y `/landing-init update` (aprobado).
+Actualizado: 2026-12-23 · Paso actual: 5 QA · rondas 39 (carga) y 40 (pulido) subidas a `main` con el sí de Vicente · Siguiente acción: arreglar los trozos de hielo y el botón de compra que vuela, enseñarlo en el 4402 y publicarlo solo con su sí; después, `/landing-init update` (aprobado).
+- 2026-12-23: rondas 39 y 40, subidas a `main`. `dist` (4402) lleva las dos.
+  - Ronda 39 (movimiento): las imágenes de debajo esperan a la portada; LCP local en 4G lenta de 2148 a 1532 ms; sin los parones de 235-306 ms al llegar al line-up en el móvil. Falta medirlo en la web real tras publicar.
+  - Probador sobre la ronda 39: compra, cuenta, menú, enlaces, 12 tamaños, Firefox y WebKit bien; 12 fallos pequeños pasados al diseñador.
+  - Ronda 40 (diseñador): los 12 puntos del crítico y 10 de los 12 del probador, detalle en `DESIGN.md`. Quedan el coste de `inert` en el menú y la foto de la sala estirada (no recomendado).
+  - Comprobado: astro check 0, audit 0/0, axe 0, LCP móvil 1432 ms, CLS 0, WebKit y Chromium sin imágenes sin cargar. Carpa en móvil con CPU x4, 14 pasadas por versión: fotograma peor de 42 ms ahora y 52 antes (mediana).
+  - Descartable por Vicente: siete nombres más prietos, halo de los rótulos de la carpa, hora al 30 % antes de encenderse, frase del soporte.
+  - Sin probar: iPhone y lector de pantalla reales.
+  - landing-critico, pasada 40: 7,55 (Diseño 7,6, Usabilidad 7,7, Creatividad 7,5, Contenido 7; SEO 8, Animaciones 7,6, Accesibilidad 7,5, WPO 8,7, Responsive 8,1, Markup 8). Antes 7,35. No llega al 8.
+    - Ya decidido por Vicente, no se toca: precio y hora de cierre, estilos de los DJs, forma del botón de compra y las dos compras a la vista en Entradas. `hiddenText: 1` y `skipLinkFirst` son falsos positivos.
+    - Se puede hacer, sin empezar: trozos de hielo cortados al caer (hielo-1440-2 y -3), romper el hielo con el título a la vista (cambia el momento: decide Vicente), la compra que cruza «DJ Llamas» al volar, grieta gruesa del cambio de página, hueco bajo la compra en Entradas, icono de pausa.
+- 2026-12-23: rondas 30 a 38 publicadas (2c5074a) y foto vertical en WebP para navegadores sin AVIF (751e7d5), las dos con la palabra de Vicente. Vicente no ve tirones en su móvil ni en su PC.
+  - Revisión de optimización: LCP de 3,0 s con 1,6 Mbps, 1,7 sin las imágenes de debajo de la portada (en curso, agente de movimiento).
+  - landing-critico, pasada 37: 7,35 (Diseño 7,5, Usabilidad 7,5, Creatividad 7, Contenido 7). Nota provisional: las capturas del hielo saltaban a la sección y no enseñaban la rotura; con rueda y dedo reales se rompe 5 de 5. Repetir con capturas hechas con gestos.
+  - Crítica de Astra pendiente: Codex sin cuota hasta el 28-dic a las 8:35.
+  - Descartado por Vicente (23-dic), no volver a proponerlo: bajar de importancia la Tapa, añadir estilos o enlaces de los DJs, y poner el precio o la hora de cierre.
+  - Pedido por Vicente: revisión completa (consistencia, accesibilidad, detalles, fluidez, fallos) cuando acabe la carga. La lista del crítico entra en ella.
 - 2026-12-23: rondas 30 a 38, por petición de Vicente.
   - Textos: «El día empieza en la Tapa», «Copas a 4 €», «A la venta en Fourvenues», derechos reservados y «Esta web no usa cookies». «Rosée M» con tilde, como en su logo.
   - «El día» en nieve, con las teclas de la web de la Tapa y los autobuses. Pie nuevo, con iconos y sierra, sin la fecha gigante; Vicente quitó la carpa del pie.

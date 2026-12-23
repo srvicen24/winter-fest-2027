@@ -10,7 +10,7 @@ import Haces from './Haces.astro';
 import Grieta from './Grieta.astro';
 
 const { event, hero, lineup, thaw } = site;
-const [dia, hora] = hero.when.split(' · ');
+const hora = hero.when.split(' · ')[1];
 const total = lineup.headliners.length + lineup.more.length;
 const [ancho, alto] = await Promise.all([horizontal, vertical].map(async (src) =>
   // AVIF a 72 pesaba más que el WebP a 72 (218 KB frente a 136 en el ancho): cada formato con su calidad.
@@ -57,14 +57,26 @@ const puntos = [
               <div class={'lona__fila lona__fila--'+i}>
                 {bombillas.map(([x,y]) => <i style={{left:x/(i?4:10)+'%',top:y/(i?8.66:6.25)+'%'}}></i>)}
               </div>
-            )) : <Haces cabina />}
+            )) : (
+              /* Ronda 40: el hueco de los haces. La misma maquetación que el cartel de la sala (mismas clases, el texto en
+                 data-t: no se repite en el documento), dentro del grupo de luz y en negro: donde caen los dos rótulos los
+                 haces se apagan y el fondo de la sala no cambia. Sustituye a la placa de noche, que se veía (lona.css). */
+              <Haces cabina>
+                <div class="lona__cartel lona__hueco">
+                  <span class="display nums lona__hora" data-t={hora}></span>
+                  <span class="lona__lugar" data-t={event.venue}></span>
+                  <span class="lona__frase" data-t={`${total} DJs / ${thaw.statement}`}></span>
+                </div>
+              </Haces>
+            )}
           </div>
         ))}
       </div>
       <div class="lona__cartel">
+        {/* Ronda 40: la fecha ya no se pinta aquí (está en la portada, que aún asoma cuando entra la carpa: Vicente no la
+            quiere repetida). Sigue en el <time> y la lee el lector de pantalla. */}
         <time datetime={event.start}>
           <span class="solo-lector">{hero.whenFull}</span>
-          <span class="fecha lona__dia" aria-hidden="true">{dia}</span>
           <span class="display nums lona__hora"><span class="rota rota--hora is-rota" data-t={hora}><span class="rota__a">{hora}</span></span></span>
         </time>
         <p class="lona__lugar">{event.venue}</p>

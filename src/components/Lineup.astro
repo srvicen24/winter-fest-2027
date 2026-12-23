@@ -22,9 +22,12 @@ function remate(letra: string) {
 }
 ---
 <section class="seccion lineup" id="lineup" aria-labelledby="lineup-titulo">
-  <div class="lineup__margen" aria-hidden="true"></div>
+  <div class="lineup__margen" aria-hidden="true"><i></i></div>
+  {/* Ronda 40: con una caja por letra, el lector de pantalla deletreaba el título y el nombre de la región («L I N E - U P»).
+      El texto entero va para el lector; las letras de hielo son dibujo. */}
   <h2 class="display lineup__titulo" id="lineup-titulo">
-    {Array.from(lineup.heading, letra => <span class="helada" style={remate(letra)}>{letra}</span>)}
+    <span class="solo-lector">{lineup.heading}</span>
+    <span aria-hidden="true">{Array.from(lineup.heading, letra => <span class="helada" style={remate(letra)}>{letra}</span>)}</span>
   </h2>
   <ul class="lineup__lista">
     {cabezas.map((dj, i) => (

@@ -20,15 +20,22 @@ interface Props {
 const { alt = '', class: cls, eager = false, sizes = ESQUIRLA_SIZES } = Astro.props;
 
 const TROZO = [[50, 52], [55, 26], [58, 0], [100, 0], [100, 18], [76, 34]];
+// Ronda 40: la mella. El corte de abajo (de 100,18 a 76,34) pasaba por una hoja y dejaba su punta suelta al otro lado, lejos
+// de las flores: en el teléfono se leía como un fallo de recorte. La esquirla quieta se pinta con una muesca que deja
+// fuera esa punta (medida en el recorte: de 82,3 a 86,8 de ancho y de 25,1 a 29,8 de alto; sus dos pies caen sobre el
+// corte, que no cambia). El cambio de página sigue con TROZO para crecer hasta la isla, y con este mientras está quieta
+// (data-mella: src/motion/paso.ts). La caja no cambia: el recorte de prepara-medios.mjs sigue valiendo.
+const MELLA = [...TROZO.slice(0, 5), [87.25, 26.5], [87.25, 24.7], [82.125, 24.7], [82.125, 29.2], [80.9, 29.2], [80.9, 30.733], TROZO[5]]; // el escalón del final quita una astilla de 5 px de la misma hoja
 const poligono = (pts: number[][]) => `polygon(${pts.map(([x, y]) => `${+x.toFixed(2)}% ${+y.toFixed(2)}%`).join(', ')})`;
 const xs = TROZO.map(([x]) => x), ys = TROZO.map(([, y]) => y);
 const caja = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 const fuentes = await esquirlaSources();
 const recorte = fuentes && fuentes.caja.every((v, n) => v === caja[n]) ? fuentes : null;
 const [x0, y0, x1, y1] = caja;
-const dentro = TROZO.map(([x, y]) => [((x - x0) / (x1 - x0)) * 100, ((y - y0) / (y1 - y0)) * 100]);
+const dentro = MELLA.map(([x, y]) => [((x - x0) / (x1 - x0)) * 100, ((y - y0) / (y1 - y0)) * 100]);
+const puntos = (pts: number[][]) => pts.map((p) => p.join(',')).join(' ');
 ---
-<div class:list={['trozo', cls]} data-flota data-trozo={TROZO.map((p) => p.join(',')).join(' ')} style={`--ar: ${isla.width} / ${isla.height};${recorte ? '' : ` clip-path: ${poligono(TROZO)}`}`}>
+<div class:list={['trozo', cls]} data-flota data-trozo={puntos(TROZO)} data-mella={puntos(MELLA)} style={`--ar: ${isla.width} / ${isla.height};${recorte ? '' : ` clip-path: ${poligono(MELLA)}`}`}>
   {recorte ? (
     <picture class="trozo__recorte" style={`left: ${x0}%; top: ${y0}%; width: ${x1 - x0}%; height: ${y1 - y0}%; clip-path: ${poligono(dentro)}`}>
       <source type="image/avif" srcset={recorte.avif} sizes={sizes} />

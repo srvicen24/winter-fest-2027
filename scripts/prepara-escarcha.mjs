@@ -243,6 +243,35 @@ async function grabados(lado) {
   return sharp(atlas, {raw: {width, height, channels: 4}});
 }
 
+// El degradado de arriba abajo de las letras del título (.helada), en una tira de 1 × 128 px sin pérdida.
+// Como degradado CSS tiene cinco paradas, y pintarlo por primera vez paraba la página (DESIGN.md, ronda 39).
+// Paradas: posición, color y opacidad. Se mezclan con el color multiplicado por su opacidad, como hace el CSS.
+async function tiraTitulo() {
+  const paradas = [[.06, 0xff, 0xff, 0xff, 0xff], [.28, 0xe6, 0xf7, 0xff, 0xf5], [.59, 0xc3, 0xe3, 0xf6, 0xed],
+    [.83, 0xac, 0xcf, 0xe9, 0xe8], [.95, 0xb6, 0xd6, 0xec, 0xfa]];
+  const alto = 128, buf = Buffer.alloc(alto * 4);
+  for (let y = 0; y < alto; y++) {
+    const t = (y + .5) / alto;
+    let color;
+    if (t <= paradas[0][0]) color = paradas[0].slice(1);
+    else if (t >= paradas.at(-1)[0]) color = paradas.at(-1).slice(1);
+    else {
+      let i = 0;
+      while (t > paradas[i+1][0]) i++;
+      const [p, q] = [paradas[i], paradas[i+1]];
+      const u = (t - p[0]) / (q[0] - p[0]);
+      const a0 = p[4] / 255, a1 = q[4] / 255, a = a0 + (a1 - a0) * u;
+      color = [1, 2, 3].map(k => (p[k] * a0 * (1 - u) + q[k] * a1 * u) / a);
+      color.push(a * 255);
+    }
+    color.forEach((v, k) => { buf[y*4 + k] = Math.round(v); });
+  }
+  const {size} = await sharp(buf, {raw: {width: 1, height: alto, channels: 4}})
+    .webp({lossless: true, effort: 6}).toFile(resolve(destino, 'titulo-tira.webp'));
+  console.log('titulo-tira.webp', size);
+}
+await tiraTitulo();
+
 for (const movil of [true, false]) {
   const tipo = movil ? 'm' : 'g';
   async function guardar(nombre, imagen, quality) {

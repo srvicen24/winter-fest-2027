@@ -71,6 +71,21 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
       // foto de la página vieja de 120 a 210 ms (sin fotogramas del telón, ni de la compra). Se le
       // oculta antes de que cargue el router: entonces cambia el DOM a la vez (fallback="swap").
       document.startViewTransition = undefined;
+      // Ronda 39: en una visita nueva, lo de debajo de la portada no pide nada hasta que la portada ha cargado o se
+      // toca o se mueve la página (site.css, «espera»). Con ancla, al recargar o al volver atrás no se espera.
+      (function () {
+        var raiz = document.documentElement, visita = performance.getEntriesByType('navigation')[0];
+        if (location.hash || (visita && visita.type !== 'navigate')) return;
+        var gestos = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
+        function suelta() {
+          raiz.classList.remove('espera');
+          removeEventListener('load', suelta);
+          gestos.forEach(function (gesto) { removeEventListener(gesto, suelta, true); });
+        }
+        raiz.classList.add('espera');
+        addEventListener('load', suelta);
+        gestos.forEach(function (gesto) { addEventListener(gesto, suelta, { capture: true, passive: true }); });
+      })();
     </script>
     <ClientRouter fallback="swap" />
   </head>

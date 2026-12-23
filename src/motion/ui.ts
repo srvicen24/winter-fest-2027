@@ -161,6 +161,15 @@ function cabecera() {
   let origen: DOMRect, titulo: DOMRect;
   let x = 0, arriba = 0, ancho = 0, alto = 0;
   let movil = false, borde = 0, margenSalida = 0;
+  // Ronda 40: la barra del teléfono se va en cuanto la gigante de Entradas entra entera en pantalla, y vuelve cuando la
+  // gigante se acerca al corte por el que va a salir. Antes las dos convivían enteras 150 px de scroll a cada lado,
+  // entrara o saliera. La retirada y la vuelta van en el reloj de la página (0,29 s). Hacia un corte, la vuelta se adelanta
+  // lo que la gigante recorre en ANTICIPA (ADELANTO_MIN como poco: la velocidad del dedo se estima con retraso), y la
+  // barra ya está puesta cuando la gigante empieza a cortarse: sigue habiendo siempre una compra entera, sin saltos.
+  // En la mesa no cambia nada: la convivencia de la píldora de la cabecera y la gigante la decidió Vicente.
+  const MARGEN_BARRA = 24, ENTRA = 4, ANTICIPA = 0.45, ADELANTO_MIN = 110;
+  let vel = 0, rumbo = 0, tAnterior = 0, yAnterior = scrollY, margenBarra = 0, altoBarra = 0;
+  let reposo: gsap.core.Tween | undefined;
   const pinta = () => {
     const enPortada = vuelo === 0;
     const fuera = retiro === 1;
@@ -216,8 +225,29 @@ function cabecera() {
     // Un margen de salida permite recuperar la barra antes de que el botón
     // de Entradas se corte. Si un salto lo rebasa, la compra ya está entera.
     const distancia = Math.min(y - desde, hasta - y);
-    const ocultar = Number(!cubierta && distancia >= margenSalida);
-    const limite = margenSalida ? limita(distancia / margenSalida) : 0;
+    let ocultar = Number(!cubierta && distancia >= margenSalida);
+    let limite = margenSalida ? limita(distancia / margenSalida) : 0;
+    if (movil && margenSalida > MARGEN_BARRA) {
+      const ahora = performance.now(), dt = ahora - tAnterior;
+      vel = dt > 0 && dt < 150 ? vel * 0.5 + Math.abs(y - yAnterior) / dt * 500 : 0; // px/s, suavizada
+      // El rumbo es el último sentido del scroll y se recuerda parado: entre dos arrastres del dedo no cambia nada.
+      if (y > yAnterior) rumbo = 1; else if (y < yAnterior) rumbo = -1;
+      tAnterior = ahora; yAnterior = y;
+      const adelanto = Math.min(margenBarra, Math.max(ADELANTO_MIN, vel * ANTICIPA));
+      // Dos cortes. Por arriba, la cabecera. Por abajo, la línea de la barra (y, con la barra retirada, el borde de la
+      // pantalla, un alto de barra más abajo). Hacia el corte al que va, la barra espera con todo el adelanto; del que se
+      // aleja, se va enseguida: en cuanto la gigante asoma entera sobre la barra (ENTRA) o deja atrás la cabecera.
+      const arribaLibre = hasta - y, sobreLaBarra = y - desde, hastaElBorde = sobreLaBarra + altoBarra;
+      const mArriba = rumbo > 0 ? Math.max(MARGEN_BARRA, adelanto) : MARGEN_BARRA;
+      const mAbajo = rumbo < 0 ? adelanto : ENTRA;
+      ocultar = Number(!cubierta && arribaLibre >= mArriba && sobreLaBarra >= mAbajo);
+      // La red de seguridad: el último tramo antes de cada corte va atado al dedo (24 px, o lo que se recorre en 80 ms), por
+      // si el reloj no ha acabado. Subiendo, el corte de abajo es la línea de la barra; bajando, el borde de la pantalla.
+      limite = limita(Math.min(arribaLibre, rumbo < 0 ? sobreLaBarra : hastaElBorde) / Math.max(MARGEN_BARRA, Math.min(margenBarra, vel * 0.08)));
+      // Parado un rato, el adelanto por velocidad se recoge: queda el mínimo.
+      reposo?.kill();
+      if (vel > ADELANTO_MIN / ANTICIPA && distancia > -altoBarra) reposo = gsap.delayedCall(0.6, () => sync(scrollY));
+    }
     const salto = retiro > limite || (vuelo < 1 && y >= origen.bottom);
     if (!inmediato && !salto && fijo === destino && ocultar === guardar) return;
     destino = fijo;
@@ -253,9 +283,16 @@ function cabecera() {
     // para que ahí la barra ya se haya ido y no queden dos compras a la vez.
     const tope = document.documentElement.scrollHeight - innerHeight, alFinal = Math.min(tope - desde, hasta - tope);
     if (alFinal > 0) margenSalida = Math.min(margenSalida, Math.floor(alFinal));
+    // Hasta dónde puede adelantarse la vuelta de la barra del teléfono: casi media zona, para que a velocidad media la
+    // haga entera el reloj y no el último tramo atado al dedo.
+    margenBarra = Math.max(margenSalida, Math.min(300, (hasta - desde) * .45));
+    if (alFinal > 0) margenBarra = Math.min(margenBarra, Math.floor(alFinal));
+    altoBarra = movil ? Math.max(0, innerHeight - suelo()) : 0;
     sync(scrollY, true);
   };
-  const placas = () => sync(scrollY, true);
+  // Ronda 40: al abrirse las placas del cambio de página, la compra de la cabecera vuelve a la portada volando, como al
+  // subir con el scroll, en vez de cambiar de sitio en un fotograma. Con las placas cerradas, el cambio sigue siendo inmediato.
+  const placas = () => sync(scrollY, root.contains('placas-cerradas'));
   const offFin = onRefresh(mideFin, 'antes');
   const offMide = onRefresh(mide);
   window.addEventListener('placas', placas);
@@ -264,6 +301,7 @@ function cabecera() {
   return () => {
     off();
     offCompra();
+    reposo?.kill();
     gsap.ticker.remove(tick);
     offMide();
     offFin();

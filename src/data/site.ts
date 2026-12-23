@@ -120,7 +120,9 @@ export const site = {
   tickets: {
     heading: 'Entradas',
     availability: 'A la venta en Fourvenues',
-    support: '¿Dudas con tu compra en Fourvenues? Contacta con su soporte.',
+    // Ronda 40: sin el imperativo. «Contacta con su soporte» pedía un enlace y no hay dirección de soporte que enlazar
+    // (no se inventa): ahora dice quién atiende las dudas, que es lo que sabemos (brief). stop-slop: 44/50.
+    support: '¿Dudas con tu compra? Las atiende el soporte de\u00a0Fourvenues.',
     // Ronda 28: la venta física, del cartel de Vicente (carteles/puntos-de-venta). Nombres exactos. Sin direcciones,
     // horarios, precios ni formas de pago: no los tenemos (brief).
     inPerson: {
@@ -133,7 +135,7 @@ export const site = {
         { town: 'Caravaca', shops: ['Freedom', 'El Colmado de María José'] },
         { town: 'Cehegín', shops: ['Clave'] },
       ],
-      phone: { town: 'Murcia y alrededores', name: 'RRPP Jose', label: '+34 629 913 696', href: 'tel:+34629913696' },
+      phone: { town: 'Murcia y alrededores', name: 'RRPP Jose', label: '+34\u00a0629\u00a0913\u00a0696', href: 'tel:+34629913696' }, // ronda 40: el número no se parte
     },
   },
 
@@ -166,7 +168,8 @@ export const site = {
     title: 'Esta página se ha derretido',
     metaTitle: 'Página no encontrada · Navares Winter Fest',
     description: 'Esta dirección no existe. Vuelve al inicio del Navares Winter Fest, el sábado 9 de enero de 2027 en la Carpa Festera de Navares.',
-    text: 'La fiesta es el sábado 9 de enero, desde las 19:30, en la Carpa Festera.',
+    // Ronda 40: la hora no se separa de «las», ni el día de su mes, ni «Carpa» de «Festera» (el texto es el mismo).
+    text: 'La fiesta es el sábado 9\u00a0de\u00a0enero, desde las\u00a019:30, en la Carpa\u00a0Festera.',
     back: 'Volver al inicio',
   },
 

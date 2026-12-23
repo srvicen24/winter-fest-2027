@@ -12,14 +12,24 @@ export function startMenu() {
     const html = document.documentElement;
     const detras = () => document.querySelectorAll<HTMLElement>('.skip-link, .main__capa, .pie');
     let abierto = false;
-    const pon = (v: boolean) => {
+    // Ronda 40 (probador): poner y quitar `inert` a la página entera recalcula sus estilos (unos 75 ms con la CPU a un
+    // cuarto) y caía en el mismo fotograma en que la placa empezaba a moverse: de 90 a 210 ms sin pintar. Ahora llega
+    // cuando la placa ya ha bajado (0,36 s) o ya se ha recogido (0,2 s). Mientras tanto nada se escapa: el Tab lo lleva
+    // `tecla`, que solo da la vuelta por la cabecera, el menú y la compra, y el velo recibe los toques de fuera.
+    // Al cerrar por un enlace del menú se quita en el acto (`ya`): la página va a viajar a su ancla, y ese fotograma largo
+    // molesta menos antes de arrancar que a mitad de viaje.
+    let luego: gsap.core.Tween | undefined;
+    const inerte = (v: boolean) => { luego?.kill(); luego = undefined; detras().forEach((e) => { if (e.inert !== v) e.inert = v; }); };
+    const pon = (v: boolean, ya = false) => {
       abierto = v;
       html.classList.toggle('menu-abierto', v);
       boton.setAttribute('aria-expanded', String(v));
-      detras().forEach((e) => { e.inert = v; });
       bloqueaScroll(v);
+      luego?.kill();
+      if (!ya && html.classList.contains('motion')) luego = gsap.delayedCall(v ? 0.4 : 0.24, () => inerte(v));
+      else inerte(v);
     };
-    const cierra = (devuelve = true) => { if (!abierto) return; pon(false); if (devuelve) boton.focus({ preventScroll: true }); };
+    const cierra = (devuelve = true, ya = false) => { if (!abierto) return; pon(false, ya); if (devuelve) boton.focus({ preventScroll: true }); };
     const paradas = () => [...document.querySelectorAll<HTMLElement>('.cabecera .marca, button[data-menu-boton], [data-menu] a, .ambiente, .cabecera__der a, .barra-movil a')]
       .filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert]'));
     const pulsa = (e: MouseEvent) => {
@@ -42,7 +52,7 @@ export function startMenu() {
       if (!abierto) return;
       const t = e.target as Element;
       if (t.closest('button[data-menu-boton], .ambiente')) return;
-      if (t.closest('a')) return cierra(false);
+      if (t.closest('a')) return cierra(false, true);
       if (!t.closest('.menu__placa')) cierra();
     };
     const mq = matchMedia('(max-width: 767px), (max-height: 500px)');
@@ -55,6 +65,7 @@ export function startMenu() {
     mq.addEventListener('change', cambia);
     return () => {
       cierra(false);
+      inerte(false); // al cambiar de página, sin esperar
       boton.removeEventListener('click', pulsa);
       document.removeEventListener('keydown', tecla);
       document.removeEventListener('click', clic, true);

@@ -288,6 +288,13 @@
   transition: scale 0.45s var(--ease-out), clip-path 0.45s var(--ease-out);
 }
 .enlace--fijo::after { scale: 1 1; }
+/* Ronda 40 (probador): un enlace largo que puede partir en dos líneas (con el espaciado de WCAG 1.4.12 o la letra grande).
+   La línea de .enlace se mide desde el centro de la caja y, con dos líneas de texto, tachaba la segunda. Aquí el texto se
+   apoya abajo, con el mismo aire que tenía centrado en sus 44 px, y la línea se mide desde ese pie: cae bajo la última
+   línea, parta o no. Con una sola línea no cambia nada. */
+.enlace--parte { --pie: max(0px, (44px - 1.5em) / 2); align-items: flex-end; padding-bottom: var(--pie); }
+@supports (height: 1lh) { .enlace--parte { --pie: max(0px, (44px - 1lh) / 2); } }
+.enlace--parte::before, .enlace--parte::after { top: auto; bottom: calc(var(--pie) - 7px); }
 /* Ronda 25: en los enlaces de texto (los que llevan la línea en reposo, enlace--fijo), con el ratón, la grieta se dibuja de izquierda a derecha (0,24 s, la curva del crujido) y la
    recta se recoge delante de ella, por la derecha, con el mismo tiempo: en cada fotograma una acaba donde
    empieza la otra. Al salir, al revés, despacio. Pulsar y el teclado siguen rompiéndola de golpe (::after). */
@@ -846,7 +853,10 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__mas { margin-top: calc(9 * var(--k)); font-size: max(0.9375rem, calc(31 * var(--k))); line-height: 1.2; }
   .hero__mas li:nth-child(3)::after { content: '\200B'; content: '\200B' / ''; white-space: normal; }
   .hero__mas li:nth-child(4)::before { content: '·'; content: '·' / ''; }
-  .hero__base { display: flex; align-items: center; justify-content: space-between; gap: calc(24 * var(--k)); width: min(100%, max(87.5vw, 1344 * var(--k))); margin-top: calc(26 * var(--k)); }
+  /* Ronda 40: la fila mide lo que la página (de margen a margen), como la cabecera, las secciones y el pie. Medía
+     max(87,5vw, 1344k) y solo coincidía con ellos a 1440 × 900: la fecha caía a 80 px a 1280 × 720 y a 120 a 1920, con la
+     marca a 48 justo encima. Así la compra de la portada acaba además donde la de la cabecera: su vuelo es vertical. */
+  .hero__base { display: flex; align-items: center; justify-content: space-between; gap: calc(24 * var(--k)); width: 100%; margin-top: calc(26 * var(--k)); }
   .hero__ficha { margin-top: 0; text-align: left; }
   .hero__cuando { font-size: calc(46 * var(--k)); }
   .hero__donde { margin-top: calc(8 * var(--k)); font-size: max(0.875rem, calc(17 * var(--k))); }
@@ -1025,7 +1035,11 @@ html.intro-css .hero__palabra { animation: hero-cruje 1.1s 0.12s backwards; }
    pantalla) y se levanta un poco desde el pie de la grieta: nunca baja de la línea de base, que es
    lo que lo hacía parecer un fallo de pintado. En el rótulo las unidades son las del dibujo
    (894 de ancho): 12 en el teléfono (unos 4,7 px), 5,5 en la mesa (de 4,4 a 7 px). */
-.hero__trozo--b { translate: 12px 0; rotate: -0.4deg; transform-origin: 87.4% 100%; }
+/* Ronda 40: el trozo se aparta lo mismo en todas las composiciones, en unidades del dibujo: 5,5, el 17 % del palo de la T.
+   En la vertical (tableta de pie y teléfono ancho) eran 12 y en el teléfono tumbado 9, para llegar a esos 4-6 px con un
+   rótulo de 350 a 690 px: más de un tercio del palo, y la T partida se leía como dos T. La raja es más fina en pantalla
+   (2,2 a 4,3 px) y sigue siendo una raja. */
+.hero__trozo--b { translate: 5.5px 0; rotate: -0.4deg; transform-origin: 87.4% 100%; }
 /* Ronda 24: por debajo de 480 px la T de FEST va entera. Partida, su trozo suelto quedaba a 16 px del borde
    y a ese tamaño se leía como astillas (m-01, corte-t-390). El rótulo, además, un 3 % más estrecho: queda
    un margen de ~25 px a cada lado. La raja entre WINTER y FEST sigue (es el hueco entre las dos palabras). */
@@ -1033,13 +1047,6 @@ html.intro-css .hero__palabra { animation: hero-cruje 1.1s 0.12s backwards; }
   .hero__trozo--a { clip-path: none; }
   .hero__trozo--b { display: none; }
   .hero__rotulo { width: calc(340 * var(--k)); height: calc(63 * var(--k)); }
-}
-@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
-  .hero__trozo--b { translate: 5.5px 0; }
-}
-/* En el teléfono apaisado el rótulo se pinta a media escala (0,5): 9 unidades son 4,5 px. */
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
-  .hero__trozo--b { translate: 9px 0; }
 }
 @keyframes hero-cruje {
   0% { translate: 0 0; rotate: 0deg; animation-timing-function: var(--ease-crack); }
@@ -1120,8 +1127,20 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
 }
 /* Los copos pasan por delante del texto. Limitar su luz durante el line-up
    incluso cuando coinciden varios sobre un mismo trazo. */
-html.motion:has(.lineup.is-cerca) #gl { transition: opacity .18s ease-out; }
+html.motion:has(.lineup.is-cerca) #gl { transition: opacity .18s var(--ease-soft); }
 html:has(.lineup.is-vista) #gl { opacity: .18; }
+/* Ronda 40: los haces y los resplandores de detrás de las fotos suben hasta el borde de la sección, que los recorta
+   (overflow: clip), y acababan en recto bajo la carpa. Un velo de noche los apaga antes de llegar: va detrás del título
+   y de las fotos, y delante de las luces (mismo z-index, después en el documento). Lineal de 3 paradas (regla de la ronda 39). */
+.lineup::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: clamp(72px, 9vw, 132px);
+  background: linear-gradient(var(--c-bg), rgb(3 17 39 / 0.72) 42%, rgb(3 17 39 / 0));
+  pointer-events: none;
+}
 .lineup__titulo {
   position: relative;
   font-size: 15cqi;
@@ -1214,20 +1233,34 @@ html:has(.lineup.is-vista) #gl { opacity: .18; }
 .dj:nth-child(2) .dj__marco { background-position: 100% 0; }
 .dj:nth-child(3) .dj__marco { background-position: 0 100%; }
 .dj:nth-child(4) .dj__marco { background-position: 100% 100%; }
-/* Las fisuras finas del marco llegan al centro al empezar el quiebro. */
+/* Ronda 39 · Los degradados del line-up y el primer pintado. En Chrome (Skia Graphite) cada clase de degradado es un
+   programa de la GPU que se compila la primera vez que se pinta: en Windows, de 110 a 260 ms con la página parada,
+   justo al acercarse el line-up. La portada ya deja compilados cuatro: lineal de hasta 4 paradas (recto y con el
+   borde suavizado), lineal de hasta 8 y radial, estos dos solo rectos. Aquí todo cae en esos cuatro. Reglas:
+   - Las paradas se cuentan con el 0 % y el 100 %, que Skia añade si faltan. Un lineal con más de 4 se parte en dos
+     capas, o se le pone la última parada un pelo por encima del 100 % (o la primera por debajo del 0 %): Blink
+     ajusta entonces la línea del degradado a sus paradas y no hay extremos de más. Se ve igual.
+   - Un radial no lleva paradas por encima del 100 % (Blink lo vuelve cónico de dos puntos, otro programa): se
+     agranda la elipse y se reescalan las paradas. Se ve igual.
+   - Un radial no va en una caja volteada o girada (pintaría con el borde suavizado, que no está compilado): la
+     máscara va en la caja recta y lo que se voltea es una caja de dentro.
+   - El fondo con background-clip: text siempre pinta con el borde suavizado: ahí, solo lineales de hasta 4.
+   Para comprobarlo, una traza con «gpu.dawn»: ninguna «CreatePipelineAsyncEvent» larga al bajar. */
+/* Las fisuras finas del marco llegan al centro al empezar el quiebro. (Es elipse 42% 33% con paradas 84% y 104%.) */
 .lineup:not(:target) .dj.is-helado .dj__marco {
-  mask-image: radial-gradient(ellipse 42% 33% at 50% 46%, transparent 84%, black 104%);
+  mask-image: radial-gradient(ellipse 43.68% 34.32% at 50% 46%, transparent 80.769%, black 100%);
 }
+/* (Es elipse 52% 62% con paradas 59%, 91% y 111%.) */
 .dj__helechos {
   position: absolute;
   inset: 0;
-  background: var(--cristal) center / 100% 100%;
   mix-blend-mode: screen;
   opacity: .9;
-  mask-image: radial-gradient(ellipse 52% 62% at 50% 43%, transparent 59%, #0008 91%, black 111%);
+  mask-image: radial-gradient(ellipse 57.72% 68.82% at 50% 43%, transparent 53.153%, #0008 81.982%, black 100%);
 }
-.dj:nth-child(odd) .dj__helechos { transform: scaleX(-1); }
-.dj:nth-child(n+3) .dj__helechos { background-size: 112% 108%; }
+.dj__helechos::before { content: ''; position: absolute; inset: 0; background: var(--cristal) center / 100% 100%; }
+.dj:nth-child(odd) .dj__helechos::before { transform: scaleX(-1); }
+.dj:nth-child(n+3) .dj__helechos::before { background-size: 112% 108%; }
 @media (min-width: 1380px) {
   .lineup__margen {
     position: absolute;
@@ -1235,20 +1268,28 @@ html:has(.lineup.is-vista) #gl { opacity: .18; }
     z-index: -2;
     opacity: .72;
     mix-blend-mode: screen;
-    mask-image: linear-gradient(transparent, black 18% 63%, transparent 93%);
+    mask-image: linear-gradient(transparent -.01%, black 18% 63%, transparent 93%);
   }
-  .lineup__margen::before, .lineup__margen::after {
+  .lineup__margen::before, .lineup__margen i {
     content: '';
     position: absolute;
     inset: 0 auto 0 0;
     width: min(36rem, 50% - 566px);
-    background: var(--cristal) left top / auto 100% no-repeat;
     filter: brightness(.92) contrast(1.48);
     mask-image: radial-gradient(ellipse 96% 54% at 0 32%, black 15%, transparent 100%),
       radial-gradient(ellipse 74% 32% at 0 79%, #000b, transparent);
   }
-  .lineup__margen::after { left: auto; right: 0; transform: scale(-1); }
+  .lineup__margen::before, .lineup__margen i::before { background: var(--cristal) left top / auto 100% no-repeat; }
+  /* El margen derecho es el izquierdo dado la vuelta: se voltea la textura, y la máscara va ya en su sitio. */
+  .lineup__margen i {
+    left: auto;
+    right: 0;
+    mask-image: radial-gradient(ellipse 96% 54% at 100% 68%, black 15%, transparent 100%),
+      radial-gradient(ellipse 74% 32% at 100% 21%, #000b, transparent);
+  }
+  .lineup__margen i::before { content: ''; position: absolute; inset: 0; transform: scale(-1); }
 }
+@media (max-width: 1379.98px) { .lineup__margen i { display: none; } }
 
 /* La celda abarca desde la nieve hasta la punta más larga. Anton tiene
    la línea base a .424em del centro y la mayúscula mide .859em. */
@@ -1270,11 +1311,15 @@ html:has(.lineup.is-vista) #gl { opacity: .18; }
     .helada, .lineup__mas li {
       color: transparent;
       background-color: #b6d6ec;
-      background-image: linear-gradient(112deg, transparent 22%, #ffffff35 41%, transparent 62%),
-        linear-gradient(#fff 6%, #e6f7fff5 28%, #c3e3f6ed 59%, #accfe9e8 83%, #b6d6ecfa 95%),
+      /* Ronda 39: el brillo lleva una parada de más al 101 % y se queda en 4. El degradado de arriba abajo tiene
+         cinco paradas con transparencia y no se puede partir en dos capas sin que se note la junta: va en una
+         imagen de 1 × 128 px (138 bytes, dentro del CSS; la dibuja scripts/prepara-escarcha.mjs). Era
+         linear-gradient(#fff 6%, #e6f7fff5 28%, #c3e3f6ed 59%, #accfe9e8 83%, #b6d6ecfa 95%). */
+      background-image: linear-gradient(112deg, transparent 22%, #ffffff35 41%, transparent 62%, transparent 101%),
+        url('../assets/hielo/titulo-tira.webp'),
         var(--cristal);
       background-position: center, center, calc(var(--celda, 0) * 5%) 35%;
-      background-size: cover, cover, 2em auto;
+      background-size: cover, 100% 100%, 2em auto;
       background-repeat: no-repeat;
       background-clip: text;
       -webkit-text-stroke: .009em #edfaff;
@@ -1283,7 +1328,9 @@ html:has(.lineup.is-vista) #gl { opacity: .18; }
       /* Ampliar la superficie de pintura para Á y Q sin cambiar la distancia entre líneas. */
       padding-block: .16em .08em;
       margin-block: -.16em -.08em;
-      background-image: linear-gradient(#f2faff 27%, #d9efff 42%, #b4daf4 78%, #d3ecff);
+      background-image: linear-gradient(#f2faff 27%, #d9efff 42%, #b4daf4 78%, #d3ecff 100.01%);
+      background-position: center;
+      background-size: cover;
     }
     .helada::selection, .lineup__mas li::selection { color: #031127; background-color: #a4efff; }
   }
@@ -1403,8 +1450,11 @@ html:has([data-ambiente][aria-pressed='true']) { --ambiente: paused; }
   inset: 0 0 auto;
   aspect-ratio: 2;
   mask: var(--fijos) calc(100% * var(--i) / 3) center / 400% 100% no-repeat;
-  background: linear-gradient(112deg, transparent 25%, #ffffff59 42%, transparent 58%),
-    linear-gradient(#fff 25%, #e9faff 54%, #f7fdff 60%, #c1e6ff 81%, #abd5f4 88%, #73a4cd 91%, #e5faff);
+  /* Ronda 39: de arriba abajo era blanco al 25 %, 54 %, 60 %, 81 %, 88 %, 91 % y 100 %. Va en dos capas: la de
+     abajo cubre del 81 % al final, encima de la otra, que se queda en el color del 81 %. */
+  background: linear-gradient(112deg, transparent 25%, #ffffff59 42%, transparent 58%, transparent 101%),
+    linear-gradient(#c1e6ff, #abd5f4 36.842%, #73a4cd 52.632%, #e5faff) 0 100% / 100% 19% no-repeat,
+    linear-gradient(#fff 25%, #e9faff 54%, #f7fdff 60%, #c1e6ff 81%, #c1e6ff 101%);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Con el hielo entero no hay marca ni velo: el bloque llega hasta su canto.
@@ -1415,7 +1465,7 @@ html:has([data-ambiente][aria-pressed='true']) { --ambiente: paused; }
     animation: velo-llega .18s linear var(--col) backwards;
   }
   html.motion .lineup:not(:target) .dj.is-roto:not(.is-directo) .dj__nombre::after {
-    animation: logo-llega .42s ease-out calc(var(--col) + .48s) backwards;
+    animation: logo-llega .42s var(--ease-soft) calc(var(--col) + .48s) backwards;
   }
 }
 @media (forced-colors: active) {
@@ -1452,15 +1502,21 @@ html:has([data-ambiente][aria-pressed='true']) { --ambiente: paused; }
   gap: .08em .7em;
 }
 .lineup__mas li { position: relative; }
-/* En móvil solo Jota y Saydun comparten línea. En escritorio los siete
-   forman dos filas centradas, tres arriba y cuatro abajo. */
+/* En escritorio los siete forman dos filas centradas, tres arriba y cuatro abajo, con su signo entre nombre y nombre.
+   Ronda 40: en el móvil, uno por línea y sin signo. Jota y Saydun compartían línea y eran los únicos con separador:
+   parecía un resto. Las siete líneas ocupan lo que ocupaban las seis (7 × 1,05 + 6 × 0,08 em frente a 6 × 1,24 + 5 × 0,08):
+   mismo cuerpo, la sección no crece. Solo «Sánchez» lleva tilde y va en la primera línea: nada que pisar. */
 @media (width < 768px) {
   /* En dos columnas basta el cruce central. Se ahorran cuatro haces
      grandes que giraban casi enteros fuera de la pantalla. */
   .dj:nth-child(odd) .dj__focos i:first-child,
   .dj:nth-child(even) .dj__focos i + i { display: none; }
-  .lineup__mas li:nth-child(-n+4), .lineup__mas li:last-child { width: 100%; }
-  .lineup__mas li:nth-child(6)::before { content: ''; }
+  .lineup__mas { line-height: 1.05; }
+  .lineup__mas li { width: 100%; }
+}
+@supports (background-clip: text) {
+  /* Con la línea más prieta, la tilde y la cola de la Q necesitan algo más de superficie pintada. */
+  @media (width < 768px) and (forced-colors: none) { .lineup__mas li { padding-block: .22em .1em; margin-block: -.22em -.1em; } }
 }
 .lineup__mas li::before {
   position: absolute;
@@ -1486,7 +1542,7 @@ html:has([data-ambiente][aria-pressed='true']) { --ambiente: paused; }
    Los dos enlaces de El día. Se ve que se pulsan sin tocarlos: tienen cuerpo, canto, un dibujo y la flecha en su casilla. El color
    macizo sigue siendo solo de la compra. --t es lo que asoma el canto. Un gesto para los dos: al señalar, la cara sube y la
    casilla se llena de golpe; al pulsar, baja y tapa el canto (de noche, tapa la luz). */
-.tecla { --t: 7px; --tinta: #0a1a44; --casilla: rgb(34 72 160 / 0.17); --en-casilla: #fff; position: relative; z-index: 1; display: block; width: fit-content; max-width: 100%; padding-bottom: var(--t); color: #050f28; -webkit-user-select: none; user-select: none; }
+.tecla { --t: 7px; --tinta: #0a1a44; --casilla: rgb(34 72 160 / 0.17); --en-casilla: #fff; position: relative; z-index: 1; display: block; width: fit-content; max-width: 100%; padding-bottom: var(--t); color: var(--c-bg); -webkit-user-select: none; user-select: none; }
 .tecla--noche { --tinta: var(--c-accent); --casilla: rgb(98 229 255 / 0.16); --en-casilla: #04122e; color: var(--c-fg); }
 /* Las dos piezas sobran 64 px de sus 1168 × 328 por lado. */
 .tecla img { position: absolute; left: -6.15%; top: -32%; width: 112.3%; height: 164%; max-width: none; pointer-events: none; }
@@ -1496,12 +1552,15 @@ html:has([data-ambiente][aria-pressed='true']) { --ambiente: paused; }
 .icono { display: block; flex: none; }
 .tecla__icono { width: 2rem; height: 2rem; color: var(--tinta); }
 .tecla__texto { display: block; padding-block: 0.5rem 0.55rem; }
-.tecla__texto strong { display: block; font-family: var(--f-display); font-size: min(1.4rem, 5.7vw); font-weight: 400; line-height: 1.15; }
-.tecla__texto > span { display: block; margin-top: 0.1rem; font-size: min(0.9375rem, 3.95vw); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.tecla__texto strong { display: block; font-family: var(--f-display); font-size: min(1.4rem, 5.7vw); font-weight: 400; line-height: 1.15; text-wrap: balance; }
+.tecla__texto > span { display: block; margin-top: 0.1rem; font-size: min(0.9375rem, 3.95vw); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; } /* si parte (tableta), en dos líneas parejas: sin palabra suelta */
 .tecla--noche .tecla__texto > span { color: var(--c-accent); }
 .tecla__casilla { position: relative; display: grid; place-items: center; align-self: stretch; width: 2.8rem; margin: 7px 8px 8px 0; background: var(--casilla); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 11px, 100% 100%, 0 100%); }
 .tecla__casilla::before { content: ''; position: absolute; inset: 0; background: var(--tinta); opacity: 0; transition: opacity 0.25s var(--ease-soft); }
-.tecla__flecha { position: relative; width: 1.75rem; height: 1.75rem; color: var(--tinta); stroke-width: 2.6; transition: translate 0.25s var(--ease-soft); }
+.tecla__flecha { position: relative; width: 1.75rem; height: 1.75rem; color: var(--tinta); transition: translate 0.25s var(--ease-soft); }
+/* Ronda 40: los dibujos pequeños (la flecha de la tecla, las redes y «Volver arriba») llevan el mismo trazo en pantalla, 2 px,
+   midan 23 o 28 px: el trazo no encoge con el dibujo. Antes salían a 2,3, 1,75 y 1,4 px. */
+.tecla__flecha path, .casilla .icono path { vector-effect: non-scaling-stroke; }
 /* Señalada: con el puntero o con el teclado. Con el teclado, o con movimiento reducido, la cara no se mueve: se llena la casilla. */
 @media (hover: hover) and (pointer: fine) {
   .tecla:hover .tecla__casilla::before { opacity: 1; transition-duration: 0s; }
@@ -1529,7 +1588,7 @@ html:has([data-ambiente][aria-pressed='true']) { --ambiente: paused; }
    Ronda 34: dos horas escritas en la nieve. La Tapa, de día, ocupa dos tercios y manda por tamaño; la fiesta, de noche. En la noche se lee
    por orden la hora, los autobuses, las copas y el lugar. En el teléfono, una bajo otra. La mesa empieza en 768 px y en 48 rem a
    la vez: con la letra del navegador al 200 % sigue en una columna hasta 1536 px (la misma consulta está en Dia.astro). */
-.dia { isolation: isolate; padding-block: calc(var(--u) * 3.4) calc(var(--u) * 1.6); overflow-x: clip; color: #050f28; }
+.dia { isolation: isolate; padding-block: calc(var(--u) * 3.4) calc(var(--u) * 1.6); overflow-x: clip; color: var(--c-bg); } /* ronda 40: la tinta sobre la nieve es la noche de la página (era #050f28, a un paso) */
 /* La nieve llega hasta las dos grietas y se recorta por su trazo. El degradado es lo que se ve si no hay imagen. */
 .dia__nieve { position: absolute; z-index: -1; top: calc(-1 * var(--sube)); left: 0; width: 100%; height: calc(100% + var(--sube) + var(--baja)); background: linear-gradient(180deg, #efe8e4 0 60%, #0a2048 65%); }
 .dia__nieve img { width: 100%; height: 100%; max-width: none; }
@@ -1556,6 +1615,9 @@ html:has([data-ambiente][aria-pressed='true']) { --ambiente: paused; }
 /* El encendido: la hora y, cuando va por la mitad, la luz de debajo de la tecla. 1,2 s entre las dos, una vez, solo la
    opacidad de la pieza encendida. Sin JS o con movimiento reducido no hay `motion` y está encendido; por el ancla, también (:target). */
 html.motion .dia:not(:target) .dia__fiesta:not(.is-rota) .dia__luz { opacity: 0; }
+/* Ronda 40 (probador): apagada, la hora era un hueco oscuro sobre nieve oscura (1,3:1) y casi no se leía mientras subía
+   por la pantalla. Espera con un rescoldo de su luz (la pieza encendida al 30 %) y de ahí se enciende del todo. */
+html.motion .dia:not(:target) .dia__fiesta:not(.is-rota) .dia__hora .dia__luz { opacity: 0.3; }
 html.motion .dia:not(:target) .dia__fiesta.is-rota .dia__luz { transition: opacity 0.75s var(--ease-soft); }
 html.motion .dia:not(:target) .dia__fiesta.is-rota .tecla .dia__luz { transition-delay: 0.45s; }
 /* Un enlace de una línea que aquí parte en dos: la línea del enlace va pegada a su caja y tacharía el texto. */
@@ -1568,6 +1630,19 @@ html.motion .dia:not(:target) .dia__fiesta.is-rota .tecla .dia__luz { transition
   .dia__fiesta { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 0.85rem; }
   .dia__fiesta > :is(.tecla, .dia__resto) { grid-column: 1 / -1; }
   .dia__fiesta .dia__nombre { max-width: 6.5rem; margin: 0 0 0.1rem; }
+  /* Ronda 40: aire donde faltaba, quitado de donde sobraba; la sección mide lo mismo. El nombre de la Tapa quedaba a 9 px
+     de las 14:00 y «Copas a 4 €» a 6 de la tecla de los autobuses: 8 px más a cada uno. Salen del hueco entre el día y la
+     noche (42 → 34 px) y del enlace del lugar: su caja sigue midiendo 44 px para el dedo, pero ocupa 36 (monta 4 px por
+     arriba y por abajo sobre lo que no se pulsa), vaya debajo de las copas o a su lado. */
+  .dia__tapa .dia__nombre { margin-top: 1.05rem; }
+  .dia__fiesta { margin-top: 2.1rem; }
+  .dia__resto { margin-top: 0.85rem; }
+  .dia .dia__resto .enlace { margin-block: -0.25rem; }
+}
+/* En el teléfono estrecho el enlace del lugar no tiene caja de 44 px que ceder: la mitad. */
+@media (max-width: 374px), (max-width: 19.9rem) {
+  .dia__resto { margin-top: 0.6rem; }
+  .dia .dia__resto .enlace { margin-block: -0.25rem 0; }
 }
 @media (max-width: 19.9rem) { .dia__fiesta { grid-template-columns: minmax(0, 1fr); } .dia__fiesta .dia__nombre { max-width: none; margin-top: 0.4rem; } }
 @media (min-width: 768px) and (min-width: 48rem) {
@@ -1592,6 +1667,10 @@ html.motion .dia:not(:target) .dia__fiesta.is-rota .tecla .dia__luz { transition
   .dia__copas { font-size: clamp(1.125rem, 1.5vw, 1.9rem); }
 }
 @media (min-width: 768px) and (min-width: 48rem) and (max-width: 1199px) {
+  /* Ronda 40: en la tableta «Copas a 4 €» quedaba a 8 px de la tecla de los autobuses (1vw): como en el teléfono, 13. Lo
+     que gana sale de debajo del enlace del lugar (su relleno de abajo): la columna, que aquí es la alta, mide lo mismo. */
+  .dia__resto { margin-top: 0.8rem; }
+  .dia .dia__resto .enlace { margin-bottom: min(0px, 1vw - 0.8rem); }
   .dia__hora { --h: 11vw; }
   .dia__datos { font-size: clamp(1.3rem, 2.75vw, 3.7rem); }
 }
@@ -1673,6 +1752,10 @@ html.motion .dia:not(:target) .dia__fiesta.is-rota .tecla .dia__luz { transition
 @media (min-width: 768px) {
   /* La columna de la derecha es la alta: lo que le sobra a la izquierda queda debajo de la compra, no entre sus líneas. */
   .entradas .rejilla { grid-template-rows: auto auto 1fr; }
+  /* Ronda 40: ese sobrante se veía vacío y la sección, plana. La escarcha del fondo (la misma imagen) gana cuerpo hacia
+     abajo, donde no hay texto de la compra: del 32 % de siempre arriba al 56 % sobre la grieta. No cambia ninguna medida.
+     Lineal de 3 paradas (regla de la ronda 39). */
+  .entradas .fondo { opacity: 0.56; -webkit-mask-image: linear-gradient(to top, #000, rgb(0 0 0 / 0.571) 48%); mask-image: linear-gradient(to top, #000, rgb(0 0 0 / 0.571) 48%); }
   .pill--giga { --giga-fs: clamp(1.6rem, 11cqi, 3rem); }
   .entradas :is(.entradas__titulo, .entradas__venta, .entradas__compra) { grid-column: 1 / 6; }
   .puntos { grid-column: 6 / -1; grid-row: 1 / span 3; margin-top: 0; padding-left: var(--gutter); }
@@ -1747,7 +1830,7 @@ html.motion .mapa.is-rota .mapa__punto::before { opacity: 1; scale: 1; transitio
 @media (max-width: 767px) { .mapa .mapa__ir { margin-top: 0.35rem; } .mapa__bus { margin-top: 0; } }
 /* El área del enlace es la sección entera (el enlace no está posicionado: su caja sale de .mapa). */
 .mapa__todo { position: absolute; inset: 0; }
-.mapa__ir:focus-visible .enlace, .mapa__ir:has(.mapa__todo.is-pulsada) .enlace { color: var(--c-accent); }
+.mapa__ir:focus-visible .enlace, .mapa__ir:active .enlace, .mapa__ir:has(.mapa__todo.is-pulsada) .enlace { color: var(--c-accent); }
 .mapa__ir:focus-visible .enlace::after { --g: 2px; clip-path: var(--quebrada); transition-duration: 0s; }
 .mapa__ir:focus-visible .enlace__flecha { translate: 4px -4px; }
 .mapa__osm { right: var(--gutter); bottom: 0.35rem; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 0.5rem; background: rgb(3 17 39 / 0.82); color: var(--c-fg); font-size: var(--t-xs); text-decoration: underline; text-underline-offset: 0.2em; }
@@ -1759,6 +1842,8 @@ html.motion .mapa.is-rota .mapa__punto::before { opacity: 1; scale: 1; transitio
 }
 .mapa:has(.mapa__ir:is(:focus-visible, :active)) .mapa__punto i, .mapa:has(.is-pulsada) .mapa__punto i { scale: 1.35; }
 .mapa__osm:focus-visible { color: var(--c-accent); }
+/* Ronda 40 (probador): a 768 px «Cómo llegar» no cabía en sus cinco columnas por 5 px y partía en dos líneas. */
+@media (min-width: 768px) and (max-width: 899px) { .mapa .mapa__texto { grid-column: 1 / 7; } }
 @media (min-width: 768px) {
   .mapa { --m: max(0.0875vw, 0.8px); --px: 64%; --py: 50%; --rx: 262; --ry: 45; display: grid; align-items: center; min-height: max(30rem, min(46vw, 76svh)); padding-block: calc(var(--u) * 5); }
   .mapa__plano::after { background: linear-gradient(90deg, var(--c-bg) 22%, rgb(3 17 39 / 0) 54%); }
@@ -2056,7 +2141,7 @@ html.js .derretida__titulo { will-change: transform; }
    necesita el interlineado abierto (ver .display--tildes). En dos líneas la tilde va arriba y el
    titular sigue prieto. */
 @media (max-width: 359px) { .derretida__titulo { line-height: 1.2; } }
-.derretida__texto { font-size: var(--t-m); line-height: 1.35; max-width: 26em; }
+.derretida__texto { font-size: var(--t-m); line-height: 1.35; max-width: 26em; text-wrap: balance; }
 @media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-width: 559px), (max-aspect-ratio: 999/1000) {
   .derretida { padding-bottom: calc(var(--fin) + var(--barra-velo)); }
 }
@@ -2147,6 +2232,19 @@ html.pasando .cabecera__der { z-index: calc(var(--z-curtain) + 2); }
 html.pasando .barra-movil { visibility: visible; z-index: calc(var(--z-curtain) + 2); }
 html.pasando .pill--giga { visibility: hidden; }
 
+/* Ronda 39 · Lo de debajo de la portada espera a la portada. En una visita nueva, <html> lleva .espera desde antes
+   de pintarse (el script de la cabecera, Base.astro) hasta que la portada ha cargado (load) o se toca o se mueve la
+   página, lo que pase antes. Mientras, las secciones de debajo no piden nada: sus <img>, todas con loading="lazy",
+   no tienen caja (una imagen diferida sin caja no se pide) y los fondos con imagen no la llevan. Así la foto de la
+   portada, las letras y el JS no comparten la conexión con 400 a 800 KB que aún no se ven. Ninguna de esas imágenes
+   da tamaño a nada: al soltar no se mueve la maquetación. Sin JS, con ancla, al recargar y al volver atrás no hay
+   .espera. Una imagen nueva debajo de la portada lleva loading="lazy"; una sección nueva se añade a la primera
+   lista, y un fondo nuevo con url(), a la segunda. Los degradados de la carpa se quedan: su borde de arriba asoma en
+   el primer pantallazo de la tableta de pie. */
+html.espera :is(.lona, .lineup, .dia, .entradas, #como-llegar, .pie) img { display: none !important; }
+html.espera .lona__fila i, html.espera .lona__pano::after, html.espera .haces--cabina i,
+html.espera .lineup *, html.espera .lineup *::before, html.espera .lineup *::after { background-image: none !important; }
+
 /* Ronda 17 · Precalentado de la GPU en el 404 (src/motion/calienta.ts). Muestras de 12 px, casi
    transparentes, con los tipos de degradado de la portada: se pintan una vez con el 404 quieto
    para que la GPU compile sus programas antes del clic y la portada no se quede congelada al
@@ -2163,7 +2261,8 @@ html.pasando .pill--giga { visibility: hidden; }
    máscara de luminancia del cielo (el mismo PNG que usa la portada, que así ya queda en caché). */
 .calienta__solido { background: #fff; }
 .calienta__sombra { background: #fff; box-shadow: 0 0 36px #010817d9; }
-/* Ronda 23: la placa de noche de los rótulos de la lona y su sombra de texto (lona.css). */
+/* Ronda 23: la placa de noche de los rótulos de la lona y su sombra de texto (lona.css). Ronda 40: la placa va ahora
+   dentro del grupo de los haces, en negro (.lona__hueco); es la misma forma, y esta muestra la sigue calentando. */
 .calienta__placa { width: 24px; border-radius: 999px; background: rgb(3 17 39 / 0.93); box-shadow: 0 0 0.9em 0.55em rgb(3 17 39 / 0.93); }
 .calienta__texto { flex: none; font-size: 12px; line-height: 1; color: #fff; text-shadow: 0 2px 6px #031127, 0 0 25px #031127b3; }
 /* Ronda 24: en la portada (calientaMuestras) la placa y el texto van al tamaño de los rótulos de la sala. A
@@ -2173,11 +2272,17 @@ html.pasando .pill--giga { visibility: hidden; }
 .calienta--portada .calienta__placa { width: 260px; height: 1.4em; font-size: 22px; }
 .calienta--portada .calienta__texto { font-size: 90px; }
 .calienta__luma { background: #fff; mask: url('../assets/lona/sombra-m.webp') center / 100% 100% no-repeat luminance; }
+/* Ronda 39: la misma máscara que vaya a usar la portada (lona.css), para que la mesa no baje también la del teléfono. */
+@media (min-width:768px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:500px) and (min-width:560px) {
+  .calienta__luma { mask-image: url('../assets/lona/sombra-d.webp'); }
+}
 /* Ronda 24 (solo en la portada, calientaMuestras): la máscara del techo de la sala, una imagen con
    transparencia a media luz (la bombilla) y la foto en blanco y negro de los retratos. */
 .calienta__mascara { background: #fff; mask-image: linear-gradient(black 44%, transparent 51%); }
 .calienta__alfa { background: url('../assets/lona/luz/bombilla.webp') 0 0 / 100% 100%; opacity: 0.5; }
 .calienta__gris { filter: grayscale(1) brightness(1.12) contrast(1.22); }
+/* Ronda 39: una capa propia, translúcida y girada, como las piezas de hielo del line-up antes de romperse. */
+.calienta__capa { background: #fff; opacity: 0.89; rotate: 9deg; will-change: transform, opacity; }
 .calienta img { flex: none; display: block; width: 12px; height: 12px; object-fit: cover; }
 
 /* ---------- Letra grande (ronda 30) ----------
@@ -2189,6 +2294,8 @@ html.pasando .pill--giga { visibility: hidden; }
   .cartel__edicion { font-size: 5vw; }
   .menu__enlace { font-size: 12vw; }
   .barra-movil .pill { font-size: 5.65vw; }
+  /* Ronda 40 (probador): la cuenta iba en rem (28 px) y partía en tres líneas, que se salían de la curva de la píldora. */
+  .barra-movil__cuenta { font-size: 4.4vw; text-wrap: balance; }
   .puntos__fila { grid-template-columns: 1fr; }
   .puntos__fila .puntos__local { grid-column: 1; }
   .puntos__murcia { grid-template-columns: 1fr; padding-inline: 24px; }
@@ -2215,6 +2322,12 @@ html.pasando .pill--giga { visibility: hidden; }
    El contraste alto de Windows cambia los fondos y los textos por los del sistema, quita las sombras y no toca los trazos de los
    dibujos. Lo que solo se veía por su fondo, su sombra o un trazo claro se pinta aquí con esos colores. */
 @media (forced-colors: active) {
+  /* Ronda 40 (probador): las dos tintas del duotono pasaban a ser el fondo del sistema, con sus mezclas multiply y
+     screen, y las cuatro fotos del line-up salían como cajas lisas. Son foto: conservan sus colores. */
+  .duotono, .duotono::before, .duotono::after { forced-color-adjust: none; }
+  /* El símbolo de Kigumi es de color hueso y sobre un fondo claro del sistema no se veía: lleva detrás la noche de la página. */
+  .kigumi img { forced-color-adjust: none; background: #031127; }
+  .lineup::after { content: none; } /* el velo de noche de arriba del line-up, sobre un fondo claro del sistema, sería una mancha */
   .hero__rotulo path { fill: CanvasText; }
   .dia :is(.dia__nieve, .dia__hora img, .tecla img) { display: none; } /* la nieve no cambia de color y el texto sí */
   .tecla__cara { border: 2px solid LinkText; }

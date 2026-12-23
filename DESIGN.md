@@ -2394,3 +2394,125 @@ Vicente dio dos fotos de marcos de hielo tallado como referencia y pidió usar e
 - **Reglas:** los cuatro son cabezas de cartel iguales: misma foto, misma línea de letras, peso parecido. Los logos no se redibujan, no se deforman y no pasan por ningún generador.
 - **Motor:** CSS con `transform` y `opacity`; `lineup.ts` solo pone clases con IntersectionObserver. Los focos se paran fuera de pantalla. Con movimiento reducido, sin JavaScript, por ancla o de un salto, todo está ya descubierto.
 - **Imágenes:** `scripts/prepara-escarcha.mjs` genera `src/assets/hielo/`. 125 KB en el teléfono y 214 KB en la mesa, que se piden al acercarse.
+
+## Ronda 39 · El primer pintado del line-up y la carga de la portada (2026-12-23)
+
+No cambia nada de lo que se ve: es cómo se pinta y cuándo se pide. Capturas y diferencias, en `.shots/fluida/`.
+
+**El tirón al acercarse al line-up.** En Chrome para Windows (Skia Graphite sobre Dawn y D3D11), cada clase de degradado es un programa de la GPU que se compila la primera vez que se pinta, con el compilador de Microsoft (FXC): de 110 a 260 ms, con la página parada. El line-up de la ronda 38 estrenaba tres a la vez, justo al acercarse: un lineal de más de 4 paradas pintado con el borde suavizado, y un radial cónico de dos puntos, recto y suavizado. En la mesa, un cuarto al llegar al margen derecho. Las texturas, las máscaras de imagen, los recortes y el trazo de las letras no costaban nada: son programas de imagen, que compilan en 5 a 25 ms. La portada ya deja compilados cuatro degradados: lineal de hasta 4 paradas (recto y suavizado), lineal de hasta 8 y radial, estos dos solo rectos. El arreglo es que el line-up solo use esos cuatro. Las reglas están en `site.css`, sobre `.dj__marco`:
+- Las paradas se cuentan con el 0 % y el 100 %, que Skia añade si faltan. Un lineal que pase de 4 se parte en dos capas (si es opaco) o lleva la última parada un pelo por encima del 100 %: Blink ajusta entonces la línea del degradado a sus paradas y no añade extremos.
+- Un radial no lleva paradas por encima del 100 %: Blink lo convierte en cónico de dos puntos. Se agranda la elipse y se reescalan las paradas.
+- Un radial no va en una caja volteada: la máscara va en la caja recta y se voltea una caja de dentro (`.dj__helechos::before`, `.lineup__margen i::before`).
+- El fondo con `background-clip: text` pinta siempre con el borde suavizado: solo lineales de hasta 4 paradas. El de las letras del título tiene cinco con transparencia y partirlo dejaba una raya en la junta: va en una imagen de 1 × 128 px (138 bytes, dentro del CSS), que dibuja `scripts/prepara-escarcha.mjs`.
+- La pieza de hielo es una capa propia a media luz: el programa con que el compositor la dibuja (40 a 47 ms) se compila en la carga con una muestra más de `calientaMuestras` (`.calienta__capa`).
+- Para comprobarlo: una traza con la categoría `gpu.dawn` y ninguna `CreatePipelineAsyncEvent::InitializeImpl` larga al bajar.
+
+**Las texturas del hielo** se piden al acercarse (300 px) o con la página ya cargada (`load`) y el hilo libre, lo que pase antes. Pedirlas solo al acercarse dejaba para mitad de la bajada el recálculo de estilos de toda la sección (`.is-cerca` cambia cinco variables que heredan todos sus elementos: unos 45 ms con la CPU a un cuarto) y, con mala conexión, el hielo llegaba después que las fotos. Cuesta 122 KB en el teléfono y 209 KB en la mesa a quien no llega a bajar, después de la portada y de la carpa. Para volver a pedirlas solo al acercarse se quita `cargada` de `src/motion/lineup.ts`.
+
+**Lo de debajo de la portada espera a la portada** (`html.espera`: el script de la cabecera en `Base.astro`, el bloque «espera» de `site.css` y `sueltaEspera` en `src/motion/setup.ts`). En una visita nueva, la carpa, el line-up, El día, Entradas, el mapa y el pie no piden ninguna imagen hasta que la portada tiene su foto, sus letras y el JS; o hasta el primer toque, rueda, tecla o scroll; o hasta `load`. Sus `<img>` (todas con `loading="lazy"`) no tienen caja y sus fondos no llevan imagen. Ninguna da tamaño a nada: al soltar, la maquetación no se mueve (CLS 0,0009). Sin JavaScript, con ancla, al recargar y al volver atrás no hay espera. Una imagen nueva debajo de la portada lleva `loading="lazy"`; una sección nueva se añade a la lista de `site.css`.
+- Se suelta al tener la portada lo suyo y no en `load`, a propósito: soltando en `load`, la portada acababa antes (1,6 s frente a 2,9), pero quien bajaba nada más cargar veía la carpa vacía 2,3 s con 1,6 Mbps.
+- El fondo de Entradas va en AVIF (68 KB a 1920 px; el WebP, 132) con el WebP de reserva. Se pinta al 32 % sobre la noche.
+- La máscara de los haces se baja una vez: el JS la pide con CORS, como el CSS, y la muestra de `calientaMuestras` usa la de la mesa en la mesa. `sombra-m.png` y `sombra-d.png` se van: nadie los usaba.
+
+**Medido** (build de producción, Chromium de Playwright con GPU, alternando versiones; el Chrome de Vicente estaba abierto):
+
+| Parones de más de 50 ms al bajar | Publicada (ronda 29) | Antes | Ahora |
+| --- | --- | --- | --- |
+| 390 × 844, toques, CPU ×4, D3D11 (peor fotograma de 7 pasadas) | ninguno en 7 | 235 a 306 ms | 53 a 68 ms en 5; 94 y 145 en 2 |
+| 1440 × 900, rueda, D3D11 (4 pasadas) | 69 a 75 ms a 2330 px (el mapa) | 223 a 254 ms a 565 px y 117 a 136 a 1345 | 72 a 88 ms a 2100 px (el mapa, el de la publicada) |
+| 390 × 844, toques, CPU ×4, Vulkan (5 pasadas) | 54 y 56 ms en 2 | 54 a 70 ms en 3 | 53 y 60 ms en 2 |
+
+No llega al listón de la ronda 29 en el teléfono con D3D11: en las siete pasadas queda algún fotograma de 53 a 68 ms, donde la ronda 29 no tenía ninguno. Los de 750 a 790 px y los de 1530 a 1560 coinciden con cada fila al asomar (sus piezas pasan a capas propias) y al romperse (unas cuarenta animaciones arrancan a la vez). Los de 350 a 530 px, antes de que ninguna fila cambie, están sin atribuir: la traza ya no enseña ninguna compilación de más de 25 ms ahí. Tampoco están atribuidos dos picos sueltos, 94 ms a 447 px y 145 ms al empezar a bajar, ni uno de 342 ms a 1514 px en Vulkan (1 de 16 pasadas, con 96 ms de estilos y maquetación forzados), que no volvió a salir. En Vulkan queda como la ronda 29, no por debajo de 50 ms.
+
+| Carga a 390 × 844, 1,6 Mbps y 150 ms, servidor local con brotli, mediana de 5 | Antes | Ahora |
+| --- | --- | --- |
+| LCP a 3x | 2148 ms | 1532 ms |
+| LCP a 2x | 1168 ms | 1144 ms |
+| Foto, letras y JS de la portada, a 3x | 2206 ms | 1484 ms |
+| La carpa, lista, a 3x | 3575 ms | 3658 ms |
+| Lo de debajo, pedido antes de tener la portada | todo, desde los 0,4 s | nada: la primera petición sale 40 ms después |
+| KB al llegar `load`, a 3x | 648 | 642 |
+| KB en total sin bajar, a 3x | 650 | 767 (con el hielo) |
+
+El servidor local es HTTP/1.1 y Chrome ya frena ahí las peticiones de poca prioridad; en la web publicada (HTTP/2) la diferencia medida por la sesión principal al bloquear esas imágenes era mayor: LCP de 3,0 a 1,7 s. Falta repetirlo allí.
+
+- Line-up, antes y ahora, hielo entero, media rotura y reposo: diferencia máxima de 6 niveles de 255 a 1440 × 900 y de 9 a 390 × 844, en menos del 0,001 % de los píxeles.
+- Pesos: texturas del hielo, 122 KB en el teléfono y 209 KB en la mesa (más 138 bytes de la tira). `index.html`, 44,1 → 45,1 KB con brotli. JS, 133,9 → 134,5 KB.
+
+## Ronda 40 · Pulido (2026-12-23)
+
+Vicente pidió una revisión completa: consistencia, accesibilidad, detalle y fluidez. El diseño está aprobado y no cambia: esta ronda arregla lo que se veía como fallo y lo que no seguía la regla de su vecino. La página mide lo mismo. Capturas del antes y el después, herramientas y medidas, en `.shots/pulido/`. Esta ronda manda sobre lo que digan las anteriores de la placa de los rótulos de la carpa, de su fecha, del margen de la barra en Entradas y del salto de la T.
+
+**Lo que vio un crítico a ciegas** (los doce se confirmaron antes de tocar nada):
+
+| | Qué pasaba | Qué hay ahora | Dónde |
+| --- | --- | --- | --- |
+| 1 | La fila de la fecha y la compra medía `max(87,5vw, 1344k)`: a 48 px del borde solo a 1440 × 900 (80 a 1280, 120 a 1920, 160 a 2560) | Mide lo que la página. La fecha cae a 48 px en todos, bajo la marca, y la compra acaba donde la de la cabecera | `site.css`, `.hero__base` |
+| 2 | Haces y resplandores del line-up cortados en recto por el borde de la sección | Un velo de noche los apaga antes de llegar, detrás del título y de las fotos | `.lineup::after` |
+| 3 | Placa de noche en píldora tras «Carpa Festera de Navares» y «11 DJs»: más oscura que la sala, se veía | La misma placa va dentro del grupo de los haces, en negro: apaga la luz ahí y no pinta nada sobre la sala | `lona.css`, `Lona.astro`, `Haces.astro` |
+| 4 | La fecha, a la vez en la portada y en la carpa | La carpa no la pinta. Sigue en su `<time>` para el lector de pantalla | `Lona.astro` |
+| 5 | En el teléfono, la barra fija y la gigante de Entradas enteras a la vez durante 150 px de scroll a cada lado, entrara o saliera | La barra se va en cuanto la gigante entra entera y vuelve cuando se acerca al corte por el que va a salir | `ui.ts` |
+| 6 | La esquirla de la 404 dejaba una punta de hoja suelta al otro lado del corte | Una muesca en el contorno la deja fuera; el corte no cambia | `Esquirla.astro`, `paso.ts` |
+| 7 | En el teléfono, el nombre de la Tapa a 9 px de las 14:00 y «Copas a 4 €» a 6 de la tecla | 17 y 14 px. Salen del hueco entre el día y la noche y de la caja del enlace del lugar: mismo alto | `site.css`, El día |
+| 8 | En el teléfono, solo «Jota · Saydun» llevaba separador | Los siete, uno por línea y sin signo. Interlineado de 1,05: ocupan lo que ocupaban seis | `.lineup__mas` |
+| 9 | La T partida del rótulo se leía como dos T en la tableta y en el teléfono ancho | El trozo se aparta 5,5 unidades del dibujo en todas las composiciones (eran 12 en vertical y 9 tumbado) | `.hero__trozo--b` |
+| 10 | «Contacta con su soporte» pedía un enlace que no tenemos | «¿Dudas con tu compra? Las atiende el soporte de Fourvenues.» Sin imperativo; el dato es el del brief | `site.ts` |
+| 11 | Entradas, plana y con un hueco bajo la compra a 1440 | La escarcha del fondo pasa del 32 % arriba al 56 % sobre la grieta. Ninguna medida cambia | `.entradas .fondo` |
+| 12 | Al volver de la 404, la compra cambiaba de la cabecera a la portada en un fotograma | Vuela, como al subir con el scroll, en cuanto la placa de abajo descubre su sitio | `ui.ts`, `paso.ts` |
+
+**El hueco de los haces** (3). El grupo de los haces de la cabina se mezcla en `screen`, y ahí el negro no añade nada: una placa negra dentro del grupo quita la luz en ese sitio y deja la foto como está. `.lona__hueco` repite la maquetación del cartel de la sala con sus mismas clases, así que cae justo detrás de los dos rótulos en todos los tamaños; el texto va en `data-t` y no se repite en el documento. Los dos rótulos caen además sobre el resplandor de la cabina, que es de la foto (hasta 0,3 de luminancia a 1280 × 720) y ningún hueco apaga: llevan un filo de noche por fuera de la letra (una décima de su cuerpo, pintado bajo el relleno) y la noche pegada en sombras de texto. Una sombra de 6 o de 9 px apenas tapa a 3 px de la letra (un 16 y un 25 %), así que van repetidas, cuatro y tres veces. Sin movimiento no hay haces ni hueco. En colores forzados la sala entera conserva sus colores.
+
+**La barra y la gigante** (5). La regla depende de hacia dónde va la gigante (`rumbo`: el último sentido del scroll, que se recuerda con la página parada).
+- **Del corte del que se aleja, la barra se va enseguida.** Al bajar la página, la gigante asoma sobre la barra: con 4 px de aire (`ENTRA`), la barra se retira. Al subirla, la gigante sale de debajo de la cabecera: con 24 px (`MARGEN_BARRA`), lo mismo.
+- **Hacia el corte al que va, la barra vuelve con adelanto.** Lo que la gigante recorre en 0,45 s (`ANTICIPA`), 110 px como poco (`ADELANTO_MIN`: la velocidad del dedo se estima con retraso) y casi media zona como mucho (`margenBarra`). La vuelta dura 0,29 s en el reloj de la página: cuando la gigante llega al corte, la barra ya está puesta.
+- **La red de seguridad.** El último tramo antes del corte va atado al dedo (24 px, o lo que se recorre en 80 ms), por si el reloj no ha acabado. Es lo que garantiza la regla de Vicente, siempre una compra entera, y lo único que puede dar un salto: solo salta en un gesto rápido que da la vuelta.
+- Tras 0,6 s parada, el adelanto por velocidad se recoge al mínimo.
+
+Se probaron y se descartaron dos variantes. Con un margen fijo y corto en los dos sentidos, la barra entraba y salía entre arrastre y arrastre del dedo. Dejando que la gigante bajara hasta el borde de la pantalla con la barra retirada, la barra volvía encima de ella: de 3 a 8 fotogramas sin ninguna compra entera. En la mesa no cambia nada: la convivencia de la píldora de la cabecera y la gigante la decidió Vicente.
+
+| Elemento | Papel | Empieza | Dura | Movimiento | Relación |
+| --- | --- | --- | --- | --- | --- |
+| Gigante de Entradas | Protagonista | con el scroll | - | sube con la página | - |
+| Barra fija | Apoyo | la gigante, entera y alejándose del corte | 0,29 s | baja su alto y se apaga | Sale cuando la otra ya está entera |
+| Barra fija, de vuelta | Apoyo | la gigante, a 0,45 s (110 px como poco) del corte al que va | 0,29 s | sube y se enciende | Llega antes del corte |
+| Compra de la cabecera (vuelta de la 404) | Apoyo | la placa de abajo descubre su sitio en la portada | 0,54 s | vuela a la taquilla y toma su tamaño | Solapa con las placas, que aún se abren |
+
+No se mueve nada más: los siete del teléfono entran en bloque, como antes, y la muesca de la esquirla no se anima. Comprobación de sensación, con el dedo en un teléfono de verdad: bajar despacio por Entradas y ver que la barra se aparta cuando la gigante asoma entera; un gesto rápido que la cruce, y que al salir por arriba la barra ya esté.
+
+**La esquirla** (6). `MELLA` es `TROZO` con cinco puntos más entre sus dos últimos vértices; sus pies caen sobre el corte. La esquirla quieta se recorta con `MELLA`. El trozo que cruza en el cambio de página usa `MELLA` mientras no ha empezado a crecer (`entera` ≤ 0,28) y `TROZO` para dilatarse hasta la isla: el relevo entre los dos no cambia un píxel. La caja no cambia y el recorte de `prepara-medios.mjs` sigue valiendo.
+
+**Consistencia** (auditoría con los valores calculados, en `.shots/pulido/auditoria/`):
+- **Color.** La tinta sobre la nieve era `#050f28`, a un paso de la noche de la página: ahora es `var(--c-bg)`. Fuera de los tokens quedan los colores de cada escena (la sala, el plano, la sierra, la casilla) y `#0a1a44`, la tinta de las cifras y las teclas de día.
+- **Peso.** 400, 600, 700 y 800. «11 DJs» heredaba 900 de `strong` y era el único: 800.
+- **Trazo.** Los dibujos pequeños (la flecha de la tecla, las redes, «Volver arriba») llevan 2 px en pantalla; salían a 2,3, 1,75 y 1,4 según su tamaño.
+- **Radios.** Solo las píldoras son redondas (999 px). Lo demás, arista viva y esquina cortada.
+- **Curvas.** Tres, las de siempre: `--ease-out` para lo que entra o vuelve despacio, `--ease-soft` para la interfaz pequeña y `--ease-crack` para el golpe seco de 0,14 s. Dos `ease-out` sueltos pasan a `--ease-soft`. El line-up conserva sus curvas simétricas para los focos y la de caída del hielo.
+- **Duraciones.** Golpe, 0,14 s. Vuelta de lo que se pulsa, 0,25 s. Flechas y marca, 0,35 s. Línea de los enlaces, 0,45 s. Menú, 0,36 s al abrir y 0,2 al cerrar. Barra, 0,29 s. Vuelo de la compra, 0,54 s.
+- **Estados.** Una regla para todo lo que se pulsa: al señalar, el cambio de color llega en el mismo fotograma; con el foco, lo mismo y un anillo; pulsado, lo mismo sin esperar a soltar (con el dedo, tras `--toque`). El plano de «Cómo llegar» no encendía su texto al pulsar con el ratón: ya lo hace.
+- **Textos.** «4 €» y «2 €» ya iban con espacio fijo. Ahora tampoco se parten el teléfono de Murcia ni «las 19:30», «9 de enero» y «Carpa Festera» en la 404. Los dos textos de las teclas y el párrafo de la 404 parten en líneas parejas.
+- **Sin tocar, y por qué.** Los títulos de sección no comparten cuerpo (67,7, 74,7 y 85,4 px a 1440; 36, 52,5 y 54,5 a 768): unificarlos cambia lo aprobado y va como propuesta. Los cuerpos intermedios de 15 y 17 px están medidos para que cada línea quepa.
+
+**Fluidez** (`.shots/pulido/h/fluidez.mjs`). Los saltos internos duran de 0,6 a 1,25 s y la rueda los corta. En el teléfono dejan el título a 36-40 px de la cabecera; en la mesa, a 24-53 (el mapa, centrado). El menú se interrumpe a medio abrir sin romper su estado. Nada de lo que se señala mueve su propia caja: no hay parpadeo en los bordes.
+
+**Lo que encontró el probador** (`.shots/revision39/fallos.md`):
+- **Colores forzados.** Las cuatro fotos del line-up conservan sus colores (las dos tintas del duotono pasaban a ser el fondo del sistema). La sala entera, también. El símbolo de Kigumi lleva la noche detrás. El velo del line-up no se pinta.
+- **Lector de pantalla.** El título del line-up se leía letra a letra. El texto entero va en `.solo-lector` y las letras de hielo en `aria-hidden`: título y región, «Line-up».
+- **Enlaces que parten.** `.enlace--parte` (el lugar en El día, los autobuses en el mapa): el texto se apoya abajo y la línea se mide desde ese pie, así que cae bajo la última línea. Un enlace largo nuevo la lleva.
+- **Menú con la CPU a un cuarto.** `inert` sobre la página entera cuesta unos 75 ms de estilos y caía en el fotograma en que la placa arrancaba. Llega con la placa ya quieta (0,4 s) o recogida (0,24 s); al cerrar por un enlace, en el acto, antes del viaje. El Tab ya lo lleva `tecla` y el velo recibe los toques.
+- **Letra al 200 %.** La cuenta de la barra va en `vw` y en dos líneas parejas.
+- **Cortes.** «Cómo llegar» ocupa seis columnas de 768 a 899 px y cabe en una línea.
+- **`/favicon.ico`.** `node scripts/iconos.mjs ico`: el favicon.svg a 16, 32 y 48 px.
+- **19:30 apagada.** Espera con su pieza encendida al 30 %.
+- **La foto de la sala se estira** (de 1,24 a 2 veces a lo ancho, según la pantalla). No se toca: sin estirar, la foto pierde el techo o la cabina (`.shots/pulido/propuestas/lona-hoja.png`). Las bombillas y los haces van en % de la caja y siguen en su sitio.
+
+**Medido** (build de producción de este `src`, en `.shots/dist-pulido`; el antes es el `src` de la ronda 39, en `.shots/dist-pulido-antes`):
+- `astro check`: 0 errores, 0 avisos. `audit.mjs`: 0 FAIL, 0 WARN. `shoot.mjs --crawl`: 0 errores de consola (en la 404, solo su propio estado 404), sin desbordes, axe 0, foco visible en todas las paradas, `noHoverChange` 0, `colorOnly` 0, `idleMotion` sí; LCP del teléfono 1432 ms en la portada y 1336 en la 404, CLS 0, 60 fps. Falsos negativos conocidos del script: `skipLinkFirst` (busca «skip» en inglés; la primera parada es «Saltar al contenido»), `hiddenTextReduced: 1` (la compra de la cabecera, oculta a propósito con la de la portada a la vista) y `covered` (la misma).
+- **Alto de la página**, antes → ahora: 320 × 568, 4584 → 4583; 390 × 844, 5446 → 5445; 768 × 1024, 4270 → 4271 (redondeo); 1440 × 900, 4680 → 4680; 1920 × 1080, 5434 → 5434. Desbordes: 0 en dieciséis tamaños, de 320 a 2560 px.
+- **LCP y CLS**, teléfono con la CPU a un cuarto y 1,6 Mbps, cuatro cargas alternadas: mediana de 1512 ms antes y 1480 ahora; CLS 0 en las ocho.
+- **Gestos**, mismo teléfono, siete arrastres de dedo de la portada al line-up: la tela se abre con la página (el paño, de 0 a −160 px) y se cierra al volver; los cuatro retratos se rompen con su animación en las cuatro pasadas, y los siete se encienden. Fotogramas de más de 50 ms: uno en dos de cuatro pasadas antes (67 y 100 ms); ninguno ahora. En la mesa, con la rueda, uno de siete pasadas antes (67 ms a 2100 px) y uno de siete ahora (100 ms a 2149 px): el mapa, el de siempre.
+- **Contraste de los rótulos de la carpa**, 30 fotogramas con los haces en marcha en nueve tamaños, tinta contra el anillo de 1 a 3 px (percentil 90; `contraste-carpa.txt`): el lugar, de 10,2 a 12,8; la frase, de 6,1 a 7,8 en la mesa (1024 a 1920 px) y de 9,4 a 16,9 en tableta, teléfono y teléfono tumbado. Con la placa daban más de 10, a costa de la mancha. En Firefox y WebKit se pintan igual (`navegadores/`).
+- **La barra y la gigante**, ocho recorridos de dedo en cuatro tamaños (390 × 844, 320 × 568, 768 × 1024 y 1024 × 1366; `barra-final.txt`): fotogramas sin ninguna compra entera, 0 en los 32, como antes. Con las dos enteras a la vez, a 390: del 3-72 % al 0-12 %, y el 29 % en el vaivén junto a la cabecera (antes, el 72 %). Mayor salto de opacidad entre dos fotogramas: de 0,09 a 0,12, como antes, salvo en el gesto rápido que da la vuelta (de 0,30 a 1; antes 0,52 a 390) y en un recorrido a 1024 × 1366 (0,62).
+- **El menú con la CPU a un cuarto**: el fotograma del toque pasa de 117-133 ms a 50-67; el coste de `inert` (83-167 ms) cae a los 0,44 s al abrir y a los 0,3 al cerrar, con la placa quieta.
+- Sin JavaScript, con movimiento reducido, con la letra al 200 %, con el espaciado de WCAG 1.4.12 y en colores forzados (claro y oscuro): capturas en `.shots/pulido/modos/`.
+
+**Queda abierto.** Probarlo en un teléfono de verdad (la retirada de la barra y el menú). La dirección del soporte de Fourvenues, si Vicente la consigue: la frase volvería a ser un enlace. Tres propuestas sin aplicar, con imagen en `.shots/pulido/propuestas/`: el canto de luz en la esquirla de la 404, una sola escala para los títulos de sección y la foto de la sala sin estirar (no recomendada).

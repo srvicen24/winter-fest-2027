@@ -9,7 +9,23 @@ import { startUI } from './ui';
 import { startPaso } from './paso';
 import { startCalienta } from './calienta';
 
+// Ronda 39: lo de debajo de la portada espera (Base.astro y site.css, «espera») hasta que la portada tiene lo suyo: este
+// código, que ya ha llegado si esto corre, la foto del reparto y las letras. Entonces se suelta, sin esperar a load: la
+// carpa empieza a bajar cuanto antes y está lista a la vez que antes. Si esto no llega a correr, sueltan load y el
+// primer gesto (Base.astro).
+function sueltaEspera() {
+  const raiz = document.documentElement;
+  if (!raiz.classList.contains('espera')) return;
+  const foto = document.querySelector<HTMLImageElement>('.cartel__foto img');
+  const llega = !foto || foto.complete ? Promise.resolve() : new Promise<void>((listo) => {
+    foto.addEventListener('load', () => listo(), { once: true });
+    foto.addEventListener('error', () => listo(), { once: true });
+  });
+  Promise.all([llega, document.fonts?.ready]).then(() => raiz.classList.remove('espera'), () => raiz.classList.remove('espera'));
+}
+
 export function setupMotion() {
+  sueltaEspera();
   startIdle();
   startLona();
   onPage(lineup); // solo pone clases: el encendido es CSS

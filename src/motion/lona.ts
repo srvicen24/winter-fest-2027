@@ -48,6 +48,8 @@ function luzCartel(img: HTMLImageElement) {
   let encendido: gsap.core.Tween | undefined;
   const encender = () => {
     const mask = new Image();
+    // Ronda 39: pedida como la pide el CSS (una máscara va con CORS), para que sea la misma descarga y no dos.
+    mask.crossOrigin = 'anonymous';
     mask.src = (mq.matches ? el.dataset.ancho : el.dataset.alto)!;
     mask.decode().then(() => {
       if (cancelada) return;
