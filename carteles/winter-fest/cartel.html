@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><title>Navares Winter Fest 2027 · cartel</title>
 <!-- El hero de la página en vertical. Formatos: ?f=post (1080×1350) · ?f=historia (1080×1920) · ?f=a4 (1080×1527)
+     Con &logos los cuatro cabezas llevan su logo oficial (capas/logo-*.webp, solo pasados a blanco) en vez del nombre.
      Los retratos son los recortes reales del hero: solo se escalan y se colocan. -->
 <style>
 @font-face{font-family:Anton;src:url(../../public/fonts/anton-400-normal.woff2)}
@@ -8,7 +9,7 @@
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 html{overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{--h:1350px;--foto:694px;--pie:52px;--isla:230px;--isla-y:438px;--nom:59px;--mas:40px;--rot:968px;--fecha:76px;
+body{--logo:14px;--h:1350px;--foto:694px;--pie:52px;--isla:230px;--isla-y:438px;--nom:59px;--mas:40px;--rot:968px;--fecha:76px;
  width:1080px;height:var(--h);position:relative;overflow:hidden;background:#031127;color:#EEF6FF;font-family:Archivo}
 body.a4{--h:1527px;--foto:794px;--pie:64px;--isla:250px;--isla-y:516px;--nom:59px;--mas:43px;--rot:968px;--fecha:86px}
 body.historia{--h:1920px;--foto:1004px;--pie:210px;--isla:250px;--isla-y:726px;--nom:59px;--mas:43px;--rot:968px;--fecha:86px}
@@ -22,6 +23,7 @@ body.historia{--h:1920px;--foto:1004px;--pie:210px;--isla:250px;--isla-y:726px;-
 .historia .velo{background:linear-gradient(#0311 71%,#031127c0 88%,#031127 98%)}
 .isla{left:50%;top:var(--isla-y);width:var(--isla);transform:translateX(-50%);filter:drop-shadow(0 0 40px #031127)}
 .nombre{position:absolute;left:calc(var(--x)*1px);top:calc(var(--n)*1px);transform:translateX(-50%);font:400 var(--nom)/1 Anton;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 20px #031127,0 0 6px #03112799}
+.logo{position:absolute;left:calc(var(--x)*1px);bottom:var(--logo);width:calc(var(--w)*1px);transform:translateX(-50%);filter:drop-shadow(0 2px 10px #031127) drop-shadow(0 0 5px #031127)}
 main{position:absolute;left:0;right:0;top:var(--foto);bottom:var(--pie);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
 .grieta{position:relative;width:1080px;height:52px}
 .grieta svg{position:absolute;left:0;top:-30px;width:100%;height:112px;overflow:visible;filter:drop-shadow(0 0 4px #62e5ff) drop-shadow(0 0 14px #62e5ff80);-webkit-mask:linear-gradient(90deg,#000 39%,#0000 43%,#0000 57%,#000 61%)}
@@ -58,9 +60,9 @@ main{position:absolute;left:0;right:0;top:var(--foto);bottom:var(--pie);display:
  </div>
 </main>
 <script>
-const f=new URLSearchParams(location.search).get('f')||'post';document.body.className=f;
+const q=new URLSearchParams(location.search),f=q.get('f')||'post';document.body.className=f;
 // [nombre, centro de la cabeza x, arriba y, ancho del recorte, x del nombre, y del nombre, x de la cabeza dentro del recorte (0-1)]
-const N={j:['Javi Boss','javi-boss',.5],d:['Dany BPM','dany-bpm',.48],c:['Di Carlo','di-carlo',.47],r:['Rosee M','rosee-m',.54]};
+const N={j:['Javi Boss','javi-boss',.5],d:['Dany BPM','dany-bpm',.48],c:['Di Carlo','di-carlo',.47],r:['Rosée M','rosee-m',.54]};
 const P={
  post:[['d',402,8,720,405,612],['c',684,0,720,678,612],['j',150,96,660,146,612],['r',930,92,660,932,612]],
  a4:[['d',402,14,790,405,708],['c',688,4,790,678,708],['j',150,116,720,146,708],['r',930,110,720,932,708]],
@@ -68,7 +70,10 @@ const P={
 let h='';
 for(const [k,x,y,w] of P)h+=`<img class="dj" src="capas/${N[k][1]}.webp" alt="" style="--x:${x+(.5-N[k][2])*w};--y:${y};--w:${w}">`;
 h+='<div class="velo"></div><img class="isla" src="capas/isla.webp" alt="">';
-for(const [k,,,,x,y] of P)h+=`<p class="nombre" style="--x:${x};--n:${y}">${N[k][0]}</p>`;
+// Logos: [centro x, ancho]; comparten la línea de abajo.
+const L={j:[159,250],d:[430,226],c:[702,252],r:[954,186]};
+if(q.has('logos'))for(const k in L)h+=`<img class="logo" src="capas/logo-${N[k][1]}.webp" alt="${N[k][0]}" style="--x:${L[k][0]};--w:${L[k][1]}">`;
+else for(const [k,,,,x,y] of P)h+=`<p class="nombre" style="--x:${x};--n:${y}">${N[k][0]}</p>`;
 foto.insertAdjacentHTML('beforeend',h);
 window.listo=(async()=>{
  const s=await(await fetch('../../src/assets/cartel/winter-fest.svg')).text(),d=s.match(/ d="([^"]+)"/)[1],i=d.indexOf('M447'),m=s.match(/transform="([^"]+)"/)[1];
@@ -77,7 +82,7 @@ window.listo=(async()=>{
  <clipPath id="a"><path d="M-20-9H869L853 54 857 72 836 144H-20Z"/></clipPath><clipPath id="b"><path d="M869-9H930V144H836L857 72 853 54Z"/></clipPath></defs>${p(d.slice(0,i),'none')}${p(d.slice(i),'url(#a)')}<g transform="translate(5 0)">${p(d.slice(i),'url(#b)')}</g></svg>`;
  await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));
  const b=[...document.querySelectorAll('main>div')].map(e=>e.getBoundingClientRect());
- const n=[...document.querySelectorAll('.nombre')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.top-b.top||a.left-b.left);
+ const n=[...document.querySelectorAll('.nombre,.logo')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.top-b.top||a.left-b.left);
  return [...document.fonts].map(f=>f.family+' '+f.status).join()+' · huecos '+b.slice(1).map((r,i)=>Math.round(r.top-b[i].bottom))+' · nombres '+n.map(r=>Math.round(r.left)+'-'+Math.round(r.right))
 })()
 </script></body></html>
