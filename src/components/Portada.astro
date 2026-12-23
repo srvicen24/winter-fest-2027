@@ -42,6 +42,7 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
   <div class="cartel" data-cartel style={velo ? `--velo: url(${velo.src})` : undefined}>
     <picture class="cartel__foto">
       <source media={REPARTO_MEDIA.alto} type="image/avif" srcset={r.alto.srcset} sizes={REPARTO_SIZES.alto} width={r.alto.width} height={r.alto.height} />
+      <source media={REPARTO_MEDIA.alto} type="image/webp" srcset={r.srcAlto} width={r.alto.width} height={r.alto.height} />
       <source type="image/avif" srcset={r.ancho.srcset} sizes={REPARTO_SIZES.ancho} width={r.ancho.width} height={r.ancho.height} />
       <img src={r.src} width={r.ancho.width} height={r.ancho.height} alt={hero.castAlt} loading="eager" fetchpriority="high" decoding="async" draggable="false" />
     </picture>

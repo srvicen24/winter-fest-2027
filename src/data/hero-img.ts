@@ -57,15 +57,18 @@ export const REPARTO_MEDIA = {
 let repartoCache: ReturnType<typeof repartoBuild> | null = null;
 async function repartoBuild() {
   if (!reparto.ancho || !reparto.alto) return null;
-  const [ancho, alto, respaldo] = await Promise.all([
+  const [ancho, alto, respaldo, respaldoAlto] = await Promise.all([
     conjunto(reparto.ancho, [1400, 1980, 2240, 2800], 'avif', 58),
     conjunto(reparto.alto, [585, 780, 1170], 'avif', 58),
     conjunto(reparto.ancho, [1980], 'webp', 78, false),
+    // Sin AVIF (iOS 15 y anteriores) el teléfono también necesita la vertical: la ancha saldría deformada.
+    conjunto(reparto.alto, [780], 'webp', 78, false),
   ]);
   return {
     ancho: { srcset: ancho.srcset, width: reparto.ancho.width, height: reparto.ancho.height },
     alto: { srcset: alto.srcset, width: reparto.alto.width, height: reparto.alto.height },
     src: respaldo.imgs[0].src,
+    srcAlto: respaldoAlto.imgs[0].src,
   };
 }
 export const repartoSources = () => (repartoCache ??= repartoBuild());
