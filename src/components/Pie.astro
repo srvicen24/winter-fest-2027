@@ -1,41 +1,47 @@
 ---
-// El pie cierra con el lenguaje del sitio: lo abre una grieta (el mismo corte que separa las
-// secciones) y la fecha de la fiesta, en grande y partida como la hora de "El día", es lo último
-// que se lee. Ronda 17: sin la esquirla que colgaba a la derecha (flotaba sin anclarse a la grieta).
-// Ningún texto nuevo: es el día de la
-// línea de la portada ("Sáb 9 ene 2027 · 19:30"), sin la hora, para no repetir la línea entera.
+// El pie. Ronda 36 (Vicente eligió la maqueta y le quitó la carpa): lo abre la grieta de siempre; la marca, en la letra de los titulares, y
+// las dos redes; la sierra, de lado a lado en una línea; y debajo, lo legal. Ningún texto nuevo. La sierra es un dibujo, no el
+// perfil de Navares: sus vetas son las ramas de las grietas. No se mueve nada: solo responde lo que se pulsa (site.css, «Pie»).
 import { site } from '../data/site';
 import Grieta from './Grieta.astro';
+import Icono from './Icono.astro';
 import kigumi from '../assets/kigumi/kigumi-simbolo-hueso.svg?url';
 interface Props { home?: boolean }
 const { home = true } = Astro.props;
 const { footer, hero } = site;
-const dia = hero.when.split(' · ')[0];
 ---
 <footer class:list={['pie', home && 'pie--inicio']}>
   <Grieta variante="b" />
   <div class="rejilla">
-    {/* Ronda 23: las dos redes de las fiestas (las de la web de la Tapa), una junto a otra. */}
+    <p class="pie__marca">{hero.brand.join(' ')} <span>{hero.place}</span></p>
     <div class="pie__redes">
-      {[footer.instagram, footer.facebook].map((red) => (
-        <p class="pie__bloque">
-          <span class="meta">{red.prefix}</span>
-          <a class="enlace enlace--fijo pie__enlace" href={red.href} rel="noopener">{red.label}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span></a>
+      {([['instagram', footer.instagram], ['facebook', footer.facebook]] as const).map(([icono, red]) => (
+        <p class="pie__red">
+          <span class="pie__cual">{red.prefix}</span>
+          <a class="enlace enlace--fijo pie__enlace" href={red.href} rel="noopener"><span class="casilla" aria-hidden="true"><Icono nombre={icono} /></span>{red.label}</a>
         </p>
       ))}
     </div>
-    <time class="fecha nums pie__fecha" datetime={site.event.start.slice(0, 10)}><span class="rota rota--pie" data-t={dia} data-cruje><span class="rota__a">{dia}</span></span></time>
+  </div>
+  <div class="pie__sierra" aria-hidden="true">
+    <svg viewBox="0 0 1440 112" focusable="false">
+      <path class="pie__cresta" d="M-10 71L58 57 104 64 182 41 226 52 306 22 352 40 398 35 482 66 540 58 604 75 676 52 722 60 792 31 838 43 928 5 972 27 1010 21 1088 58 1142 47 1206 69 1296 33 1340 46 1382 40 1450 62V122H-10z" />
+      <path class="pie__veta" d="M182 41l-13 20 8 12-15 16M306 22l19 27-9 15 21 25M306 22l-24 32 6 14M676 52l-14 17 7 13M792 31l-17 24 9 12-12 17M928 5l-28 36 9 16-21 25M928 5l21 34-11 17 25 32M1010 21l14 26-8 13M1142 47l11 15-6 13M1296 33l-21 27 8 14-13 13M1296 33l17 26-8 15" />
+      <path class="pie__loma" d="M-10 92L74 86 142 97 254 80 330 93 446 84 566 101 690 88 760 96 862 83 990 102 1104 86 1188 97 1262 89 1370 100 1450 90V122H-10z" />
+    </svg>
+  </div>
+  <div class="rejilla">
     <div class="pie__legal">
-      <p>{footer.small}</p>
-      {/* Ronda 28: una sola autoría. El símbolo de Kigumi va tal cual (ni color ni grieta) y es decorativo: el enlace ya lo nombra. */}
+      {/* Una sola autoría. El símbolo de Kigumi va tal cual (ni color ni grieta) y es decorativo: el enlace ya lo nombra. */}
       <div class="pie__autoria">
-        <p>{footer.credit.text} <a class="enlace enlace--fijo pie__credito" href={footer.credit.href} rel="noopener">{footer.credit.name}</a> {footer.credit.and}</p>
+        <p>{footer.credit.text} <a class="enlace enlace--fijo pie__credito" href={footer.credit.href} rel="noopener">{footer.credit.name}</a><span class="solo-lector"> {footer.credit.and}</span></p>
         <a class="kigumi" href={footer.credit.studio.href} rel="noopener">
-          <img src={kigumi} alt="" width="48" height="48" loading="lazy" decoding="async" />
+          <img src={kigumi} alt="" width="40" height="40" loading="lazy" decoding="async" />
           <span class="kigumi__firma"><span class="kigumi__nombre">{footer.credit.studio.name}</span> <span class="enlace enlace--fijo kigumi__web">{footer.credit.studio.domain}</span></span>
         </a>
       </div>
-      <a class="enlace" href={home ? '#inicio' : '/'}>{footer.top}</a>
+      <p class="pie__derechos"><span>{footer.small}</span> <span>{footer.cookies}</span></p>
+      <a class="enlace pie__arriba" href={home ? '#inicio' : '/'}><span class="casilla" aria-hidden="true"><Icono nombre="sube" /></span>{footer.top}</a>
     </div>
   </div>
 </footer>

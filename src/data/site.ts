@@ -9,6 +9,9 @@ export const MAPA_URL = 'https://www.google.com/maps/search/?api=1&query=Sal%C3%
 /** Grupo de WhatsApp de los autobuses de ida y vuelta (brief, 2026-12-21). */
 export const BUS_URL = 'https://chat.whatsapp.com/J6tjggjgmQiEd5cgsdkhrs';
 
+import { EVENTO } from './cuenta.ts';
+export { countdown } from './cuenta.ts';
+
 export const site = {
   name: 'Navares Winter Fest',
   url: 'https://winterfest.fiestadelatapanavares.es',
@@ -25,7 +28,7 @@ export const site = {
   },
 
   event: {
-    start: '2027-01-09T19:30:00+01:00',
+    start: EVENTO.start,
     venue: 'Carpa Festera de Navares',
     // Dónde está la carpa, para el mapa y el JSON-LD (brief; la calle y el punto, 2026-12-22).
     place: 'Carpa Festera, Salón Social de Navares',
@@ -72,59 +75,51 @@ export const site = {
     edition: 'Primera edición',
     when: 'Sáb 9 ene 2027 · 19:30',
     after: 'Después de la XXIX Fiesta de la Tapa',
-    castAlt: 'Javi Boss, Dany BPM, Di Carlo y Rosée M, los cuatro retratos del cartel sobre un cielo de hielo',
-    islandAlt: 'La isla helada del cartel: flores de hielo sobre una roca nevada que flota en la noche',
+    // La fecha tal como la oye quien usa lector de pantalla; `when` es la que se ve.
+    whenFull: 'Sábado 9 de enero de 2027',
+    // Sin los nombres: los dicen la lista de la portada y los h3 del line-up.
+    castAlt: 'Los cuatro retratos del cartel sobre un cielo de hielo',
   },
 
   thaw: {
-    time: '19:30',
+    time: EVENTO.time,
     statement: 'Para romper el hielo',
   },
 
   lineup: {
     heading: 'Line-up',
     headliners: [
-      { slug: 'javi-boss', name: 'Javi Boss', alt: 'Javi Boss, retrato de estudio con chaqueta plateada' },
-      { slug: 'dany-bpm', name: 'Dany BPM', alt: 'Dany BPM, retrato de estudio con los brazos cruzados' },
-      { slug: 'di-carlo', name: 'Di Carlo', alt: 'Di Carlo, retrato de estudio con las manos juntas' },
-      { slug: 'rosee-m', name: 'Rosée M', alt: 'Rosée M, retrato de estudio con gafas de sol' },
+      { slug: 'javi-boss', name: 'Javi Boss', alt: 'Retrato de estudio con chaqueta plateada' },
+      { slug: 'dany-bpm', name: 'Dany BPM', alt: 'Retrato de estudio con los brazos cruzados' },
+      { slug: 'di-carlo', name: 'Di Carlo', alt: 'Retrato de estudio con las manos juntas' },
+      { slug: 'rosee-m', name: 'Rosée M', alt: 'Retrato de estudio con gafas de sol' },
     ],
     withLabel: 'Y con',
     more: ['Sergio Sánchez', 'Gaby Reales', 'Francis Alarte', 'DJ Requena', 'Jota', 'Saydun', 'DJ Llamas'],
   },
 
   day: {
-    heading: 'Primero la tapa, después la carpa',
-    rows: [
-      {
-        time: '14:00',
-        name: 'XXIX Fiesta de la Tapa de Navares',
-        detail: 'Tapa y quinto por 2 €.',
-        // Ronda 28 (Vicente): la web de la Tapa y los autobuses, a la vista. Van en una placa (Placa.astro).
-        placa: { titulo: 'Ir a la web de la Tapa', texto: 'fiestadelatapanavares.es', href: TAPA_URL },
-      },
-      {
-        time: '19:30',
-        name: 'Navares Winter Fest',
-        detail: 'En la Carpa Festera, en el Salón Social de Navares.',
-        // Los autobuses se organizan en un grupo de WhatsApp (sin horarios, paradas ni precios: brief). El lugar
-        // baja al mapa del final. `fuera` y `lugarNota` los leen los lectores de pantalla.
-        placa: { titulo: 'Autobuses de ida y vuelta', texto: 'Entra en el grupo de WhatsApp', href: BUS_URL, fuera: 'se abre en otra pestaña' },
-        lugar: '#como-llegar',
-        lugarNota: 'ver en el mapa',
-        current: true,
-      },
-    ],
-  },
-
-  bar: {
-    label: 'Copas a',
-    price: '4 €',
+    heading: 'El día empieza en la Tapa',
+    // Ronda 30 (Vicente): dos datos de la Tapa, a la vista, y nada más. Son del brief; la orquesta va sin hora: no la hay.
+    tapa: {
+      time: '14:00',
+      name: 'XXIX Fiesta de la Tapa',
+      facts: ['Tapa y quinto por 2\u00a0€', 'Orquesta Kacike'],
+      link: { title: 'Ir a la web de la Tapa', text: 'fiestadelatapanavares.es', href: TAPA_URL },
+    },
+    party: {
+      time: '19:30',
+      name: 'Navares Winter Fest',
+      detail: 'Copas a 4\u00a0€',
+      place: { text: 'Carpa Festera, Salón Social de Navares', href: '#como-llegar', note: 'ver en el mapa' },
+      // Los autobuses se organizan en un grupo de WhatsApp (sin horarios, paradas ni precios: brief). `note` lo leen los lectores.
+      bus: { title: 'Autobuses de ida y vuelta', text: 'Entra en el grupo de WhatsApp', href: BUS_URL, note: 'se abre en otra pestaña' },
+    },
   },
 
   tickets: {
     heading: 'Entradas',
-    availability: 'Ya a la venta en Fourvenues y en persona',
+    availability: 'A la venta en Fourvenues',
     support: '¿Dudas con tu compra en Fourvenues? Contacta con su soporte.',
     // Ronda 28: la venta física, del cartel de Vicente (carteles/puntos-de-venta). Nombres exactos. Sin direcciones,
     // horarios, precios ni formas de pago: no los tenemos (brief).
@@ -148,6 +143,7 @@ export const site = {
     pin: 'Carpa Festera',
     link: 'Abrir en Google Maps',
     linkNote: 'el Salón Social de Navares; se abre en otra pestaña',
+    bus: { text: 'Autobuses de ida y vuelta: WhatsApp', href: BUS_URL, note: 'grupo de los autobuses; se abre en otra pestaña' },
   },
 
   footer: {
@@ -157,7 +153,9 @@ export const site = {
       text: 'Desarrollado por', name: 'Vicente Marín', href: 'https://www.instagram.com/01vicente01/', and: 'y',
       studio: { name: 'Kigumi Software', domain: 'kigumisoftware.com', href: 'https://kigumisoftware.com/' },
     },
-    small: 'Navares Winter Fest 2027. Primera edición.',
+    small: '© 2027 Navares Winter Fest. Todos los derechos reservados.',
+    // Comprobado (ronda 30): ni cookies, ni almacenamiento, ni analítica, ni iframes, ni formularios.
+    cookies: 'Esta web no usa cookies.',
     top: 'Volver arriba',
   },
 
@@ -168,32 +166,12 @@ export const site = {
     title: 'Esta página se ha derretido',
     metaTitle: 'Página no encontrada · Navares Winter Fest',
     description: 'Esta dirección no existe. Vuelve al inicio del Navares Winter Fest, el sábado 9 de enero de 2027 en la Carpa Festera de Navares.',
-    text: 'Aquí no queda nada. La fiesta es el sábado 9 de enero, desde las 19:30, en la Carpa Festera.',
+    text: 'La fiesta es el sábado 9 de enero, desde las 19:30, en la Carpa Festera.',
     back: 'Volver al inicio',
-    shardAlt: 'Un trozo de hielo de la isla del cartel',
   },
 
   skip: 'Saltar al contenido',
 } as const;
 
-// Comparar fechas civiles, sin contar horas ni depender del huso del visitante.
-const madrid = new Intl.DateTimeFormat('es-ES', {
-  timeZone: 'Europe/Madrid', day: 'numeric', month: 'numeric', year: 'numeric',
-});
-function diaMadrid(fecha: Date) {
-  const partes = madrid.formatToParts(fecha);
-  const valor = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value);
-  return Date.UTC(valor('year'), valor('month') - 1, valor('day')) / 86_400_000;
-}
-
-const inicio = new Date(site.event.start);
-const diaInicio = diaMadrid(inicio);
+// La cuenta atrás vive en ./cuenta.ts (lo único que llega al navegador).
 export const cuentaEstatica = `9 ene · ${site.thaw.time}`;
-
-export function countdown(now: Date = new Date()): string {
-  if (now >= inicio) return '';
-  const dias = diaInicio - diaMadrid(now);
-  if (dias === 0) return `Hoy a las ${site.thaw.time}`;
-  if (dias === 1) return `Mañana a las ${site.thaw.time}`;
-  return `Faltan ${dias} días`;
-}

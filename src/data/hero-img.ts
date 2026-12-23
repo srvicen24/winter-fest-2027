@@ -51,8 +51,8 @@ export const REPARTO_SIZES = { ancho: 'min(137.5vw, 220vh)', alto: '(min-width: 
 // el teléfono y en cualquier pantalla más alta que ancha; la apaisada en el resto.
 // Ronda 20: el teléfono apaisado (alto de 500 px o menos) lleva el montaje ancho, los cuatro en fila.
 export const REPARTO_MEDIA = {
-  alto: '(max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-aspect-ratio: 999/1000)',
-  ancho: '(min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px)',
+  alto: '(max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-width: 559px), (max-aspect-ratio: 999/1000)',
+  ancho: '(min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) and (min-width: 560px)',
 };
 let repartoCache: ReturnType<typeof repartoBuild> | null = null;
 async function repartoBuild() {

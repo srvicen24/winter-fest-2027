@@ -1,5 +1,4 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { enLibre, onPage, prefersReducedMotion } from '../engine';
 import { idle } from './idle';
 import { calientaMuestras } from './calienta';
@@ -10,18 +9,33 @@ export function islaEnPortada() {
   return box ? { x: box.x, y: box.y, w: box.width, h: box.height } : null;
 }
 
+/** ¿Está `zona` en pantalla? Lo mira un IntersectionObserver (antes, un ScrollTrigger de «top bottom» a «bottom top»):
+ *  `activa` vale desde ya, medida una vez, y `alCambiar` avisa de cada entrada y salida. */
+function enPantalla(zona: Element, alCambiar?: (activa: boolean) => void) {
+  const r = zona.getBoundingClientRect();
+  const estado = { activa: r.bottom > 0 && r.top < innerHeight, deja: () => {} };
+  const io = new IntersectionObserver((entradas) => {
+    const activa = entradas[entradas.length - 1].isIntersecting;
+    if (activa === estado.activa) return;
+    estado.activa = activa;
+    alCambiar?.(activa);
+  // Un píxel hacia dentro: para el observador, tocar el borde de la pantalla ya es estar dentro, y la sala, que
+  // empieza justo donde acaba la pantalla, contaría como visible con la página arriba del todo.
+  }, { rootMargin: '-1px 0px' });
+  io.observe(zona);
+  estado.deja = () => io.disconnect();
+  return estado;
+}
+
 function flota() {
   if (prefersReducedMotion()) return;
   const off = gsap.utils.toArray<HTMLElement>('[data-flota]').map(el => {
     const tick = () => {
       if (!idle.paused) el.style.transform = `translate3d(${-idle.x * 18}px,${Math.sin(idle.t * .7) * 7 - idle.y * 12}px,0)`;
     };
-    const st = ScrollTrigger.create({
-      trigger: el.closest('section, footer') ?? el, start: 'top bottom', end: 'bottom top',
-      onToggle: self => self.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)
-    });
-    if (st.isActive) gsap.ticker.add(tick);
-    return () => { gsap.ticker.remove(tick); st.kill(); el.style.removeProperty('transform'); };
+    const zona = enPantalla(el.closest('section, footer') ?? el, activa => activa ? gsap.ticker.add(tick) : gsap.ticker.remove(tick));
+    if (zona.activa) gsap.ticker.add(tick);
+    return () => { gsap.ticker.remove(tick); zona.deja(); el.style.removeProperty('transform'); };
   });
   return () => off.forEach(f => f());
 }
@@ -30,7 +44,7 @@ function flota() {
 function luzCartel(img: HTMLImageElement) {
   let cancelada = false;
   const el = document.querySelector<HTMLElement>('.haces--cielo')!;
-  const mq = matchMedia('(min-width:768px) and (min-aspect-ratio:1/1),(orientation:landscape) and (max-height:500px)');
+  const mq = matchMedia('(min-width:768px) and (min-aspect-ratio:1/1),(orientation:landscape) and (max-height:500px) and (min-width:560px)');
   let encendido: gsap.core.Tween | undefined;
   const encender = () => {
     const mask = new Image();
@@ -80,21 +94,20 @@ export function startLona() {
         el.style.opacity = String((portada ? .83 : .68) + .14 * onda);
       });
     }
-    const portada = ScrollTrigger.create({ trigger: hero, start: -1, end: 'bottom top' });
-    const sala = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top' });
+    const portada = enPantalla(hero), sala = enPantalla(root);
     const tick = () => {
       if (idle.paused || document.hidden) return;
-      if (portada.isActive) {
+      if (portada.activa) {
         isla.style.transform = `translate3d(${-idle.x * 5}px,${Math.sin(idle.t * .75) * 2.5}px,0)`;
         if (document.documentElement.classList.contains('luces')) ilumina(cielo, true);
       }
-      if (sala.isActive) ilumina(cabina, false);
+      if (sala.activa) ilumina(cabina, false);
     };
     gsap.ticker.add(tick);
     return () => {
       gsap.ticker.remove(tick);
-      portada.kill();
-      sala.kill();
+      portada.deja();
+      sala.deja();
       quitaMuestras();
       apagar();
       isla.style.removeProperty('transform');

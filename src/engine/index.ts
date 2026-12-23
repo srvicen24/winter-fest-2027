@@ -7,13 +7,15 @@
 //   enter()              con el DOM nuevo en su sitio: init de página → transición de entrada
 //   onPage(fn)           fn corre dentro de un gsap.context en cada página; devuelve su limpieza
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initScroll, startScroll, stopScroll, syncScroll } from './scroll';
+import { initRefresh, refresh } from './refresh';
 import { initReveals } from './reveal';
 import { playEnter, playLeave } from './transition';
 import { prefersReducedMotion } from './env';
 
 export { setTransition } from './transition';
+export { onRefresh, refresh } from './refresh';
+export { alPasar } from './disparo';
 export { bloqueaScroll, cambiaPagina, onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from './scroll';
 export { ease, CRACK, enLibre, isTouch, isMobile, prefersReducedMotion } from './env';
 
@@ -52,11 +54,13 @@ function initPage() {
   syncFlags();
   ctx = gsap.context(() => {
     // Al llegar por navegación interna no se repite la entrada: la transición ya es la entrada.
-    intro = initReveals(document, { sinIntro: paso });
+    const titulares = initReveals(document, { sinIntro: paso });
+    intro = titulares.intro;
+    cleanups.push(titulares.deshace);
   });
   ready = true;
   pageFns.forEach(runPageFn);
-  if (!paso) gsap.delayedCall(0, () => ScrollTrigger.refresh());
+  if (!paso) gsap.delayedCall(0, refresh);
 }
 
 /** First load. `setup` runs once on the client after scroll init and before the page:
@@ -66,18 +70,19 @@ export async function boot(setup?: () => void) {
   booted = true;
   syncFlags();
   initScroll();
+  initRefresh();
   setup?.();
   initPage();
   // Sin pantalla de carga: la intro espera a la tipografía, como mucho 1,2 s. El scroll no
   // espera a nada: no hay loader que tapar, así que la página se puede mover desde el primer
   // momento (antes Lenis quedaba parado, con overflow: clip, hasta que llegaban las fuentes).
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
-  ScrollTrigger.refresh(); // con la tipografía puesta, las alturas ya son las definitivas
+  refresh(); // con la tipografía puesta, las alturas ya son las definitivas
   document.documentElement.classList.add('is-loaded');
   intro?.play();
 }
 
-/** Tear down the current page: reverts every tween, ScrollTrigger and split. */
+/** Tear down the current page: reverts every tween, disparo and split. */
 export function cleanup() {
   if (!ready) return;
   ready = false;
@@ -101,10 +106,9 @@ export async function enter({ coloca }: { coloca?: () => void } = {}) {
   cleanup(); // no hace nada si el adaptador ya limpió
   paso = true;
   initPage();
-  ScrollTrigger.refresh();
+  refresh();
   coloca?.();
   syncScroll();
-  ScrollTrigger.update();
   // El scroll vuelve en cuanto la página nueva está en su sitio: la transición de entrada corre
   // por encima, pero no retiene la página (antes Lenis seguía parado hasta que la entrada acababa,
   // de 1,5 a 2,2 s después del clic).

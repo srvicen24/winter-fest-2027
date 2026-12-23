@@ -63,5 +63,5 @@ for(const m of [true,false]){
     const y=Math.floor(i/width);
     alpha[i]*=m?Math.max(0,Math.min(1,(y-46)/30,(166-y)/25),Math.min(1,(y-231)/23,(355-y)/30)):Math.max(0,Math.min(1,(y-58)/73,(383-y)/69));
   }
-  await sharp(alpha,{raw:{width,height,channels:1}}).blur(1).greyscale().png().toFile(out+(m?'/sombra-m':'/sombra-d')+'.png');
+  await sharp(alpha,{raw:{width,height,channels:1}}).blur(1).greyscale().webp({lossless:true}).toFile(out+(m?'/sombra-m':'/sombra-d')+'.webp'); // sin pérdida: un tercio del PNG
 }

@@ -37,7 +37,7 @@ carpa. De B se roba un detalle: la sección "El día entero" pone las dos horas 
 ### Concept Card
 Ronda 14 (2026-12-18): Vicente cambia el momento estrella. La isla que se agrietaba y estallaba sale
 del scroll («muy cutre»); entra la lona de la carpa. El hielo sigue siendo la identidad (el cartel, la
-isla de la portada, las grietas entre secciones, las cifras partidas, la esquirla del pie y del 404) y
+isla de la portada, las grietas entre secciones, las cifras partidas, la esquirla del 404) y
 la lona es el sitio al que lleva. La tarjeta de antes queda debajo, como historia.
 ```
 Idea:        Bajas del cartel de cine y la lona de la carpa se cierra como un telón; al abrirse estás
@@ -92,8 +92,8 @@ identidad; no hay degradados morados ni manchas de luz.
 Dos familias, cada una con su papel:
 | Papel | Familia | Dónde |
 |---|---|---|
-| reparto y rótulos | **Anton** 400 (Google, OFL; `public/fonts/anton-400-normal.woff2`, 18 kB) | los nombres de los DJs, los titulares de sección, las cifras (14:00, 19:30, 4 €), la compra grande, la marca de la cabecera |
-| fechas | Anton inclinada (la inclina el navegador: es letra de palo y el sesgo sale limpio) en `accent` | "Sáb 9 ene 2027 / 19:30", la fecha de la grieta, la del pie. Lleva la inclinación del rótulo |
+| reparto y rótulos | **Anton** 400 (Google, OFL; `public/fonts/anton-400-normal.woff2`, 18 kB) | los nombres de los DJs (en la portada, desde la ronda 37, solo en el teléfono tumbado: en el resto se ve el logo de cada uno), los titulares de sección, las cifras (14:00, 19:30, 4 €), la compra grande, la marca de la cabecera |
+| fechas | Anton inclinada (la inclina el navegador: es letra de palo y el sesgo sale limpio) en `accent` | "Sáb 9 ene 2027 / 19:30" y la fecha de la sala (la del pie se fue en la ronda 36). Lleva la inclinación del rótulo |
 | texto y controles | **Archivo** variable, redonda | ficha, créditos, menú, botones pequeños, párrafos |
 | rótulo | dibujo vectorial del cartel (`src/assets/cartel/winter-fest.svg`, de Astra) | solo "WINTER FEST" en la portada, en línea dentro del `<h1>`, cuyo nombre accesible es "Navares Winter Fest" |
 Se probó Anton frente a Archivo condensada (la de las siete rondas anteriores: anchura 68, peso
@@ -222,7 +222,7 @@ firma:
   solo de lado, sobre la misma línea base (antes una subía y la otra bajaba, y se leía
   descolocada), y la marca lleva 0,6 em de aire a cada lado, compensado con margen negativo:
   sigue alineada al margen de la página y "NAVARES" queda a 8 px del cerco de foco.
-- Grietas y cifras rotas: crujen una vez al entrar en pantalla (clase puesta por ScrollTrigger;
+- Grietas y cifras rotas: crujen una vez al entrar en pantalla (la clase la pone `alPasar`, `src/engine/disparo.ts`;
   el golpe es `translate` en 0,14 s y la suelta, `rotate` en 1,3 s). Con movimiento reducido o sin
   JS ya están rotas y frías.
 - Línea de tiempo del escenario (2026-12-14, ronda 6), en progreso del tramo fijo. Escritorio:
@@ -447,7 +447,7 @@ del retrato grande.
 2 €", en la columna del texto: las dos filas comparten columnas (hora en 1 a 4, texto en 5 a 12).
 Antes iba suelto en la columna 10, a unos 270 px de su frase, y la fila de las 19:30 dejaba esa
 columna vacía.
-**Pie (2026-12-15, ronda 7).** Eran dos enlaces y una línea. Ahora cierra con el lenguaje del
+**Pie (2026-12-15, ronda 7).** (Sustituido en la ronda 36.) Eran dos enlaces y una línea. Ahora cierra con el lenguaje del
 sitio: lo abre una grieta (el corte de las secciones, que cruje al entrar) en vez de un filete;
 de ella cuelga la última esquirla de la isla, arriba a la derecha (la misma del 404:
 `Esquirla.astro`); y debajo de los enlaces va el día de la fiesta de lado a lado en `accent`,
@@ -486,6 +486,8 @@ isla, que la tapaba entera entre los 500 y los 700 px de scroll con la de la cab
 fija); el sitio queda a medias tras la barra y «Y con» baja al primer scroll. No se encoge el
 cartel para meterlo: los nombres bajarían de 22 px.
 
+**Desde la ronda 37 cada nombre se ve como el logo de su DJ** (el texto sigue en el marcado; ver «Ronda 37 · Los logos del reparto», al final). Lo que sigue sobre la mesa del cartel, los sitios y la entrada vale igual para los logos.
+
 **El reparto es una imagen; los nombres, texto.** `scripts/compone-cartel.mjs` monta el plano de
 fotos con las capas de Astra (el cielo generado sin personas y los cuatro recortes reales en
 tratamiento frío) siguiendo su receta de posiciones y fundidos. Los retratos solo se escalan y se
@@ -498,7 +500,7 @@ su precarga delante de las tipografías: es el LCP.
 
 **Sin vídeo en la portada.** Los dos bucles existentes enseñan la isla en otra composición (sola,
 grande, sin retratos) y el primer fotograma del vídeo era el LCP de 4,3 s de la ronda 7. La vida
-de la portada la ponen la nieve (OGL), la isla, que flota entre los cuatro, y la entrada. Los MP4
+de la portada la ponen la nieve (WebGL sin librería, `src/motion/nieve.ts`), la isla, que flota entre los cuatro, y la entrada. Los MP4
 siguen en `public/video/` sin usarse; el botón de pausa no se pinta porque no hay nada que parar.
 Para recuperar un bucle haría falta un plano nuevo de cielo sin isla (lo describe CARTEL.md).
 
@@ -764,7 +766,7 @@ En escritorio la cuenta atrás deja de flotar encima del botón. La caja de comp
 
 ### La grieta del 404
 
-La última O de «DERRETIDO» va partida con la misma grieta de «EN|E», «19:3|0» y «4 €»: la mitad izquierda es el texto real, la otra es su copia desplazada 0,016 × 0,012 em y girada 0,5°. Los quiebros van por el 92 % al 96 % del ancho de la palabra, dentro de la O, medidos de 320 a 1440 px. El golpe llega a 0,62 s, cuando las líneas del titular han hecho casi todo su camino. SplitText rehace el titular al cargar la fuente: la clase `is-rota` va entonces en el titular, que no se rehace, y el CSS la lee como `.is-rota .rota`. Con movimiento reducido la O ya está partida.
+La última O de «DERRETIDO» va partida con la misma grieta de «EN|E», «19:3|0» y «4 €»: la mitad izquierda es el texto real, la otra es su copia desplazada 0,016 × 0,012 em y girada 0,5°. Los quiebros van por el 92 % al 96 % del ancho de la palabra, dentro de la O, medidos de 320 a 1440 px. El golpe llega a 0,62 s, cuando las líneas del titular han hecho casi todo su camino. El partido en líneas (`src/engine/reveal.ts`) rehace el titular al cargar la fuente: la clase `is-rota` va entonces en el titular, que no se rehace, y el CSS la lee como `.is-rota .rota`. Con movimiento reducido la O ya está partida.
 
 ### Enlaces del pie y El día con foco
 
@@ -846,7 +848,7 @@ El precio también mira el alto: `min(42vw, 62svh)`. La sección entera (rótulo
 
 ### La nieve, después del primer pintado
 
-La nieve espera al evento `load` y a la entrada `first-contentful-paint`. Después espera 0,4 s más en el reloj de GSAP (`gsap.delayedCall`) y el primer hueco libre del hilo, y solo entonces se baja OGL y se compila el shader. No hay rAF propio. Medido en la ronda 12, el FCP de 1,9 s de la pasada 10 no venía de la nieve. La primera página de este sitio en un Chrome recién abierto pinta tarde: de 1,3 s a 1,7 s. Pasa con nieve y sin ella (módulo bloqueado), sin JS, sin imágenes y sin fuentes, y en la build de antes igual. Abrir antes una página de prueba (`data:`) no lo quita. Desde la segunda página del sitio, el FCP es de unos 0,35 s con nieve y sin ella. La medida de la pasada 10 era esa primera página. Las fotos de la portada ya eran AVIF (`<source type="image/avif">`, el WebP queda de respaldo en el `<img>`).
+La nieve espera al evento `load` y a la entrada `first-contentful-paint`. Después espera 0,4 s más en el reloj de GSAP (`gsap.delayedCall`) y el primer hueco libre del hilo, y solo entonces se baja su script y se compila el shader. No hay rAF propio. Medido en la ronda 12, el FCP de 1,9 s de la pasada 10 no venía de la nieve. La primera página de este sitio en un Chrome recién abierto pinta tarde: de 1,3 s a 1,7 s. Pasa con nieve y sin ella (módulo bloqueado), sin JS, sin imágenes y sin fuentes, y en la build de antes igual. Abrir antes una página de prueba (`data:`) no lo quita. Desde la segunda página del sitio, el FCP es de unos 0,35 s con nieve y sin ella. La medida de la pasada 10 era esa primera página. Las fotos de la portada ya eran AVIF (`<source type="image/avif">`, el WebP queda de respaldo en el `<img>`).
 
 ### Grietas
 
@@ -1001,7 +1003,7 @@ Vicente cambia el momento estrella (ver la Concept Card de arriba). gpt-6.3-astr
 
 ### La lona (A)
 
-Un solo driver, `src/motion/lona.ts`, lleva el tramo fijo de la carpa. El progreso p del ScrollTrigger (`start: 'top top'`, `end: 'bottom bottom'`, `invalidateOnRefresh`) mueve los dos paños, el techo, el fondo, las bombillas y los cuatro rótulos de la sala, así que nunca se contradicen. Los paños se deforman con `matrix(1,0,c,1,x,0)` y origen arriba: al abrir, la tela se recoge más abajo que arriba, como una lona atada a los mástiles.
+**Sustituido: hoy la tela se mueve solo en CSS (`lona.css`) y `lona.ts` lleva la isla y los focos.** Un solo driver, `src/motion/lona.ts`, llevaba el tramo fijo de la carpa. El progreso p del ScrollTrigger (`start: 'top top'`, `end: 'bottom bottom'`, `invalidateOnRefresh`) mueve los dos paños, el techo, el fondo, las bombillas y los cuatro rótulos de la sala, así que nunca se contradicen. Los paños se deforman con `matrix(1,0,c,1,x,0)` y origen arriba: al abrir, la tela se recoge más abajo que arriba, como una lona atada a los mástiles.
 
 Lo que cambia sobre lo de astra:
 
@@ -1152,7 +1154,7 @@ Es un falso negativo. `shoot.mjs` busca `skip|#main|#content` en el texto visibl
 | --- | --- | --- | --- | --- | --- |
 | Gigante, aforo y soporte | Lead | Con el scroll | Hasta el tope | Sin animar: la página acaba con la pieza entera | Manda en cuanto está entera |
 | Cabecera y barra | Support | Al quedar entera la gigante | Un fotograma | La píldora de la cabecera se va y la barra se aparta | Una sola compra entera |
-| Fecha del pie | Static | Al entrar | La transición de `.rota` | Cruje una vez | Lo último que se lee |
+| Fecha del pie (se va en la ronda 36) | Static | Al entrar | La transición de `.rota` | Cruje una vez | Lo último que se lee |
 
 **Qué no se mueve.** El cuerpo de la gigante y de la fecha: `--fin-k` se mide en el refresh y nunca durante el scroll. La tela: no anima nada al cambiar de pantalla. El velo de la tableta. La barra del teléfono, que solo cambió de sitio en el documento. La transición de la 404, que no se tocó.
 
@@ -1262,7 +1264,7 @@ Al recomponer el cartel solo cambia el cielo de los bordes. Los retratos se colo
 - **FEST partido:** a 1440, en el primer segundo. El golpe tiene que leerse como un crujido y el reposo como el mismo corte del 0, no como un error de alineación.
 
 ### Técnico
-Un reloj (el ticker de GSAP). La salida usa un ScrollTrigger con el mismo `tramo()` del driver y solo toca `opacity`. Las placas son fondo y sombra en CSS. La limpieza de los bordes se hace al componer el cartel y no añade peso. La página nueva arranca un fotograma después del cambio de DOM, con el mismo reloj.
+Un reloj (el ticker de GSAP). La salida usaba un ScrollTrigger con el mismo `tramo()` del driver y solo toca `opacity`. Las placas son fondo y sombra en CSS. La limpieza de los bordes se hace al componer el cartel y no añade peso. La página nueva arranca un fotograma después del cambio de DOM, con el mismo reloj.
 
 ### Medido (antes → después)
 `antes` es 828542b compilado (copias en `.shots/pasada16-vuelta/antes/`); `después`, esta ronda.
@@ -1328,7 +1330,7 @@ En total, 1149 ms de compilación tras el clic, en tres tirones. La ronda 16 lo 
 Diagnóstico con `animation-performance`: las propiedades animadas en el cambio son `transform`, `opacity` y `clip-path` (causa 1, descartada). El hilo principal no estaba ocupado (causa 2, descartada; ya se arregló su parte en la ronda 16). La causa es una que la skill no lista: la primera compilación de programas de la GPU. El arreglo es pagarla antes, cuando no hay nada que mirar.
 
 ### 2. Rótulos de la sala a media luz
-Cada rótulo entraba en el 12 % del tramo (unos 90 px de scroll en la mesa) y los créditos salían en el 30 % de la subida (270 px). Si el scroll se paraba ahí, «19:30» quedaba al 50 % y «11 DJs» al 16 %. Ahora entran en 70 px (`ENTRA_PX`, convertido a progreso en cada refresh, con el tope del 12 % de antes) y salen en 70 px (`SALE_PX`). Mismo `tramo()`, misma curva; solo cambia la distancia. Y si el scroll se para con un rótulo dentro de esos 70 px, se completa solo (`asienta()`, en el `scrollEnd` de ScrollTrigger): 0,3 s hasta entero, en su sitio, y se queda entero hasta que el scroll vuelve a dejarlo fuera. En el pin, a 0,55 del tramo a 320, 375 y 390, los cuatro rótulos están a 1 (antes, «19:30» a 0,97 y «11 DJs» de 0,35 a 0,56). Solo entra un rótulo cuando ya cabe en la abertura, así que completarlo no lo deja nunca bajo la tela (`lona.txt`).
+Cada rótulo entraba en el 12 % del tramo (unos 90 px de scroll en la mesa) y los créditos salían en el 30 % de la subida (270 px). Si el scroll se paraba ahí, «19:30» quedaba al 50 % y «11 DJs» al 16 %. Ahora entran en 70 px (`ENTRA_PX`, convertido a progreso en cada refresh, con el tope del 12 % de antes) y salen en 70 px (`SALE_PX`). Mismo `tramo()`, misma curva; solo cambia la distancia. Y si el scroll se para con un rótulo dentro de esos 70 px, se completaba solo (`asienta()`, en el `scrollEnd` de ScrollTrigger; ya no existe): 0,3 s hasta entero, en su sitio, y se queda entero hasta que el scroll vuelve a dejarlo fuera. En el pin, a 0,55 del tramo a 320, 375 y 390, los cuatro rótulos están a 1 (antes, «19:30» a 0,97 y «11 DJs» de 0,35 a 0,56). Solo entra un rótulo cuando ya cabe en la abertura, así que completarlo no lo deja nunca bajo la tela (`lona.txt`).
 
 ### 3. Una letra partida en reposo
 En la ronda 16, FEST quedaba 2 px desplazado respecto a WINTER y nadie lo leía como una grieta. Ahora la grieta parte la T de FEST por el palo, con los quiebros del cero de 19:30. El trazo de FEST va dos veces, cada copia recortada a un lado de la grieta (`clip-path` en la caja del trazo, antes de la inclinación). La copia de la derecha (la mitad del palo y el brazo derecho) salta 2,6 × 1,8 unidades y gira medio grado desde muy abajo. El salto va en un grupo propio: un `translate` en el trazo anulaba su atributo `transform`. Está así también sin JS y con movimiento reducido. FEST entero vuelve a su sitio en reposo; la entrada (`hero-cruje`) sigue dando el golpe.
@@ -1376,7 +1378,7 @@ En el teléfono «Volver al inicio» y «Comprar entradas» eran dos píldoras i
 - **El cierre de la lona**: tiene que leerse como un tirón, no como un corte. Mirarlo a 1440 de y = 120 a y = 200.
 
 ### Técnico
-Un reloj (el ticker de GSAP): las muestras del 404 se ponen y se quitan con `gsap.delayedCall`, dentro de `onPage`; el arranque de la página nueva espera dos vueltas del mismo ticker; `asienta()` es un tween de GSAP sobre un proxy, en el `scrollEnd` de ScrollTrigger. Solo `transform`, `opacity` y `clip-path`. Con movimiento reducido la sala está abierta y los rótulos a la vista, como antes.
+Un reloj (el ticker de GSAP): las muestras del 404 se ponen y se quitan con `gsap.delayedCall`, dentro de `onPage`; el arranque de la página nueva espera dos vueltas del mismo ticker; `asienta()` era un tween de GSAP sobre un proxy, en el `scrollEnd` de ScrollTrigger. Solo `transform`, `opacity` y `clip-path`. Con movimiento reducido la sala está abierta y los rótulos a la vista, como antes.
 
 ### Medido
 
@@ -1467,7 +1469,7 @@ En pantallas bajas (`fin-justo`) la píldora se ceñía a su etiqueta: 784 px de
 - **La subida de la sala** a 1440: el fundido y la grieta tienen que leerse como el corte de siempre.
 
 ### Técnico
-Un reloj (el ticker de GSAP): la esquirla de la copia se oculta con un contador de vueltas del ticker; el borde va en el ScrollTrigger de la salida. Solo `transform`, `opacity` y `clip-path`. Con movimiento reducido la sala está abierta, los rótulos a la vista y el borde fundido, sin grieta animada.
+Un reloj (el ticker de GSAP): la esquirla de la copia se oculta con un contador de vueltas del ticker; el borde iba en el ScrollTrigger de la salida. Solo `transform`, `opacity` y `clip-path`. Con movimiento reducido la sala está abierta, los rótulos a la vista y el borde fundido, sin grieta animada.
 
 ### Medido
 
@@ -1700,7 +1702,7 @@ Un solo valor (lo abierto de la franja) en el reloj de GSAP. Las mitades se reco
 
 **Sin tirones en la bajada a 667 × 375.** A ese tamaño la compra empieza a bajar hacia el cartel, el scroll la adelanta y vuelve a la cabecera a medio camino. Siguiendo al cartel desde el primer fotograma, ese giro daba 100-114 ms (GPU real). Con el destino fijo no los daba, pero la compra saltaba 75 px al cambiarse. Las pruebas: con un desplazamiento constante de 20 o 40 px, limpio; con 75, 110 ms; con 75 repartido a lo largo del vuelo, limpio. Leer `scrollY` no cuesta nada. Pesa por dónde va la compra en el momento del giro, no el destino ni la lectura. La tercera vía: la compra sigue al cartel con peso p (desplazamiento · p², no · p). Llega al mismo sitio, sin salto, y en la primera mitad del vuelo va casi por el camino fijo. Medido: ningún fotograma de más de 50 ms en 5 de 5 bajadas con GPU (antes, 5 de 5 con 100-114 ms). No sé qué programa de la GPU se compila en ese giro; lo dejo medido y no explicado.
 
-**La nieve, en pasos.** El arranque era una sola tarea de 150-195 ms en la portada en frío: crear el contexto, compilar y enlazar los shaders y montar la malla. Ahora va en pasos, uno por tick del reloj de GSAP. La compilación no bloquea: el enlazado se lanza con `KHR_parallel_shader_compile`, se espera 0,4 s sin preguntar (la pregunta es síncrona con la GPU y, si aún compila, espera) y OGL enlaza después los mismos fuentes, que el driver ya tiene. Crear el contexto es una sola llamada que espera a la GPU: a los 0,4 s del primer pintado costaba 89-197 ms porque la GPU seguía compilando el primer pintado y el precalentado. La nieve arranca 1,2 s después del primer pintado y el contexto cuesta 11-14 ms. En 12 cargas en frío (portada y 404, 1440 y 390) no queda ningún script de más de 50 ms después del primer segundo.
+**La nieve, en pasos.** El arranque era una sola tarea de 150-195 ms en la portada en frío: crear el contexto, compilar y enlazar los shaders y montar la malla. Ahora va en pasos, uno por tick del reloj de GSAP. La compilación no bloquea: el enlazado se lanza con `KHR_parallel_shader_compile`, se espera 0,4 s sin preguntar (la pregunta es síncrona con la GPU y, si aún compila, espera) y el programa se enlaza después con los mismos fuentes, que el driver ya tiene. Crear el contexto es una sola llamada que espera a la GPU: a los 0,4 s del primer pintado costaba 89-197 ms porque la GPU seguía compilando el primer pintado y el precalentado. La nieve arranca 1,2 s después del primer pintado y el contexto cuesta 11-14 ms. En 12 cargas en frío (portada y 404, 1440 y 390) no queda ningún script de más de 50 ms después del primer segundo.
 
 **Lo que no se puede trocear.** El fotograma de 360-430 ms a los ~200 ms de cargar el 404 en frío no es la nieve: sale igual con movimiento reducido (sin nieve) y con todo el `body` oculto. La traza lo sitúa en el proceso de la GPU, que entre los 181 y los 521 ms compila para `BrowserRasterWorker` (lo que dibuja el propio navegador recién abierto) antes de rasterizar la página. Una página mínima no lo tiene porque su primer pintado llega antes. No hay script de la página en ese fotograma. El precalentado del 404 (`calienta.ts`, ~310 ms a los 1,47 s) se queda en una tanda: la ronda 19 midió que en tres tandas el bloqueo total sube a ~635 ms y la ida vuelve a pagar.
 
@@ -1992,7 +1994,7 @@ Lo que señalaron los dos críticos de la pasada 25 (7,85 y 7,6), más las dos d
 
 **La compra sube con el scroll.** Volaba 0,55 s con su reloj y la tela la alcanzaba. Ahora va atada al scroll: sale de la taquilla en el primer píxel y llega a la cabecera antes de que el paño entre en la pantalla. `compra-sube.txt` da 0 px de compra sobre la tela a 1440, 1280 y 1920. En un salto que pasa el tramo entero (un ancla) aparece en la cabecera sin volar.
 
-**La fecha del pie, de margen a margen.** El cuerpo sale del ancho de la columna, sin el tope de 304 px. Los dos márgenes difieren como mucho 3 px en doce tamaños, de 320 a 2560 (`pie-ancho.txt`). El de la derecha mide 58 px a 1280, 60 a 1440 y 74 a 2560. En el portátil bajo, la gigante de Entradas cede ese alto al final de la página. A 1280 × 720 mide 82 px y a 1366 × 768, 107; sigue de lado a lado y entera (`mira/v27-pie2.png`).
+**La fecha del pie, de margen a margen.** (Se va en la ronda 36.) El cuerpo sale del ancho de la columna, sin el tope de 304 px. Los dos márgenes difieren como mucho 3 px en doce tamaños, de 320 a 2560 (`pie-ancho.txt`). El de la derecha mide 58 px a 1280, 60 a 1440 y 74 a 2560. En el portátil bajo, la gigante de Entradas cede ese alto al final de la página. A 1280 × 720 mide 82 px y a 1366 × 768, 107; sigue de lado a lado y entera (`mira/v27-pie2.png`).
 
 **La barra a 320.** El velo mide 14 px en lugar de 28 por debajo de 360 de ancho. Las anclas y el foco dejan libre abajo el alto de la barra con su velo (`scroll-padding-bottom`), y el enlace del mapa ya no queda debajo (`mira/mapa-320.png`). Una línea que pasa por ahí mientras bajas se sigue apagando al llegar a la barra, en la mitad de recorrido. En la tableta de pie, «Jota · Saydun · DJ Llamas» acababa 14-15 px dentro del velo en la portada; ahora acaba 1-2 px antes (`velo.txt`).
 
@@ -2057,7 +2059,7 @@ Los acabados que pidieron los dos críticos de la pasada 26 (7,82 y 7,75). La ev
 
 El tope del check es 42 %. A 1024 × 768 han salido 42, 41 y 31 % en tres pasadas: es la pantalla más justa. Con la ronda 27 salía 91-92 % de vacío; con la 26, 47 % de torso.
 
-**La tilde de «PÁGINA».** No venía de las fuentes de reserva. El aire para la tilde estaba en la línea, dentro de la caja que SplitText usa de máscara: la caja la recortaba y la primera línea crecía 13 px. Ahora la máscara es un `clip-path` con aire por fuera. El título mide lo mismo partido que sin partir en siete tamaños (`tilde28.txt`).
+**La tilde de «PÁGINA».** No venía de las fuentes de reserva. El aire para la tilde estaba en la línea, dentro de la caja que SplitText usaba de máscara: la caja la recortaba y la primera línea crecía 13 px. Ahora la máscara es un `clip-path` con aire por fuera. El título mide lo mismo partido que sin partir en siete tamaños (`tilde28.txt`).
 
 **El relevo de retratos.** El degradado de tres paradas de la grieta del nombre obligaba a la GPU a compilar otro programa en el primer cambio: de 225 a 264 ms. Con un color liso el fotograma más largo mide 22 ms, cambiando cada 120 ms (`retrato.txt`). Cada cambio quita la grieta del anterior. La fractura es más fina, con once grosores distintos y menos ramas.
 
@@ -2099,7 +2101,7 @@ El tope del check es 42 %. A 1024 × 768 han salido 42, 41 y 31 % en tres pasada
 
 **Sin JS,** la taquilla dice «9 ene 19:30», sin el punto que quedaba solo en la segunda línea.
 
-**La placa** (petición de Vicente: que la web de la Tapa y los autobuses destaquen). `src/components/Placa.astro`. Cada una va en su fila de «El día»: la Tapa en la de las 14:00 y los autobuses en la de las 19:30.
+**La placa** (petición de Vicente: que la web de la Tapa y los autobuses destaquen). Sustituida en la ronda 34; `Placa.astro` ya no existe. Cada una va en su fila de «El día»: la Tapa en la de las 14:00 y los autobuses en la de las 19:30.
 - Es una losa recta azul (`#174273`) con el canto derecho en cian, donde va la flecha. La compra es redonda y en escarcha: no comparten forma ni color.
 - Al señalarla, con el teclado o al pulsar, el canto se parte por su grieta y se aparta 7 px.
 - El título sale del ancho de su columna, así «Autobuses de ida y vuelta» cabe en una línea de 320 a 1920.
@@ -2219,3 +2221,176 @@ Lo que Vicente pidió: el tirón de la carpa y el menú, que vio con su móvil; 
 Lo que no se mueve: los enlaces del menú, que llegan con la placa y sin escalonar, porque una placa que entra ya es una entrada; y la barra de compra, que tiene que poder pulsarse siempre.
 
 Comprobación de sensación, con el dedo en un teléfono de verdad: un gesto rápido sobre la portada, y si la carpa sube con la página sin separarse del dedo.
+
+## Ronda 30
+
+Lo que Vicente pidió: las copas a 4 €, «muy grande el mensaje y vacía la sección», y la venta de entradas, «descomunal». La evidencia está en `.shots/pasada32-vuelta/`. Esta ronda manda sobre lo que digan las anteriores de la sección de las copas, del tamaño de la píldora de Entradas y de la grieta que unía las dos horas.
+
+**Las copas.** La sección desaparece (`Barra.astro`). «Copas a 4 €» va en la fila de las 19:30 de El día.
+- La guirnalda que cerraba El día de borde a borde se va en la ronda 34, con `Guirnalda.astro`.
+- Quedan dos grietas entre esas secciones: la (a) antes de El día y la (c), la más abierta, antes de Entradas. La (b) la conserva el pie.
+
+**El día.** (El titular y los datos siguen; las losas, la banda y las placas las sustituye la ronda 34.) El titular es «El día empieza en la Tapa», elegido por Vicente. Descartó «Primero la tapa, después la carpa», «Sábado 9 de enero» (la fecha ya está en toda la página) y «Horarios». Pidió que la Tapa y los autobuses se vieran más, sin más texto ni más scroll: se destaca con tamaño, color y contraste.
+- **La Tapa** va sobre una losa de hielo azul con los cantos rotos, más ancha que la fiesta (7 columnas y 5). Sus dos datos, «Tapa y quinto por 2 €» y «Orquesta Kacike», van en Anton sobre una banda clara, la misma forma que la del teléfono de Murcia. Nada más: ni peñas, ni lugar, ni hora de la orquesta.
+- **La fiesta** conserva la hora en cian y partida, del mismo tamaño que la de la Tapa: es el único cian grande de la sección. Lleva «Copas a 4 €», el lugar con su enlace al mapa y la placa de los autobuses.
+- Las dos placas pasan a un azul más claro (`#215a9c`) para despegarse del fondo y acaban a la misma altura.
+- La hora y el nombre comparten línea. Así la sección, ya con las copas, no pasa del alto que tenía sin ellas.
+- Desde 768 px las filas van lado a lado. Se quita la grieta que bajaba de las 14:00 a las 19:30: ya no van una sobre otra.
+
+**Entradas.** Desde 768 px, dos columnas: la compra a la izquierda y los puntos de venta con el teléfono de Murcia a la derecha.
+- La píldora mide 81 px de alto en la mesa (antes 195) y ocupa su columna. En el teléfono, 58 (antes 66), de margen a margen. Es la única píldora de la sección y su mayor letra después del título.
+- El título baja de 96 a 75 px en la mesa y de 48 a 40 en el teléfono.
+- Desde 1100 px los locales de un mismo pueblo comparten línea.
+
+**Alturas**, en px:
+
+| Pantalla | El día y copas: antes | Ahora | Entradas: antes | Ahora | Página: antes | Ahora |
+| --- | --- | --- | --- | --- | --- | --- |
+| 320 × 568 | 793 + 256 | 723 | 919 | 818 | 5082 | 4661 |
+| 390 × 844 | 786 + 285 | 726 | 934 | 855 | 5903 | 5485 |
+| 667 × 375 | 944 + 412 | 763 | 1010 | 897 | 5935 | 5193 |
+| 768 × 1024 | 673 + 249 | 514 | 1084 | 624 | 5422 | 4495 |
+| 1024 × 768 | 744 + 320 | 497 | 1190 | 620 | 5313 | 4160 |
+| 1440 × 900 | 529 + 436 | 522 | 1106 | 610 | 5896 | 4901 |
+| 1920 × 1080 | 584 + 545 | 580 | 1194 | 631 | 6821 | 5635 |
+| 1280 × 720 | 525 + 380 | 487 | 1055 | 628 | 5266 | 4371 |
+
+**El pie.** «© 2027 Navares Winter Fest. Todos los derechos reservados. Esta web no usa cookies.» La segunda frase no se parte: si no cabe, baja entera. La 404 no lleva pie.
+
+**La 404.** Fuera «Aquí no queda nada.»: el titular ya lo dice.
+
+**Sustituido por la ronda 38 (abajo).** **El line-up de hielo** (Astra; `src/motion/lineup.ts`, `src/assets/escarcha.webp`). Los cuatro retratos esperan bajo una capa de escarcha partida en cuatro piezas. Al asomar cada fila, una luz barre la foto (0,43 s), las piezas se abren y se apagan (0,42 s, con 15 ms entre una y otra) y los dos focos de detrás se encienden y siguen girando despacio. Sustituye al encendido anterior, que a Vicente le parecían rayos.
+- La segunda columna sale 0,205 s después de la primera. Los siete llegan cuando el último retrato ya se ha abierto.
+- Arranca con el scroll y sigue con el reloj de la página: si alguien se para a mitad, termina igual. Quien baja deprisa o llega por el ancla lo encuentra encendido.
+- Todo es `transform` y `opacity`. Con movimiento reducido y sin JS no hay capa: las fotos están a la vista. El botón de pausa para los focos.
+
+**El vuelo de la compra** (Astra; `src/motion/ui.ts`). El botón ya no aparece y desaparece. Al bajar, el de la portada viaja hasta la cabecera en 0,54 s y al subir vuelve por el mismo camino. Rodea la T de FEST y encoge lo justo para no pisarla. Al llegar a Entradas, la compra fija se retira en 0,29 s (hacia arriba en la mesa, hacia abajo en el teléfono) y vuelve antes de que la píldora de la sección se corte. Siempre queda una compra entera a la vista. Con movimiento reducido el cambio es inmediato.
+
+**Accesibilidad.** Los fallos de la revisión manual, en `.shots/a11y/`; las pruebas y el antes y el después, en `.shots/pasada33-a11y/`. Reglas que quedan:
+- **Las cifras grandes no tapan enlaces.** Anton se sale de su caja cuando el interlineado es menor que 1. Un enlace que caiga cerca lleva `position: relative; z-index: 1` (`.dia__resto`, `.kigumi`).
+- **El teléfono tumbado empieza en 560 px de ancho**, donde la marca, «Menú», la pausa y la compra caben en fila. Por debajo va la composición del teléfono de pie, también a 320 × 256 (el 400 % de zoom). La consulta está repetida en `site.css`, `lona.css`, `Lona.astro`, `hero-img.ts` y `lona.ts`: se cambian todas a la vez.
+- **Nada de `nowrap` en un texto que llena su caja.** Con el espaciado de WCAG 1.4.12, los nombres de la portada parten hacia arriba, los siete saltan entre nombre y nombre, y la fecha del pie y la píldora de Entradas pasan a dos líneas.
+- **Letra grande.** Tres bloques al final de `site.css` usan `rem` en la consulta de medios, que es la letra base del navegador: con 16 px no se cumplen nunca. Al 200 % recogen la página en una columna. En la cabecera la letra crece solo hasta donde cabe la fila.
+- **Colores forzados.** Bloque al final de `site.css` con los colores del sistema: rótulo, bordes de las píldoras, icono del menú, subrayados y trazos del mapa. Ese modo quita los degradados, así que el velo del mapa es allí una máscara.
+- **Lector de pantalla.** Los signos de `::before` llevan `content: '·' / ''`, con el valor normal delante para los navegadores que no lo admiten. Los retratos se describen sin el nombre, que ya lo dice el `h3`. La isla y la esquirla son decorativas. La fecha corta se lee entera (`hero.whenFull`). La imagen de redes conserva los nombres en su texto.
+
+Con la letra y el espaciado normales solo se mueve esto: hasta 370 px la fila de Sergio Sánchez, Gaby Reales y Francis Alarte queda centrada (hasta 2 px; se salía de la columna por la derecha), y en las tabletas muy altas (768 × 1300) la misma fila, 22 px. A 320 el teléfono de Murcia entra 2 px en su banda, de la que se salía. La víspera, a 360 y 375 px, «Mañana a las 19:30» parte en dos líneas y la compra deja de salirse de su caja.
+
+## Rondas 34 y 35 · El día, escrito en la nieve (2026-12-23)
+
+Vicente vio siete propuestas para El día y eligió la G, con dos cambios: más contraste en la parte de la Tapa y más importancia para los autobuses. Las siete y la versión corregida (G2) están en `.shots/dia/`. Esta ronda manda sobre lo que digan las anteriores de esta sección.
+
+**La idea.** Las dos horas están hundidas en la misma nieve. A las 14:00 le da el sol bajo de enero; a las 19:30 ya es de noche y la luz sale de dentro. La sección cuenta el paso del día a la noche sin una frase más. Es la única zona clara de la página, y a propósito: la Tapa destaca por luz y por tamaño. No repite los marcos de hielo del line-up.
+
+**Orden de lectura.** De día: titular, 14:00, los dos datos y la web de la Tapa. De noche: 19:30, autobuses, copas y lugar.
+
+**Las dos teclas** (ronda 35). Vicente: la web de la Tapa se perdía y no se veía que los dos enlaces se pulsan. `Tecla.astro` es un bloque de nieve prensada con su cara y su canto, un dibujo de línea y la flecha en su casilla. La de día lleva a la web de la Tapa y su canto está en sombra. La de noche lleva al grupo de WhatsApp de los autobuses y por debajo le sale la luz. Son pareja: mismo tamaño de letra, misma forma, mismo gesto. Tienen relieve en reposo porque en el teléfono no hay hover. El botón macizo sigue siendo solo el de comprar.
+
+| Estado | Qué hace |
+| --- | --- |
+| Señalada (solo con ratón) | la cara sube 4 px en 0,14 s, asoma más canto y la casilla se llena en el mismo fotograma; vuelve en 0,25 s, como la píldora |
+| Pulsada | la cara baja 6 px en 0,14 s y tapa el canto (de noche, tapa la luz). Con el dedo espera `--toque`; el toque corto se ve 0,15 s (`is-pulsada`) |
+| Foco | anillo de 3 px, azul noche en la nieve y cian en la noche, y la casilla llena. La cara no se mueve |
+| Movimiento reducido | nada se mueve: solo se llena la casilla |
+
+El enlace no se mueve, solo su cara, así que el puntero nunca se queda fuera. El grupo de los autobuses se repite en «Cómo llegar», bajo Google Maps, para quien ya mira cómo ir.
+
+**Los dibujos de línea.** `Icono.astro`: caja de 32, trazo de 2, juntas en punta y esquinas cortadas, como las grietas y las teclas. Un dibujo nuevo sigue esas cuatro reglas.
+
+**Imágenes.** `node scripts/nieve-dia.mjs` las dibuja en `src/assets/nieve/`: un campo de alturas con dos luces, sin fotos ni generadores. Las horas y las teclas van en piezas aparte, con el borde deshecho, para que su sitio lo ponga la maquetación. AVIF con carga diferida: 100 KB en ordenador y 68 en móvil.
+- La hora es texto, debajo de su imagen, en el mismo sitio y al mismo tamaño. Si la imagen falla o el navegador no admite AVIF, la imagen se quita (`onerror`) y queda el texto sobre un degradado de claro a noche. No hay WebP, por decisión.
+- Detrás del texto la nieve va más lisa. Contraste en el peor 1 %: textos 7,2; 14:00, 5,5. 19:30: 4,3 en el peor 5 % y 2,9 en el peor 1 %, que es el canto contra su halo.
+
+**El encendido.** Al llegar a la noche se enciende la hora y, a los 0,45 s, la luz de debajo de la tecla: 0,75 s cada uno, 1,2 s en total, una sola vez.
+
+| Pieza | Papel | Cuándo | Duración | Curva | Propiedad |
+| --- | --- | --- | --- | --- | --- |
+| 19:30 | principal | su borde pasa el 72 % de la pantalla (`data-cruje`) | 0,75 s | `--ease-soft` | opacidad de la pieza encendida, sobre la apagada |
+| Luz de la tecla | secundaria, lleva la vista a los autobuses | +0,45 s | 0,75 s | `--ease-soft` | opacidad del canto |
+
+Está encendido desde el principio con movimiento reducido, sin JS y al llegar por `#dia` (`:target`, también desde el menú).
+
+**Una columna o dos.** Dos desde 768 px y 48 rem a la vez: con la letra del navegador al 200 % sigue en una hasta 1536 px. La consulta está en `site.css` y en `Dia.astro` y se cambian juntas.
+
+**Colores forzados.** La nieve no cambia de color y el texto sí, así que ese modo quita las imágenes y pone un borde a las dos teclas.
+
+**Alto**, en px (el publicado → ahora): 1440 × 900, 522 → 442; 390 × 844, 726 → 716; 320 × 568, 723 → 655; 768 × 1024, 514 → 347; 1024 × 768, 497 → 384; 1920 × 1080, 580 → 563; 667 × 375, 763 → 669.
+
+**Se van** `Guirnalda.astro`, `Placa.astro` y sus estilos.
+
+**Motor.** Ya no hay SplitText (el partido en líneas es de `src/engine/reveal.ts`) ni OGL (la nieve que cae es WebGL sin librería). Los disparos de una vez son `alPasar` (`src/engine/disparo.ts`) y volver a medir, `onRefresh` (`src/engine/refresh.ts`). ScrollTrigger tampoco está: salió con el line-up de hielo. Donde una ronda anterior los nombre, es historia.
+
+## Ronda 36 · El pie (2026-12-23)
+
+Vicente vio la maqueta del pie y la aprobó con un cambio: «Quita la carpa del footer». Antes había descartado el rótulo de hielo, porque su letra desentonaba. Esta ronda manda sobre lo que digan las anteriores del pie.
+
+**De arriba abajo.** La grieta de siempre, «WINTER FEST» en la letra de los titulares con «NAVARES» como en la cabecera, las dos redes, la sierra y lo legal. Ningún texto nuevo. Se van la fecha gigante y su corte.
+
+**La sierra.** Un SVG en línea, de lado a lado: una cresta que manda, con masa, y una loma baja delante con las cumbres intercaladas. Dos perfiles paralelos se leían como una gráfica. Las vetas que bajan de las cumbres son las ramas de las grietas. El trazo mide lo mismo en todos los anchos (`non-scaling-stroke`) y en el teléfono se ve el tramo de la cumbre más alta, sin encoger el dibujo. Es un dibujo, no el perfil real de Navares. No lleva ningún objeto ni se mueve.
+
+**La casilla** (`.casilla`). Es la de la flecha de las teclas de El día, sola: 48 px, 44 en «Volver arriba», con dos esquinas cortadas. Dentro va un dibujo de `Icono.astro` (`instagram`, `facebook`, `sube`).
+
+| Enlace | Señalado | Pulsado | Foco |
+| --- | --- | --- | --- |
+| Instagram, Facebook | la casilla se llena de cian en el mismo fotograma y el nombre se enciende con su línea quebrada | además, la casilla encoge al 94 % | casilla llena y un anillo que rodea la red entera |
+| Volver arriba | lo mismo, y la flecha sube 3 px en 0,14 s | lo mismo que las redes | casilla llena y anillo |
+| Vicente Marín, Kigumi | el nombre o la dirección se enciende y su línea se quiebra | igual | igual, con anillo |
+
+El símbolo de Kigumi no cambia nunca. Con movimiento reducido la flecha no sube.
+
+**Una columna o dos.** Dos desde 560 px y 35 rem, y la fila entera desde 768 px y 48 rem: con la letra del navegador al 200 % sigue en una. La línea legal lleva primero la autoría en el teléfono y los derechos en la mesa; los enlaces guardan el mismo orden en los dos.
+
+**Alto**, en px (antes → ahora): 1440 × 900, 558 → 410; 390 × 844, 603 → 566; 320 × 568, 592 → 575; 768 × 1024, 489 → 428; 667 × 375, 372 → 347; 1920 × 1080, 679 → 488.
+
+**El final de la página.** `finDePagina` ya no aprieta aire en el pie (`--pie-menos` se va, con la fecha que medía). Si hay que sacar la gigante por arriba, el aire va encima de la sierra (`--pie-extra`). Con el pie más corto, en pantallas altas como 1024 × 1366 la gigante queda entera al final: el margen de salida de la barra se ciñe para que ahí no haya dos compras a la vez. Lo que `finDePagina` escribe (el pie, la sierra y Entradas) no lleva transición: con movimiento reducido la medida llegaba con el valor de antes y el pie ganaba aire de más.
+
+## Ronda 37 · Los logos del reparto (2026-12-23)
+
+Vicente vio la maqueta (`.shots/hero-logos/`) y eligió los logos de los cuatro en la portada, también en el teléfono: quien no conoce al DJ no gana nada con el nombre, y quien lo conoce ve el logo de un vistazo. Esta ronda manda sobre lo que digan las anteriores de los cuatro nombres del cartel.
+
+**El nombre sigue siendo texto.** Cada `<li class="cartel__nombre" data-dj="…">` lleva el nombre en letra (`.cartel__letra`) y, a su lado, el logo (`.cartel__logo`, `aria-hidden`). Donde va el logo, la letra no se pinta, pero está: el árbol de accesibilidad sigue dando una lista con «Javi Boss», «Dany BPM», «Di Carlo» y «Rosée M», y el buscador lee lo mismo. La imagen de compartir sigue con nombres.
+
+**Sin un instante en blanco.** El logo es un trazo SVG en línea, dentro del HTML: se pinta con el primer fotograma, como el texto al que sustituye, sin petición y sin pasar del nombre al logo. Con cuatro archivos aparte (la maqueta: 29 kB en AVIF) el hueco estaba vacío hasta que llegaba cada uno. El halo de noche de los nombres va ya desenfocado en una imagen de 1 kB por logo, también dentro del HTML (`--halo`): ni filtros ni máscaras en el primer pintado. La página no pide nada nuevo (26 peticiones antes y después).
+
+**El trazo no es un dibujo nuevo.** `scripts/prepara-logos.mjs` lee la silueta oficial de cada logo (`src/assets/dj/logos/<slug>.png`, blanca sobre transparente, de los presskits) y saca su contorno: la curva de nivel del 50 % del alfa, con el corte interpolado dentro de cada píxel, simplificada con una tolerancia de 0,45 px sobre 2000 de ancho (menos de 0,06 px en pantalla). Al acabar pinta el SVG y lo compara con el original: del 0,03 al 0,11 % de los píxeles en desacuerdo, y la tinta cambia menos de un 0,5 %. Escribe `src/data/logos.ts` (2,3 a 2,7 kB por logo). Son marcas de personas: no se redibujan ni se deforman. Lo único que se toca, y está dicho en el script:
+- **Rosée M va sin el emblema.** Su logo es vertical (el emblema redondo encima del nombre). Entero y con la misma mancha medía 132 × 91 px, el círculo le tapaba la barbilla y las letras bajaban a 25 px. Javi Boss y Di Carlo conservan el suyo porque sus logos son apaisados.
+- A Rosée M se le quita el escalón del JPEG de 900 px del que viene (desenfoque leve del alfa y vuelta a un borde limpio: la tinta cambia un 0,13 %).
+- Los cuatro llevan el color del rótulo (blanco arriba, hielo abajo: `#fff`, `#f2fcff`, `#b9e8ff`) y el halo de los nombres, con una sombra de contacto más densa (0,07 em al 80 %) para el trazo fino.
+
+**Medidas.** En em del nombre que sustituyen, así cada logo hereda la escala de cada consulta de la portada. La banda de letras de cada logo se centra en el centro de las mayúsculas del nombre (a 0,473 em del pie de su línea): los cuatro comparten eje. En la mesa (1440): Javi Boss 198 × 49, Dany BPM 196 × 45, Di Carlo 220 × 38, Rosée M 182 × 44 px. La mancha es 3682, 3310, 3021 y 3020 px²: Javi Boss lleva un 13 % más que la media a propósito, porque es trazo fino y se ve gris; Rosée M, que es letra llena, un 7 % menos. Dany BPM y Di Carlo se apartan unas unidades de la isla, y sus parejas con ellos.
+
+**El teléfono, compuesto aparte.** Javi Boss y Di Carlo son los que más cuesta leer, porque su logotipo comparte el ancho con el emblema. Crecen, y lo que se centra bajo la cara es el logotipo (`--eje`): el emblema cuelga hacia el borde de la pantalla, donde hay sitio, y ningún logo pasa de 16 px del borde. Alto de las letras, en px (la maqueta → ahora):
+
+| | Javi Boss | Di Carlo | Dany BPM | Rosée M |
+| --- | --- | --- | --- | --- |
+| 390 × 844 | 13,7 → 15,5 | 15,3 → 16,3 | 19,5 | 24 |
+| 390 × 664 (con las barras del navegador) | 11,4 → 14,1 | 12,8 → 14,8 | 16,3 | 20 |
+| 320 × 568 | 9,4 → 11,6 | 10,5 → 12,1 | 13,4 | 16,4 |
+
+En el teléfono bajo, Dany BPM (con sus astas) y Rosée M (con su tilde) van un punto más pequeños, porque entre las barbillas y «Primera edición» quedan unos 35 px; Javi Boss y Di Carlo no, porque lo alto de su logo es el emblema, que cuelga a un lado. En el teléfono la mancha ya no es igual: Javi Boss pesa más que Dany BPM. Es el precio de que se lea.
+
+**Teléfono tumbado (568 × 320 a 932 × 430): se quedan los nombres en letra.** Van a 12-15 px y a 50 px uno de otro; un logo mediría 46 × 11 px. Ahí el SVG no se pinta y la letra sí, en su sitio de siempre.
+
+**Movimiento.** Nada nuevo. La entrada (`hero-suelta`) mueve el mismo `span` de antes, que ahora lleva el logo; el relevo, la nieve y el cambio de página no cambian (`paso.ts` sigue apagando `.cartel__reparto` entero). Ningún código de `src/motion` mide los nombres.
+
+**Sin lo de siempre.** Con movimiento reducido, sin JavaScript, con las imágenes bloqueadas y con solo el HTML (sin hoja aparte, letras ni fotos) los cuatro logos están y se leen. En colores forzados conservan su color sobre la foto.
+
+**Medido** (build de producción; `.shots/hero-final/`):
+- Cajas de `.hero`, `.cartel`, créditos, rótulo y ficha: idénticas a las de la portada con nombres en 14 tamaños. Desbordes: 0.
+- Peso: +18,4 kB en `index.html` (9,2 con gzip, 7,6 con brotli): 11,3 de trazos, 4,9 de halos y medidas, 1,9 de CSS. El 404 lleva solo el CSS.
+- LCP en el teléfono estrangulado (CPU ×4, 4G lenta), el mismo build con y sin logos, alternando: 1444 y 1488 ms sin; 1468 y 1432 con. CLS 0 en los dos. FPS al bajar la portada, siete pasadas de cada uno: mediana 59 sin y 58 con.
+- Contraste de cada logo en su peor zona (tinta al 75 % o más contra el anillo de 1 a 3 px, mínimo de 26 fotogramas con los haces en marcha y la nieve oculta): de 7,7 a 13,3 en 1440, 1920, 768, 390 × 844, 390 × 664 y 320 × 568.
+- Hueco de tinta, píxel a píxel: a «Primera edición», 7 px como mínimo (Dany BPM a 390 × 664 y a 320 × 568); a la isla, 12 px como mínimo (Di Carlo a 390 × 844). La isla sube con el cartel al bajar, igual que antes (solo su vaivén de 2 px).
+- Teléfono tumbado (568 × 320, 667 × 375, 844 × 390, 932 × 430): la caja de cada nombre, idéntica a la de antes.
+- Del 404 al inicio: los logos están desde el primer fotograma de la portada, sin entrada repetida.
+- axe: 0 violaciones. Consola: limpia.
+
+## Ronda 38 · Los logos en el hielo del line-up (2026-12-23)
+
+Vicente dio dos fotos de marcos de hielo tallado como referencia y pidió usar el logo oficial de cada DJ. Lo hizo Astra; una diseñadora con Opus 5.6 igualó los marcos cuando a Astra se le acabó la cuota.
+
+- **En reposo:** cuatro marcos de hielo iguales, con nieve arriba, carámbanos y grietas finas lejos de las caras. Bajo cada foto, el logo helado en lugar del nombre; el `h3` conserva el nombre en texto. Rosée M lleva solo las letras (el círculo no cabe al mismo tamaño).
+- **Al llegar:** un cristal tapa cada foto con el logo entero tallado. Se lee cerca de un segundo; pasa el foco, el cristal se parte con el logo dentro y el fijo toma el relevo en 420 ms. Nunca se ven los dos a la vez.
+- **Reglas:** los cuatro son cabezas de cartel iguales: misma foto, misma línea de letras, peso parecido. Los logos no se redibujan, no se deforman y no pasan por ningún generador.
+- **Motor:** CSS con `transform` y `opacity`; `lineup.ts` solo pone clases con IntersectionObserver. Los focos se paran fuera de pantalla. Con movimiento reducido, sin JavaScript, por ancla o de un salto, todo está ya descubierto.
+- **Imágenes:** `scripts/prepara-escarcha.mjs` genera `src/assets/hielo/`. 125 KB en el teléfono y 214 KB en la mesa, que se piden al acercarse.

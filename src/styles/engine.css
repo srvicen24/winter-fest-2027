@@ -71,7 +71,7 @@ html.lenis, html.lenis body { height: auto; }
    una caja que recorta. El aire iba en la línea, dentro de la caja: la tilde de PÁGINA salía cortada y la primera línea,
    13 px más alta que sin partir (p28-tilde). Así partir el texto no mueve nada. */
 .split-line-mask { overflow: visible !important; clip-path: inset(-0.34em -0.1em -0.08em); }
-/* SplitText turns each line into a block: keep text-indent on the first line only. */
+/* Partir el texto (src/engine/reveal.ts) hace de cada línea un bloque: la sangría, solo en la primera. */
 [data-split] > * , [data-split] > * > * { text-indent: 0; }
 [data-split] > :first-child, [data-split] > :first-child > :first-child { text-indent: inherit; }
 

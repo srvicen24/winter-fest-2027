@@ -37,7 +37,7 @@
 }
 
 /* Texto solo para lectores de pantalla (ronda 23: «se abre en otra pestaña»). */
-.solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.solo-lector { text-transform: none; position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ---------- Rejilla ---------- */
 .rejilla {
@@ -218,17 +218,17 @@
 }
 
 .pill--giga {
-  /* La etiqueta llega casi al borde (hasta el 93 % del ancho). Ronda 16: la raja estaba en el
-     98,6 %, dentro de la curva de la punta, que la recortaba por arriba y por abajo. Entra unos
-     50 px (95 % arriba, 92,8 % abajo): roza el final de la S y se ve de arriba abajo. */
-  --raja-x: 95%;
-  --raja-d: 2.2%;
+  /* La raja va tras la etiqueta, que va centrada: la mitad de su ancho (3,68 em, medido en Anton) más el hueco. */
+  --raja-d: 0.24em;
+  --raja-x: min(95%, calc(50% + 3.68em + var(--raja-hueco) + var(--raja-d)));
   width: 100%;
   min-height: 0;
   padding: 0.3em 0.5em 0.26em;
+  white-space: normal; /* con más letra o más espaciado, la etiqueta parte en dos líneas */
+  text-align: center;
   font-family: var(--f-display);
   font-weight: 400;
-  --giga-fs: clamp(1.9rem, 11cqi, 13rem);
+  --giga-fs: clamp(1.6rem, 9.6cqi, 3rem); /* ronda 30: ~58 px de alto a 390 y ~80 en la mesa (antes 66 y 195) */
   font-size: var(--giga-fs);
   letter-spacing: 0.005em;
   word-spacing: 0.04em;
@@ -338,26 +338,6 @@
 .enlace.is-pulsada::after { transition: scale 0s, clip-path 0s; }
 .enlace.is-pulsada .enlace__flecha { transition-delay: 0s; }
 
-/* ---------- Placa (ronda 28) ----------
-   Los dos enlaces que tienen que verse al pasar deprisa: la web de la Tapa y el grupo de los autobuses. Una losa recta con
-   el canto derecho en cian, donde va la flecha: ni redonda ni en escarcha, que es el traje de la compra. Al señalarla, con
-   el teclado o al pulsar, el canto se parte por su grieta y se aparta 7 px (transform, 0,14 s); al salir vuelve despacio. */
-.placa { --canto: 3.75rem; position: relative; isolation: isolate; display: grid; align-items: center; width: 100%; max-width: 32rem; min-height: 5rem; margin-top: 0.9rem; padding: 0.85rem calc(var(--canto) + 0.9rem) 0.85rem 1.1rem; color: var(--c-fg); -webkit-user-select: none; user-select: none; }
-.placa__losa, .placa__trozo { position: absolute; z-index: -1; top: 0; bottom: 0; }
-.placa__losa { left: 0; right: 0; background: #174273; clip-path: polygon(0 0, calc(100% - var(--canto) * 0.86) 0, calc(100% - var(--canto) * 1.02) 36%, calc(100% - var(--canto) * 0.9) 58%, calc(100% - var(--canto) * 1.1) 100%, 0 100%); }
-.placa__trozo { right: 0; width: calc(var(--canto) * 1.1); display: grid; place-items: center; padding-left: 0.35rem; background: var(--c-accent); color: var(--c-bg); font-size: 1.75rem; font-weight: 700; line-height: 1; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%, 18% 58%, 7.5% 36%); transform-origin: 0 100%; transition: translate 0.45s var(--ease-out), rotate 0.45s var(--ease-out); }
-.placa__dice { display: grid; gap: 0.2rem; }
-/* El cuerpo sale de su columna: «Autobuses de ida y vuelta» cabe en una línea de 320 a 1920. */
-.dia__que { container-type: inline-size; }
-.placa__titulo { font-size: clamp(1.2rem, 6.5cqi, 2rem); line-height: 1.12; }
-.placa__texto { font-size: var(--t-body); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-@media (hover: hover) and (pointer: fine) { .placa:hover .placa__trozo { translate: 7px -2px; rotate: 1.2deg; transition: translate var(--crack) var(--ease-crack), rotate var(--crack) var(--ease-crack); } }
-.placa:is(:focus-visible, .is-pulsada) .placa__trozo { translate: 7px -2px; rotate: 1.2deg; transition: translate var(--crack) var(--ease-crack), rotate var(--crack) var(--ease-crack); }
-.placa:active .placa__trozo { translate: 7px -2px; rotate: 1.2deg; transition: translate var(--crack) var(--ease-crack), rotate var(--crack) var(--ease-crack); }
-.placa:focus-visible { outline-offset: 10px; }
-@media (pointer: coarse) { .placa:active .placa__trozo { transition-delay: var(--toque); } }
-@media (max-width: 359px) { .placa { --canto: 3rem; padding-left: 0.9rem; } }
-
 /* ---------- Cabecera ----------
    Dos estados y ninguno más. Las clases las pone src/motion/ui.ts en <html>.
    - Arriba del todo es transparente: la portada le deja la franja de arriba libre.
@@ -372,7 +352,7 @@
   left: 0;
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 2.4vw, 2.5rem);
+  gap: min(clamp(1rem, 2.4vw, 2.5rem), max(16px, 2.4vw));
   /* Con viewport-fit=cover, en horizontal la muesca del teléfono no tapa la marca ni el menú. */
   padding: clamp(8px, 1.2vw, 16px) max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(8px, 1.2vw, 16px) max(var(--gutter), env(safe-area-inset-left, 0px));
 }
@@ -392,7 +372,7 @@ html.js .cabecera__izq { position: fixed; }
 html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
 @media (hover: none), (pointer: coarse) { html.js .cabecera__izq[style*='--banda']::before { opacity: var(--banda); transition: none; } }
 
-/* Relevo atómico entre cartel y cabecera: ninguna píldora entra a medias. */
+/* La caja fija hace también el vuelo. Conserva sus medidas en reposo. */
 .cabecera__der {
   position: fixed;
   z-index: var(--z-header);
@@ -402,13 +382,13 @@ html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
 }
 /* En una pantalla más alta que ancha (tableta de pie) la compra es la barra fija, como en el
    teléfono: ver "1 Portada". */
-@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .cabecera__der { display: block; } }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) and (min-width: 560px) { .cabecera__der { display: block; } }
 /* Sin el relevo de JS, la compra se queda en la cabecera. */
 html:not(.js, .intro-css) .hero__compra { display: none; }
-html:is(.js, .intro-css):not(.compra-fija):not(.placas-cerradas) .cabecera--inicio .cabecera__der { display: none; }
+html:is(.js, .intro-css):not(.compra-fija):not(.placas-cerradas) .cabecera--inicio .cabecera__der { visibility: hidden; }
 /* El hueco permanece para que la medida de la franja nunca dependa del relevo. La caja de la
    compra (con la cuenta) se va entera: no queda un marco vacío. */
-html.compra-fija .hero__taquilla { visibility: hidden; }
+html:is(.compra-fija, .en-entradas) .hero__taquilla { visibility: hidden; }
 .marca {
   position: relative;
   display: inline-flex;
@@ -420,7 +400,7 @@ html.compra-fija .hero__taquilla { visibility: hidden; }
   margin-inline: -0.6em;
   font-family: var(--f-display);
   font-weight: 400;
-  font-size: 0.9375rem;
+  font-size: min(0.9375rem, max(15px, 1.7vw)); /* crece con la letra del navegador hasta donde cabe la fila */
   letter-spacing: 0.045em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -468,7 +448,7 @@ html.intro-css:not(.js) .cabecera__izq::after { content: ''; flex: 0 0 44px; }
 .ambiente::after {
   content:attr(data-ayuda); position:absolute; top:100%; right:0; z-index:1;
   background:var(--c-bg); border:1px solid var(--c-accent);
-  color:var(--c-fg); padding:.38rem .75rem; white-space:nowrap; pointer-events:none;
+  color:var(--c-fg); padding:.38rem .75rem; width:max-content; max-width:calc(100vw - 2 * var(--gutter)); pointer-events:none;
   font-size:var(--t-s); opacity:0;
 }
 .ambiente:focus-visible::after { opacity:1; }
@@ -511,14 +491,15 @@ html.motion .ambiente:active { transform: scale(0.9); }
    (sigue midiendo 44 de alto). */
 @media (max-width: 364px) {
   .cabecera__izq { gap: 0.25rem; }
-  .marca { font-size: 0.8125rem; letter-spacing: 0.03em; }
+  .marca { font-size: min(0.8125rem, 13px); letter-spacing: 0.03em; }
   .marca span { font-size: 0.78em; margin-left: 0.45em; letter-spacing: 0.16em; }
   .cabecera__nav { gap: 0.7rem; }
   .ambiente:not([hidden]) { width: 36px; margin-right: -4px; }
 }
-.cabecera__nav { display: flex; gap: clamp(0.9rem, 1.8vw, 1.8rem); }
-.cabecera__nav a { font-size: var(--t-s); font-weight: 600; }
-@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px) {
+.cabecera__nav { display: flex; gap: min(clamp(0.9rem, 1.8vw, 1.8rem), max(14.4px, 1.8vw)); }
+.cabecera__der .pill { font-size: min(1.125rem, max(18px, 2.04vw)); }
+.cabecera__nav a { font-size: min(var(--t-s), max(14px, 1.59vw)); font-weight: 600; }
+@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-width: 559px) {
   .cabecera__izq { right: 0; gap: 0.5rem; }
   .cabecera__nav { margin-left: auto; }
 }
@@ -527,7 +508,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
    Una placa de hielo que baja de la cabecera con el canto de abajo roto y encendido (el mismo golpe que las grietas:
    clip-path). Todo llega con ella: sin escalonar. Queda por debajo de la cabecera y de la barra de compra. */
 .menu, .menu__velo, .menu__boton { display: none; }
-.menu__boton { position: relative; align-items: center; gap: 0.6rem; min-height: 44px; padding-inline: 0.5rem; margin-inline: -0.25rem 0; font-size: var(--t-s); font-weight: 700; -webkit-user-select: none; user-select: none; }
+.menu__boton { position: relative; align-items: center; gap: 9.6px; min-height: 44px; padding-inline: 8px; margin-inline: -4px 0; font-size: var(--t-s); font-weight: 700; -webkit-user-select: none; user-select: none; }
 /* Dos trazos que se cruzan al abrir, con el crujido. */
 .menu__boton i { position: relative; width: 20px; height: 12px; }
 .menu__boton i::before, .menu__boton i::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: currentColor; transition: translate var(--crack) var(--ease-crack), rotate var(--crack) var(--ease-crack); }
@@ -563,10 +544,12 @@ html.motion .ambiente:active { transform: scale(0.9); }
   html.js .menu__cierra { display: none; }
 }
 /* A la derecha, junto a la pausa; tumbado, tras la marca (a la derecha va la compra). */
-@media (max-width: 767px) and (min-height: 501px) { .menu__boton { margin-left: auto; } }
+@media (max-width: 767px) and (min-height: 501px), (max-width: 559px) { .menu__boton { margin-left: auto; } }
 @media (max-width: 767px) and (max-height: 640px) { .menu__enlace { min-height: 3.1rem; } }
+/* Al 400 % de zoom (320 × 256) la placa se desplaza: el último enlace sube por encima de la compra. */
+@media (max-width: 559px) and (max-height: 500px) { .menu__placa { padding-bottom: 5.5rem; scroll-padding-block: var(--alto) 5rem; } }
 /* Tumbado: los cinco a la izquierda y los secundarios a la derecha; cabe sin desplazarse a 375 y a 320 de alto casi entero. */
-@media (max-height: 500px) {
+@media (max-height: 500px) and (min-width: 560px) {
   .menu__placa { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); padding-top: calc(var(--alto) + 0.1rem); padding-bottom: 2rem; }
   .menu__enlace { min-height: 48px; font-size: 1.75rem; }
   .menu__otros { align-content: start; margin-top: 0; }
@@ -650,10 +633,13 @@ html.motion .ambiente:active { transform: scale(0.9); }
   left: calc(var(--xm) * var(--k));
   /* La caja de la línea empieza un poco por encima de las mayúsculas: se descuenta. */
   top: calc((var(--ym) - 2) * var(--k));
-  translate: -50% 0;
+  /* Si no cabe (el lector ha abierto el espaciado), el nombre parte y crece hacia arriba: con una línea, -100 % + 1em es cero. */
+  translate: -50% calc(-100% + 1em);
+  width: max-content;
+  max-width: max(var(--sitio, 158) * var(--k), 4.4em);
+  text-align: center;
   font-size: calc(27.5 * var(--k));
   line-height: 1;
-  white-space: nowrap;
   color: #fff;
   text-shadow: 0 0.04em 0.5em rgb(3 17 39 / 0.7);
 }
@@ -734,9 +720,12 @@ html.motion .ambiente:active { transform: scale(0.9); }
 .hero__ycon { font-family: var(--f-display); font-weight: 400; font-size: var(--yc); line-height: 1; letter-spacing: 0.06em; text-indent: 0.06em; text-transform: uppercase; color: var(--c-accent); }
 .hero__mas { margin-top: calc(6 * var(--k)); font-family: var(--f-display); font-weight: 400; font-size: calc(18.9 * var(--k)); line-height: 1.28; letter-spacing: 0.01em; text-transform: uppercase; color: var(--c-frost); }
 .hero__mas li { display: inline; white-space: nowrap; }
-.hero__mas li:nth-child(n + 2)::before { content: '·'; margin-inline: 0.32em; color: var(--c-accent); }
+/* El punto es un adorno: `/ ''` lo calla en el lector de pantalla; la primera declaración es para los navegadores que no lo admiten.
+   Detrás de cada nombre, un espacio de ancho cero: si no caben (más espaciado o más letra), la línea parte entre dos nombres. */
+.hero__mas li::after { content: '\200B'; content: '\200B' / ''; white-space: normal; }
+.hero__mas li:nth-child(n + 2)::before { content: '·'; content: '·' / ''; margin-inline: 0.32em; color: var(--c-accent); }
 .hero__mas li:nth-child(4)::before { content: none; }
-.hero__mas li:nth-child(3)::after { content: '\A'; white-space: pre; }
+.hero__mas li:nth-child(3)::after { content: '\A'; content: '\A' / ''; white-space: pre; }
 .hero__titulo { margin-top: calc(12 * var(--k)); }
 /* En el teléfono la compra de la portada es la barra fija de abajo. */
 .hero__taquilla { display: none; }
@@ -749,6 +738,8 @@ html.motion .ambiente:active { transform: scale(0.9); }
 }
 /* A 320 el lugar sigue en dos líneas. */
 @media (max-width: 345px) { .hero__donde { font-size: 0.8125rem; } }
+/* Hasta 370 px, «Sergio Sánchez · Gaby Reales · Francis Alarte» mide hasta 4,4 px más que la columna: se los da el margen. */
+@media (max-width: 370px) { .hero__mas { margin-inline: -4.5px; } }
 .hero__cuenta { font-weight: 700; font-size: var(--t-s); font-variant-numeric: tabular-nums; color: var(--c-frost); white-space: nowrap; }
 .hero__cuenta:empty { display: none; }
 
@@ -758,7 +749,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
    escala, entre 0,85 y 1 veces la del teléfono), y los espacios entre rótulo, fecha y lugar se
    cierran: la fecha y las tres líneas del lugar quedan por encima del velo de la barra. Las fotos,
    al no llegar ya a los bordes, se deshacen en la noche por los lados (--orilla). */
-@media (max-width: 767px) and (min-aspect-ratio: 1/2) and (orientation: portrait), (max-width: 767px) and (min-aspect-ratio: 1/2) and (min-height: 501px) {
+@media (max-width: 767px) and (min-aspect-ratio: 1/2) and (orientation: portrait), (max-width: 767px) and (min-aspect-ratio: 1/2) and (min-height: 501px), (max-width: 559px) and (orientation: landscape) {
   /* Ronda 29: con los siete arriba el montaje cede un poco más (hasta un 28 %), y ni la fecha ni el lugar bajan de la barra. */
   .hero { --kc: clamp(100vw / 390 * 0.72, (100svh - 7.6rem - 247 * var(--k)) / 400, 100vw / 390); padding-bottom: calc(var(--barra-caja) + var(--barra-bajo) + var(--barra-velo) + 8px); }
   .cartel__nombre { font-size: max(27.5 * var(--k), 25.5 * 100vw / 390); }
@@ -811,12 +802,14 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__bloque { padding-inline: max(var(--gutter), calc(50% - 195 * var(--kc))); margin-top: calc(10 * var(--k)); }
   .hero__navares { margin-top: calc(12 * var(--k)); }
   .hero__ficha { margin-top: calc(16 * var(--k)); }
-  .hero__mas { font-size: calc(25 * var(--k)); }
+  .hero__mas { margin-inline: -30px; font-size: calc(25 * var(--k)); } /* en la tableta alta la fila es más ancha que el montaje */
   .hero__creditos { --yc: calc(25 * var(--k)); }
 }
+/* Accesibilidad (ronda 30): desde 560 px de ancho, donde la marca, «Menú», la pausa y la compra caben en fila. Una ventana de 320 × 256 (el 400 % de zoom de 1280 × 1024) también es más ancha
+   que alta y entraba aquí: la compra tapaba «Menú». Por debajo va siempre la composición del teléfono de pie. */
 /* Ronda 20: el teléfono apaisado (alto de 500 px o menos) lleva la composición de la mesa: los
    cuatro retratos en fila, la compra en la cabecera y la lona de la mesa (ver más abajo). */
-@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) {
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   .hero {
     --k: max(0.5px, min(100vw / 1440, 100svh / 900));
     /* Los 10 px de la caja de la compra (5 arriba y 5 abajo, ver .hero__taquilla) salen de aquí:
@@ -840,7 +833,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .cartel__ref { left: calc(50% - 720 * var(--k)); width: calc(1440 * var(--k)); }
   .cartel__edicion { top: calc(84 * var(--k)); font-size: max(0.6875rem, calc(13 * var(--k))); }
   .cartel__isla { left: calc(602.5 * var(--k)); top: calc(277 * var(--k)); width: calc(235 * var(--k)); }
-  .cartel__nombre { left: calc(var(--xd) * var(--k)); top: calc((var(--yd) - 4) * var(--k)); font-size: calc(46.5 * var(--k)); }
+  .cartel__nombre { --sitio: 236; left: calc(var(--xd) * var(--k)); top: calc((var(--yd) - 4) * var(--k)); font-size: calc(46.5 * var(--k)); }
   .hero__rotulo { width: calc(894 * var(--k)); height: calc(135 * var(--k)); }
   /* Ronda 20: dos grupos: el rótulo con NAVARES pegado debajo, y la fecha con el lugar. */
   .hero__navares { margin-top: calc(14 * var(--k)); font-size: max(0.8125rem, calc(22 * var(--k))); letter-spacing: 0.5em; text-indent: 0.5em; }
@@ -850,9 +843,9 @@ html.motion .ambiente:active { transform: scale(0.9); }
   .hero__creditos { --yc: max(15px, calc(30 * var(--k))); margin-top: calc(-2 * var(--k)); }
   .hero__ramas--mesa { display: inline; }
   .hero__ramas--movil { display: none; }
-  .hero__mas { margin-top: calc(9 * var(--k)); font-size: max(0.9375rem, calc(31 * var(--k))); line-height: 1.2; white-space: nowrap; }
-  .hero__mas li:nth-child(3)::after { content: none; }
-  .hero__mas li:nth-child(4)::before { content: '·'; }
+  .hero__mas { margin-top: calc(9 * var(--k)); font-size: max(0.9375rem, calc(31 * var(--k))); line-height: 1.2; }
+  .hero__mas li:nth-child(3)::after { content: '\200B'; content: '\200B' / ''; white-space: normal; }
+  .hero__mas li:nth-child(4)::before { content: '·'; content: '·' / ''; }
   .hero__base { display: flex; align-items: center; justify-content: space-between; gap: calc(24 * var(--k)); width: min(100%, max(87.5vw, 1344 * var(--k))); margin-top: calc(26 * var(--k)); }
   .hero__ficha { margin-top: 0; text-align: left; }
   .hero__cuando { font-size: calc(46 * var(--k)); }
@@ -877,7 +870,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
 }
 /* Ronda 20: en el teléfono apaisado los retratos van en una fila de un 40 % del alto (no el 60 % de la
    mesa a su escala mínima): el rótulo, la fecha y el lugar caben en la primera pantalla. */
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   /* Ronda 21: arriba queda una franja de 56 px para la navegación (la pausa tocaba la cabeza de Di
      Carlo y la compra el pelo de Rosee M), y el cartel encoge lo que haga falta para que el rótulo, la
      fecha y el lugar sigan en la primera pantalla: 40 % del alto como mucho, y nunca más que lo que
@@ -898,7 +891,7 @@ html.motion .ambiente:active { transform: scale(0.9); }
   /* Ronda 29: con los siete bajo los retratos cabe todo en la primera pantalla. */
   .hero__bloque { justify-content: flex-start; }
   .hero__creditos { --yc: 14px; margin-top: 0; }
-  .hero__mas { margin-top: 3px; font-size: 13px; }
+  .hero__mas { margin-top: 3px; margin-inline: -16px; font-size: 13px; } /* en el más estrecho, la fila de los siete toma parte del margen */
   .hero__titulo { margin-top: 7px; }
   .hero .hero__rotulo { width: 350px; height: 53px; }
   .hero__navares { margin-top: 6px; }
@@ -920,11 +913,78 @@ html.motion .ambiente:active { transform: scale(0.9); }
 }
 /* Ronda 22: con 360 px de alto o menos (568 × 320) la pausa y la compra de la cabecera se tocaban: la
    cabecera deja «Line-up» y «El día» (los dos están a un scroll) y la pausa va junto a la marca. */
-@media (orientation: landscape) and (max-height: 360px) {
+@media (orientation: landscape) and (max-height: 360px) and (min-width: 560px) {
   .cabecera__nav { display: none; }
 }
 /* 568 × 320: los nombres, a 12 px, sin tocarse. */
-@media (orientation: landscape) and (max-height: 360px) { .hero :is(.cartel__nombre, .hero__mas) { font-size: 12px; } }
+@media (orientation: landscape) and (max-height: 360px) and (min-width: 560px) { .hero :is(.cartel__nombre, .hero__mas) { font-size: 12px; } }
+
+/* LOS LOGOS DEL REPARTO (ronda 37, lo eligió Vicente: quien conoce al DJ lo reconoce de un vistazo).
+   Cada <li> sigue llevando el nombre en texto (.cartel__letra: lo lee el lector de pantalla y lo indexa el
+   buscador) y, a su lado, el logo como trazo SVG en línea (src/data/logos.ts): se pinta con el primer
+   fotograma, sin petición y sin un instante en blanco. Donde va el logo, la letra no se pinta.
+   Las medidas van en em del nombre, y así el logo hereda la escala de cada consulta de la portada:
+     --lw × --lh  el logo, a escala 1 (la de la mesa de 1440)      --lb  de su banda de letras a su pie
+     --lm         el margen del halo alrededor                      --lf  su escala en esta composición
+     --eje        dónde cae el centro del logotipo en el ancho del logo (Javi Boss y Di Carlo llevan el emblema a la izquierda)
+   El centro de la banda de letras de cada logo cae en el centro de las mayúsculas del nombre que sustituye
+   (a 0,473 em del pie de su línea): los cuatro comparten eje. El color es el del rótulo (blanco arriba, hielo
+   abajo; el degradado va en el SVG) y el halo es el de los nombres, ya desenfocado en una imagen de 1-2 kB
+   por logo que va dentro del HTML (--halo, Portada.astro): ni filtros ni máscaras en el primer pintado. */
+.cartel__logo { display: none; }
+/* En todas las composiciones menos el teléfono tumbado (568 × 320 a 932 × 430): allí los nombres van a
+   12-15 px y a 50 px uno de otro; un logo mediría 46 × 11 px y no se lee. Se quedan en letra. */
+@media (orientation: portrait), (min-height: 501px), (max-width: 559px) {
+  .cartel__nombre { --lf: 1.2; max-width: none; text-shadow: none; }
+  .cartel__nombre > span {
+    position: relative;
+    width: calc(var(--lw) * var(--lf) * 1em);
+    height: calc(var(--lh) * var(--lf) * 1em);
+    margin-bottom: calc((0.473 - var(--lb) * var(--lf)) * 1em);
+  }
+  .cartel__nombre > span::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--lm) * var(--lf) * -1em);
+    background: var(--halo) center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  .cartel__logo { position: relative; display: block; width: 100%; height: 100%; }
+  .cartel__letra { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* La mesa (escritorio y tableta apaisada): los cuatro en fila, a escala 1. Dany BPM y Di Carlo se apartan
+   un poco de la isla, y sus parejas con ellos (--dx, en unidades de la mesa). */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .cartel__nombre { --lf: 1; left: calc((var(--xd) + var(--dx, 0)) * var(--k)); }
+  .cartel__nombre[data-dj='javi-boss'] { --dx: -4; }
+  .cartel__nombre[data-dj='dany-bpm'] { --dx: -3; }
+  .cartel__nombre[data-dj='di-carlo'] { --dx: 12; }
+  .cartel__nombre[data-dj='rosee-m'] { --dx: 7; }
+}
+/* EL TELÉFONO, compuesto aparte. Javi Boss y Di Carlo son los que más cuesta leer (su logotipo comparte el
+   ancho con el emblema): crecen, y lo que se centra bajo la cara es el logotipo (--eje); el emblema cuelga hacia
+   el borde de la pantalla, donde hay sitio, sin acercarse a su pareja. Ningún logo pasa de 16 px del borde. */
+@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-width: 559px) {
+  .cartel__nombre {
+    --lado: calc(var(--lw) * var(--lf) * 1em);
+    --cx: calc(var(--xm) * var(--k));
+    left: clamp(16px - 50vw + 195 * var(--k) + var(--eje) * var(--lado), var(--cx), 50vw + 195 * var(--k) - 16px - (1 - var(--eje)) * var(--lado));
+    translate: calc(var(--eje) * -100%) calc(-100% + 1em);
+  }
+  .cartel__nombre[data-dj='javi-boss'] { --lf: 1.36; }
+  .cartel__nombre[data-dj='di-carlo'] { --lf: 1.28; }
+}
+/* TELÉFONO BAJO (la consulta de arriba: 320 × 568, 375 × 667, un 390 con las barras del navegador). El
+   montaje encoge hasta un 28 % y con él la distancia entre las dos caras de cada fila, y entre las barbillas
+   y «Primera edición» quedan unos 35 px: Dany BPM (con sus astas) y Rosée M (con su tilde) van un punto más
+   pequeños; Javi Boss y Di Carlo no, porque lo alto de su logo es el emblema, que cuelga a un lado. Dany BPM
+   se aparta de su pareja lo justo (--abre: cuánto deshace el encogido, de 0 a 1). */
+@media (max-width: 767px) and (min-aspect-ratio: 1/2) and (orientation: portrait), (max-width: 767px) and (min-aspect-ratio: 1/2) and (min-height: 501px), (max-width: 559px) and (orientation: landscape) {
+  .cartel__nombre { --lf: 1.08; --cx: calc(195 * var(--k) + (var(--xm) - 195) * (var(--k) + var(--abre, 0) * (100vw / 390 - var(--k)))); }
+  .cartel__nombre[data-dj='javi-boss'] { --lf: 1.33; }
+  .cartel__nombre[data-dj='dany-bpm'] { --abre: 0.4; }
+  .cartel__nombre[data-dj='di-carlo'] { --lf: 1.25; }
+}
 
 /* ENTRADA DE LA PORTADA, en el verbo del concepto: crujir y soltarse. Va en CSS para que todo se
    pinte con el primer fotograma, sin esperar al script; las fotos (el LCP), la ficha (fecha y
@@ -974,11 +1034,11 @@ html.intro-css .hero__palabra { animation: hero-cruje 1.1s 0.12s backwards; }
   .hero__trozo--b { display: none; }
   .hero__rotulo { width: calc(340 * var(--k)); height: calc(63 * var(--k)); }
 }
-@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) {
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   .hero__trozo--b { translate: 5.5px 0; }
 }
 /* En el teléfono apaisado el rótulo se pinta a media escala (0,5): 9 unidades son 4,5 px. */
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   .hero__trozo--b { translate: 9px 0; }
 }
 @keyframes hero-cruje {
@@ -997,7 +1057,7 @@ html.intro-css .cartel__isla picture { animation: hero-isla 0.95s var(--ease-out
 html.intro-css :is(.cartel__edicion, .hero__navares) { animation: hero-aparece 0.45s var(--ease-soft) 0.24s backwards; }
 @keyframes hero-aparece { from { opacity: 0; } }
 html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, .cartel__edicion, .hero__navares) { animation: none; }
-@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .hero__palabra { --golpe: 8px; } }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) and (min-width: 560px) { .hero__palabra { --golpe: 8px; } }
 
 /* ---------- Frío: un solo tratamiento para todas las fotos ----------
    El del cartel: la foto conserva un tercio de su color bajo una curva de azul noche a plata. */
@@ -1050,29 +1110,322 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
 
 /* ---------- 3 Line-up ---------- */
 .lineup {
-  width: min(100% - var(--gutter) * 2, 1200px);
+  padding-inline: max(var(--gutter), 50% - 624px);
+  isolation: isolate;
+  overflow: clip;
   margin-inline: auto;
   padding-block: clamp(24px, 3vw, 44px);
   text-align: center;
   container-type: inline-size;
 }
-.lineup__titulo { font-size: 15cqi; margin-bottom: .42em; }
+/* Los copos pasan por delante del texto. Limitar su luz durante el line-up
+   incluso cuando coinciden varios sobre un mismo trazo. */
+html.motion:has(.lineup.is-cerca) #gl { transition: opacity .18s ease-out; }
+html:has(.lineup.is-vista) #gl { opacity: .18; }
+.lineup__titulo {
+  position: relative;
+  font-size: 15cqi;
+  white-space: nowrap;
+  isolation: isolate;
+  margin-bottom: calc(.42em + 8px);
+}
+.lineup__titulo::before {
+  content: '';
+  position: absolute;
+  inset: -.5em 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 2.45em 1em, #031127bf 60%, transparent);
+  pointer-events: none;
+}
 .lineup__lista {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6cqi 3cqi;
 }
-.dj__mini { aspect-ratio: 4 / 5; }
+/* Las cuatro fotos llenan su columna. La marca pisa el borde inferior
+   y comparte línea base sin aumentar el alto de la fila. */
+.dj { position: relative; aspect-ratio: 100 / 134.75; }
+.dj__mini, .dj__hielo { aspect-ratio: 4 / 5; }
+.dj__mini { position: relative; }
+.dj__focos, .dj__barrido {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dj__focos { z-index: -1; bottom: 8%; }
+.dj__focos::before {
+  content: '';
+  position: absolute;
+  inset: -23% -24% 12%;
+  background: url('../assets/lona/luz/resplandor-isla.webp') center / 100% 100% no-repeat;
+}
+/* Cada foco son dos cajas: la de fuera se mece (rotate) y la de dentro lleva la luz y hace la entrada
+   (transform, opacity). Así el vaivén puede pararse fuera de pantalla sin repetir el encendido. */
+.dj__focos i, .dj__barrido {
+  position: absolute;
+  inset: auto auto 12% 2%;
+  width: 96%;
+  height: 141%;
+  transform-origin: 50% 100%;
+  --angulo: -32deg;
+  transform: rotate(var(--angulo));
+}
+.dj__focos i + i { --angulo: 32deg; }
+.dj__focos i::before, .dj__barrido {
+  background: url('../assets/lona/luz/haz-cian.webp') center bottom / 100% 100% no-repeat;
+}
+.dj__focos i::before { content: ''; position: absolute; inset: 0; transform-origin: 50% 100%; }
+.dj__focos i + i::before { background-image: url('../assets/lona/luz/haz-cabina.webp'); }
+.dj__barrido { bottom: -14%; height: 125%; opacity: 0; }
+
+/* El atlas tiene dos filas de dos piezas. Cada celda incluye los salientes
+   de la nieve y las puntas (véase scripts/prepara-escarcha.mjs). */
+.lineup {
+  --marcos: url('../assets/hielo/marcos-m.webp');
+  --cristal: url('../assets/hielo/cristal-m.webp');
+  /* El atlas pequeño también debe esperar a .is-cerca, fuera del HTML. */
+  --remates: url('../assets/hielo/remates-m.webp?no-inline');
+  --grabados: url('../assets/hielo/grabados-m.webp');
+  --fijos: url('../assets/hielo/fijos-m.webp');
+}
+@media (min-width: 768px) {
+  .lineup {
+    --marcos: url('../assets/hielo/marcos-g.webp');
+    --cristal: url('../assets/hielo/cristal-g.webp');
+    --remates: url('../assets/hielo/remates-g.webp');
+    --grabados: url('../assets/hielo/grabados-g.webp');
+    --fijos: url('../assets/hielo/fijos-g.webp');
+  }
+}
+/* Solo el hielo que puede romperse pide los grabados. */
+@media (scripting: enabled) {
+  .lineup:not(.is-cerca, :target) { --marcos: none; --cristal: none; --remates: none; --grabados: none; --fijos: linear-gradient(transparent, transparent); }
+}
+.lineup [aria-hidden], .lineup [aria-hidden] * { pointer-events: none; }
+.dj__marco {
+  position: absolute;
+  top: 0;
+  margin-top: -7%;
+  left: -4%;
+  width: 108%;
+  aspect-ratio: 3 / 4;
+  background: var(--marcos) 0 0 / 200% 200% no-repeat;
+}
+.dj:nth-child(2) .dj__marco { background-position: 100% 0; }
+.dj:nth-child(3) .dj__marco { background-position: 0 100%; }
+.dj:nth-child(4) .dj__marco { background-position: 100% 100%; }
+/* Las fisuras finas del marco llegan al centro al empezar el quiebro. */
+.lineup:not(:target) .dj.is-helado .dj__marco {
+  mask-image: radial-gradient(ellipse 42% 33% at 50% 46%, transparent 84%, black 104%);
+}
+.dj__helechos {
+  position: absolute;
+  inset: 0;
+  background: var(--cristal) center / 100% 100%;
+  mix-blend-mode: screen;
+  opacity: .9;
+  mask-image: radial-gradient(ellipse 52% 62% at 50% 43%, transparent 59%, #0008 91%, black 111%);
+}
+.dj:nth-child(odd) .dj__helechos { transform: scaleX(-1); }
+.dj:nth-child(n+3) .dj__helechos { background-size: 112% 108%; }
+@media (min-width: 1380px) {
+  .lineup__margen {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    opacity: .72;
+    mix-blend-mode: screen;
+    mask-image: linear-gradient(transparent, black 18% 63%, transparent 93%);
+  }
+  .lineup__margen::before, .lineup__margen::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(36rem, 50% - 566px);
+    background: var(--cristal) left top / auto 100% no-repeat;
+    filter: brightness(.92) contrast(1.48);
+    mask-image: radial-gradient(ellipse 96% 54% at 0 32%, black 15%, transparent 100%),
+      radial-gradient(ellipse 74% 32% at 0 79%, #000b, transparent);
+  }
+  .lineup__margen::after { left: auto; right: 0; transform: scale(-1); }
+}
+
+/* La celda abarca desde la nieve hasta la punta más larga. Anton tiene
+   la línea base a .424em del centro y la mayúscula mide .859em. */
+.helada {
+  position: relative;
+  display: inline-block;
+}
+.helada::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset-inline: 0;
+  top: calc(50% - .56em);
+  height: 1.4em;
+  background: var(--remates) calc(100% * var(--celda) / 5) center / 600% 100% no-repeat;
+}
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .helada, .lineup__mas li {
+      color: transparent;
+      background-color: #b6d6ec;
+      background-image: linear-gradient(112deg, transparent 22%, #ffffff35 41%, transparent 62%),
+        linear-gradient(#fff 6%, #e6f7fff5 28%, #c3e3f6ed 59%, #accfe9e8 83%, #b6d6ecfa 95%),
+        var(--cristal);
+      background-position: center, center, calc(var(--celda, 0) * 5%) 35%;
+      background-size: cover, cover, 2em auto;
+      background-repeat: no-repeat;
+      background-clip: text;
+      -webkit-text-stroke: .009em #edfaff;
+    }
+    .lineup__mas li {
+      /* Ampliar la superficie de pintura para Á y Q sin cambiar la distancia entre líneas. */
+      padding-block: .16em .08em;
+      margin-block: -.16em -.08em;
+      background-image: linear-gradient(#f2faff 27%, #d9efff 42%, #b4daf4 78%, #d3ecff);
+    }
+    .helada::selection, .lineup__mas li::selection { color: #031127; background-color: #a4efff; }
+  }
+}
+
+.dj { --col: 0s; --i: 0; }
+.dj:nth-child(2) { --i: 1; }
+.dj:nth-child(3) { --i: 2; }
+.dj:nth-child(4) { --i: 3; }
+.dj:nth-child(even) { --col: .16s; }
+.dj.is-helado .dj__focos i::before { opacity: 0.18; transform: rotate(-38deg); }
+.dj.is-helado .dj__focos i + i::before { transform: rotate(-84deg); }
+
+/* El foco: los dos haces llegan a su sitio y uno más barre el retrato de izquierda a derecha. */
+.dj.is-roto:not(.is-directo) .dj__focos i::before {
+  --de: -38deg;
+  animation: foco-llega 0.6s cubic-bezier(0.333, 0, 0.667, 1) var(--col) backwards, foco-luz 0.18s linear var(--col) backwards;
+}
+.dj.is-roto:not(.is-directo) .dj__focos i + i::before { --de: -84deg; }
+.dj.is-roto:not(.is-directo) .dj__barrido {
+  animation: foco-barre 0.43s cubic-bezier(0.333, 0, 0.667, 1) var(--col) backwards, foco-pasa 0.47s linear var(--col) backwards;
+}
+@keyframes foco-llega { from { transform: rotate(var(--de)); } }
+@keyframes foco-luz { from { opacity: 0.18; } }
+@keyframes foco-barre { from { transform: rotate(-53deg); } to { transform: rotate(53deg); } }
+@keyframes foco-pasa { from { opacity: 0; } 27.7% { opacity: 0.72; } 51% { opacity: 0.72; } to { opacity: 0; } }
+
+/* Las piezas comparten la textura y el recorte de la foto. Al romperse
+   salen de ese contorno, por debajo del marco permanente y del nombre. */
+.dj__hielo {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+}
+html.motion .lineup:not(:target) .dj:is(.is-helado, .is-roto:not(.is-directo)) .dj__hielo { display: block; }
+.dj__hielo i, .dj__hielo i::before {
+  position: absolute;
+  inset: 0;
+}
+.dj__hielo i { opacity: 0; }
+/* Las cuatro celdas 2:1 van en una sola tira. El centro del grabado
+   queda al 47% de altura. Un solo recorte para hielo y marca. */
+.dj__hielo { --textura: center / cover; }
+.dj:nth-child(even) .dj__hielo { --textura: 70% 30% / 122% auto; }
+.dj__hielo i::before {
+  content: '';
+  clip-path: var(--esquirla);
+  background: var(--grabados) calc(100% * var(--i) / 3) 45% / 400% auto no-repeat,
+    radial-gradient(ellipse 58% 29% at 50% 47%, #061e3e87 30%, transparent),
+    var(--cristal) var(--textura) no-repeat;
+}
+.dj.is-helado .dj__hielo i { opacity: .89; }
+.dj.is-visible.is-helado .dj__hielo i { will-change: transform, opacity; }
+.dj.is-roto:not(.is-directo) .dj__hielo i {
+  animation: hielo-va .6s cubic-bezier(.44,.07,.68,.44) calc(var(--col) + var(--retardo)) backwards;
+}
+@keyframes hielo-va {
+  from { opacity: .89; transform: none; }
+  24% { opacity: .82; }
+  77% { opacity: 0; }
+  to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--giro)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lineup .dj .dj__hielo { display: none !important; }
+  .lineup .dj__focos i, .lineup .dj__focos i::before, .lineup .dj__barrido,
+  .lineup .lineup__mas { animation: none !important; }
+}
+
+/* El vaivén de los focos en reposo: un seno de 15 grados (0,62 rad/s), desfasado en cada foco. Solo corre
+   con el retrato a la vista, y se para con la pausa de ambiente: --ambiente vale running o paused. */
+html.motion .dj.is-visible:not(.is-helado) .dj__focos i {
+  animation: foco-vaiven 5.067s cubic-bezier(0.37, 0, 0.63, 1) calc(-2.533s - var(--i) * 2.903s) infinite alternate;
+  animation-play-state: var(--ambiente, running);
+}
+html.motion .dj.is-visible:not(.is-helado) .dj__focos i + i { animation-delay: calc(-4.146s - var(--i) * 2.903s); }
+@keyframes foco-vaiven { from { transform: rotate(calc(var(--angulo) - 15deg)); } to { transform: rotate(calc(var(--angulo) + 15deg)); } }
+html:has([data-ambiente][aria-pressed='true']) { --ambiente: paused; }
+/* Los siete se encienden cuando el último retrato ya ha roto. */
+.lineup__mas.is-apagado { opacity: .76; transform: translateY(12px); }
+.lineup__mas.is-encendido {
+  animation: siete-sube 0.22s var(--ease-soft) backwards, siete-luz 0.11s linear backwards;
+}
+@keyframes siete-sube { from { transform: translateY(12px); } }
+@keyframes siete-luz { from { opacity: .76; } }
+.lineup__mas { position: relative; }
+.lineup__mas::before {
+  content: '';
+  position: absolute;
+  inset: -15% 0 -12px;
+  z-index: -1;
+  background: url('../assets/lona/luz/resplandor-isla.webp') center / 100% 100% no-repeat;
+  opacity: .46;
+  pointer-events: none;
+}
 .dj__mini .duotono img {
   mask-image: linear-gradient(#000 56%, rgb(0 0 0 / .3) 80%, rgb(0 0 0 / .08));
 }
+/* El texto permanece en el h3. La máscara es decorativa y reserva la
+   misma altura antes de cargar, durante la rotura y en reposo. */
 .dj__nombre {
-  position: relative;
-  margin-top: -.56em;
-  font-size: 11cqi;
-  line-height: 1;
-  text-shadow: 0 .04em .25em var(--c-bg);
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  aspect-ratio: 100 / 41;
 }
+.dj__nombre::before, .dj__nombre::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.dj__nombre::before {
+  inset: 27% -5% -18%;
+  background: linear-gradient(transparent, #031127ed 29% 85%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 5% 95%, transparent);
+}
+.dj__nombre::after {
+  inset: 0 0 auto;
+  aspect-ratio: 2;
+  mask: var(--fijos) calc(100% * var(--i) / 3) center / 400% 100% no-repeat;
+  background: linear-gradient(112deg, transparent 25%, #ffffff59 42%, transparent 58%),
+    linear-gradient(#fff 25%, #e9faff 54%, #f7fdff 60%, #c1e6ff 81%, #abd5f4 88%, #73a4cd 91%, #e5faff);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Con el hielo entero no hay marca ni velo: el bloque llega hasta su canto.
+     El velo vuelve con la luz del foco (.18s), cuando las piezas empiezan a soltarse. */
+  html.motion .lineup:not(:target) .dj.is-helado .dj__nombre::before,
+  html.motion .lineup:not(:target) .dj.is-helado .dj__nombre::after { opacity: 0; }
+  html.motion .lineup:not(:target) .dj.is-roto:not(.is-directo) .dj__nombre::before {
+    animation: velo-llega .18s linear var(--col) backwards;
+  }
+  html.motion .lineup:not(:target) .dj.is-roto:not(.is-directo) .dj__nombre::after {
+    animation: logo-llega .42s ease-out calc(var(--col) + .48s) backwards;
+  }
+}
+@media (forced-colors: active) {
+  .dj__nombre::after { background: CanvasText; forced-color-adjust: none; }
+}
+@keyframes logo-llega {
+  from { opacity: 0; transform: translateY(4%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes velo-llega { from { opacity: 0; } }
 .lineup__ycon {
   display: flex;
   align-items: center;
@@ -1102,6 +1455,10 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
 /* En móvil solo Jota y Saydun comparten línea. En escritorio los siete
    forman dos filas centradas, tres arriba y cuatro abajo. */
 @media (width < 768px) {
+  /* En dos columnas basta el cruce central. Se ahorran cuatro haces
+     grandes que giraban casi enteros fuera de la pantalla. */
+  .dj:nth-child(odd) .dj__focos i:first-child,
+  .dj:nth-child(even) .dj__focos i + i { display: none; }
   .lineup__mas li:nth-child(-n+4), .lineup__mas li:last-child { width: 100%; }
   .lineup__mas li:nth-child(6)::before { content: ''; }
 }
@@ -1115,125 +1472,135 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
   background: var(--c-accent);
 }
 @media (min-width: 768px) {
+  .lineup { padding-top: clamp(24px, 3vw - 12px, 32px); }
   .lineup__titulo { font-size: 5.6cqi; }
   .lineup__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6cqi; }
-  .dj__nombre { font-size: 5.4cqi; }
-  .lineup__ycon { font-size: 2.8cqi; margin: .95em 0 .6em; }
-  .lineup__mas { font-size: 4.95cqi; }
+  .dj:nth-child(3) { --col: .32s; }
+  .dj:nth-child(4) { --col: .48s; }
+  .lineup__ycon { font-size: min(2.8cqi, 33.6px); margin: .8em 0 .52em; }
+  .lineup__mas { font-size: min(4.95cqi, 59.4px); }
   .lineup__mas li:not(:first-child, :nth-child(4))::before { content: ''; }
 }
 
-/* ---------- 4 El día entero (datos) ---------- */
-.dia { padding-block: calc(var(--u) * 5) var(--fin); }
-.dia__titulo { grid-column: 1 / -1; font-size: var(--t-xl); margin-bottom: calc(var(--u) * 6); max-width: 11em; }
-.dia__filas { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
-.dia__fila {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: end;
-  row-gap: 0.5rem;
-  padding-block: calc(var(--u) * 2.5);
-  border-top: 1px solid var(--c-line);
-}
-/* La última fila no lleva filete debajo: la cierra la grieta que viene detrás (con los dos se
-   veía una raya doble). */
-/* Las cifras de Anton llevan muy poco blanco a los lados (el cero, 0,026 em entre dos): con
-   espaciado negativo los dos ceros de «14:00» se fundían y los dos puntos tocaban las cifras. Va
-   abierto: entre cero y cero quedan 0,046 em y a cada lado de los dos puntos, 0,06. */
-.dia__hora { grid-column: 1 / -1; font-size: clamp(4.6rem, 24vw, 8rem); line-height: 0.82; letter-spacing: 0.02em; }
-.dia__fila.is-noche .dia__hora { color: var(--c-accent); }
-.dia__que { grid-column: 1 / -1; }
-.dia__nombre { font-size: var(--t-m); font-weight: 700; line-height: 1.2; }
-.dia__detalle { color: var(--c-muted); }
-/* Ronda 28: el lugar baja al mapa de la página. Es texto corrido (dos líneas a 320 y 390): subrayado en reposo, y la flecha
-   cae 5 px con el crujido, como las de los enlaces. */
-.dia__lugar { display: inline-block; text-wrap: balance; padding-block: 0.3rem; color: var(--c-fg); text-decoration: underline; text-decoration-color: var(--c-muted); text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
-.dia__flecha { display: inline-block; white-space: nowrap; }
-.dia__flecha i { display: inline-block; font-style: normal; transition: translate 0.35s var(--ease-soft); }
+/* ---------- Tecla (ronda 35) ----------
+   Los dos enlaces de El día. Se ve que se pulsan sin tocarlos: tienen cuerpo, canto, un dibujo y la flecha en su casilla. El color
+   macizo sigue siendo solo de la compra. --t es lo que asoma el canto. Un gesto para los dos: al señalar, la cara sube y la
+   casilla se llena de golpe; al pulsar, baja y tapa el canto (de noche, tapa la luz). */
+.tecla { --t: 7px; --tinta: #0a1a44; --casilla: rgb(34 72 160 / 0.17); --en-casilla: #fff; position: relative; z-index: 1; display: block; width: fit-content; max-width: 100%; padding-bottom: var(--t); color: #050f28; -webkit-user-select: none; user-select: none; }
+.tecla--noche { --tinta: var(--c-accent); --casilla: rgb(98 229 255 / 0.16); --en-casilla: #04122e; color: var(--c-fg); }
+/* Las dos piezas sobran 64 px de sus 1168 × 328 por lado. */
+.tecla img { position: absolute; left: -6.15%; top: -32%; width: 112.3%; height: 164%; max-width: none; pointer-events: none; }
+.tecla .tecla__canto { height: calc((100% - var(--t)) * 1.64); top: calc((100% - var(--t)) * -0.32 + var(--t)); }
+.tecla__cara { position: relative; z-index: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 0.75rem; min-height: 4rem; padding-left: 0.9rem; transition: translate 0.25s var(--ease-soft); }
+.tecla__cara > img { z-index: -1; }
+.icono { display: block; flex: none; }
+.tecla__icono { width: 2rem; height: 2rem; color: var(--tinta); }
+.tecla__texto { display: block; padding-block: 0.5rem 0.55rem; }
+.tecla__texto strong { display: block; font-family: var(--f-display); font-size: min(1.4rem, 5.7vw); font-weight: 400; line-height: 1.15; }
+.tecla__texto > span { display: block; margin-top: 0.1rem; font-size: min(0.9375rem, 3.95vw); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.tecla--noche .tecla__texto > span { color: var(--c-accent); }
+.tecla__casilla { position: relative; display: grid; place-items: center; align-self: stretch; width: 2.8rem; margin: 7px 8px 8px 0; background: var(--casilla); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 11px, 100% 100%, 0 100%); }
+.tecla__casilla::before { content: ''; position: absolute; inset: 0; background: var(--tinta); opacity: 0; transition: opacity 0.25s var(--ease-soft); }
+.tecla__flecha { position: relative; width: 1.75rem; height: 1.75rem; color: var(--tinta); stroke-width: 2.6; transition: translate 0.25s var(--ease-soft); }
+/* Señalada: con el puntero o con el teclado. Con el teclado, o con movimiento reducido, la cara no se mueve: se llena la casilla. */
 @media (hover: hover) and (pointer: fine) {
-  .dia__lugar:hover { color: var(--c-accent); }
-  .dia__lugar:hover i { translate: 0 5px; transition: translate var(--crack) var(--ease-crack); }
+  .tecla:hover .tecla__casilla::before { opacity: 1; transition-duration: 0s; }
+  .tecla:hover .tecla__flecha { color: var(--en-casilla); }
 }
-.dia__lugar:is(:focus-visible, .is-pulsada) { color: var(--c-accent); }
-.dia__lugar:is(:focus-visible, .is-pulsada) i { translate: 0 5px; transition: translate var(--crack) var(--ease-crack); }
-.dia__fila.is-noche .placa { margin-top: 0.6rem; }
-@media (min-width: 768px) {
-  .dia { padding-block: calc(var(--u) * 2.5) calc(var(--u) * 2.5); }
-  .dia__hora { grid-column: 1 / 5; font-size: clamp(6rem, 12.5vw, 13rem); }
-  .dia__que { grid-column: 5 / 13; padding-bottom: 0.6rem; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tecla:hover .tecla__flecha { translate: 2px -2px; transition: translate var(--crack) var(--ease-crack); }
+  .tecla:hover .tecla__cara { translate: 0 -4px; transition: translate var(--crack) var(--ease-crack); }
 }
-@media (min-width: 1100px) {
-  .dia__titulo { text-wrap: balance; grid-column: 1 / 6; margin-bottom: 0; font-size: min(6.6vw, 8rem); max-width: 6em; }
-  .dia__filas { grid-column: 6 / 13; align-self: start; }
-  .dia__fila { align-items: start; }
-  .dia__hora { grid-column: 1 / 4; font-size: min(8.7vw, 10.5rem); }
-  .dia__que { grid-column: 4 / 8; padding: 0; }
-  .dia__nombre { font-size: clamp(1.25rem, 1.72vw, 2rem); }
+.tecla:focus-visible { outline: 3px solid var(--tinta); outline-offset: 6px; }
+.tecla:is(:focus-visible, :active, .is-pulsada) .tecla__casilla::before { opacity: 1; transition-duration: 0s; }
+.tecla:is(:focus-visible, :active, .is-pulsada) .tecla__flecha { color: var(--en-casilla); }
+@media (prefers-reduced-motion: no-preference) { .tecla:is(:active, .is-pulsada) .tecla__cara { translate: 0 calc(var(--t) - 1px); transition: translate var(--crack) var(--ease-crack); } }
+/* Con el dedo, como la píldora: empezar un scroll encima no la hunde. */
+@media (pointer: coarse) {
+  .tecla:active:not(.is-pulsada) .tecla__cara { transition-delay: var(--toque); }
+  .tecla:active:not(.is-pulsada) .tecla__casilla::before { transition: opacity 0s linear var(--toque); }
+  .tecla:active:not(.is-pulsada) .tecla__flecha { transition: color 0s linear var(--toque); }
 }
-/* Ronda 21: en la mesa las dos horas se leían como una tabla de dos filas (un filete encima de cada
-   una). Sin filetes: las une la grieta, que baja desde debajo de «14:00» y entra en el cero de las
-   19:30, justo donde se parte (el corte de la hora empieza arriba en el 91,5 % de su ancho). Con
-   movimiento se abre de arriba abajo cuando la hora entra en pantalla y, al llegar, el cero se parte:
-   primero la Tapa, después la carpa. En el teléfono las horas no van una sobre otra (el texto de la
-   Tapa va en medio) y no se pinta. */
-.dia__enlaza { display: none; }
-@media (min-width: 768px) {
-  .dia__fila { border-top: 0; }
-  .dia__enlaza {
-    display: block;
-    position: absolute;
-    left: calc(91.5% - 28px);
-    bottom: calc(100% - 0.06em);
-    width: 56px;
-    height: calc(var(--u) * 5 + 0.1em);
-    pointer-events: none;
-  }
-  .dia__enlaza svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .dia__enlaza path { fill: none; stroke: rgb(98 229 255 / 0.7); stroke-width: 1.5px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
-  html.motion .dia__enlaza { clip-path: inset(0 -50% 100% -50%); transition: clip-path 0.36s var(--ease-crack); }
-  html.motion .rota.is-rota .dia__enlaza { clip-path: inset(0 -50% 0 -50%); }
-  html.motion .dia .rota--hora::after { transition-delay: 0.3s, calc(0.3s + var(--crack)); }
-}
+/* Sin la imagen: la misma tecla, lisa. */
+.tecla__cara:has(> img[hidden]) { background: #fff; box-shadow: 0 var(--t) 0 #3d5a96; }
+.tecla--noche .tecla__cara:has(> img[hidden]) { background: #0b3166; box-shadow: 0 var(--t) 0 var(--c-accent); }
 
-/* ---------- 5 La barra (par asimétrico) ---------- */
-.barra { padding-block: calc(var(--u) * 6) var(--fin); overflow-x: clip; }
-/* Ronda 16: en el teléfono, el hueco de la barra fija al final de cada sección (84 px, más los
-   20 de la última fila del día) dejaba una franja vacía bajo «Y con» y bajo la última hora antes
-   de la grieta. Entre secciones basta un aire de 64 px de la última tinta a la grieta: el final de
-   la página, que sí tiene que asomar sobre la barra, sigue con su hueco entero (.pie). */
-@media (max-width: 479px) {
-  .lineup, .barra { padding-bottom: 64px; }
-  .dia { padding-bottom: 44px; }
-  /* Ronda 25: de la última línea de la comida al titular de Entradas quedaban ~150 px vacíos (m-06), la
-     mayor pausa de la página justo antes de la compra. Ahora ~98: 36 hasta la grieta, la grieta y 26 tras ella. */
-  .barra { padding-bottom: 36px; }
-  /* Ronda 26: lo mismo tras «Y con»: de DJ Llamas a la grieta quedaban ~82 px (m-04, el hueco que señala
-     Astra). Con 36, como tras la comida. */
-  .lineup { padding-bottom: 36px; }
+/* ---------- 4 El día (datos) ----------
+   Ronda 34: dos horas escritas en la nieve. La Tapa, de día, ocupa dos tercios y manda por tamaño; la fiesta, de noche. En la noche se lee
+   por orden la hora, los autobuses, las copas y el lugar. En el teléfono, una bajo otra. La mesa empieza en 768 px y en 48 rem a
+   la vez: con la letra del navegador al 200 % sigue en una columna hasta 1536 px (la misma consulta está en Dia.astro). */
+.dia { isolation: isolate; padding-block: calc(var(--u) * 3.4) calc(var(--u) * 1.6); overflow-x: clip; color: #050f28; }
+/* La nieve llega hasta las dos grietas y se recorta por su trazo. El degradado es lo que se ve si no hay imagen. */
+.dia__nieve { position: absolute; z-index: -1; top: calc(-1 * var(--sube)); left: 0; width: 100%; height: calc(100% + var(--sube) + var(--baja)); background: linear-gradient(180deg, #efe8e4 0 60%, #0a2048 65%); }
+.dia__nieve img { width: 100%; height: 100%; max-width: none; }
+.dia :is(.dia__titulo, .dia__tapa, .dia__fiesta) { grid-column: 1 / -1; }
+.dia__titulo { font-size: var(--t-xl); text-wrap: balance; }
+.dia__tapa { margin-top: 0.9rem; }
+.dia__fiesta { margin-top: 2.6rem; color: var(--c-fg); }
+/* La hora mide lo que su tinta (823 × 336). El texto va debajo, al mismo tamaño, y se recorta a la caja: si alguien le abre el
+   espaciado no asoma por detrás de la imagen. La pieza sobra 90 y 80 px por lado, donde se funde con la nieve. */
+.dia__hora { --h: min(6.5rem, 26.7vw); position: relative; display: block; height: var(--h); aspect-ratio: 823 / 336; font-family: var(--f-display); font-size: calc(var(--h) / 0.862); line-height: calc(var(--h) * 0.985); letter-spacing: 0.03em; color: #0a1a44; }
+.dia__hora span { display: block; height: 100%; overflow: clip; white-space: nowrap; }
+.dia__hora img { position: absolute; left: -10.93%; top: -23.8%; width: 121.87%; height: 147.6%; max-width: none; }
+.dia__hora:has(img[hidden]) span { overflow: visible; }
+.dia__fiesta .dia__hora { --h: min(4.5rem, 18.5vw); color: var(--c-accent); }
+.dia__dice, .dia__nombre, .dia__resto { position: relative; z-index: 1; } /* por encima del borde deshecho de la hora */
+.dia__nombre { margin-top: 0.55rem; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; }
+.dia__datos { font-family: var(--f-display); font-size: min(2.42rem, 9.9vw); line-height: 1.15; }
+.dia .enlace { gap: 0.4em; font-size: 1rem; font-weight: 700; }
+.dia .tecla { width: 100%; max-width: 24rem; margin-top: 0.55rem; }
+@media (max-width: 374px) { .dia .tecla__cara { column-gap: 0.5rem; padding-left: 0.6rem; } .dia .tecla__icono { width: 1.6rem; height: 1.6rem; } .dia .tecla__casilla { width: 2.3rem; margin-right: 6px; } }
+.dia__resto { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.1rem; margin-top: 0.35rem; }
+.dia__copas { font-family: var(--f-display); font-size: 1.375rem; line-height: 1.2; }
+.dia .dia__resto .enlace { gap: 0.35em; font-size: 0.9375rem; font-weight: 600; }
+/* El encendido: la hora y, cuando va por la mitad, la luz de debajo de la tecla. 1,2 s entre las dos, una vez, solo la
+   opacidad de la pieza encendida. Sin JS o con movimiento reducido no hay `motion` y está encendido; por el ancla, también (:target). */
+html.motion .dia:not(:target) .dia__fiesta:not(.is-rota) .dia__luz { opacity: 0; }
+html.motion .dia:not(:target) .dia__fiesta.is-rota .dia__luz { transition: opacity 0.75s var(--ease-soft); }
+html.motion .dia:not(:target) .dia__fiesta.is-rota .tecla .dia__luz { transition-delay: 0.45s; }
+/* Un enlace de una línea que aquí parte en dos: la línea del enlace va pegada a su caja y tacharía el texto. */
+@media (max-width: 374px), (max-width: 19.9rem), (min-width: 768px) and (max-width: 1199px) {
+  .dia .enlace { display: inline-block; min-height: 0; padding-block: 0.4rem; line-height: 1.35; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .dia .enlace::before, .dia .enlace::after { content: none; }
+  .dia .enlace__flecha { margin-left: 0.35em; }
 }
-/* «Copas a» va sobre la cifra sin tocarla. La caja de línea del precio (0,8) es más baja que la
-   cifra, que asoma 0,036 em por arriba: se le devuelve ese alto y se añade el aire (12 px de tinta
-   a tinta en el teléfono, 20 en escritorio). */
-.barra__titulo { grid-column: 1 / -1; display: grid; row-gap: calc(0.036 * clamp(9rem, 50vw, 17rem) + 10px); }
-.barra__rotulo { font-size: var(--t-l); line-height: 1; }
-/* La sangría compensa el blanco del "4" (0,016 em medido): su punta izquierda cae justo en el
-   margen de la rejilla. Con -0,05 em invadía el medianil. */
-.barra__precio { font-size: clamp(9rem, 50vw, 17rem); line-height: 0.8; letter-spacing: -0.05em; margin-left: -0.016em; white-space: nowrap; }
-/* Ronda 28: «Copas a 4 €» se queda sola. La frase de la comida sale: lo de comer ese día es la Fiesta de la Tapa, que está
-   justo encima, en «El día», con su hora, su precio y su enlace. En el teléfono, el rótulo sobre la cifra, como estaba. En la
-   mesa, una sola línea del mismo cuerpo bajo la guirnalda, que ahora cuelga de lado a lado. La cifra baja de 453 a ~194 px a
-   1440: la mayor escala del final sigue siendo la fecha. */
-@media (min-width: 768px) {
-  .barra { padding-block: calc(var(--guirnalda) + var(--u) * 1.5) calc(var(--u) * 5); }
-  .barra__titulo { display: flex; align-items: baseline; column-gap: 0.24em; font-size: clamp(5.5rem, min(13.5vw, 28svh), 20rem); }
-  .barra__rotulo, .barra__precio { font-size: 1em; line-height: 0.95; letter-spacing: -0.01em; }
-  .barra__precio { margin-left: 0; }
+@media not all and (min-width: 768px), not all and (min-width: 48rem) {
+  .dia__fiesta { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 0.85rem; }
+  .dia__fiesta > :is(.tecla, .dia__resto) { grid-column: 1 / -1; }
+  .dia__fiesta .dia__nombre { max-width: 6.5rem; margin: 0 0 0.1rem; }
 }
-/* El «4» y el «€» van juntos: el espacio duro entre los dos medía 0,23 em, 100 px a este cuerpo
-   (ronda 15). Se estrecha solo esa separación, hasta unos 0,1 em; la copia rota (data-t) lleva
-   el mismo estilo. */
-.barra__precio { word-spacing: -0.11em; }
+@media (max-width: 19.9rem) { .dia__fiesta { grid-template-columns: minmax(0, 1fr); } .dia__fiesta .dia__nombre { max-width: none; margin-top: 0.4rem; } }
+@media (min-width: 768px) and (min-width: 48rem) {
+  .dia { padding-block: calc(var(--u) * 4) calc(var(--u) * 3.4); }
+  .dia__nieve { background: linear-gradient(94deg, #efe8e4 0 62%, #0a2048 71%); }
+  .dia .dia__titulo { grid-column: 1 / 9; grid-row: 1; font-size: clamp(2.25rem, 4.7vw, 5.6rem); }
+  .dia .dia__tapa { grid-column: 1 / 9; grid-row: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 2.8vw; align-items: center; margin-top: 2.6vw; }
+  .dia .dia__fiesta { grid-column: 9 / -1; grid-row: 1 / 3; align-self: end; margin-top: 0; padding-left: 4.4vw; }
+  .dia__hora { --h: 12.3vw; }
+  .dia__fiesta .dia__hora { --h: 7vw; }
+  .dia__nombre { margin-top: 0; font-size: clamp(1rem, 1.35vw, 1.6rem); }
+  .dia__fiesta .dia__nombre { margin-top: 1vw; }
+  .dia__datos { font-size: clamp(1.3rem, 2.95vw, 3.7rem); }
+  .dia .tecla { max-width: none; margin-top: 1.1vw; }
+  .dia .dia__tapa .tecla { width: fit-content; max-width: 100%; }
+  .dia .tecla__cara { min-height: 5vw; column-gap: 0.9vw; padding-left: 1.05vw; }
+  .dia .tecla__icono { width: clamp(1.75rem, 2.4vw, 3rem); height: auto; }
+  .dia .tecla__casilla { width: clamp(2.4rem, 3.1vw, 4rem); }
+  .dia .tecla__texto strong { font-size: clamp(1.05rem, 1.5vw, 2rem); }
+  .dia .tecla__texto > span { font-size: clamp(0.8125rem, 1vw, 1.25rem); }
+  .dia__resto { display: block; margin-top: 1vw; }
+  .dia__copas { font-size: clamp(1.125rem, 1.5vw, 1.9rem); }
+}
+@media (min-width: 768px) and (min-width: 48rem) and (max-width: 1199px) {
+  .dia__hora { --h: 11vw; }
+  .dia__datos { font-size: clamp(1.3rem, 2.75vw, 3.7rem); }
+}
+@media (min-width: 768px) and (min-width: 48rem) and (max-width: 899px) { .dia .dia__fiesta { padding-left: 2.4vw; } .dia .tecla__icono { display: none; } .dia .tecla__cara { grid-template-columns: 1fr auto; } }
+
+/* Ronda 16: en el teléfono, el hueco de la barra fija al final de cada sección dejaba una franja vacía antes de la grieta.
+   Entre secciones basta un aire corto; el final de la página, que sí tiene que asomar sobre la barra, sigue con su
+   hueco entero (.pie). Ronda 26: 36 px tras «DJ Llamas». */
+@media (max-width: 479px) { .lineup { padding-bottom: 36px; } }
 /* El fondo de hielo llega hasta la grieta: sube o baja el alto del corte (--sube, --baja) y su
    borde es el trazo mismo de la grieta (clip-path en línea, de src/data/grieta.ts). Cada sección
    es una placa y la grieta, la rotura entre dos; antes el fondo acababa en recto y la grieta
@@ -1249,32 +1616,13 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
   opacity: 0.32;
 }
 .con-fondo { isolation: isolate; }
-/* Ronda 25: la guirnalda de la sala en la barra (Barra.astro). Tras la lona la página volvía al azul liso;
-   la barra de la carpa tiene sus bombillas. Un cable de dos senos y diez bombillas, quieto: la misma imagen
-   que enciende el techo de la sala, con su mezcla normal (programa de imagen ya compilado). En el teléfono
-   cuelga de lado a lado sobre «Copas a»; en la mesa, en el cuarto de arriba a la derecha, que la frase
-   apoyada en la base del «4 €» deja libre, y sale por el borde derecho. El cable cuelga del borde de arriba,
-   bajo la grieta que abre la sección. Por debajo del texto (la rejilla va encima). */
-.guirnalda { position: absolute; left: var(--gutter); right: var(--gutter); top: 0; height: calc(var(--u) * 4.3); pointer-events: none; }
-.guirnalda svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.guirnalda path { fill: none; stroke: rgb(150 178 210 / 0.45); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
-.guirnalda i { position: absolute; width: clamp(26px, 3vw, 54px); aspect-ratio: 1; translate: -50% -36%; background: url('../assets/lona/luz/bombilla.webp') 0 0 / 100% 100%; }
-.barra .rejilla { position: relative; }
-@media (min-width: 768px) {
-  .barra { --guirnalda: clamp(84px, min(18svh, 11vw), 220px); }
-  .guirnalda { left: var(--gutter); right: 0; top: 0; height: var(--guirnalda); }
-}
-
-/* ---------- 6 Entradas y pie (final) ---------- */
-/* La placa de Entradas llega hasta el filete del pie: entre los dos no queda una franja lisa. */
-.entradas { padding-block: calc(var(--u) * 6) 1.5rem; }
-@media (max-width: 479px) { .entradas { padding-top: 33px; } } /* ronda 25: ver .barra */
-.entradas__titulo { grid-column: 1 / -1; font-size: clamp(3rem, 1.9rem + 4.6vw, 6rem); line-height: 1; } /* ronda 29: una sola palabra, «Entradas»: gana cuerpo */
-.entradas__venta { grid-column: 1 / -1; color: var(--c-accent); font-weight: 700; margin-block: var(--u) calc(var(--u) * 3); }
-/* Ronda 28: en el teléfono, 3 px más: al final de la página la compra quedaba a 22-23 px de la cabecera (p28-fin). */
-@media (max-width: 767px) { .entradas__venta { margin-bottom: calc(var(--u) * 3 + 3px); } }
+/* ---------- 5 Entradas ---------- */
+.entradas { padding-block: calc(var(--u) * 5) calc(var(--u) * 4); }
+@media (max-width: 479px) { .entradas { padding-top: 26px; } }
+.entradas__titulo { grid-column: 1 / -1; font-size: clamp(2.5rem, 1.7rem + 3.3vw, 4.75rem); line-height: 1; }
+.entradas__venta { grid-column: 1 / -1; color: var(--c-accent); font-weight: 700; margin-block: var(--u) calc(var(--u) * 2.5); }
 .entradas__compra { grid-column: 1 / -1; }
-.entradas__boton { container-type: inline-size; }
+.entradas__boton { container-type: inline-size; max-width: 34rem; }
 /* Las dos líneas cuelgan del pie de la píldora, a su borde izquierdo: son su letra pequeña. */
 .entradas__datos { margin-top: .75rem; font-weight: 600; }
 /* Sobre el hielo de Entradas el gris del pie pierde contraste (P5 6,6): un punto más claro, para
@@ -1284,13 +1632,13 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
 /* ---------- Puntos de venta (ronda 28) ----------
    La venta física del cartel de Vicente: el pueblo en Anton cian, el local en Archivo, filetes, y Murcia en una banda
    clara con los lados inclinados. En el teléfono, una fila por pueblo; en la mesa, los cinco pueblos en una franja bajo
-   un solo filete. La compra en Fourvenues sigue siendo lo más grande: en la mesa la banda mide menos de la mitad de su alto. */
-.entradas { padding-bottom: calc(var(--u) * 4); }
-.puntos { grid-column: 1 / -1; margin-top: calc(var(--u) * 7); scroll-margin-top: 1.75rem; }
+   un solo filete. La compra en Fourvenues sigue mandando: es la única píldora de la sección y la mayor letra después del título.
+   Ronda 30: desde 768 px van en la columna de la derecha, una fila por pueblo. */
+.puntos { grid-column: 1 / -1; margin-top: calc(var(--u) * 5); scroll-margin-top: 1.75rem; }
 .puntos__titulo { font-size: var(--t-l); line-height: 1; }
 .puntos__texto { margin-top: calc(var(--u) * 1.25); color: #aec4dc; max-width: 32em; }
 .puntos__lista { margin-top: calc(var(--u) * 3); border-top: 3px solid var(--c-accent); }
-.puntos__fila { display: grid; grid-template-columns: minmax(6.6rem, 36%) 1fr; column-gap: 0.75rem; align-items: baseline; padding-block: 0.7rem; }
+.puntos__fila { display: grid; grid-template-columns: minmax(6.6rem, 36%) 1fr; column-gap: 0.75rem; align-items: baseline; padding-block: 0.5rem; }
 .puntos__fila + .puntos__fila { border-top: 1px solid rgb(98 229 255 / 0.33); }
 .puntos__pueblo { grid-column: 1; text-box: none; font-size: 1.5rem; line-height: 1.2; color: var(--c-accent); }
 .puntos__local { grid-column: 2; font-size: 1.0625rem; font-weight: 700; line-height: 1.55; }
@@ -1306,39 +1654,46 @@ html.de-paso :is(.hero__palabra, .cartel__nombre > span, .cartel__isla picture, 
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%);
 }
 .puntos__murcia .puntos__pueblo { grid-column: 1 / -1; color: inherit; }
-.puntos__murcia .puntos__local { grid-column: 1; line-height: 1.2; white-space: nowrap; }
+.puntos__murcia .puntos__local { grid-column: 1; line-height: 1.2; }
 .puntos__telefono { grid-column: 2; justify-self: end; }
-.puntos__tel { padding-inline: 4px; min-height: 48px; font-size: 1.625rem; font-weight: 400; line-height: 1; white-space: nowrap; }
+.puntos__tel { padding-inline: 4px; min-height: 48px; font-size: 1.625rem; font-weight: 400; line-height: 1; }
+/* La línea, medida desde el pie de la caja: igual con una línea y debajo de la última cuando el texto parte. */
+.puntos__tel::before, .puntos__tel::after { top: calc(100% - 29px + 0.75em); }
 /* Sobre la banda clara el enlace no se enciende en cian (no se leería): cruje su línea, en la tinta de la noche. */
 .puntos__tel:is(:hover, :focus-visible, :active, .is-pulsada) { color: var(--c-bg); }
 .puntos__tel:focus-visible { outline-color: var(--c-bg); outline-offset: -1px; }
 /* A 320, «El Colmado de María José» en una línea. */
 @media (max-width: 359px) {
-  .puntos__fila { grid-template-columns: 5.1rem 1fr; column-gap: 0.5rem; }
+  .puntos__fila { grid-template-columns: minmax(min-content, 5.1rem) 1fr; column-gap: 0.5rem; }
   .puntos__fila .puntos__pueblo { font-size: 1.25rem; }
   .puntos__fila .puntos__local { font-size: 1rem; }
-  .puntos__murcia { column-gap: 0.5rem; }
+  .puntos__murcia { column-gap: 0.3rem; }
   .puntos__murcia .puntos__tel { font-size: 1.375rem; }
 }
 @media (min-width: 768px) {
-  .puntos { margin-top: calc(var(--u) * 8); }
-  .puntos__titulo { font-size: clamp(2.25rem, 1.3rem + 3vw, 4.5rem); }
-  .puntos__fila { grid-template-columns: 4fr 8fr; column-gap: var(--gutter); }
-  .puntos__pueblo { font-size: 1.75rem; }
-  .puntos__local { font-size: 1.25rem; }
-  .puntos__murcia { grid-template-rows: auto auto; row-gap: 0; padding-block: 0.8rem; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 20px 100%); }
+  /* La columna de la derecha es la alta: lo que le sobra a la izquierda queda debajo de la compra, no entre sus líneas. */
+  .entradas .rejilla { grid-template-rows: auto auto 1fr; }
+  .pill--giga { --giga-fs: clamp(1.6rem, 11cqi, 3rem); }
+  .entradas :is(.entradas__titulo, .entradas__venta, .entradas__compra) { grid-column: 1 / 6; }
+  .puntos { grid-column: 6 / -1; grid-row: 1 / span 3; margin-top: 0; padding-left: var(--gutter); }
+  .puntos__lista { margin-top: calc(var(--u) * 2); }
+  .puntos__murcia { grid-template-rows: auto auto; padding-block: 0.7rem; }
   .puntos__murcia .puntos__pueblo { grid-column: 1; }
   .puntos__telefono { grid-row: 1 / 3; }
-  .puntos__tel { font-size: 2.5rem; }
 }
+/* La banda es aquí más estrecha que sus dos columnas: el teléfono toma parte del relleno de la derecha en vez de partir. */
+@media (min-width: 768px) and (max-width: 823px) { .puntos__murcia { grid-template-columns: min-content auto; justify-content: start; padding-right: 13px; } }
 @media (min-width: 1100px) {
-  .puntos__lista { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: 2rem; }
-  .puntos__fila { display: block; padding-block: calc(var(--u) * 1.5) calc(var(--u) * 2.5); }
-  .puntos__fila + .puntos__fila { border-top: 0; }
-  .puntos__pueblo { font-size: clamp(1.75rem, 2.2vw, 2.75rem); margin-bottom: 0.2em; }
-  .puntos__murcia { grid-column: 1 / -1; margin-top: 0; }
-  .puntos__murcia .puntos__pueblo { margin-bottom: 0; }
+  .puntos { grid-column: 7 / -1; padding-left: 0; }
+  /* Los locales de un pueblo, en la misma línea. */
+  .puntos__fila { display: flex; flex-wrap: wrap; column-gap: 0; }
+  .puntos__fila .puntos__pueblo { flex: 0 0 27%; }
+  .puntos__fila .puntos__local + .puntos__local::before { content: '·'; content: '·' / ''; margin-inline: 0.45em; color: var(--c-accent); }
+  .puntos__local { font-size: 1.125rem; }
+  .puntos__pueblo { font-size: 1.75rem; }
+  .puntos__tel { font-size: 2.25rem; }
 }
+
 /* El tercero y el cuarto del menú: solo donde caben con aire junto a la compra. */
 .cabecera__nav .cabecera__ancho { display: none; }
 @media (min-width: 768px) and (min-height: 501px) { .cabecera__nav .cabecera__ancho { display: inline-flex; } }
@@ -1375,7 +1730,7 @@ html.motion .mapa.is-rota .mapa__luz { clip-path: polygon(0 0, var(--px) 0, var(
 .mapa__punto::before { content: ''; position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; background: rgb(98 229 255 / 0.22); }
 html.motion .mapa .mapa__punto::before { opacity: 0; scale: 0.3; }
 html.motion .mapa.is-rota .mapa__punto::before { opacity: 1; scale: 1; transition: opacity 0.6s var(--ease-out) 0.72s, scale 0.6s var(--ease-out) 0.72s; }
-.mapa__carpa { left: calc(var(--px) + 22px); top: calc(var(--py) - 26px); translate: 0 -50%; font-size: 1.5rem; line-height: 1; white-space: nowrap; text-shadow: 0 0 8px var(--c-bg), 0 0 3px var(--c-bg), 0 0 3px var(--c-bg); }
+.mapa__carpa { left: calc(var(--px) + 22px); top: calc(var(--py) - 26px); translate: 0 -50%; font-size: 1.5rem; line-height: 1; text-shadow: 0 0 8px var(--c-bg), 0 0 3px var(--c-bg), 0 0 3px var(--c-bg); }
 /* El ancla aterriza con el título a un palmo de la cabecera, y la carpa queda por encima de la barra del teléfono. */
 .mapa { scroll-margin-top: -1rem; }
 @media (max-width: 767px) and (max-height: 640px) { .mapa { min-height: 36rem; scroll-margin-top: -1.75rem; } }
@@ -1386,6 +1741,10 @@ html.motion .mapa.is-rota .mapa__punto::before { opacity: 1; scale: 1; transitio
 .mapa__senas, .mapa__osm { width: fit-content; }
 .mapa__senas { position: relative; z-index: 1; }
 .mapa__ir { display: inline-block; margin-top: 0.6rem; font-size: var(--t-m); }
+.mapa__ir .enlace::before, .mapa__ir .enlace::after { top: calc(100% - 27px + 0.75em); }
+/* Ronda 34: los autobuses, otra vez aquí, para quien ya está mirando cómo ir. Por encima del enlace que cubre el plano. */
+.mapa__bus { position: relative; z-index: 1; display: flex; width: max-content; max-width: calc(100vw - 2 * var(--gutter)); margin-top: 0.35rem; gap: 0.5em; font-size: min(1.0625rem, 4.3vw); font-weight: 600; }
+@media (max-width: 767px) { .mapa .mapa__ir { margin-top: 0.35rem; } .mapa__bus { margin-top: 0; } }
 /* El área del enlace es la sección entera (el enlace no está posicionado: su caja sale de .mapa). */
 .mapa__todo { position: absolute; inset: 0; }
 .mapa__ir:focus-visible .enlace, .mapa__ir:has(.mapa__todo.is-pulsada) .enlace { color: var(--c-accent); }
@@ -1409,106 +1768,118 @@ html.motion .mapa.is-rota .mapa__punto::before { opacity: 1; scale: 1; transitio
   .mapa__osm { bottom: 1rem; }
 }
 
-/* En el móvil la barra de compra vuelve cuando la píldora gigante de Entradas deja de verse
-   entera (y sin JS no se va nunca): el pie le deja su hueco. */
-/* El pie se abre con una grieta (no con un filete). Debajo de Instagram, la fecha de la fiesta de
-   lado a lado, partida como la hora de "El día": es lo último que se lee. Ronda 17: sin la
-   esquirla que colgaba arriba a la derecha (flotaba suelta, sin anclarse a la grieta). */
+/* ---------- Pie (ronda 36) ----------
+   Lo abre una grieta. La marca en la letra de los titulares, las redes en sus casillas, la sierra de lado a lado y, debajo, lo legal.
+   En el móvil la barra de compra vuelve cuando la gigante de Entradas deja de verse entera (y sin JS no se va nunca): el pie le
+   deja su hueco. No se liga al scroll: el final de página no puede moverse al leerlo. */
 .pie { position: relative; z-index: var(--z-content); padding-block: 0 calc(var(--fin) + 1rem); overflow-x: clip; }
-/* En pantallas altas el botón grande permanece entero al llegar al pie.
-   No ligar este relleno al scroll: el final de página no puede moverse al leerlo. */
-/* Ronda 15: también de 560 a 800 px de alto. Ahí, al final de la página, la gigante está entera y
-   la barra se aparta, así que el hueco de la barra quedaba en negro bajo el pie (100 px a
-   375 × 667). La página acaba en la fecha y su línea legal. Por debajo (el teléfono tumbado,
-   667 × 375) la gigante sale por arriba, la barra vuelve y el pie sí necesita su hueco. */
-/* Ronda 23: desde 600 px, no 560. A 320 × 568 la gigante queda por encima al llegar al final, la barra
-   no se aparta y tapaba la última línea del pie («Volver arriba»); ahí el pie conserva el hueco de la barra. */
+/* Con 600 px de alto o más, si la gigante sigue entera al final, la barra se aparta y el hueco sobra (ronda 23). */
 @media (max-width: 767px) and (min-height: 600px) {
   html.js .pie { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
 }
-/* Ronda 28: en todos los anchos con barra (también la tableta de pie), y 1 rem más: la línea legal acaba por encima del
-   velo. Con los puntos de venta debajo, la compra gigante ya no está al final y la barra no se aparta. */
+/* Ronda 28: y si no está, la barra se queda: el hueco entero y 1 rem más, para que la línea legal acabe por encima del velo. */
 html.js.fin-con-barra .pie--inicio { padding-bottom: calc(var(--fin) + 1rem); }
-.pie > .grieta { margin-bottom: calc(var(--u) * 4); }
-.pie__fecha {
-  grid-column: 1 / -1;
-  margin-top: calc(var(--u) * 3);
-  /* De lado a lado en una línea: el cuerpo sale del ancho de la pantalla. */
-  /* Ronda 20: un 10 % menos (antes 14,2 vw y 16 rem): más aire para Instagram. Sigue siendo lo
-     último de la página. */
-  font-size: clamp(2.6rem, 12.8vw, 14.4rem);
-  /* Ronda 22: por encima de 1440 crece hasta llenar la columna, como la gigante (a 1920 acababa en
-     x ≈ 1490 y dejaba 430 px vacíos bajo una píldora de lado a lado), con tope en 19 rem. El texto
-     mide 6,09 em de ancho; 100cqi es el ancho de la columna (.pie .rejilla). */
-  /* Ronda 23: / 6,34, no / 6,12: la cursiva sale de su caja (empieza 0,067 em dentro y acaba 0,067 em
-     fuera); así la tinta deja el mismo margen a los dos lados (a 1920, ~67 px; antes 68 y 2). */
-  /* Ronda 27: siempre de margen a margen. Con el clamp y el tope de 19 rem (304 px) solo cerraba a 1920: a 1440
-     quedaban 234 px a la derecha, a 2560 604 y a 1280, con la letra rebajada por --fin-k, 434. Ahora el cuerpo
-     sale solo del ancho de la columna, sin tope, y --fin-k ya no la toca (solo baja la gigante). */
-  --pie-fs: max(2.6rem, 100cqi / 6.34);
-  font-size: var(--pie-fs);
-  line-height: 0.95;
-  color: var(--c-accent);
-}
-.pie .rejilla { container-type: inline-size; }
-.rota--pie {
-  --pie: 78.6%;
-  /* Parte el 0 de 2027 (del 75 % al 83 % del ancho, medido de 320 a 1920), con los quiebros de
-     la hora y la inclinación de la cursiva: un cero cortado se sigue leyendo cero. Antes caía en
-     la N de ENE y a 390 se leía «EN/E». */
-  --mitad-a: polygon(-10% -30%, 82.9% -30%, 81.1% 24%, 82% 52%, 78.6% 130%, -10% 130%);
-  --mitad-b: polygon(82.9% -30%, 120% -30%, 120% 130%, 78.6% 130%, 82% 52%, 81.1% 24%);
-}
-/* Ronda 15: en la mesa baja la píldora, sus dos líneas y el pie no cabían juntos bajo la cabecera
-   y el pie crecía en negro (154 px a 1280 × 720, 182 a 1366 × 768) para sacar la gigante por
-   arriba. Ahora finDePagina (src/motion/ui.ts) baja el cuerpo de las dos letras grandes lo justo
-   (--fin-k, medido en el refresh) y la píldora se ciñe a su etiqueta. */
-/* Ronda 27: la fecha ya no baja con --fin-k: cierra de margen a margen (ver .pie__fecha). */
-/* Ronda 18: la píldora sigue ocupando todo el ancho de la columna (antes se ceñía a su etiqueta y en
-   el portátil se quedaba en 784 y 896 px de 1184 y 1270). Lo que baja es solo la letra, y con ella
-   el alto; la raja sigue a la etiqueta, que va centrada (a k = 1 cae en el 95 %, como siempre). */
-/* Ronda 28: la gigante deja 24 px bajo la cabecera al final de la página. En el portátil bajo, antes de bajarle la letra,
-   se aprieta lo que la rodea. */
+/* Al final de la página la gigante queda entera, con 24 px bajo la cabecera, o fuera (finDePagina, src/motion/ui.ts). Para que
+   entre se aprieta lo que la rodea y baja su letra (--fin-k); para que salga, el aire va encima de la sierra (--pie-extra). */
+/* finDePagina escribe y mide en el mismo paso. Con movimiento reducido todo lleva una transición de 0,01 ms (engine.css) y la medida
+   llegaba con el valor de antes: a 768 × 1024 el pie ganaba 54 px de más. Lo que ella cambia no lleva transición. */
+.pie, .pie__sierra, .entradas { transition-property: none; }
 html.fin-justo .entradas { padding-bottom: 0.25rem; }
-html.fin-justo .pie__legal { margin-top: 0.5rem; }
-html.fin-justo .pill--giga { font-size: calc(var(--giga-fs) * var(--fin-k, 1)); --raja-x: calc(52% + 43% * var(--fin-k, 1)); }
-/* Ronda 19: en la mesa la gigante mide como mucho unos 195 px de alto (a 1440, antes 248): la
-   mayor escala del final es la fecha. La letra se queda en 7,25 rem y la píldora sigue ocupando la
-   columna; la raja va tras la etiqueta, que va centrada: la mitad de su ancho (7,36 em, medido en
-   Anton) más el hueco de la raja, desde el centro. */
-@media (min-width: 1100px) {
-  .pill--giga { --giga-fs: min(11cqi, 7.25rem); --raja-x: min(95%, calc(50% + 3.68em + var(--raja-hueco) + var(--raja-d))); --raja-d: 0.24em; }
-  html.fin-justo .pill--giga { --raja-x: min(95%, calc(50% + 3.68em + var(--raja-hueco) + var(--raja-d))); }
-}
-/* La holgura del final queda dentro del pie, entre las redes y la fecha. */
-html.js .pie--inicio .pie__redes { padding-bottom: var(--pie-extra, 0px); }
-/* O se aprieta (--pie-menos): primero el hueco bajo la grieta y luego el de encima de la fecha,
-   hasta 24 px cada uno (ronda 13: con el scroll al tope, la gigante entera o fuera). */
-html.js .pie--inicio > .grieta { margin-bottom: min(calc(var(--u) * 4), max(24px, calc(var(--u) * 4 - var(--pie-menos, 0px)))); }
-html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px, calc(var(--u) * 3 - max(0px, var(--pie-menos, 0px) - (var(--u) * 4 - 24px))))); }
-/* Ronda 23: Instagram y Facebook, uno junto a otro (en el teléfono estrecho, uno bajo otro). */
-.pie__redes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: start; gap: calc(var(--u) * 1) calc(var(--u) * 4); }
-.pie__bloque { display: grid; justify-items: start; }
-.pie__credito { white-space: nowrap; }
-/* Ronda 28: la autoría. «Desarrollado por Vicente Marín y» y la firma de Kigumi, con su símbolo, en una línea o en dos. */
-.pie__autoria { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; }
-.kigumi { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 48px; color: var(--c-fg); }
-.kigumi img { flex: none; width: 48px; height: 48px; }
-.kigumi__firma { display: grid; justify-items: start; line-height: 1.25; }
-.kigumi__nombre { font-size: 1.0625rem; font-weight: 700; }
-.kigumi__web { min-height: 0; font-weight: 400; }
-.kigumi:is(:hover, :focus-visible, :active, .is-pulsada) .kigumi__web { color: var(--c-accent); }
+html.fin-justo .pill--giga { font-size: calc(var(--giga-fs) * var(--fin-k, 1)); }
+.pie > .grieta { margin-bottom: calc(var(--u) * 1.6); }
+.pie .rejilla { row-gap: 0; align-items: center; }
+.pie :is(.pie__marca, .pie__redes, .pie__legal) { grid-column: 1 / -1; }
+.pie__marca { font-family: var(--f-display); font-size: clamp(3.25rem, 2.4rem + 3.6vw, 6.5rem); line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+.pie__marca span { display: block; margin: 0.55em 0 0 0.1em; font-family: var(--f-body); font-size: clamp(0.8125rem, 0.7rem + 0.4vw, 1.25rem); font-weight: 700; line-height: 1; letter-spacing: 0.42em; color: var(--c-frost); }
+/* La casilla: la de la flecha de las teclas de El día, sola. Contorno en reposo; se llena al señalar, al pulsar y con el foco. */
+.casilla { --corta: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px)); position: relative; display: grid; place-items: center; width: 48px; height: 48px; background: #35557f; clip-path: var(--corta); color: var(--c-accent); transition: scale 0.25s var(--ease-soft); }
+.casilla::before { content: ''; position: absolute; inset: 1.5px; background: #071a38; clip-path: var(--corta); }
+.casilla .icono { position: relative; width: 28px; height: 28px; transition: translate 0.25s var(--ease-soft); }
+.pie__redes { display: grid; gap: 0.75rem; justify-items: start; margin-top: calc(var(--u) * 1.9); }
+.pie__red { --caja: 48px; position: relative; display: grid; min-height: var(--caja); padding-left: calc(var(--caja) + 0.9rem); }
+.pie__cual { font-size: var(--t-s); line-height: 1.25; color: var(--c-muted); }
+/* El enlace no es la caja de referencia: su casilla y su línea se miden desde la red. Se pulsa desde la casilla hasta el nombre. */
+.pie .pie__enlace { position: static; min-height: 0; font-size: min(1.25rem, 5.4vw); line-height: 1.35; }
+.pie__enlace .casilla { position: absolute; left: 0; top: 0; }
+.pie__enlace::before, .pie__enlace::after { left: calc(var(--caja) + 0.9rem); top: calc(100% - 8px); }
+/* La sierra. El trazo mide lo mismo en todos los anchos; en el teléfono se ve el tramo de la cumbre, sin encoger el dibujo. */
+.pie__sierra { --h: max(76px, 7.8vw); position: relative; height: var(--h); margin-top: calc(var(--u) * 1.2 + var(--pie-extra, 0px)); overflow: hidden; }
+.pie__sierra svg { position: absolute; left: max(100% - var(--h) * 12.857, min(0px, 50% - var(--h) * 8.3)); width: calc(var(--h) * 12.857); max-width: none; height: 100%; fill: none; stroke-miterlimit: 6; }
+.pie__sierra path { vector-effect: non-scaling-stroke; }
+.pie__cresta { fill: #061730; stroke: #7fa3cf; stroke-width: 1.5; }
+.pie__veta, .pie__loma { stroke: #35557f; stroke-width: 1.25; }
+.pie__loma { fill: var(--c-bg); }
+.pie__legal { display: grid; gap: 0.75rem 1rem; margin-top: 0.75rem; color: var(--c-muted); font-size: var(--t-s); line-height: 1.5; }
+.pie__derechos span { display: block; }
+.pie__autoria { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem clamp(0.75rem, 4.5vw, 2rem); }
+.pie__credito { display: flex; width: max-content; min-height: 24px; color: var(--c-fg); }
+.pie__credito::before, .pie__credito::after { top: calc(100% - 8px); }
+.kigumi { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 44px; color: var(--c-fg); }
+.kigumi img { flex: none; width: 40px; height: 40px; }
+.kigumi__firma { display: grid; justify-items: start; line-height: 1.4; }
+.kigumi__nombre { font-weight: 600; }
+.kigumi__web { min-height: 24px; font-weight: 400; }
+.pie__arriba { justify-self: start; gap: 0.75rem; color: var(--c-fg); }
+.pie__arriba .casilla { width: 44px; height: 44px; }
+.pie__arriba .icono { width: 23px; height: 23px; }
+.pie__arriba::before, .pie__arriba::after { left: calc(44px + 0.75rem); }
+/* Señalado, con el foco o pulsado: la casilla se llena de golpe y el nombre se enciende. El símbolo de Kigumi no cambia nunca. */
+.pie__enlace:is(:focus-visible, :active, .is-pulsada) .casilla, .pie__arriba:is(:focus-visible, :active, .is-pulsada) .casilla { background: var(--c-accent); color: var(--c-bg); }
+.pie__enlace:is(:focus-visible, :active, .is-pulsada) .casilla::before, .pie__arriba:is(:focus-visible, :active, .is-pulsada) .casilla::before { background: var(--c-accent); }
+.pie :is(.pie__credito, .pie__arriba):is(:focus-visible, :active, .is-pulsada), .kigumi:is(:hover, :focus-visible, :active, .is-pulsada) .kigumi__web { color: var(--c-accent); }
 .kigumi:is(:hover, :focus-visible, :active, .is-pulsada) .kigumi__web::after { --g: 2px; clip-path: var(--quebrada); transition-duration: 0s; }
-.pie__enlace { font-size: var(--t-m); white-space: nowrap; }
-/* Ronda 23: con el crédito son tres piezas. El hueco entre ellas baja a 1 rem en el teléfono estrecho para
-   que el crédito y «Volver arriba» compartan línea a 320 (si no, «Volver arriba» caía bajo la barra a 320 × 568). */
-.pie__legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem clamp(1rem, 4vw, 2rem); margin-top: calc(var(--u) * 1.5); color: var(--c-muted); font-size: var(--t-s); }
+.pie :is(.pie__enlace, .pie__arriba):is(:active, .is-pulsada) .casilla { scale: 0.94; }
+@media (hover: hover) and (pointer: fine) {
+  .pie :is(.pie__enlace, .pie__arriba):hover .casilla { background: var(--c-accent); color: var(--c-bg); }
+  .pie :is(.pie__enlace, .pie__arriba):hover .casilla::before { background: var(--c-accent); }
+  .pie :is(.pie__credito, .pie__arriba):hover { color: var(--c-accent); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pie__arriba:hover .icono { translate: 0 -3px; transition: translate var(--crack) var(--ease-crack); }
+}
+/* El anillo de foco rodea la red entera, con su casilla. */
+.pie__credito:focus-visible { outline-offset: 1px; }
+@supports selector(:has(a)) {
+  .pie__enlace:focus-visible { outline: none; }
+  .pie__red:has(a:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: 6px; border-radius: 2px; }
+}
+@media (max-width: 767px) {
+  .pie__legal { grid-template-columns: 1fr auto; align-items: center; }
+  .pie__autoria { grid-column: 1 / -1; }
+  .pie__arriba { flex-direction: column; gap: 0.35rem; line-height: 1.2; }
+  .pie__arriba::before, .pie__arriba::after { left: 0; top: calc(100% - 6px); }
+}
+@media (max-width: 374px) {
+  .pie__red { --caja: 44px; }
+  .pie__red .casilla { width: 44px; height: 44px; }
+  .pie__autoria { column-gap: 0.75rem; }
+  .pie__autoria > p { max-width: 104px; }
+  .kigumi { gap: 0.5rem; }
+  .kigumi img { width: 32px; height: 32px; }
+}
+/* Dos columnas. Las consultas llevan también rem: con la letra del navegador al 200 % sigue en una. */
+@media (min-width: 560px) and (min-width: 35rem) and (max-width: 767px) {
+  .pie .pie__marca { grid-column: 1 / 3; font-size: 3rem; }
+  .pie .pie__redes { grid-column: 3 / -1; gap: 0.6rem; margin-top: 0; }
+  .pie__legal { grid-template-columns: 1fr auto auto; gap: 0 1.25rem; }
+  .pie__autoria { grid-column: auto; gap: 0 0.9rem; }
+  .pie__derechos { order: -1; }
+}
 @media (min-width: 768px) {
   .pie { padding-bottom: min(var(--gutter), 1.5rem); }
-  /* Ronda 17: la tilde de SÁB sube por encima de la caja de la línea (interlineado 0,95) y en la
-     mesa tocaba el subrayado de Instagram. Su hueco va dentro de la fecha: 16 px de aire o más,
-     medidos de 1280 a 1920 (p17-pie.mjs). El final de página lo mide finDePagina con este relleno. */
-  .pie__fecha { padding-top: 0.2em; }
+}
+/* Sin JS, en la tableta de pie la barra no se va y nadie mide el final: el hueco va puesto. */
+@media (min-width: 768px) and (max-aspect-ratio: 999/1000) { html:not(.js) .pie { padding-bottom: calc(var(--fin) + 1rem); } }
+@media (min-width: 768px) and (min-width: 48rem) {
+  .pie .pie__marca { grid-column: 1 / 7; }
+  .pie .pie__redes { grid-column: 7 / -1; display: flex; justify-content: flex-end; gap: clamp(1.5rem, 3.4vw, 4rem); margin-top: 0; }
+  .pie .pie__enlace { font-size: clamp(1.125rem, 1.45vw, 1.625rem); }
+  .pie__legal { grid-template-columns: 1fr auto auto; gap: 0 clamp(1.75rem, 4vw, 4.5rem); align-items: center; margin-top: 1rem; }
+  .pie__derechos { order: -1; }
+}
+@media (min-width: 768px) and (min-width: 48rem) and (max-width: 1099px) {
+  .pie .pie__marca { font-size: clamp(3.25rem, 8.2vw, 5.5rem); }
+  .pie .pie__redes { display: grid; justify-content: end; gap: 0.8rem; }
 }
 
 /* ---------- Barra fija del móvil ----------
@@ -1525,6 +1896,7 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
   background: linear-gradient(to top, var(--c-bg) calc(100% - var(--barra-velo)), rgb(3 17 39 / 0));
   pointer-events: none;
 }
+html.motion .barra-movil { will-change: transform, opacity; }
 .barra-movil__caja {
   display: flex;
   align-items: center;
@@ -1537,7 +1909,7 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
   box-shadow: inset 0 0 0 1px rgb(238 246 255 / 0.22);
   pointer-events: auto;
 }
-.barra-movil__cuenta { font-size: var(--t-s); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barra-movil__cuenta { font-size: var(--t-s); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
 /* En un teléfono de menos de 360 px «Mañana a las 19:30» no cabe en una línea junto a la compra:
    se queda en «Mañana 19:30» (la cuenta lleva «a las» en su propio span: src/motion/ui.ts). */
 @media (max-width: 359px) {
@@ -1555,12 +1927,12 @@ html.js .pie--inicio .pie__fecha { margin-top: min(calc(var(--u) * 3), max(24px,
 .barra-movil__cuenta:empty { display: none; }
 .barra-movil__cuenta:empty + .pill { flex: 1; }
 .barra-movil__caja:has(.barra-movil__cuenta:empty) { padding-left: 6px; }
-/* Relevo en el mismo fotograma: a medio salir taparía la gigante por abajo. */
+/* Al terminar el recorrido la barra también sale de la navegación por teclado. */
 html.en-entradas .barra-movil { visibility: hidden; }
 /* Ronda 27: lo que se enfoca o a lo que lleva un ancla no queda debajo de la barra: el navegador deja libre
    abajo su alto entero, caja y velo (a 320 el enlace del mapa quedaba tapado por ella: mapa-320). */
 html { scroll-padding-bottom: calc(var(--barra-caja) + var(--barra-bajo) + var(--barra-velo)); }
-@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) { .barra-movil { display: none; } html { scroll-padding-bottom: 0; } }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) and (min-width: 560px) { .barra-movil { display: none; } html { scroll-padding-bottom: 0; } }
 /* Ronda 16: en el teléfono apaisado (667 × 375) la barra entera, con su velo, ocupaba el 17 % del
    alto. Ahí se queda solo la píldora, en la esquina de abajo a la derecha, sin caja, sin cuenta y
    sin velo; las secciones reservan su alto, no el de la caja. */
@@ -1570,14 +1942,13 @@ html { scroll-padding-bottom: calc(var(--barra-caja) + var(--barra-bajo) + var(-
   .barra-movil__caja { min-height: 0; padding: 0; background: none; box-shadow: none; }
   .barra-movil__cuenta { display: none; }
   .barra-movil .pill:not(:focus-visible, :active, .is-pulsada) { box-shadow: 0 0 0 1px rgb(3 17 39 / 0.22), 0 0.4rem 1.4rem rgb(3 17 39 / 0.7); }
-  /* Ronda 19: el pie reservaba 100 px bajo la línea legal y al final de la página Instagram quedaba
-     pegado a la cabecera. Aquí la barra es solo la píldora (52 px con su margen): basta con 72 px,
+  /* Ronda 19: aquí la barra es solo la píldora (52 px con su margen): basta con 72 px,
      y la línea legal queda 20 px por encima de ella. */
   .pie { padding-bottom: calc(var(--fin) - 12px); }
 }
 /* Ronda 20: con 500 px de alto o menos ya no hay barra fija (la compra va en la cabecera): el pie
    acaba como en la mesa, sin el hueco de la barra debajo de la línea legal. */
-@media (max-width: 767px) and (orientation: landscape) and (max-height: 500px) {
+@media (max-width: 767px) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   .pie { padding-bottom: min(var(--gutter), 1.5rem); }
 }
 /* En la tableta de pie la caja no va de lado a lado: se queda en el ancho del cartel. */
@@ -1622,7 +1993,7 @@ html.motion .rota:not(.is-rota, .is-rota .rota)::after { translate: 0 0; rotate:
 /* Ronda 20: un solo gesto para todas las cifras rotas (el de la T del rótulo): el trozo se aparta
    entre 4 y 6 px en horizontal y se levanta 0,4 grados desde el pie de la grieta (--pie: dónde
    acaba el corte abajo). Antes cada cifra tenía su salto y su giro, y el giro desde muy abajo
-   sacaba el trozo de la línea de base (2027 en el pie). */
+   sacaba el trozo de la línea de base. */
 .rota::after { translate: clamp(4px, 0.03em, 6px) 0; rotate: -0.4deg; transform-origin: var(--pie, 85%) 100%; }
 /* En la hora la grieta parte el último cero (va del 77 % al 99 % del ancho): un cero cortado se
    sigue leyendo cero, y «19:3» queda entero. Antes cruzaba el 3 y, con el giro, abría un tajo de
@@ -1632,8 +2003,8 @@ html.motion .rota:not(.is-rota, .is-rota .rota)::after { translate: 0 0; rotate:
   --mitad-a: polygon(-10% -30%, 91.5% -30%, 86.5% 24%, 89.5% 52%, 83.5% 130%, -10% 130%);
   --mitad-b: polygon(91.5% -30%, 120% -30%, 120% 130%, 83.5% 130%, 89.5% 52%, 86.5% 24%);
 }
-/* Ronda 20: el euro del precio y la O de «DERRETIDO» ya no van partidos. Quedan la T del rótulo,
-   el cero de 19:30 y el cero de 2027: tres cortes y el mismo gesto. */
+/* Ronda 20: el euro del precio y la O de «DERRETIDO» ya no van partidos. Quedan la T del rótulo y
+   el cero de 19:30: dos cortes y el mismo gesto. */
 
 /* ---------- 404 ---------- */
 .derretida {
@@ -1686,7 +2057,7 @@ html.js .derretida__titulo { will-change: transform; }
    titular sigue prieto. */
 @media (max-width: 359px) { .derretida__titulo { line-height: 1.2; } }
 .derretida__texto { font-size: var(--t-m); line-height: 1.35; max-width: 26em; }
-@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-aspect-ratio: 999/1000) {
+@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-width: 559px), (max-aspect-ratio: 999/1000) {
   .derretida { padding-bottom: calc(var(--fin) + var(--barra-velo)); }
 }
 .derretida__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: calc(var(--u) * 1); }
@@ -1801,10 +2172,75 @@ html.pasando .pill--giga { visibility: hidden; }
 .calienta--portada { width: 320px; height: 200px; }
 .calienta--portada .calienta__placa { width: 260px; height: 1.4em; font-size: 22px; }
 .calienta--portada .calienta__texto { font-size: 90px; }
-.calienta__luma { background: #fff; mask: url('../assets/lona/sombra-m.png') center / 100% 100% no-repeat luminance; }
+.calienta__luma { background: #fff; mask: url('../assets/lona/sombra-m.webp') center / 100% 100% no-repeat luminance; }
 /* Ronda 24 (solo en la portada, calientaMuestras): la máscara del techo de la sala, una imagen con
    transparencia a media luz (la bombilla) y la foto en blanco y negro de los retratos. */
 .calienta__mascara { background: #fff; mask-image: linear-gradient(black 44%, transparent 51%); }
 .calienta__alfa { background: url('../assets/lona/luz/bombilla.webp') 0 0 / 100% 100%; opacity: 0.5; }
 .calienta__gris { filter: grayscale(1) brightness(1.12) contrast(1.22); }
 .calienta img { flex: none; display: block; width: 12px; height: 12px; object-fit: cover; }
+
+/* ---------- Letra grande (ronda 30) ----------
+   En una consulta de medios, rem es la letra base que cada uno tiene puesta en su navegador. Con la de fábrica (16 px) ninguno
+   de estos tres bloques se cumple nunca; con la letra al doble, sí. Aquí la página se recoge para que nada se salga. */
+/* El teléfono: con la letra al 200 %, hasta 636 px. */
+@media (max-width: 19.9rem) {
+  :root { --barra-caja: 92px; }
+  .cartel__edicion { font-size: 5vw; }
+  .menu__enlace { font-size: 12vw; }
+  .barra-movil .pill { font-size: 5.65vw; }
+  .puntos__fila { grid-template-columns: 1fr; }
+  .puntos__fila .puntos__local { grid-column: 1; }
+  .puntos__murcia { grid-template-columns: 1fr; padding-inline: 24px; }
+  .puntos__telefono { grid-column: 1; justify-self: start; }
+  .puntos__murcia .puntos__tel { font-size: 10.5vw; }
+  .mapa { min-height: 46rem; }
+  .mapa__carpa { font-size: 7.5vw; }
+  .derretida__titulo { font-size: 16vw; }
+}
+/* El teléfono tumbado: con la letra al 200 %, de 560 a 1116 px. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 34.9rem) {
+  .hero__donde { font-size: 3vw; }
+  .menu__enlace { font-size: 5.5vw; }
+}
+/* La tableta y la mesa: con la letra al 200 %, de 768 a 1532 px. Lo que iba en dos columnas va en una. */
+@media (min-width: 768px) and (max-width: 47.9rem) {
+  .entradas :is(.entradas__titulo, .entradas__venta, .entradas__compra, .puntos) { grid-column: 1 / -1; }
+  .entradas .rejilla { grid-template-rows: none; }
+  .puntos { grid-row: auto; margin-top: calc(var(--u) * 5); padding-left: 0; }
+  .mapa__carpa { font-size: max(28px, 3.4vw); }
+}
+
+/* ---------- Colores forzados (ronda 30) ----------
+   El contraste alto de Windows cambia los fondos y los textos por los del sistema, quita las sombras y no toca los trazos de los
+   dibujos. Lo que solo se veía por su fondo, su sombra o un trazo claro se pinta aquí con esos colores. */
+@media (forced-colors: active) {
+  .hero__rotulo path { fill: CanvasText; }
+  .dia :is(.dia__nieve, .dia__hora img, .tecla img) { display: none; } /* la nieve no cambia de color y el texto sí */
+  .tecla__cara { border: 2px solid LinkText; }
+  .tecla__casilla { background: none; border-left: 2px solid LinkText; margin: 0; clip-path: none; }
+  .tecla__casilla::before { background: Highlight; forced-color-adjust: none; }
+  .tecla :is(.tecla__icono, .tecla__flecha) { color: LinkText; }
+  .tecla:is(:hover, :focus-visible, :active, .is-pulsada) .tecla__flecha { color: HighlightText; }
+  .pill { border: 2px solid LinkText; }
+  .pill::before, .pill::after { content: none; }
+  .barra-movil { background: Canvas; }
+  .menu__boton, .ambiente:not([hidden]) { background: ButtonFace; } /* sobre la foto */
+  .menu__boton i::before, .menu__boton i::after { forced-color-adjust: none; background: ButtonText; }
+  .menu__boton--ancla i::before, .menu__boton--ancla i::after, .enlace::before, .enlace::after, .marca::after { forced-color-adjust: none; background: LinkText; }
+  .ambiente svg { color: ButtonText; }
+  .ambiente svg path:first-child { fill: ButtonFace; }
+  .casilla { background: none; border: 1px solid LinkText; color: LinkText; clip-path: none; }
+  .casilla::before { content: none; }
+  .pie__sierra path { stroke: CanvasText; }
+  .pie__legal { margin-bottom: 12px; } /* aquí el velo de la barra es opaco */
+  .pie__sierra :is(.pie__cresta, .pie__loma) { fill: Canvas; }
+  .mapa__plano { mask-image: linear-gradient(180deg, transparent 17rem, #000 25rem); } /* este modo quita los degradados: el velo es una máscara */
+  .mapa__dibujo path { stroke: CanvasText; }
+  .mapa__dibujo :is(.mapa__campos, .mapa__pueblo, .mapa__agua) { fill: none; stroke: none; }
+  .mapa__rm { border: 1px solid CanvasText; }
+  .mapa__punto i { forced-color-adjust: none; background: CanvasText; box-shadow: 0 0 0 3px Canvas, 0 0 0 5px CanvasText; }
+}
+@media (forced-colors: active) and (min-width: 768px) {
+  .mapa__plano { mask-image: linear-gradient(90deg, transparent 22%, #000 54%); }
+}

@@ -1,37 +1,51 @@
 ---
-// 4 El día entero (datos): las dos horas reales del 9 de enero, una sobre otra. La de la Tapa
-// va entera; la de la fiesta, en accent y partida por una grieta (a esa hora se rompe el hielo).
+// 4 El día (datos). Ronda 34 (Vicente eligió «Escrito en la nieve»): las dos horas están hundidas en la misma nieve. A las 14:00 le da el
+// sol bajo de la tarde; a las 19:30 ya es de noche y la luz sale de dentro, también de debajo de la tecla de los autobuses.
+// Las imágenes (scripts/nieve-dia.mjs) son dibujo: la hora es texto debajo de la suya, en el mismo sitio y al mismo tamaño, así que
+// sin imágenes, o en un navegador sin AVIF, se lee igual sobre un fondo claro y otro de noche. Van con carga diferida.
+// La hora encendida espera sobre la apagada, y la luz de la tecla, debajo de su cara; se encienden una vez (data-cruje: src/motion/ui.ts; site.css, «El día»).
+import type { ImageMetadata } from 'astro';
 import { site } from '../data/site';
-import Placa from './Placa.astro';
+import { hastaLaGrieta } from '../data/grieta';
+import fondoMesa from '../assets/nieve/fondo-mesa.avif';
+import fondoMovil from '../assets/nieve/fondo-movil.avif';
+import horaTapa from '../assets/nieve/hora-tapa.avif';
+import horaFiesta from '../assets/nieve/hora-fiesta.avif';
+import horaFiestaApagada from '../assets/nieve/hora-fiesta-apagada.avif';
+import teclaTapa from '../assets/nieve/tecla-tapa.avif';
+import cantoTapa from '../assets/nieve/canto-tapa.avif';
+import teclaBus from '../assets/nieve/tecla-bus.avif';
+import cantoBus from '../assets/nieve/canto-bus.avif';
+import Tecla from './Tecla.astro';
 const { day } = site;
+const { tapa, party } = day;
+const iso = (hora: string) => site.event.start.replace(/T\d{2}:\d{2}/, `T${hora}`);
+const dibujo = (img: ImageMetadata) => ({ src: img.src, width: img.width, height: img.height, alt: '', loading: 'lazy', decoding: 'async', onerror: 'this.hidden=true' }) as const;
 ---
 <section class="seccion dia" id="dia" aria-labelledby="dia-titulo">
+  <picture class="dia__nieve" style={hastaLaGrieta({ arriba: 'a', abajo: 'c' })}>
+    <source media="(min-width: 768px) and (min-width: 48rem)" srcset={fondoMesa.src} />
+    <img {...dibujo(fondoMovil)} />
+  </picture>
   <div class="rejilla">
     <h2 class="display display--tildes dia__titulo" id="dia-titulo" data-split="lines">{day.heading}</h2>
-    <ol class="dia__filas">
-      {day.rows.map((row) => (
-        <li class:list={['dia__fila', { 'is-noche': 'current' in row }]}>
-          <time class="display nums dia__hora" datetime={site.event.start.replace(/T\d{2}:\d{2}/, `T${row.time}`)}>
-            {'current' in row
-              ? <span class="rota rota--hora" data-t={row.time} data-cruje><span class="rota__a">{row.time}</span>
-                  {/* Ronda 21: la grieta baja desde la hora de la Tapa y entra en el cero de las 19:30, el que
-                      se parte: la misma fisura une las dos horas (en la mesa, donde van una sobre otra). */}
-                  <span class="dia__enlaza" aria-hidden="true"><svg viewBox="0 0 56 100" preserveAspectRatio="none" focusable="false"><path d="M29 0 L24 19 L33 38 L25 61 L34 80 L29 100 M33 38 L47 47 M25 61 L13 70" /></svg></span>
-                </span>
-              : row.time}
-          </time>
-          <div class="dia__que">
-            <h3 class="dia__nombre">{row.name}</h3>
-            <p class="dia__detalle">
-              {'lugar' in row
-                ? <a class="dia__lugar" href={row.lugar}>{row.detail.replace(/\.$/, '')}<span class="solo-lector"> ({row.lugarNota})</span><span class="dia__flecha" aria-hidden="true">&nbsp;<i>↓</i></span></a>
-                : row.detail}
-            </p>
-            {/* Lo que se pulsa va bajo su dato, en la misma columna: las dos filas comparten columnas. */}
-            <Placa {...row.placa} />
-          </div>
-        </li>
-      ))}
-    </ol>
+    <div class="dia__tapa">
+      <time class="dia__hora" datetime={iso(tapa.time)}><span>{tapa.time}</span><img {...dibujo(horaTapa)} /></time>
+      <div class="dia__dice">
+        <h3 class="dia__nombre">{tapa.name}</h3>
+        <ul class="dia__datos" role="list">{tapa.facts.map((dato) => <li>{dato}</li>)}</ul>
+        <Tecla icono="tapa" href={tapa.link.href} titulo={tapa.link.title} texto={tapa.link.text} cara={teclaTapa} canto={cantoTapa} />
+      </div>
+    </div>
+    <div class="dia__fiesta" data-cruje="72">
+      <time class="dia__hora" datetime={iso(party.time)}><span>{party.time}</span><img {...dibujo(horaFiestaApagada)} /><img class="dia__luz" {...dibujo(horaFiesta)} /></time>
+      <h3 class="dia__nombre">{party.name}</h3>
+      {/* Los autobuses: lo segundo que se lee de la noche. */}
+      <Tecla noche icono="bus" href={party.bus.href} titulo={party.bus.title} texto={party.bus.text} nota={party.bus.note} cara={teclaBus} canto={cantoBus} />
+      <div class="dia__resto">
+        <p class="dia__copas">{party.detail}</p>
+        <a class="enlace enlace--fijo" href={party.place.href}>{party.place.text}<span class="enlace__flecha enlace__flecha--abajo" aria-hidden="true">↓</span><span class="solo-lector"> ({party.place.note})</span></a>
+      </div>
+    </div>
   </div>
 </section>

@@ -15,7 +15,7 @@ const base = home ? '' : '/';
     {/* Ronda 29: en el teléfono, un solo botón. Sin JS es un ancla (Menu.astro). */}
     <button class="menu__boton" type="button" aria-expanded="false" aria-controls="menu" data-menu-boton><span>{site.menu.label}</span><i aria-hidden="true"></i></button>
     <a class="menu__boton menu__boton--ancla" href="#menu"><span>{site.menu.label}</span><i aria-hidden="true"></i></a>
-    <button class="ambiente" type="button" data-ambiente aria-label={site.ambient.label} aria-pressed="false" data-ayuda={site.ambient.pause} hidden>
+    <button class="ambiente" type="button" data-ambiente aria-label={site.ambient.label} aria-pressed="false" data-ayuda={site.ambient.pause} data-ayuda-pausa={site.ambient.pause} data-ayuda-sigue={site.ambient.resume} hidden>
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M2 2h28v21l-7 7H2Z" fill="none" stroke="currentColor" />
         <path class="ambiente__pausa" fill="currentColor" d="M12 10h3l-2 12h-3zm7 0h3l-2 12h-3z" />

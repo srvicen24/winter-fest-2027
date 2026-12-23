@@ -1,4 +1,4 @@
-// Smooth scroll on ONE clock: Lenis is driven by gsap.ticker, ScrollTrigger reads Lenis.
+// Smooth scroll on ONE clock: Lenis is driven by gsap.ticker; los drivers leen su posición con onScroll.
 // Reduced motion → native scroll, no Lenis.
 // Qué suaviza y qué no:
 //   rueda y trackpad   Lenis, lerp 0,1 (una muesca de 100 px llega al 90 % en ~0,39 s)
@@ -7,10 +7,8 @@
 //   anclas             viaje con duración según la distancia y la curva "inOut" (abajo)
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ease, isTouch, prefersReducedMotion } from './env';
-
-gsap.registerPlugin(ScrollTrigger);
+import { scrollVisto } from './refresh';
 
 let lenis: Lenis | null = null;
 const listeners = new Set<(s: ScrollState) => void>();
@@ -31,7 +29,7 @@ export function initScroll() {
     state.y = l.scroll;
     state.velocity = l.velocity;
     state.progress = l.limit > 0 ? l.scroll / l.limit : 0; // Lenis reports 1 on pages that cannot scroll
-    ScrollTrigger.update();
+    scrollVisto();
     listeners.forEach((fn) => fn(state));
   });
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
@@ -82,6 +80,7 @@ function nativeTick() {
   state.velocity = scrollY - state.y;
   state.y = scrollY;
   state.progress = max > 0 ? scrollY / max : 0;
+  scrollVisto();
   listeners.forEach((fn) => fn(state));
 }
 

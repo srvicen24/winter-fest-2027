@@ -8,7 +8,7 @@ html.motion .haces { display:block; }
    que la pantalla (320, 360, la tableta de pie), los haces se cortaban en recto en su borde: 26 niveles de salto en
    x = 679 a 768 × 1024, y 3,6 sin ellos (p28-bordes). */
 html.luces .haces--cielo {
-  mask: url('../assets/lona/sombra-m.png') center / 100% 100% no-repeat luminance;
+  mask: url('../assets/lona/sombra-m.webp') center / 100% 100% no-repeat luminance;
 }
 .haces__fila { height:50%; top:auto; bottom:50%; }
 .haces__fila + .haces__fila { bottom:7%; }
@@ -25,8 +25,8 @@ html.luces .haces--cielo {
   background:url('../assets/lona/luz/haz-cian.webp') 50% 100% / auto 100% no-repeat;
 }
 .haces i.ambar { background-image:url('../assets/lona/luz/haz-ambar.webp'); }
-@media (min-width:768px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:500px) {
-  html.luces .haces--cielo { mask-image:url('../assets/lona/sombra-d.png'); }
+@media (min-width:768px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:500px) and (min-width:560px) {
+  html.luces .haces--cielo { mask-image:url('../assets/lona/sombra-d.webp'); }
   .haces--cielo .haces__fila { height:100%; bottom:21%; }
   .haces--cielo .haces__fila + .haces__fila { display:none; }
   .haces--cielo i { height:152%; width:24%; margin-left:-12%; }
@@ -104,7 +104,8 @@ html.luces .haces--cielo {
 .lona__hora { display:block; font-size:min(17vw,24svh); line-height:1.04; letter-spacing:.02em; margin:.075em 0; color:var(--c-accent); } /* como .dia__hora: con -0,025 em el 3 y el 0 se tocaban (tinta) */
 .lona__lugar { color:var(--c-accent); }
 .lona h2 { font-size:clamp(1rem,1.6vw,1.75rem); margin-top:min(2.2svh,1em); font-weight:600; }
-.lona h2 span::before { content:'/'; color:var(--c-accent); margin:0 .55em 0 .35em; }
+/* La barra es un adorno: `/ ''` la calla en el lector de pantalla. La primera declaración es para los navegadores que no lo admiten. */
+.lona h2 span::before { content:'/'; content:'/' / ''; color:var(--c-accent); margin:0 .55em 0 .35em; }
 /* Ronda 16: el lugar (en accent) y «11 DJs» caen sobre los haces de la cabina, y en el peor
    fotograma del barrido el píxel más claro bajo la letra daba 1,6:1. Cada línea lleva su placa de
    noche, ceñida al texto y con el borde fundido (la sombra se abre 0,9 em): la luz pasa por los
@@ -122,7 +123,7 @@ html.luces .haces--cielo {
   display:flex; align-items:flex-end; background:linear-gradient(transparent, var(--c-bg));
 }
 .lona__borde .grieta { flex:none; width:100%; }
-@media (orientation:portrait),(max-width:767px) and (min-height:501px) {
+@media (orientation:portrait),(max-width:767px) and (min-height:501px),(max-width:559px) {
   /* Aprovecha el margen que deja la barra de compra al pie de la portada. */
   .lona { margin-top:calc(-.7 * var(--barra-caja)); }
   .lona__escenario { height:clamp(460px, 81svh, 940px); }

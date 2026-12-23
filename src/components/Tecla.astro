@@ -1,0 +1,20 @@
+---
+// Ronda 35: la tecla. Un bloque de nieve prensada que se pulsa: la cara (con su dibujo, su texto y la casilla de la flecha) y, debajo y
+// quieto, el canto. Al señalarla la cara sube y la casilla se llena; al pulsarla baja hasta tapar el canto. El enlace no se mueve,
+// solo la cara: el puntero nunca se queda fuera. Dos materiales: día y noche (site.css, «Tecla»).
+import type { ImageMetadata } from 'astro';
+import Icono from './Icono.astro';
+interface Props { href: string; titulo: string; texto: string; nota?: string; icono: 'tapa' | 'bus'; cara: ImageMetadata; canto: ImageMetadata; noche?: boolean }
+const { href, titulo, texto, nota, icono, cara, canto, noche = false } = Astro.props;
+const dibujo = (img: ImageMetadata) => ({ src: img.src, width: img.width, height: img.height, alt: '', loading: 'lazy', decoding: 'async', onerror: 'this.hidden=true' }) as const;
+---
+<a class:list={['tecla', noche && 'tecla--noche']} href={href} {...(nota && { target: '_blank', rel: 'noopener' })}>
+  <img class:list={['tecla__canto', noche && 'dia__luz']} {...dibujo(canto)} />
+  <span class="tecla__cara">
+    <img {...dibujo(cara)} />
+    <Icono nombre={icono} class="tecla__icono" />
+    <span class="tecla__texto"><strong>{titulo}</strong> <span>{texto}</span></span>
+    <span class="tecla__casilla"><Icono nombre="sale" class="tecla__flecha" /></span>
+  </span>
+  {nota && <span class="solo-lector"> ({nota})</span>}
+</a>

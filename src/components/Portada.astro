@@ -1,8 +1,9 @@
 ---
 // 1 Portada: un cartel de cine (dirección A, «La corona de hielo»). Arriba, el reparto: una sola
 // imagen con los cuatro retratos reales sobre el cielo (el LCP), la isla flotando entre ellos y
-// los cuatro nombres, que son texto colocado sobre la imagen en unidades del cartel (--k). Debajo,
-// el rótulo, la ficha, los créditos («Y con» y los siete) y la compra.
+// los cuatro nombres, que son texto colocado sobre la imagen en unidades del cartel (--k) y se ven
+// como el logo de cada uno (ronda 37; en el teléfono tumbado, en letra). Debajo, el rótulo, la ficha,
+// los créditos («Y con» y los siete) y la compra.
 import Haces from './Haces.astro';
 import { site, cuentaEstatica } from '../data/site';
 import { isla, reparto } from '../data/media';
@@ -11,6 +12,9 @@ import { islaChicaSources, repartoSources, ISLA_CHICA_SIZES, REPARTO_MEDIA, REPA
 import rotulo from '../assets/cartel/winter-fest.svg?raw';
 import Pill from './Pill.astro';
 import { caja, linea, ramasPortada } from '../data/grieta';
+import { logos } from '../data/logos';
+// El halo de cada logo (1-2 kB): va dentro del HTML de la portada, no en la hoja, que también lleva el 404.
+const halos = import.meta.glob<string>('../assets/dj/logos/halo-*.webp', { query: '?inline', import: 'default', eager: true });
 
 const { hero, lineup, event } = site;
 const r = (await repartoSources())!;
@@ -47,13 +51,16 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
       <div class="cartel__isla" data-hero-isla style={`--arh: ${(isla.height / isla.width).toFixed(5)}`}>
         <picture>
           <source type="image/avif" srcset={chica.avif} sizes={ISLA_CHICA_SIZES} />
-          <img src={chica.src} srcset={chica.webp} sizes={ISLA_CHICA_SIZES} width={isla.width} height={isla.height} alt={hero.islandAlt} loading="eager" draggable="false" />
+          <img src={chica.src} srcset={chica.webp} sizes={ISLA_CHICA_SIZES} width={isla.width} height={isla.height} alt="" loading="eager" draggable="false" />
         </picture>
       </div>
       <ul class="cartel__reparto">
         {lineup.headliners.map((dj, i) => {
           const [xd, yd, xm, ym] = sitios[dj.slug];
-          return <li class="display cartel__nombre" style={`--xd: ${xd}; --yd: ${yd}; --xm: ${xm}; --ym: ${ym}; --i: ${i}`}><span>{dj.name}</span></li>;
+          const g = logos[dj.slug];
+          // Ronda 37: el nombre sigue siendo texto (lo lee el lector de pantalla, lo indexa el buscador y es lo que
+          // se ve en el teléfono tumbado); encima va su logo, en línea: se pinta con el primer fotograma.
+          return <li class="display cartel__nombre" data-dj={dj.slug} style={`--xd: ${xd}; --yd: ${yd}; --xm: ${xm}; --ym: ${ym}; --i: ${i}; --lw: ${g.w}; --lh: ${g.h}; --lb: ${g.bajo}; --lm: ${g.halo}; --eje: ${g.eje}; --halo: url(${halos[`../assets/dj/logos/halo-${dj.slug}.webp`]})`}><span><span class="cartel__letra">{dj.name}</span><svg class="cartel__logo" viewBox={`0 0 ${g.caja[0]} ${g.caja[1]}`} aria-hidden="true" focusable="false"><linearGradient id={`lg-${dj.slug}`} x2="0" y2="1"><stop stop-color="#fff" /><stop offset=".5" stop-color="#f2fcff" /><stop offset="1" stop-color="#b9e8ff" /></linearGradient><path fill={`url(#lg-${dj.slug})`} fill-rule="evenodd" d={g.d} /></svg></span></li>;
         })}
       </ul>
     </div>
@@ -93,7 +100,7 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
     </div>
     <div class="hero__base">
     <div class="hero__ficha">
-      <time class="fecha nums hero__cuando" datetime={event.start}>{dia} <span class="hero__barra" aria-hidden="true">/</span> {hora}</time>
+      <time class="fecha nums hero__cuando" datetime={event.start}><span class="solo-lector">{hero.whenFull}, {hora}</span><span aria-hidden="true">{dia} <span class="hero__barra">/</span> {hora}</span></time>
       <p class="hero__donde">
         <span class="hero__carpa">{event.venue}</span><span class="hero__coma">, </span><span class="hero__lugar">{event.locality}</span>
         <span class="hero__punto" aria-hidden="true">·</span>

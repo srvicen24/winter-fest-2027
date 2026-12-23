@@ -38,6 +38,7 @@ const medidas = `--mx: ${recorte.x}; --my: ${recorte.y}; --mw: ${recorte.ancho};
       </address>
       {/* El enlace cubre el plano entero (.mapa__todo): se pulsa el mapa o su texto y es el mismo destino. */}
       <a class="mapa__ir" href={event.map} target="_blank" rel="noopener"><span class="mapa__todo" aria-hidden="true"></span><span class="enlace enlace--fijo">{arrive.link}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span></span><span class="solo-lector"> ({arrive.linkNote})</span></a>
+      <a class="enlace enlace--fijo mapa__bus" href={arrive.bus.href} target="_blank" rel="noopener">{arrive.bus.text}<span class="enlace__flecha enlace__flecha--fuera" aria-hidden="true">↗</span><span class="solo-lector"> ({arrive.bus.note})</span></a>
     </div>
   </div>
   <a class="mapa__osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap<span class="solo-lector"> (autores del plano; se abre en otra pestaña)</span></a>

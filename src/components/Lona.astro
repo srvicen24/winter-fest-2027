@@ -16,7 +16,7 @@ const [ancho, alto] = await Promise.all([horizontal, vertical].map(async (src) =
   // AVIF a 72 pesaba más que el WebP a 72 (218 KB frente a 136 en el ancho): cada formato con su calidad.
   Promise.all(([['avif', 50], ['webp', 70]] as const).map(([format, quality]) => getImage({src, format, quality})))));
 // Ronda 20: el teléfono apaisado (alto de 500 px o menos) lleva la lona de la mesa.
-const movil = '(orientation: portrait), (max-width: 767px) and (min-height: 501px)';
+const movil = '(orientation: portrait), (max-width: 767px) and (min-height: 501px), (max-width: 559px)';
 // Los paños (ronda 16): una foto de la misma lona que se ve en la sala (PVC azul noche, escarcha,
 // dobladillo con ojales y cuerda), sin personas ni texto, generada para esto (.shots/pasada16-vuelta/
 // tela/). Una apaisada para la mesa (1536 × 1024) y una alta para el teléfono (1024 × 1536); el paño
@@ -63,7 +63,8 @@ const puntos = [
       </div>
       <div class="lona__cartel">
         <time datetime={event.start}>
-          <span class="fecha lona__dia">{dia}</span>
+          <span class="solo-lector">{hero.whenFull}</span>
+          <span class="fecha lona__dia" aria-hidden="true">{dia}</span>
           <span class="display nums lona__hora"><span class="rota rota--hora is-rota" data-t={hora}><span class="rota__a">{hora}</span></span></span>
         </time>
         <p class="lona__lugar">{event.venue}</p>

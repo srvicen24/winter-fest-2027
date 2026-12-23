@@ -1,6 +1,15 @@
 # Progreso: Navares Winter Fest 2027
 
-Actualizado: 2026-12-22 · Paso actual: 5 QA · rondas 27 y 28 publicadas el 22-dic con la palabra de Vicente (`08053de`), antes de los críticos · Siguiente acción: `/landing-init update` (aprobado) y los dos críticos sobre la ronda 29.
+Actualizado: 2026-12-23 · Paso actual: 5 QA · rondas 30 a 38 juntas y vistas por Vicente en local («Lo veo bien») · Siguiente acción: los dos críticos sobre `.shots/pasada37` y `/landing-init update` (aprobado).
+- 2026-12-23: rondas 30 a 38, por petición de Vicente.
+  - Textos: «El día empieza en la Tapa», «Copas a 4 €», «A la venta en Fourvenues», derechos reservados y «Esta web no usa cookies». «Rosée M» con tilde, como en su logo.
+  - «El día» en nieve, con las teclas de la web de la Tapa y los autobuses. Pie nuevo, con iconos y sierra, sin la fecha gigante; Vicente quitó la carpa del pie.
+  - Line-up de hielo con los logos tallados y fijos. Logos también en la portada («quien lo conozca lo ve de un vistazo»); en el teléfono tumbado siguen los nombres.
+  - Peso: JavaScript de 87 a 53 KB con gzip (antes de las analíticas), sin SplitText, ScrollTrigger ni OGL.
+  - Rechazado por Vicente: rayos y bloque turquesa en el hielo, el rótulo de hielo en el pie, y nombres en letra bajo las fotos.
+- 2026-12-23: Vercel. Web Analytics y Speed Insights publicados (`src/engine/medicion.ts`; no cuentan en local) y `vercel.json` con caché y cabeceras. El plan es Hobby: un millón de peticiones al mes, unas 25 por visita, y uso no comercial; se recomendó Pro a Vicente. Los clics en la compra necesitan Pro.
+- 2026-12-23: la rama principal pasa a ser `main` (GitHub y producción de Vercel) y se borra `claude/project-thread-pzn29u`. Todo lo que se sube a `main` se publica.
+- Astra (Codex) sin cuota hasta el 28-dic a las 8:35.
 - 2026-12-22: ronda 29 publicada con la palabra de Vicente («Sí, publícala»), tras probarla en local. Menú desplegable en móvil, siete más visibles en la portada y «Entradas» sin «promocionales» (diseñador). Carpa y line-up, enteros de Astra por decisión de Vicente.
   - Rechazado por Vicente: la carpa atada al scroll con suavizado, la carpa por reloj (2,36 a 7 s, «rompe el scroll entero») y el line-up en dos actos («demasiado basto», «se alarga demasiado»). Los siete van sin foto por ahora.
   - Lo que hay: la carpa es una sección normal, sin fijar; la tela se abre con `animation-timeline: view()` mientras entra (sin soporte, queda abierta). Line-up de un solo cartel con los once. Página 681 px más corta en móvil y 98 en escritorio (medida de Astra).

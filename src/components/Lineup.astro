@@ -3,23 +3,53 @@ import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import { djPhoto } from '../data/media';
 const { lineup } = site;
-const cabezas = lineup.headliners.map((dj) => ({ ...dj, photo: djPhoto(dj.slug) }));
+// Bordes compartidos del cristal, salida y giro de cada pieza al caer.
+// El retardo crece hacia la derecha, siguiendo al haz.
+const piezas = [
+  ['0 0, 26% 0, 41% 39%, 18% 50%, 0 44%', 95, -19, 58, -22],
+  ['0 44%, 18% 50%, 41% 39%, 27% 65%, 35% 100%, 0 100%', 65, -12, 81, 15],
+  ['26% 0, 72% 0, 59% 24%, 65% 56%, 41% 39%', 178, -8, 49, 24],
+  ['41% 39%, 65% 56%, 55% 78%, 67% 100%, 35% 100%, 27% 65%', 146, 8, 83, -18],
+  ['72% 0, 100% 0, 100% 36%, 65% 56%, 59% 24%', 260, 22, 62, -26],
+  ['65% 56%, 100% 36%, 100% 100%, 67% 100%, 55% 78%', 218, 14, 88, 23],
+].map(([forma, ms, x, y, giro]) =>
+  `clip-path:polygon(${forma});--retardo:${ms}ms;--x:${x}%;--y:${y}%;--giro:${giro}deg`);
+const cabezas = lineup.headliners.map(dj => ({ ...dj, photo: djPhoto(dj.slug) }));
+// Una celda de remates por glifo de Anton (scripts/prepara-escarcha.mjs).
+function remate(letra: string) {
+  const indice = 'LINEUP'.indexOf(letra.toUpperCase());
+  return indice < 0 ? undefined : `--celda:${indice}`;
+}
 ---
 <section class="seccion lineup" id="lineup" aria-labelledby="lineup-titulo">
-  <h2 class="display lineup__titulo" id="lineup-titulo">{lineup.heading}</h2>
+  <div class="lineup__margen" aria-hidden="true"></div>
+  <h2 class="display lineup__titulo" id="lineup-titulo">
+    {Array.from(lineup.heading, letra => <span class="helada" style={remate(letra)}>{letra}</span>)}
+  </h2>
   <ul class="lineup__lista">
     {cabezas.map((dj, i) => (
-      <li class="dj">
+      <li class:list={['dj', `duotono--e${i + 1}`]}>
+        <div class="dj__focos" aria-hidden="true"><i></i><i></i></div>
         {dj.photo && (
-          <div class:list={['filo dj__mini', `duotono--e${i + 1}`]}>
+          <div class="filo dj__mini">
             <figure class="duotono">
               <Image src={dj.photo} alt={dj.alt} widths={[320, 480, 640, 800, 960]}
                 sizes="(max-width: 767px) 46vw, (max-width: 1440px) 22vw, 310px"
                 width={640} height={800} quality={62} loading="lazy" />
             </figure>
+            <div class="dj__helechos" aria-hidden="true"></div>
+            <div class="dj__barrido" aria-hidden="true"></div>
           </div>
         )}
-        <h3 class="display dj__nombre">{dj.name}</h3>
+        {dj.photo && (
+          <>
+            <div class="dj__hielo" aria-hidden="true">
+              {piezas.map(estilo => <i style={estilo}></i>)}
+            </div>
+            <div class="dj__marco" aria-hidden="true"></div>
+          </>
+        )}
+        <h3 class="dj__nombre"><span class="solo-lector">{dj.name}</span></h3>
       </li>
     ))}
   </ul>

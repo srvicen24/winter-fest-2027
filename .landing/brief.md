@@ -52,7 +52,7 @@ Evitar: nada indicado.
 |---|---|---|
 | Cartel oficial (IA), 1122×1402 | `public/cartel/cartel.jpeg` | aportado |
 | Presskit Javi Boss: fotos de sesión, retratos, logo "Bossland", logotipo con letras, visuales de pantalla en vídeo | `material/dj/javi-boss/preskit/` | aportado; foto optimizada en `src/assets/dj/javi-boss.jpg` |
-| Fotos de Rosee M | `material/dj/rosee/` | aportado; foto optimizada en `src/assets/dj/rosee-m.jpg` |
+| Fotos de Rosée M | `material/dj/rosee/` | aportado; foto optimizada en `src/assets/dj/rosee-m.jpg` |
 | Presskit Dany BPM | `material/dj/Dany BPM Press Kit/` | aportado; foto optimizada en `src/assets/dj/dany-bpm.jpg` |
 | Presskit Di Carlo | `material/dj/PRESSKIT Di Carlo/` | aportado; foto optimizada en `src/assets/dj/di-carlo.jpg` |
 | Fotos del resto del line-up (Sergio Sánchez, Gaby Reales, Francis Alarte, DJ Requena, Jota, Saydun, DJ Llamas) | — | no hay; van solo con su nombre |
@@ -64,7 +64,7 @@ El material de `material/dj/` pesa unos 6 GB y no se versiona: la página usa co
 ## Datos que se pueden publicar
 - Navares Winter Fest, primera edición.
 - Sábado 9 de enero de 2027, desde las 19:30, en la Carpa Festera de Navares (Caravaca de la Cruz).
-- Line-up: Javi Boss, Dany BPM, Di Carlo y Rosee M; con Sergio Sánchez, Gaby Reales, Francis Alarte,
+- Line-up: Javi Boss, Dany BPM, Di Carlo y Rosée M; con Sergio Sánchez, Gaby Reales, Francis Alarte,
   DJ Requena, Jota, Saydun y DJ Llamas.
 - Entradas ya a la venta en Fourvenues (Vicente, 2026-12-22: sin «promocionales»); dudas de la compra, con el soporte de Fourvenues.
 - Venta física de entradas (Vicente, 2026-12-22, de su cartel `carteles/puntos-de-venta/`):
@@ -76,6 +76,11 @@ El material de `material/dj/` pesa unos 6 GB y no se versiona: la página usa co
   hamburguesas» (del post de Instagram del 1 de diciembre) sale de la página; no se publica salvo que Vicente la pida.
 - Aforo: 1000 personas.
 - Ese mismo día, antes: XXIX Fiesta de la Tapa de Navares, desde las 14:00, tapa + quinto por 2 €.
+  Vicente, 2026-12-22: destacarla más, con información suya. De su web, confirmado para enero: en el Salón Social de
+  Navares, tapas de las peñas y actuación de la Orquesta Kacike. La carta publicada es la del verano de 2026: no se
+  citan platos, barra gourmet ni postres. Titular elegido por Vicente: «El día empieza en la Tapa».
+  En la página, solo «Tapa y quinto por 2 €» y «Orquesta Kacike», bien visibles: Vicente no quiere más texto ni alargar
+  el scroll. Los autobuses, sin bloque propio.
 - Instagram: @fiestasnavares.
 - Autobuses encargados para ir y volver del Winter Fest, que se organizan en un grupo de WhatsApp:
   https://chat.whatsapp.com/J6tjggjgmQiEd5cgsdkhrs (Vicente, 2026-12-21). No se publican horarios,
@@ -134,7 +139,7 @@ Vídeo: un vídeo de fondo (bucle en la portada)
 3D / WebGL: si sirve al tema (una capa ligera de nieve)
 Modelo 3D: ninguno
 Line-up (Vicente, 2026-12-15): más principal, no escondido. Los cuatro DJs principales (Javi Boss,
-Dany BPM, Di Carlo, Rosee M) se ven claramente en la portada, compuesta como un cartel de película
+Dany BPM, Di Carlo, Rosée M) se ven claramente en la portada, compuesta como un cartel de película
 de cine; el resto del line-up sigue con su nombre. Fuentes, estilos e imágenes generadas se
 revisan para que el conjunto sea espectacular. El trabajo creativo se reparte entre Fable y
 GPT gpt-6.3-astra (Codex). Vicente elige el 2026-12-16 la dirección A de Astra, «La corona de
@@ -179,6 +184,9 @@ Partes interactivas: ninguna más allá de la cuenta atrás y el enlace a Fourve
 Decisión del usuario: sin textos legales, es una landing rápida para el evento. La web no tiene
 formulario y no recoge datos: la compra ocurre en Fourvenues. Proveedores con datos de visitantes:
 ninguno previsto (sin analítica).
+Vicente, 2026-12-22: añadir «lo de los derechos reservados». En el pie: «© 2027 Navares Winter Fest. Todos los
+derechos reservados.» (la fórmula de la web de la Tapa) y «Esta web no usa cookies.» (comprobado en `src/`).
+Un aviso legal completo necesita el titular (nombre o asociación, NIF, dirección y correo): sin esos datos no se escribe.
 
 ## Lead
 awwwards — fila 1.4 de la tabla: el tipo es un lanzamiento o campaña.

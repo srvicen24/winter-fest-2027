@@ -78,7 +78,7 @@ export function start(setup?: () => void) {
     navigating = false;
     // Ronda 16: la página nueva arranca en el fotograma siguiente al del cambio de DOM. Con las
     // placas cerradas no se ve la diferencia, y así el cambio (DOM y maquetación) y el arranque
-    // (medidas, ScrollTrigger, el driver de la lona) no caen en un mismo fotograma: en frío
+    // (medidas, disparos, el driver de la lona) no caen en un mismo fotograma: en frío
     // sumaban de 100 a 150 ms seguidos sin pintar. Si llega otra navegación antes, no arranca.
     // Ronda 17: dos vueltas del reloj, no una. Con delayedCall(0) el arranque caía en el fotograma
     // pegado al del cambio y el hueco entre dos fotogramas pintados sumaba los dos (de 106 a 138 ms en

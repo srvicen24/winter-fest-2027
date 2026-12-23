@@ -1,8 +1,9 @@
 // Movimiento global: corre una vez en el cliente, antes de iniciar la página.
 import { gsap } from 'gsap';
-import { prefersReducedMotion } from '../engine';
+import { onPage, prefersReducedMotion } from '../engine';
 import { startIdle } from './idle';
 import { startLona } from './lona';
+import { lineup } from './lineup';
 import { startMenu } from './menu';
 import { startUI } from './ui';
 import { startPaso } from './paso';
@@ -11,12 +12,13 @@ import { startCalienta } from './calienta';
 export function setupMotion() {
   startIdle();
   startLona();
+  onPage(lineup); // solo pone clases: el encendido es CSS
   startUI();
   startMenu();
   startPaso();
   startCalienta();
   // La nieve llega cuando la portada ya ha cargado (evento load), después del primer pintado y
-  // con el hilo libre: OGL se baja aparte y no le quita ancho de banda a la imagen de la portada,
+  // con el hilo libre: su script se baja aparte y no le quita ancho de banda a la imagen de la portada,
   // que es el LCP, ni retrasa el primer pintado con la compilación del shader. La espera va en
   // el reloj de GSAP (delayedCall), sin rAF propio.
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };

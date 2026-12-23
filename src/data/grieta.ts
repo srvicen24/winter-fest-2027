@@ -1,5 +1,5 @@
 // La grieta entre secciones, en un solo sitio: el trazo que dibuja Grieta.astro y el borde con el
-// que se recortan los fondos de hielo que llegan hasta ella (Barra.astro, Entradas.astro).
+// que se recortan los fondos de hielo que llegan hasta ella (Entradas.astro, Mapa.astro).
 // El dibujo vive en una caja de 1440 × 56 que se escala con el alto del corte (--grieta, en
 // global.css) y se centra: en el móvil se ve el tramo central con los mismos ángulos.
 export type Variante = 'a' | 'b' | 'c';
@@ -35,8 +35,8 @@ export const paso = {
 };
 
 // Ronda 22: las tres grietas entre secciones eran el mismo trazo. Ahora se abren cada vez más hacia la
-// venta: la de después del line-up (a) apenas se quiebra, la de antes de las copas (b) es la de siempre
-// y la de antes de Entradas (c) es la más abierta. Lo que cambia es cuánto se separa del eje (y = 28).
+// venta: la de después del line-up (a) apenas se quiebra y la de antes de Entradas (c) es la más abierta. La de
+// siempre (b) iba antes de las copas; sin esa sección (ronda 30) la lleva el pie. Lo que cambia es cuánto se separa del eje (y = 28).
 const APERTURA: Record<Variante, number> = { a: 0.55, b: 1, c: 1.45 };
 // Dentro de la caja (de 1 a 55): la punta de una rama más abierta no se corta en recto contra su borde.
 const abre = (v: Variante, y: number) => Math.min(55, Math.max(1, Math.round((28 + (y - 28) * APERTURA[v]) * 10) / 10));
