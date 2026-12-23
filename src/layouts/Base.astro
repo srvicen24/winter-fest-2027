@@ -106,7 +106,9 @@ const ld = jsonLd ? { ...jsonLd, image: [ogImage, new URL(og, Astro.site ?? site
     <script>
       import { start } from '../engine/astro';
       import { setupMotion } from '../motion/setup';
+      import { medicion } from '../engine/medicion';
       start(setupMotion);
+      medicion();
     </script>
   </body>
 </html>
