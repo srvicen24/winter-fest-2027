@@ -3,11 +3,11 @@
 // de entradas está en pantalla (ahí ya está la píldora gigante). Va dentro de main (Base.astro):
 // un div sin región, porque un aside dentro de main es una región complementaria anidada.
 import { site, cuentaEstatica } from '../data/site';
-import Pill from './Pill.astro';
+import Compra from './Compra.astro';
 ---
 <div transition:persist="compra-movil" class="barra-movil" data-barra-movil>
   <div class="barra-movil__caja">
     <p class="barra-movil__cuenta" data-cuenta>{cuentaEstatica}</p>
-    <Pill href={site.buy.href} label={site.mobileBar.label} />
+    <Compra boton="barra-movil" label={site.mobileBar.label} />
   </div>
 </div>

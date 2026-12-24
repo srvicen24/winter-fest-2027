@@ -6,7 +6,7 @@ import { getImage } from 'astro:assets';
 import { site } from '../data/site';
 import { fondos } from '../data/media';
 import { hastaLaGrieta } from '../data/grieta';
-import Pill from './Pill.astro';
+import Compra from './Compra.astro';
 const { tickets } = site;
 const { inPerson } = tickets;
 const fondo = fondos[1];
@@ -33,7 +33,7 @@ const srcset = (imgs: typeof avif) => imgs.map((img, i) => `${img.src} ${ANCHOS[
         final de la página, entran o salen con ella (finDePagina, src/motion/ui.ts). */}
     <div class="entradas__compra" data-fin-compra>
       <div class="entradas__boton">
-        <Pill class="pill--giga" href={site.buy.href} label={site.buy.label} data-compra-en-pagina />
+        <Compra boton="entradas" class="pill--giga" data-compra-en-pagina />
       </div>
       <p class="entradas__datos">Aforo de {site.event.capacity} personas</p>
       <p class="entradas__soporte">{tickets.support}</p>

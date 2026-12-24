@@ -1,6 +1,6 @@
 ---
 import { site } from '../data/site';
-import Pill from './Pill.astro';
+import Compra from './Compra.astro';
 import Menu from './Menu.astro';
 interface Props { home?: boolean }
 const { home = true } = Astro.props;
@@ -25,6 +25,6 @@ const base = home ? '' : '/';
   </div>
   <Menu base={base} />
   <div class="cabecera__der" transition:persist="compra-escritorio">
-    <Pill href={site.buy.href} label={site.buy.label} />
+    <Compra boton="cabecera" />
   </div>
 </header>

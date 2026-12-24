@@ -138,7 +138,6 @@ function cabecera() {
   const banda = document.querySelector<HTMLElement>('.cabecera__izq');
   const barra = document.querySelector<HTMLElement>('[data-barra-movil]');
   const cartel = document.querySelector<HTMLElement>('.hero__compra .pill');
-  const rotulo = document.querySelector('.hero__rotulo');
   const entradas = document.querySelector<HTMLElement>('[data-compra-en-pagina]:not(.hero__compra)');
   if (!fija || !cartel || !barra) return () => { off(); root.remove('cabecera-fondo'); };
   const giga = entradas?.matches('.pill--giga') ? entradas : null;
@@ -158,9 +157,21 @@ function cabecera() {
   let desde = Infinity, hasta = -Infinity, umbral = -1;
   let vuelo = 1, retiro = 0, destino = 1, guardar = 0;
   let y = scrollY;
-  let origen: DOMRect, titulo: DOMRect;
+  let origen: DOMRect;
   let x = 0, arriba = 0, ancho = 0, alto = 0;
-  let movil = false, borde = 0, margenSalida = 0;
+  let movil = false, margenSalida = 0;
+  // Ronda 41: el vuelo no pasa por encima de ningún texto ni logo. Antes salía a los 44 px de scroll y cruzaba el cartel
+  // entero por el margen derecho (unos 740 px a 1440 × 900): pisaba «DJ Llamas» y el logo de Rosée M en todos los anchos
+  // de mesa, y a 1024 no hay margen por el que pasar (el logo llega a 18 px del borde). Ahora la compra del cartel sube
+  // con la página y la de la cabecera la releva cuando todo lo que hay escrito entre las dos (el rótulo, los siete, los
+  // logos: `tope` es el pie del más bajo) ya ha pasado bajo la banda: el vuelo es el último tramo (80 px a 1440, unos
+  // 380 a 2560), por encima de la banda y sin nada debajo. Al subir la página, lo mismo al revés, y el pie de ese texto
+  // empuja a la compra (`empuja`): por rápido que se suba, sale de la banda siempre por debajo de él, con AIRE de por medio.
+  const AIRE = 12;
+  let empuja = false;
+  // Y al volver de la 404 arriba del todo, donde ese camino cruzaría el cartel entero, la de la cabecera no vuela: se
+  // retira hacia arriba (`despide`, 0,29 s), como al llegar a Entradas, mientras la placa de abajo descubre la del cartel.
+  let despide = 0;
   // Ronda 40: la barra del teléfono se va en cuanto la gigante de Entradas entra entera en pantalla, y vuelve cuando la
   // gigante se acerca al corte por el que va a salir. Antes las dos convivían enteras 150 px de scroll a cada lado,
   // entrara o saliera. La retirada y la vuelta van en el reloj de la página (0,29 s). Hacia un corte, la vuelta se adelanta
@@ -175,6 +186,7 @@ function cabecera() {
     const fuera = retiro === 1;
     root.toggle('compra-fija', !enPortada && !fuera);
     root.toggle('en-entradas', fuera);
+    root.toggle('compra-relevo', enPortada && despide > 0);
     fija.inert = enPortada || fuera;
     barra.inert = fuera;
     if (retiro > 0) {
@@ -186,37 +198,39 @@ function cabecera() {
     }
     barra.style.removeProperty('transform');
     barra.style.removeProperty('opacity');
+    if (enPortada && despide > 0) {
+      const p = curva(1 - despide);
+      fija.style.transform = `translateY(${p * -145}%)`;
+      fija.style.opacity = String(1 - p);
+      return;
+    }
     fija.style.removeProperty('opacity');
     if (enPortada || vuelo === 1) {
       fija.style.removeProperty('transform');
       return;
     }
-    // El origen sigue al cartel. Apartamos el canto antes de alcanzar la T,
-    // dejando también espacio para la cara que hay encima del rótulo.
+    // El origen sigue al cartel: los dos cantos derechos se acercan y la caja toma el tamaño de su destino.
     const p = curva(vuelo);
-    // Los últimos 80 ms ya transcurren dentro de la banda. Incluso con la T
-    // justo debajo, el botón puede recuperar todo su ancho sin pisarla.
+    // Los últimos 80 ms ya transcurren dentro de la banda.
     const vertical = curva(limita(vuelo / .85));
-    const cy = arriba + Math.max(0, origen.y - y + origen.height / 2 - arriba) * (1 - vertical);
-    const debajo = curva(limita((cy - (titulo.bottom - y) - origen.height / 2) / 54));
-    const margen = (1 - debajo) * curva(limita((1 - vuelo) / .2));
-    const cara = curva(limita((titulo.top - y - cy + 40) / 120));
-    const hueco = Math.max(ancho * .65, borde - titulo.right - 12 - cara * titulo.width * .095);
+    const sy = 1 + (origen.height / alto - 1) * (1 - p);
+    const centro = origen.y - y + origen.height / 2; // el de la compra del cartel, en pantalla
+    let cy = arriba + Math.max(0, centro - arriba) * (1 - vertical);
+    // El pie del texto de encima, con su aire, es un tope que baja con la página: la compra nunca queda por encima de él
+    // fuera de su sitio en la cabecera, y tampoco más abajo que la del cartel.
+    if (empuja) cy = Math.max(arriba, Math.min(centro, Math.max(cy, arriba - alto / 2 + umbral - y + alto * sy / 2)));
     const w = ancho + (origen.width - ancho) * (1 - p);
-    const dx = (origen.right - x - ancho / 2) * (1 - p);
-    const derecha = x + ancho / 2 + dx;
-    const anchoActual = w + (Math.min(w, hueco) - w) * margen;
-    const cx = derecha + (borde - derecha) * margen - anchoActual / 2;
-    const sy = (1 + (origen.height / alto - 1) * (1 - p)) * anchoActual / w;
-    fija.style.transform = `translate3d(${cx - x}px,${cy - arriba}px,0) scale(${anchoActual / ancho},${sy})`;
+    const derecha = x + ancho / 2 + (origen.right - x - ancho / 2) * (1 - p);
+    fija.style.transform = `translate3d(${derecha - w / 2 - x}px,${cy - arriba}px,0) scale(${w / ancho},${sy})`;
   };
   function tick(_: number, ms: number) {
     const paso = (v: number, fin: number, duracion: number) =>
       limita(v + (fin ? 1 : -1) * ms / duracion);
     vuelo = paso(vuelo, destino, 540);
     retiro = paso(retiro, guardar, 290);
+    despide = paso(despide, 0, 290);
     pinta();
-    if (vuelo === destino && retiro === guardar) gsap.ticker.remove(tick);
+    if (vuelo === destino && retiro === guardar && !despide) gsap.ticker.remove(tick);
   }
   function sync(pos: number, inmediato = false) {
     y = pos;
@@ -248,8 +262,12 @@ function cabecera() {
       reposo?.kill();
       if (vel > ADELANTO_MIN / ANTICIPA && distancia > -altoBarra) reposo = gsap.delayedCall(0.6, () => sync(scrollY));
     }
-    const salto = retiro > limite || (vuelo < 1 && y >= origen.bottom);
+    // Ronda 41: si la compra del cartel sale por arriba con el vuelo a medias (ahora empieza a 150 px de ahí), el vuelo
+    // no se corta: la caja ya está en su sitio de la cabecera (el origen no baja de ahí) y termina de tomar su tamaño.
+    const salto = retiro > limite;
     if (!inmediato && !salto && fijo === destino && ocultar === guardar) return;
+    // La despedida solo vale con la compra en el cartel: si la página ya pide la de la cabecera, se corta.
+    if (fijo || inmediato) despide = 0;
     destino = fijo;
     guardar = ocultar;
     if (inmediato || cubierta || prefersReducedMotion()) {
@@ -257,24 +275,39 @@ function cabecera() {
       retiro = guardar;
     } else {
       retiro = Math.min(retiro, limite);
-      if (y >= origen.bottom || guardar) vuelo = 1;
+      if (guardar) vuelo = 1;
     }
     pinta();
-    if (vuelo !== destino || retiro !== guardar) gsap.ticker.add(tick);
+    if (vuelo !== destino || retiro !== guardar || despide) gsap.ticker.add(tick);
     else gsap.ticker.remove(tick);
   }
   const mide = () => {
     movil = !!barra.offsetHeight;
-    borde = document.documentElement.clientWidth - 8;
     origen = cartel.getBoundingClientRect();
     origen.y += scrollY;
-    titulo = rotulo?.getBoundingClientRect() ?? new DOMRect();
-    titulo.y += scrollY;
     ancho = fija.offsetWidth;
     alto = fija.offsetHeight;
     x = fija.offsetLeft + ancho / 2;
     arriba = fija.offsetTop + alto / 2;
     umbral = ancho && origen.width && origen.bottom <= innerHeight + 1 ? 44 : -1;
+    // Lo escrito entre la compra del cartel y la de la cabecera: lo que cae en la franja que barre el vuelo (de un
+    // canto al otro de las dos cajas, con su aire) y por encima de la del cartel. El relevo espera a que el pie del más
+    // bajo, con su aire, llegue al canto de arriba de la compra de la cabecera; y nunca a que la del cartel se corte.
+    empuja = false;
+    if (umbral > 0) {
+      const izq = Math.min(origen.left, x - ancho / 2) - AIRE, der = Math.max(origen.right, x + ancho / 2) + AIRE;
+      let tope = -Infinity;
+      const letras = document.createRange(); // un párrafo mide lo que su caja; sus letras, lo que se ve
+      for (const el of document.querySelectorAll('.hero__palabra, .hero__navares, .hero__mas li, .cartel__nombre > span')) {
+        if (el.matches('.hero__navares, li')) letras.selectNodeContents(el);
+        const r = (el.matches('.hero__navares, li') ? letras : el).getBoundingClientRect();
+        if (r.width && r.right > izq && r.left < der && r.bottom + scrollY <= origen.top) tope = Math.max(tope, r.bottom + scrollY);
+      }
+      if (tope > 0) {
+        umbral = Math.max(umbral, Math.min(tope + AIRE - fija.offsetTop, origen.top - fondoBanda(banda) - 4));
+        empuja = true;
+      }
+    }
     const r = entradas?.getBoundingClientRect();
     desde = r?.width ? r.bottom + scrollY - suelo() : Infinity;
     hasta = r?.width ? r.top + scrollY - fondoBanda(banda) : -Infinity;
@@ -290,9 +323,23 @@ function cabecera() {
     altoBarra = movil ? Math.max(0, innerHeight - suelo()) : 0;
     sync(scrollY, true);
   };
-  // Ronda 40: al abrirse las placas del cambio de página, la compra de la cabecera vuelve a la portada volando, como al
-  // subir con el scroll, en vez de cambiar de sitio en un fotograma. Con las placas cerradas, el cambio sigue siendo inmediato.
-  const placas = () => sync(scrollY, root.contains('placas-cerradas'));
+  // Ronda 40: al abrirse las placas del cambio de página, la compra de la cabecera no cambia de sitio en un fotograma
+  // (entonces volvía a la portada volando). Con las placas cerradas, el cambio sigue siendo inmediato.
+  // Ronda 41: arriba del todo ese vuelo cruzaba el cartel entero (los logos, los siete) y, a medio camino, la compra se
+  // quedaba suelta junto a la T. La del cartel la descubre la placa de abajo, como al resto de la página; la de la
+  // cabecera se retira hacia arriba en 0,29 s, como hace al llegar a Entradas. Si la página está más abajo del umbral,
+  // la compra ya está donde debe y no se mueve.
+  const placas = () => {
+    const cerradas = root.contains('placas-cerradas');
+    if (!cerradas && vuelo === 1 && !retiro && umbral >= 0 && scrollY <= umbral && !prefersReducedMotion()) {
+      vuelo = destino = 0;
+      despide = 1;
+      pinta();
+      gsap.ticker.add(tick);
+      return;
+    }
+    sync(scrollY, cerradas);
+  };
   const offFin = onRefresh(mideFin, 'antes');
   const offMide = onRefresh(mide);
   window.addEventListener('placas', placas);
@@ -314,7 +361,7 @@ function cabecera() {
       el.style.removeProperty('transform');
       el.style.removeProperty('opacity');
     }
-    root.remove('cabecera-fondo', 'compra-fija', 'en-entradas');
+    root.remove('cabecera-fondo', 'compra-fija', 'en-entradas', 'compra-relevo');
   };
 }
 

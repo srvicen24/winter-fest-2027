@@ -29,7 +29,8 @@
 //                los nombres del cartel, o el titular del 404, aparecen con la isla ya puesta
 //     0,40–0,70  la luz se apaga: la grieta ya no es una línea
 //     (en cuanto la placa de abajo deja entera a la vista la compra de la página nueva, la de la
-//      cabecera se va, en ese fotograma: siempre hay una compra entera y nunca dos)
+//      cabecera se va: siempre hay una compra entera. Ronda 41: se retira hacia arriba en 0,29 s,
+//      src/motion/ui.ts; no cruza el cartel)
 //     0,78  el recorte persistente cede el sitio al original en el mismo fotograma
 // (Ronda 9. Antes la entrada duraba de 1,2 a 1,6 s, las placas se abrían primero y la isla cruzaba
 // a su tamaño por encima de la página nueva: tapaba caras, nombres y titulares a mitad de camino.)
@@ -62,7 +63,7 @@ const ESPERA = 0.6; // s: lo más que la entrada espera al primer fotograma lige
 const VIGIA = 1.9; // s: si la página nueva no ha llegado, el telón se quita (el adaptador, a los 2 s, devuelve el scroll)
 // Lo que llevan las placas de la página que se va: las fotos y el texto.
 const TEXTOS = '.haces--cielo, .cartel__foto, .hero__bloque, .cartel__reparto, .cartel__edicion, .derretida__titulo, .derretida__texto, .derretida__acciones';
-const GOLPE = 5; // px que se separa cada placa en el crujido
+const GOLPE = 3; // px que se separa cada placa en el crujido (ronda 41: eran 5; la junta que tapa la rendija mide 9 px, site.css)
 const ARRIBA = 8; // px de scroll hasta los que la portada cuenta como "arriba del todo"
 
 // El marco de la isla (el de isla-recortada.png) en la pantalla: centro, ancho, giro, y cuánto

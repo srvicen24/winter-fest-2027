@@ -392,7 +392,8 @@ html.cabecera-fondo .cabecera__izq::before { opacity: 1; }
 @media (min-width: 768px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) and (min-width: 560px) { .cabecera__der { display: block; } }
 /* Sin el relevo de JS, la compra se queda en la cabecera. */
 html:not(.js, .intro-css) .hero__compra { display: none; }
-html:is(.js, .intro-css):not(.compra-fija):not(.placas-cerradas) .cabecera--inicio .cabecera__der { visibility: hidden; }
+/* Ronda 41: compra-relevo es la despedida tras el cambio de página: la de la cabecera se retira hacia arriba con la del cartel ya a la vista. */
+html:is(.js, .intro-css):not(.compra-fija):not(.placas-cerradas):not(.compra-relevo) .cabecera--inicio .cabecera__der { visibility: hidden; }
 /* El hueco permanece para que la medida de la franja nunca dependa del relevo. La caja de la
    compra (con la cuenta) se va entera: no queda un marco vacío. */
 html:is(.compra-fija, .en-entradas) .hero__taquilla { visibility: hidden; }
@@ -2215,10 +2216,13 @@ html.isla-en-camino [data-hero] .cartel__isla { visibility: hidden !important; }
 /* Ronda 18: la junta. El golpe separa las placas 10 px y, con la página nueva ya debajo, por la
    rendija asomaban astillas de sus letras a lo largo de la grieta (paso-d-ida-cont-0800ms). La
    rendija es noche: un trazo opaco del color del fondo, bajo la luz. */
-.paso__luz .paso__junta { stroke: var(--c-bg); stroke-width: 18px; }
-.paso__halo { stroke-width: 26px; opacity: 0.22; }
-.paso__brillo { stroke-width: 8px; opacity: 0.7; }
-.paso__luz .paso__filo { stroke: var(--c-fg); stroke-width: 2px; }
+/* Ronda 41: la grieta, a la mitad de grueso. Medía 18 px de junta, 26 de halo y 8 de brillo: se leía como una cinta, no
+   como la grieta de la portada (1,6 px con su resplandor). El golpe separa ahora las placas 6 px (GOLPE, paso.ts) y la
+   junta los tapa con 9. */
+.paso__luz .paso__junta { stroke: var(--c-bg); stroke-width: 9px; }
+.paso__halo { stroke-width: 13px; opacity: 0.22; }
+.paso__brillo { stroke-width: 4px; opacity: 0.7; }
+.paso__luz .paso__filo { stroke: var(--c-fg); stroke-width: 1.6px; }
 /* El trozo de isla que cruza: el marco es el de la isla entera y lo coloca el script. */
 .paso__isla { position: absolute; left: 0; top: 0; aspect-ratio: var(--ar); display: none; will-change: transform; }
 .paso__isla picture { display: block; width: 100%; height: 100%; }

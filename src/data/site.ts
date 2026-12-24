@@ -25,6 +25,9 @@ export const site = {
   buy: {
     label: 'Comprar entradas',
     href: 'https://www.fourvenues.com/fiestas-de-navares/HVQO',
+    // Enlaces de RRPP de Fourvenues para ver las ventas por origen. Vacíos, se usa el de arriba.
+    web: '', // quien llega por su cuenta
+    anuncios: '', // quien llega de un anuncio de Meta (src/engine/medicion.ts)
   },
 
   event: {
@@ -156,7 +159,7 @@ export const site = {
       studio: { name: 'Kigumi Software', domain: 'kigumisoftware.com', href: 'https://kigumisoftware.com/' },
     },
     small: '© 2027 Navares Winter Fest. Todos los derechos reservados.',
-    // Comprobado (ronda 30): ni cookies, ni almacenamiento, ni analítica, ni iframes, ni formularios.
+    // Ni cookies ni almacenamiento. La medición (src/engine/medicion.ts) cuenta visitas y clics sin guardar nada.
     cookies: 'Esta web no usa cookies.',
     top: 'Volver arriba',
   },

@@ -10,7 +10,7 @@ import { isla, reparto } from '../data/media';
 import { getImage } from 'astro:assets';
 import { islaChicaSources, repartoSources, ISLA_CHICA_SIZES, REPARTO_MEDIA, REPARTO_SIZES } from '../data/hero-img';
 import rotulo from '../assets/cartel/winter-fest.svg?raw';
-import Pill from './Pill.astro';
+import Compra from './Compra.astro';
 import { caja, linea, ramasPortada } from '../data/grieta';
 import { logos } from '../data/logos';
 // El halo de cada logo (1-2 kB): va dentro del HTML de la portada, no en la hoja, que también lleva el 404.
@@ -110,7 +110,7 @@ const forma = rotulo.match(/transform="([^"]+)"/)![1];
     </div>
       <div class="hero__taquilla">
         <p class="hero__cuenta" data-cuenta>{/* ronda 28: en dos líneas, sin el punto que las separa en una */ cuentaEstatica.replace(' · ', ' ')}</p>
-        <div class="hero__compra" data-compra-en-pagina><Pill class="pill--hero" href={site.buy.href} label={site.buy.label} /></div>
+        <div class="hero__compra" data-compra-en-pagina><Compra boton="portada" class="pill--hero" /></div>
       </div>
     </div>
   </div>

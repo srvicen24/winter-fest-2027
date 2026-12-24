@@ -1,0 +1,16 @@
+---
+// Botón de compra: una píldora que dice desde qué botón se pulsa (src/engine/medicion.ts cuenta el clic).
+// El enlace sale de site.buy: el de la web y, para quien llega de un anuncio, el de los anuncios. Mientras
+// esos dos estén vacíos, se usa el general.
+import Pill from './Pill.astro';
+import { site } from '../data/site';
+interface Props {
+  boton: 'cabecera' | 'portada' | 'entradas' | 'barra-movil';
+  label?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { boton, label = site.buy.label, ...rest } = Astro.props;
+const { href, web, anuncios } = site.buy;
+---
+<Pill href={web || href} label={label} data-compra={boton} data-compra-anuncios={anuncios || undefined} {...rest} />
